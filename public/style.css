@@ -1,0 +1,58 @@
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0d1117; font-family: system-ui, "Segoe UI", Roboto, sans-serif; color: #f2ead8; }
+#game { display: block; width: 100vw; height: 100vh; image-rendering: pixelated; }
+.hidden { display: none !important; }
+button { font: inherit; cursor: pointer; border: 0; border-radius: 6px; padding: 7px 14px; background: #c9873a; color: #1b1208; font-weight: 600; }
+button:hover { filter: brightness(1.1); }
+button.link { background: none; color: #a89c84; font-weight: 400; font-size: 12px; text-decoration: underline; }
+input, textarea { font: inherit; background: #1d1a14; color: #f2ead8; border: 1px solid #4a3f2c; border-radius: 6px; padding: 7px 9px; width: 100%; }
+
+#login { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 30%, #2d4a32, #0d1410); }
+.card { background: #2a2419; border: 2px solid #6b5533; border-radius: 12px; padding: 26px 30px; width: min(560px, 94vw); box-shadow: 0 20px 60px #0009; text-align: center; }
+.card h1 { margin: 0; font-family: Georgia, serif; font-size: 34px; color: #f0c674; letter-spacing: 1px; }
+.sub { margin: 4px 0 18px; color: #a89c84; }
+.row { display: flex; gap: 18px; text-align: left; }
+#preview { background: #3c6b3a; border-radius: 10px; border: 2px solid #6b5533; image-rendering: pixelated; flex: none; }
+.fields { flex: 1; display: flex; flex-direction: column; gap: 9px; }
+.fields label { font-size: 13px; color: #c8bba0; display: flex; flex-direction: column; gap: 3px; }
+.colors { display: flex; gap: 8px; }
+.colors label { flex: 1; align-items: center; }
+.colors input { padding: 0; height: 30px; cursor: pointer; }
+#loginErr { color: #ff8a80; min-height: 20px; margin: 10px 0 4px; font-size: 14px; }
+#play { font-size: 17px; padding: 10px 30px; }
+
+#hud { position: fixed; top: 10px; left: 10px; background: #000a; padding: 8px 12px; border-radius: 8px; font-size: 14px; pointer-events: none; }
+#hudInv { margin-top: 4px; color: #d7c9a8; }
+#hudHint { margin-top: 4px; font-size: 11px; color: #9a9080; }
+#minimap { position: fixed; top: 10px; right: 10px; border: 2px solid #6b5533; border-radius: 6px; background: #000; width: 160px; height: 160px; image-rendering: pixelated; }
+
+#chat { position: fixed; left: 10px; bottom: 10px; width: min(460px, 70vw); }
+#log { max-height: 200px; overflow-y: auto; background: #0008; border-radius: 8px 8px 0 0; padding: 6px 9px; font-size: 13.5px; line-height: 1.45; }
+#log div { word-wrap: break-word; }
+#chatInput { border-radius: 0 0 8px 8px; background: #000b; }
+.k-say b { color: #f0c674; }
+.k-me { color: #d4a6f5; font-style: italic; }
+.k-shout { color: #ffab57; font-weight: 600; }
+.k-whisper { color: #9aa5b1; font-style: italic; }
+.k-ooc { color: #7fb8ff; }
+.k-pm { color: #ff9ed2; }
+.k-roll { color: #8de08d; }
+.k-sys { color: #e8d36b; font-size: 12.5px; }
+
+#dialog { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(560px, 92vw); background: #2a2419f2; border: 2px solid #8a6d3b; border-radius: 10px; padding: 14px 18px; }
+#dlgName { color: #f0c674; font-weight: 700; margin-bottom: 6px; }
+#dlgText { font-size: 15px; line-height: 1.5; }
+.btns { margin-top: 10px; display: flex; gap: 8px; justify-content: flex-end; }
+
+.panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, 92vw); max-height: 86vh; overflow: auto; background: #2a2419f5; border: 2px solid #8a6d3b; border-radius: 12px; padding: 16px 20px; z-index: 5; }
+.panel h2 { margin: 0 0 8px; color: #f0c674; font-family: Georgia, serif; }
+.panel h3 { margin: 14px 0 6px; font-size: 14px; color: #c8bba0; }
+.panel ul { padding-left: 18px; line-height: 1.6; font-size: 14px; }
+.panel code { background: #0006; padding: 1px 5px; border-radius: 4px; }
+.panel .close { margin-top: 12px; }
+.item { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #ffffff12; font-size: 14px; }
+.item span { flex: 1; }
+.item button { padding: 4px 10px; font-size: 13px; }
+.item button:disabled { background: #555; color: #999; cursor: default; }
+#pfStatus { color: #8de08d; font-style: italic; }
+#pfBio { white-space: pre-wrap; color: #d7c9a8; }

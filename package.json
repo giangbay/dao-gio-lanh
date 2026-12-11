@@ -1,0 +1,15 @@
+{
+  "name": "dao-gio-lanh",
+  "version": "1.0.0",
+  "description": "Web game thế giới mở nhập vai nhiều người chơi",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "ws": "^8.23.2"
+  }
+}
