@@ -56,3 +56,9 @@ input, textarea { font: inherit; background: #1d1a14; color: #f2ead8; border: 1p
 .item button:disabled { background: #555; color: #999; cursor: default; }
 #pfStatus { color: #8de08d; font-style: italic; }
 #pfBio { white-space: pre-wrap; color: #d7c9a8; }
+
+#pad { position: fixed; right: 16px; bottom: 16px; display: grid; grid-template-areas: ". u ." "l . r" ". d ."; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); gap: 4px; touch-action: none; user-select: none; }
+#pad button, #padAct button { background: #000a; color: #f2ead8; border: 2px solid #6b5533; font-size: 20px; padding: 0; touch-action: none; }
+#padAct { position: fixed; right: 200px; bottom: 30px; display: flex; flex-direction: column; gap: 10px; }
+#padAct button { width: 58px; height: 58px; border-radius: 50%; }
+@media (max-width: 700px) { #chat { width: calc(100vw - 20px); bottom: 190px; } #log { max-height: 110px; } #minimap { width: 100px; height: 100px; } #hudHint { display: none; } }

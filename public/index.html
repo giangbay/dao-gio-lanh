@@ -46,6 +46,12 @@
   <input id="chatInput" maxlength="220" placeholder="Nhấn Enter để nói... (/help xem lệnh)">
 </div>
 
+<div id="pad" class="hidden">
+  <button data-k="w" style="grid-area:u">▲</button><button data-k="a" style="grid-area:l">◀</button>
+  <button data-k="s" style="grid-area:d">▼</button><button data-k="d" style="grid-area:r">▶</button>
+</div>
+<div id="padAct" class="hidden"><button id="btnE">E</button><button id="btnChat">💬</button></div>
+
 <div id="dialog" class="hidden">
   <div id="dlgName"></div>
   <div id="dlgText"></div>

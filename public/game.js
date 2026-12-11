@@ -169,6 +169,7 @@ function onMessage(m, profile) {
       localStorage.setItem('rpg_profile', JSON.stringify(profile));
       $('login').classList.add('hidden');
       for (const id of ['hud', 'chat', 'minimap']) $(id).classList.remove('hidden');
+      if (matchMedia('(pointer: coarse)').matches) { $('pad').classList.remove('hidden'); $('padAct').classList.remove('hidden'); }
       $('hudName').textContent = profile.name;
       buildMinimap();
       addChat({ k: 'sys', text: 'Chào mừng đến Đảo Gió Lành! Nhấn H để xem hướng dẫn. Hãy ghé Bà Tư ở quảng trường nhé.' });
@@ -571,3 +572,12 @@ function drawMinimap() {
   for (const id in ents) { const e = ents[id]; mctx.fillStyle = e.npc ? '#9fe0ff' : '#fff'; mctx.fillRect(e.x * s - 1.5, e.y * s - 1.5, 3, 3); }
   mctx.fillStyle = '#ff3b3b'; mctx.fillRect(me.x * s - 2, me.y * s - 2, 4, 4);
 }
+
+// ---------------- Điều khiển cảm ứng ----------------
+document.querySelectorAll('#pad button').forEach(b => {
+  const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); keys[k] = true; b.setPointerCapture(e.pointerId); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { keys[k] = false; });
+});
+$('btnE').addEventListener('click', interact);
+$('btnChat').addEventListener('click', () => chatInput.focus());

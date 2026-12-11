@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đảo Gió Lành — Thế giới mở Roleplay</title>
+<meta name="claude:search" content="Game nhập vai thế giới mở trên trình duyệt: đi lại trên một hòn đảo pixel có thị trấn, rừng, hồ và NPC, chat nhập vai với bong bóng lời thoại, chặt cây, câu cá, buôn bán và mua mũ nón. Có chu kỳ ngày đêm, bản đồ nhỏ và người chơi bot. Kiểu game RPG top-down nhiều người chơi, roleplay sandbox.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- Màn hình tạo nhân vật -->
+<div id="login">
+  <div class="card">
+    <h1>Đảo Gió Lành</h1>
+    <p class="sub">Một thế giới mở để nhập vai cùng mọi người</p>
+    <p class="sub" style="font-size:13px;margin-top:-10px">Bản chơi thử: thế giới chạy ngay trong trình duyệt của bạn. Tiểu Vy, Hắc Phong và Mai Anh là người chơi bot.</p>
+    <div class="row">
+      <canvas id="preview" width="128" height="160"></canvas>
+      <div class="fields">
+        <label>Tên nhân vật<input id="name" maxlength="16" placeholder="VD: Lý Tiêu Dao"></label>
+        <label>Tiểu sử / vai diễn<textarea id="bio" maxlength="200" rows="3" placeholder="Một lữ khách lang bạt tìm lại quê nhà..."></textarea></label>
+        <div class="colors">
+          <label>Da<input type="color" id="skin" value="#e8b98f"></label>
+          <label>Tóc<input type="color" id="hair" value="#3a2a1a"></label>
+          <label>Áo<input type="color" id="shirt" value="#3a7bd5"></label>
+          <label>Quần<input type="color" id="pants" value="#333344"></label>
+        </div>
+      </div>
+    </div>
+    <div id="loginErr"></div>
+    <button id="play">Vào thế giới</button>
+    <button id="newChar" class="link">Tạo nhân vật mới (xóa tiến trình trên máy này)</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="hudTop"><b id="hudName"></b> · <span id="hudGold">0</span> 🪙 · <span id="hudClock"></span></div>
+  <div id="hudInv"></div>
+  <div id="hudHint">WASD: di chuyển · E: tương tác · Enter: chat · H: trợ giúp</div>
+</div>
+<canvas id="minimap" class="hidden" width="160" height="160"></canvas>
+
+<div id="chat" class="hidden">
+  <div id="log"></div>
+  <input id="chatInput" maxlength="220" placeholder="Nhấn Enter để nói... (/help xem lệnh)">
+</div>
+
+<div id="pad" class="hidden">
+  <button data-k="w" style="grid-area:u">▲</button><button data-k="a" style="grid-area:l">◀</button>
+  <button data-k="s" style="grid-area:d">▼</button><button data-k="d" style="grid-area:r">▶</button>
+</div>
+<div id="padAct" class="hidden"><button id="btnE">E</button><button id="btnChat">💬</button></div>
+
+<div id="dialog" class="hidden">
+  <div id="dlgName"></div>
+  <div id="dlgText"></div>
+  <div class="btns"><button id="dlgShop" class="hidden">Mua bán</button><button id="dlgClose">Đóng</button></div>
+</div>
+
+<div id="shop" class="panel hidden">
+  <h2>Sạp hàng Bà Tư</h2>
+  <h3>Bán nguyên liệu</h3><div id="shopSell"></div>
+  <h3>Mũ nón</h3><div id="shopHats"></div>
+  <button class="close">Đóng</button>
+</div>
+
+<div id="profile" class="panel hidden">
+  <h2 id="pfName"></h2>
+  <div id="pfStatus"></div>
+  <p id="pfBio"></p>
+  <button class="close">Đóng</button>
+</div>
+
+<div id="help" class="panel hidden">
+  <h2>Hướng dẫn</h2>
+  <ul>
+    <li><b>WASD / phím mũi tên</b>: di chuyển</li>
+    <li><b>E / Space</b>: nói chuyện với NPC, chặt cây, đập đá, câu cá (đứng nhìn ra nước), hái hoa, gõ cửa</li>
+    <li><b>Click</b> vào nhân vật để xem hồ sơ</li>
+    <li><b>M</b>: bật/tắt bản đồ nhỏ</li>
+  </ul>
+  <h3>Lệnh chat nhập vai</h3>
+  <ul>
+    <li><code>tin nhắn</code> — nói (người gần nghe thấy)</li>
+    <li><code>/me hành động</code> — mô tả hành động: <i>* Lan mỉm cười *</i></li>
+    <li><code>/s ...</code> — hét to (nghe xa) · <code>/n ...</code> — nói thầm (rất gần)</li>
+    <li><code>/ooc ...</code> — chat ngoài vai, toàn server</li>
+    <li><code>/pm tên ...</code> — tin nhắn riêng</li>
+    <li><code>/roll 20</code> — tung xúc xắc d20 (hoặc số khác)</li>
+    <li><code>/status ...</code> — đặt trạng thái hiển thị trong hồ sơ</li>
+    <li><code>/give tên số</code> — đưa vàng cho người đứng gần</li>
+  </ul>
+  <button class="close">Đóng</button>
+</div>
+
+<script src="shim.js"></script>
+<script src="world.js"></script>
+<script src="bots.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
