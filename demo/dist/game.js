@@ -303,14 +303,17 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (e.key === 'Enter') { e.preventDefault(); if (chatCollapsed()) setChat(false); chatInput.focus(); return; }
   if (e.key === 'Escape') { document.querySelectorAll('.panel, #dialog').forEach(p => p.classList.add('hidden')); closePhone(); return; }
-  if (k === 'p' && !e.repeat) { e.preventDefault(); phoneOpen() ? closePhone() : openPhone(); return; }
   if (k === 'e' || k === ' ') { e.preventDefault(); interact(); return; }
+  if (k === 'p' && !e.repeat) { e.preventDefault(); phoneOpen() ? closePhone() : openPhone(); return; }
   if (k === 'h') { $('help').classList.toggle('hidden'); return; }
   if (k === 'm') { toggleMini(); return; }
   if (e.key === 'Shift' && !e.repeat) { dashKey(); return; }
   if (k === 'r') { setTilt(camera.tiltT + 0.1); return; }
   if (k === 'f') { setTilt(camera.tiltT - 0.1); return; }
   if (k === 'v' && !e.repeat) { cycleTilt(); return; }
+  if (k === 'q' && !e.repeat) { stepYaw(-1); return; }
+  if (k === 'x' && !e.repeat) { stepYaw(1); return; }
+  if (k === 'c' && !e.repeat) { resetYaw(); toast('🧭 Về hướng Bắc'); return; }
   if ((k === '+' || k === '=') && !e.repeat) { stepZoom(1); return; }
   if (k === '-' && !e.repeat) { stepZoom(-1); return; }
   if (k === '/') { e.preventDefault(); if (chatCollapsed()) setChat(false); chatInput.focus(); chatInput.value = '/'; return; }
@@ -384,14 +387,20 @@ const tz = (x, y) => (ZM && x >= 0 && y >= 0 && x < W && y < H) ? ZM[y * W + x] 
 //  - tilt (độ nghiêng) 0..1: 0 = nhìn thẳng từ trên xuống, 1 = góc thấp.
 //      Mặt đất co lại theo trục Y (KY) còn độ cao Z được kéo dài ra (KZ) => đồi núi nổi khối rõ hơn.
 //  - đứng ở chỗ càng cao, tầm nhìn càng xa (tự thu nhỏ nhẹ theo độ cao Z của nhân vật)
-//  Phép chiếu: màn hình X = (x - camX)·TS,  màn hình Y = (y - camY)·TS·KY − (z − camZ)·LVL·KZ
+//  - yaw (góc xoay quanh trục đứng): chuột phải kéo trái/phải, Q/X, hai ngón xoay; C hoặc nút la bàn: về hướng Bắc.
+//      Mặt đất xoay thật, còn cây/nhà/nhân vật là "tấm đứng" luôn quay mặt về camera (kiểu sách pop-up).
+//  Phép chiếu: (rx, ry) = xoay(x − camX, y − camY, yaw)
+//              màn hình X = rx·TS,  màn hình Y = ry·TS·KY − (z − camZ)·LVL·KZ
+//  Chiều sâu (thứ tự vẽ) = ry: vật nào ở "xa" camera hơn thì vẽ trước.
 // =============================================================
 const ZOOMS = [0.9, 1.1, 1.3, 1.5, 1.75, 2.0], ZMIN = ZOOMS[0], ZMAX = ZOOMS[ZOOMS.length - 1];
 const TILTS = [[0, 'Nhìn thẳng từ trên'], [0.5, 'Góc nghiêng 3/4'], [1, 'Góc thấp — thấy rõ đồi núi']];
 const clampZ = v => Math.max(ZMIN, Math.min(ZMAX, +v || 1.3));
 const clamp01 = v => Math.max(0, Math.min(1, +v || 0));
 const z0 = clampZ(readJSON('dgl_zoom') || (innerWidth < 640 ? 1.1 : 1.5)), t0 = clamp01(readJSON('dgl_tilt') ?? 0.5);
-const camera = { x: 0, y: 0, z: 0, zoom: z0, zoomT: z0, tilt: t0, tiltT: t0, blur: 0, init: false, high: false };
+const a0 = Number.isFinite(readJSON('dgl_yaw')) ? readJSON('dgl_yaw') % TAU : 0;
+const camera = { x: 0, y: 0, z: 0, zoom: z0, zoomT: z0, tilt: t0, tiltT: t0, yaw: a0, yawT: a0, blur: 0, init: false, high: false };
+let YS = Math.sin(a0), YC = Math.cos(a0), lastYawCss = '';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let Z = z0, KY = 1, KZ = 1, VW = 0, VH = 0, lastBlur = 0;
 function setZoom(v, quiet) {
@@ -409,6 +418,25 @@ function setTilt(v, quiet) {
   try { localStorage.setItem('dgl_tilt', JSON.stringify(camera.tiltT)); } catch { /* bỏ qua */ }
   if (!quiet) toast(`🎥 Góc nhìn ${Math.round(camera.tiltT * 100)}%`);
 }
+function setYaw(v, quiet) {
+  camera.yawT = v;
+  try { localStorage.setItem('dgl_yaw', JSON.stringify(Math.round((v % TAU) * 1000) / 1000)); } catch { /* bỏ qua */ }
+  if (!quiet) toast('🧭 Đang nhìn về hướng ' + heading());
+}
+function stepYaw(dir) { // xoay từng nấc 45°, bắt về nấc gần nhất cho thẳng hàng
+  if (roomAt(me.x)) return toast('🏠 Trong nhà góc xoay cố định');
+  const q = Math.PI / 4; setYaw(Math.round(camera.yawT / q) * q + dir * q);
+}
+function resetYaw() { setYaw(Math.round(camera.yawT / TAU) * TAU); }
+function heading() { // hướng mà phía trên màn hình đang chỉ tới
+  const a = (((Math.atan2(-YS, YC) * 180 / Math.PI) % 360) + 360) % 360; // 0 = Bắc, 90 = Đông
+  return ['Bắc', 'Đông Bắc', 'Đông', 'Đông Nam', 'Nam', 'Tây Nam', 'Tây', 'Tây Bắc'][Math.round(a / 45) % 8];
+}
+// đổi vector "màn hình" (phím, cần điều khiển) sang hướng trong thế giới đã xoay
+const toWorld = (vx, vy) => [vx * YC + vy * YS, -vx * YS + vy * YC];
+// hướng hiển thị của nhân vật (hướng thật trong thế giới -> hướng trên màn hình)
+function sdirV(a, b) { const sx = a * YC - b * YS, sy = a * YS + b * YC; return Math.abs(sx) > Math.abs(sy) + 1e-6 ? (sx > 0 ? 'right' : 'left') : (sy > 0 ? 'down' : 'up'); }
+const sdir = d => (YS === 0 && YC === 1) ? d : sdirV(...(DIRV[d] || DIRV.down));
 function cycleTilt() {
   const i = TILTS.findIndex(([t]) => t > camera.tiltT + 0.05), [t, name] = TILTS[i < 0 ? 0 : i];
   setTilt(t, true); toast('🎥 ' + name);
@@ -418,9 +446,16 @@ function camStep(dt) {
   const prev = camera.zoom, mz = zAt(me.x, me.y);
   camera.zoom += (camera.zoomT - camera.zoom) * e(7);
   camera.tilt += (camera.tiltT - camera.tilt) * e(5);
+  // trong nhà luôn nhìn thẳng hướng Bắc; ngoài trời đi tới góc đã chọn theo đường ngắn nhất
+  const yt = roomAt(me.x) ? Math.round(camera.yaw / TAU) * TAU : camera.yawT + Math.round((camera.yaw - camera.yawT) / TAU) * TAU;
+  camera.yaw += (yt - camera.yaw) * e(8); if (Math.abs(yt - camera.yaw) < 1e-4) camera.yaw = yt;
+  YS = Math.sin(camera.yaw); YC = Math.cos(camera.yaw);
+  if (Math.abs(YS) < 1e-6) YS = 0; if (Math.abs(YC - 1) < 1e-9) YC = 1;
+  const yc = `rotate(${Math.round(-camera.yaw * 180 / Math.PI)}deg)`;
+  if (yc !== lastYawCss) { lastYawCss = yc; $('yawIco').style.transform = yc; }
   if (!camera.init || Math.hypot(me.x - camera.x, me.y - 0.6 - camera.y) > 12) { camera.x = me.x; camera.y = me.y - 0.6; camera.z = mz; camera.init = true; }
   camera.x += (me.x - camera.x) * e(9); camera.y += (me.y - 0.6 - camera.y) * e(9); camera.z += (mz - camera.z) * e(6);
-  KY = 1 - 0.34 * camera.tilt; KZ = 0.75 + 0.95 * camera.tilt;
+  KY = 1 - 0.5 * camera.tilt; KZ = 0.75 + 1.3 * camera.tilt; // nghiêng sâu hơn: mặt đất co nhiều, đồi dựng cao
   Z = Math.max(0.6, camera.zoom * (1 - 0.035 * camera.z));
   if (mz >= 6 && !camera.high) { camera.high = true; toast('⛰️ Điểm ngắm cảnh! Đứng trên cao nhìn được xa hơn'); }
   else if (mz < 4) camera.high = false;
@@ -431,14 +466,22 @@ function camStep(dt) {
   if (REDUCED) return;
   if (b !== lastBlur) { cv.style.filter = b ? `blur(${b}px)` : ''; lastBlur = b; }
 }
-const PX = x => (x - camera.x) * TS + VW / 2;
-const PY = (y, z) => (y - camera.y) * TS * KY - (z - camera.z) * LVL * KZ + VH / 2;
-// Vẽ một vật "đứng" (cây, nhà, nhân vật) tại chân y, độ cao z: dời nguyên khối để không bị bóp méo
-const up = (y, z, fn) => () => { const dy = PY(y, z) - (y * TS - cam.y); ctx.translate(0, dy); fn(); ctx.translate(0, -dy); };
+function P(x, y, z) { // thế giới -> màn hình (đơn vị điểm ảnh ảo)
+  const dx = x - camera.x, dy = y - camera.y;
+  return [(dx * YC - dy * YS) * TS + VW / 2, (dx * YS + dy * YC) * TS * KY - (z - camera.z) * LVL * KZ + VH / 2];
+}
+const depth = (x, y) => x * YS + y * YC;
+// Vẽ một vật "đứng" (cây, nhà, nhân vật) có chân ở (x, y, z): dời nguyên khối tới vị trí chiếu.
+// (bx, by): điểm trong hình vẽ gốc trùng với chân; kx: co ngang (nhà nhìn từ bên hông trông hẹp lại)
+const up = (x, y, z, fn, bx = x, by = y, kx = 1) => () => {
+  const [sx, sy] = P(x, y, z), ox = bx * TS - cam.x, oy = by * TS - cam.y;
+  ctx.save(); ctx.translate(sx, sy); if (kx !== 1) ctx.scale(kx, 1); ctx.translate(-ox, -oy); fn(); ctx.restore();
+};
 
 $('btnZin').addEventListener('click', () => stepZoom(1));
 $('btnZout').addEventListener('click', () => stepZoom(-1));
 $('btnTilt').addEventListener('click', cycleTilt);
+$('btnYaw').addEventListener('click', () => { resetYaw(); toast('🧭 Về hướng Bắc'); });
 let wheelAcc = 0, wheelT = 0;
 cv.addEventListener('wheel', e => {
   e.preventDefault();
@@ -450,23 +493,32 @@ cv.addEventListener('wheel', e => {
 
 // ---------------- Chuột / cảm ứng ----------------
 // Chạm nhanh: chọn điểm đến · Giữ (hoặc kéo): đi theo con trỏ · Chạm đúp: lướt nhanh tới đó
-// Hai ngón: zoom · Chuột phải kéo lên/xuống: đổi góc nhìn
+// Hai ngón: zoom + xoay · Chuột phải kéo lên/xuống: nghiêng, kéo trái/phải: xoay quanh nhân vật
 const ptrs = new Map(); let pinch = null, press = null, lastTap = null, tiltDrag = null;
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
   if (!myId) return;
-  if (e.pointerType === 'mouse' && e.button === 2) { tiltDrag = { y: e.clientY, t: camera.tiltT }; return; }
+  if (e.pointerType === 'mouse' && e.button === 2) { tiltDrag = { x: e.clientX, y: e.clientY, t: camera.tiltT, a: camera.yawT, room: !!roomAt(me.x) }; cv.classList.add('orbit'); hideTip(); return; }
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   try { cv.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ }
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (ptrs.size === 1) press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), steer: false };
-  else { press = null; me.steer = null; const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: camera.zoomT }; }
+  else { press = null; me.steer = null; const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: camera.zoomT, ang: Math.atan2(b.y - a.y, b.x - a.x), a: camera.yawT }; }
 });
 cv.addEventListener('pointermove', e => {
-  if (tiltDrag) { setTilt(tiltDrag.t + (tiltDrag.y - e.clientY) / 260, true); return; }
-  const p = ptrs.get(e.pointerId); if (!p) return;
+  if (tiltDrag) {
+    setTilt(tiltDrag.t + (tiltDrag.y - e.clientY) / 260, true);
+    if (!tiltDrag.room) setYaw(tiltDrag.a + (e.clientX - tiltDrag.x) / 190, true);
+    return;
+  }
+  const p = ptrs.get(e.pointerId);
+  if (!p) { if (e.pointerType === 'mouse' && !e.buttons) hoverTip(e.clientX, e.clientY); return; }
   p.x = e.clientX; p.y = e.clientY;
-  if (pinch && ptrs.size === 2) { const [a, b] = [...ptrs.values()]; setZoom(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, true); }
+  if (pinch && ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()]; setZoom(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, true);
+    let da = Math.atan2(b.y - a.y, b.x - a.x) - pinch.ang; da = Math.atan2(Math.sin(da), Math.cos(da));
+    if (Math.abs(da) > 0.18 && !roomAt(me.x)) setYaw(pinch.a + da - Math.sign(da) * 0.18, true); // vặn hai ngón để xoay
+  }
   else if (press && e.pointerId === press.id) {
     if (!press.steer && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 12) startSteer();
     if (press.steer) me.steer = { x: e.clientX, y: e.clientY };
@@ -474,7 +526,7 @@ cv.addEventListener('pointermove', e => {
 });
 function startSteer() { press.steer = true; clearPath(); me.steer = { x: press.x, y: press.y }; }
 function ptrUp(e) {
-  if (tiltDrag && (e.pointerType !== 'mouse' || e.button === 2 || e.type === 'pointercancel')) { tiltDrag = null; return; }
+  if (tiltDrag && (e.pointerType !== 'mouse' || e.button === 2 || e.type === 'pointercancel')) { endOrbit(); return; }
   ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
   if (press && e.pointerId === press.id) {
     const was = press; press = null; me.steer = null;
@@ -482,7 +534,9 @@ function ptrUp(e) {
   }
 }
 cv.addEventListener('pointerup', ptrUp); cv.addEventListener('pointercancel', ptrUp);
-addEventListener('pointerup', e => { if (tiltDrag && e.button === 2) tiltDrag = null; });
+addEventListener('pointerup', e => { if (tiltDrag && e.button === 2) endOrbit(); });
+function endOrbit() { tiltDrag = null; cv.classList.remove('orbit'); setYaw(camera.yawT, true); }
+cv.addEventListener('pointerleave', hideTip);
 function handleTap(x, y) {
   const t = performance.now();
   if (lastTap && t - lastTap.t < 320 && Math.hypot(x - lastTap.x, y - lastTap.y) < 40) {
@@ -491,10 +545,13 @@ function handleTap(x, y) {
   lastTap = { t, x, y }; onTap(x, y);
 }
 
-function screenToWorld(sx, sy) { // đảo ngược phép chiếu có độ nghiêng + độ cao
-  const vx = sx / Z, vy = sy / Z, wx = (vx - VW / 2) / TS + camera.x;
-  let wy = camera.y + (vy - VH / 2) / (TS * KY);
-  for (let i = 0; i < 4; i++) wy = camera.y + (vy - VH / 2 + (zAt(wx, wy) - camera.z) * LVL * KZ) / (TS * KY);
+function screenToWorld(sx, sy) { // đảo ngược phép chiếu (xoay + nghiêng + độ cao), lặp vài lần vì độ cao phụ thuộc vị trí
+  const rx = (sx / Z - VW / 2) / TS, vy = sy / Z - VH / 2;
+  let wx = camera.x, wy = camera.y;
+  for (let i = 0; i < 5; i++) {
+    const ry = (vy + (zAt(wx, wy) - camera.z) * LVL * KZ) / (TS * KY);
+    wx = camera.x + rx * YC + ry * YS; wy = camera.y - rx * YS + ry * YC;
+  }
   return [wx, wy];
 }
 function onTap(sx, sy) {
@@ -502,7 +559,7 @@ function onTap(sx, sy) {
   let best = null, bd = 26;
   const cands = Object.entries(ents).map(([id, en]) => [id, en.x, en.y]).concat([[myId, me.x, me.y]]);
   for (const [id, x, y] of cands) {
-    const d = Math.hypot(PX(x) - vx, PY(y, zAt(x, y)) - 22 - vy);
+    const [qx, qy] = P(x, y, zAt(x, y)), d = Math.hypot(qx - vx, qy - 22 - vy);
     if (d < bd) { bd = d; best = id; }
   }
   if (best) { if (best === myId || !ents[best].npc) return openProfile(best); return goNpc(best); }
@@ -582,7 +639,7 @@ function goNpc(id, retry = 0) {
   startPath(path, { npc: id, retry });
 }
 function face(tx, ty) {
-  const dx = tx - me.x, dy = ty - (me.y - 0.15);
+  const dx = tx - me.x, dy = ty - (me.y - 0.15); me.fv = [dx, dy];
   me.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
 }
 function arrive() {
@@ -610,7 +667,7 @@ function dashToward(wx, wy) {
   ex = Math.round(ex * 100) / 100; ey = Math.round(ey * 100) / 100;
   clearPath(); me.steer = null;
   net({ t: 'dash', x: ex, y: ey });
-  me.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+  me.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); me.fv = [dx, dy];
   me.dash = { x0: me.x, y0: me.y, x1: ex, y1: ey, t: 0, dur: 0.24 };
   me.dashReady = performance.now() + DASH.cd + 80;
   fx.push({ k: 'dash', x: me.x, y: me.y, x1: ex, y1: ey, t: 0 });
@@ -619,17 +676,26 @@ function dashKey() {
   let vx = 0, vy = 0;
   if (keys['a'] || keys['arrowleft']) vx -= 1; if (keys['d'] || keys['arrowright']) vx += 1;
   if (keys['w'] || keys['arrowup']) vy -= 1; if (keys['s'] || keys['arrowdown']) vy += 1;
-  if (!vx && !vy) [vx, vy] = DIRV[me.dir];
+  if (vx || vy) [vx, vy] = toWorld(vx, vy); else [vx, vy] = DIRV[me.dir];
   const l = Math.hypot(vx, vy); dashToward(me.x + vx / l * DASH.max, me.y + vy / l * DASH.max);
 }
 // Chuyển cảnh vào/ra nhà: mờ dần + nhoè rồi hiện lại
 function fadeSwap(fn) {
-  me.frozen = true; $('fade').classList.add('on');
+  me.frozen = true; hideTip(); $('fade').classList.add('on');
   setTimeout(() => { fn(); setTimeout(() => { $('fade').classList.remove('on'); me.frozen = false; }, 90); }, 330);
 }
 
+// Cửa nhà gần nhất (đứng trước bậc cửa) — dùng cho gợi ý phím E và cho phím E
+function nearDoor() {
+  if (roomAt(me.x) || !myId) return null;
+  let best = null, bd = 1.45;
+  for (const h of houses) { const d = Math.hypot(me.x - (h.doorX + 0.5), me.y - (h.doorY + 1.25)); if (d < bd) { bd = d; best = h; } }
+  return best && { h: best, d: bd };
+}
+let doorH = null, doorA = 0;
 function interact() {
-  let best = null, bd = 2.2;
+  const dr = nearDoor();
+  let best = null, bd = dr ? Math.min(2.2, dr.d) : 2.2;
   for (const id in ents) {
     const en = ents[id];
     if (!en.npc) continue;
@@ -637,19 +703,14 @@ function interact() {
     if (d < bd) { bd = d; best = id; }
   }
   if (best) return net({ t: 'talk', id: best });
-  const door = nearDoor();
-  if (door) { me.actT = 0.25; return net({ t: 'act', x: door.doorX, y: door.doorY }); } // đứng trước cửa: vào nhà dù đang quay hướng nào
+  if (dr) { // vào nhà: quay mặt về cửa rồi mở
+    face(dr.h.doorX + 0.5, dr.h.doorY + 0.5); me.actT = 0.25; doorA = 1.4;
+    return net({ t: 'act', x: dr.h.doorX, y: dr.h.doorY });
+  }
   const [dx, dy] = DIRV[me.dir];
   const fx_ = Math.floor(me.x + dx * 0.8), fy_ = Math.floor(me.y - 0.15 + dy * 0.75);
   me.actT = 0.25;
   net({ t: 'act', x: fx_, y: fy_ });
-}
-
-function nearDoor() { // nhà có cửa ngay trước mặt nhân vật (chỉ khi ở ngoài đảo)
-  if (roomAt(me.x)) return null;
-  let best = null, bd = 1.7;
-  for (const h of houses) { const d = Math.hypot(h.doorX + 0.5 - me.x, h.doorY + 1.4 - me.y); if (d < bd) { bd = d; best = h; } }
-  return best;
 }
 
 // ---------------- Cafe 448: bảng menu (từ bộ slide) ----------------
@@ -759,7 +820,7 @@ function update(dt, t) {
     if (keys['w'] || keys['arrowup']) vy -= 1;
     if (keys['s'] || keys['arrowdown']) vy += 1;
     let direct = false; // đi theo lộ trình: hướng chính xác, chỉ làm mượt tốc độ
-    if (vx || vy) { if (me.path) clearPath(); }          // bàn phím / cần điều khiển luôn ưu tiên
+    if (vx || vy) { [vx, vy] = toWorld(vx, vy); if (me.path) clearPath(); } // bàn phím / cần điều khiển luôn ưu tiên (theo hướng camera)
     else if (me.steer) {
       const [wx, wy] = screenToWorld(me.steer.x, me.steer.y), dx = wx - me.x, dy = wy - me.y, d = Math.hypot(dx, dy);
       if (d > 0.3) { vx = dx / d; vy = dy / d; }
@@ -786,7 +847,7 @@ function update(dt, t) {
       const ox = me.x, oy = me.y, nx = me.x + me.vx * dt, ny = me.y + me.vy * dt;
       if (walkableBox(nx, me.y)) me.x = nx; else me.vx = 0;
       if (walkableBox(me.x, ny)) me.y = ny; else me.vy = 0;
-      if (want) me.dir = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 'right' : 'left') : (vy > 0 ? 'down' : 'up');
+      if (want) { me.dir = Math.abs(vx) > Math.abs(vy) ? (vx > 0 ? 'right' : 'left') : (vy > 0 ? 'down' : 'up'); me.fv = [vx, vy]; }
       if (me.moving) me.anim += dt * Math.min(1, sp / SPEED);
       if (me.path) { me.stuck = Math.hypot(me.x - ox, me.y - oy) < SPEED * dt * 0.25 ? (me.stuck || 0) + dt : 0; if (me.stuck > 0.5) clearPath(); } // kẹt thì huỷ lộ trình
     }
@@ -798,6 +859,7 @@ function update(dt, t) {
     if (roomAt(me.x) && !me.exiting && tileAt(Math.floor(me.x), Math.floor(me.y - 0.15)) === T.MAT) { me.exiting = true; clearPath(); net({ t: 'move', x: me.x, y: me.y, dir: me.dir, moving: false }); net({ t: 'exit' }); }
   }
   if (me.actT > 0) me.actT -= dt;
+  { const dr = nearDoor(); if (dr) doorH = dr.h; doorA += ((dr ? 1 : 0) - doorA) * e(dr ? 9 : 6); if (doorA < 0.01) { doorA = 0; doorH = null; } $('btnE').classList.toggle('glow', !!dr); }
   const state = `${me.x.toFixed(2)},${me.y.toFixed(2)},${me.dir},${me.moving}`;
   if (!me.dash && !me.frozen && t - lastSend > 66 && state !== lastSent) {
     lastSend = t; lastSent = state;
@@ -817,15 +879,97 @@ function nightAmount() {
   return Math.max(0, Math.min(1, Math.cos(p * Math.PI * 2) * 1.4 + 0.1));
 }
 
-// Mặt đứng của sườn dốc (vẽ trong không gian mặt đất đã nghiêng; a, b = độ dời của ô này và ô phía nam)
-function drawCliff(x, y, t, a, b) {
-  const px = x * TS - cam.x, py = y * TS - cam.y + TS - a, h = a - b, sandy = t === T.SAND || t === T.SHELL;
-  ctx.fillStyle = sandy ? '#e3cd8f' : '#c99c72'; ctx.fillRect(px, py, TS + 0.75, h + 0.5);
-  ctx.fillStyle = sandy ? '#d3bb7a' : '#b88660'; ctx.fillRect(px, py + h - 3, TS + 0.75, 3);
-  ctx.fillStyle = sandy ? '#f1e1ab' : '#8fd06a'; ctx.fillRect(px, py, TS + 0.75, 3);
+// Mặt đứng của sườn dốc, theo bất kỳ cạnh nào của ô (vẽ trong không gian mặt đất đã xoay + nghiêng).
+// (ax, ay)-(bx, by): cạnh ô (đơn vị ô); a, b: độ nâng của ô này và ô thấp bên cạnh; lum: độ sáng theo hướng mặt
+function drawCliff(ax, ay, bx, by, t, a, b, lum) {
+  const sandy = t === T.SAND || t === T.SHELL;
+  const L = o => [-o * YS, -o * YC];
+  const [p1x, p1y] = [ax * TS - cam.x, ay * TS - cam.y], [p2x, p2y] = [bx * TS - cam.x, by * TS - cam.y];
+  const [ux, uy] = L(a), [dx, dy] = L(b);
+  // làm dày 0.6px dọc theo cạnh để không hở đường nối
+  const ex = (p2x - p1x) / TS * 0.6, ey = (p2y - p1y) / TS * 0.6;
+  ctx.beginPath();
+  ctx.moveTo(p1x + ux - ex, p1y + uy - ey); ctx.lineTo(p2x + ux + ex, p2y + uy + ey);
+  ctx.lineTo(p2x + dx + ex, p2y + dy + ey); ctx.lineTo(p1x + dx - ex, p1y + dy - ey); ctx.closePath();
+  ctx.fillStyle = cliffCol(sandy, 0, lum); ctx.fill();
+  // vân đất: vài vạch ngang chạy theo cạnh
+  const h = a - b;
+  ctx.strokeStyle = cliffCol(sandy, 1, lum); ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  for (let s = 0.35; s < 1; s += 0.33) { const o = a - h * s, [ox, oy] = L(o), j = (s * 7) % 1 * 0.3; ctx.moveTo(p1x + ox + (p2x - p1x) * (0.1 + j), p1y + oy + (p2y - p1y) * (0.1 + j)); ctx.lineTo(p1x + ox + (p2x - p1x) * (0.6 + j), p1y + oy + (p2y - p1y) * (0.6 + j)); }
+  ctx.stroke();
+  // mép cỏ/cát phía trên + chân vách tối hơn
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = sandy ? '#f1e1ab' : '#8fd06a'; ctx.lineWidth = 3.2;
+  const [lx, ly] = L(a - 1.6); ctx.beginPath(); ctx.moveTo(p1x + lx, p1y + ly); ctx.lineTo(p2x + lx, p2y + ly); ctx.stroke();
+  ctx.strokeStyle = cliffCol(sandy, 2, lum); ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(p1x + dx, p1y + dy); ctx.lineTo(p2x + dx, p2y + dy); ctx.stroke();
 }
-function drawDest(d, time, off) { // dấu điểm đến (trên mặt đất)
-  const px = d.x * TS - cam.x, py = d.y * TS - cam.y - off, p = (time * 1.3) % 1;
+const CLIFF_C = [['#c99c72', '#b08058', '#a8774f'], ['#e3cd8f', '#d3bb7a', '#cdb472']], cliffMemo = new Map();
+function cliffCol(sandy, k, lum) { const key = (sandy ? 'S' : 'D') + k + lum; let c = cliffMemo.get(key); if (!c) { c = shade(CLIFF_C[sandy ? 1 : 0][k], lum); cliffMemo.set(key, c); } return c; }
+// bóng tối nhẹ ở chân những ô cao hơn kề bên (ambient occlusion giả)
+function groundAO(i, x, y, z) {
+  const px = x * TS - cam.x, py = y * TS - cam.y;
+  ctx.fillStyle = 'rgba(70,45,110,0.15)';
+  if (y > 0 && ZM[i - W] > z) ctx.fillRect(px, py, TS + 0.75, 8);
+  if (y < H - 1 && ZM[i + W] > z) ctx.fillRect(px, py + TS - 8, TS + 0.75, 8);
+  if (x > 0 && ZM[i - 1] > z) ctx.fillRect(px, py, 8, TS + 0.75);
+  if (x < W - 1 && ZM[i + 1] > z) ctx.fillRect(px + TS - 8, py, 8, TS + 0.75);
+}
+// Vầng sáng trên bậc cửa (vẽ trên mặt đất): vệt nắng hắt ra + vòng sáng lan dần
+function drawDoorGlow(h, time, a) {
+  const px = (h.doorX + 0.5) * TS - cam.x, py = (h.doorY + 1.1) * TS - cam.y, p = (time * 0.9) % 1;
+  ctx.save(); ctx.globalAlpha = Math.min(1, a);
+  const g = ctx.createRadialGradient(px, py, 2, px, py, 30);
+  g.addColorStop(0, 'rgba(255,236,150,0.85)'); g.addColorStop(0.6, 'rgba(255,214,120,0.35)'); g.addColorStop(1, 'rgba(255,214,120,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(px, py, 30, 22, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = `rgba(255,226,120,${(1 - p) * 0.9})`; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.ellipse(px, py, 10 + p * 22, 7 + p * 15, 0, 0, TAU); ctx.stroke();
+  ctx.restore();
+}
+// Thảm cửa trong nhà: mũi tên nhấp nháy "ra ngoài"
+function drawMatHint(room, time) {
+  const px = (room.mat[0] + 0.5) * TS - cam.x, py = (room.mat[1] + 0.5) * TS - cam.y, b = Math.sin(time * 4) * 2.5;
+  ctx.save(); ctx.globalAlpha = 0.55 + Math.sin(time * 4) * 0.25;
+  ctx.fillStyle = '#fff6c8'; ctx.strokeStyle = '#e08a1e'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(px - 7, py - 4 + b); ctx.lineTo(px + 7, py - 4 + b); ctx.lineTo(px, py + 5 + b); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+// Bảng phím "E" phát sáng phía trên cửa (vẽ đứng, sau lớp đêm để luôn sáng): [E] Vào <tên nhà>
+function drawDoorPrompt(h, time, a) {
+  const [sx, sy] = P(h.doorX + 0.5, h.doorY + 1, tz(h.doorX, h.doorY));
+  const pop = Math.min(1, a), ease = 1 + 2.2 * Math.pow(pop - 1, 3) + 1.2 * Math.pow(pop - 1, 2); // easeOutBack
+  const s = 0.55 + 0.45 * ease, touch = matchMedia('(pointer: coarse)').matches;
+  ctx.save(); ctx.globalAlpha = Math.min(1, a * 1.2); ctx.translate(sx, sy - 96 - (1 - pop) * 14); ctx.scale(s, s);
+  ctx.font = '800 13px "Nunito", system-ui';
+  const txt = (touch ? 'Chạm nút E · ' : '') + 'Vào ' + h.name, tw = ctx.measureText(txt).width, pw = tw + 62, kx = -pw / 2 + 21;
+  // quầng sáng + tia sáng xoay chậm quanh phím
+  const g = ctx.createRadialGradient(kx, 0, 4, kx, 0, 48);
+  g.addColorStop(0, 'rgba(255,240,160,0.8)'); g.addColorStop(1, 'rgba(255,220,120,0)');
+  ctx.fillStyle = g; ctx.fillRect(kx - 48, -48, 96, 96);
+  ctx.save(); ctx.translate(kx, 0); ctx.rotate(time * 0.8); ctx.fillStyle = 'rgba(255,236,150,0.32)';
+  for (let i = 0; i < 8; i++) { ctx.rotate(TAU / 8); ctx.beginPath(); ctx.moveTo(-3, -18); ctx.lineTo(3, -18); ctx.lineTo(0, -40); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  // thân nhãn
+  ctx.shadowColor = 'rgba(255,200,60,0.9)'; ctx.shadowBlur = 12 + Math.sin(time * 5) * 5;
+  ctx.beginPath(); ctx.roundRect(-pw / 2, -15, pw, 30, 15); ctx.fillStyle = 'rgba(255,255,255,0.97)'; ctx.fill();
+  ctx.shadowBlur = 0; ctx.lineWidth = 2.2; ctx.strokeStyle = '#ffcf6b'; ctx.stroke();
+  // nắp phím E nổi khối, nhấp nháy theo nhịp
+  const k = 1 + Math.sin(time * 5) * 0.06;
+  ctx.save(); ctx.translate(kx, 0); ctx.scale(k, k);
+  ctx.beginPath(); ctx.roundRect(-13, -11, 26, 25, 7); ctx.fillStyle = '#e8a93a'; ctx.fill();
+  ctx.beginPath(); ctx.roundRect(-13, -14, 26, 24, 7); ctx.fillStyle = '#fff6d6'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#e08a1e'; ctx.stroke();
+  ctx.beginPath(); ctx.roundRect(-9, -11.5, 18, 6, 3); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
+  ctx.font = '900 16px "Nunito", system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#b85c00'; ctx.fillText('E', 0, 4.5);
+  ctx.restore();
+  for (let i = 0; i < 4; i++) { const an = time * 2 + i * TAU / 4; star(ctx, kx + Math.cos(an) * 22, Math.sin(an) * 18, 2.4 + Math.sin(time * 6 + i) * 0.8, i % 2 ? '#fff6a8' : '#ffd1e0'); }
+  ctx.font = '800 13px "Nunito", system-ui'; ctx.textAlign = 'left'; ctx.fillStyle = '#a55a00'; ctx.fillText(txt, kx + 23, 4.5);
+  // mũi tên nhỏ chỉ xuống cửa
+  ctx.fillStyle = '#ffcf6b'; ctx.beginPath(); ctx.moveTo(-6, 15); ctx.lineTo(6, 15); ctx.lineTo(0, 22 + Math.sin(time * 6) * 2); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+function drawDest(d, time) { // dấu điểm đến (trên mặt đất)
+  const px = d.x * TS - cam.x, py = d.y * TS - cam.y, p = (time * 1.3) % 1;
   ctx.lineWidth = 3; ctx.strokeStyle = `rgba(255,92,138,${1 - p * 0.7})`;
   ctx.beginPath(); ctx.ellipse(px, py, 8 + p * 9, 6 + p * 6, 0, 0, Math.PI * 2); ctx.stroke();
   heart(ctx, px, py - 6 - Math.abs(Math.sin(time * 5)) * 3, 7, '#ff5c8a');
@@ -841,54 +985,89 @@ function render(time) {
   const room = roomAt(me.x), mz = zAt(me.x, me.y);
   ctx.fillStyle = room ? '#4b3651' : '#6bc0ee'; ctx.fillRect(0, 0, VW, VH);
   const GZ = z => (z - camera.z) * LVL * KZ / KY; // độ dời theo độ cao, trong không gian mặt đất đã co
+  const lift = off => ctx.translate(-off * YS, -off * YC); // nâng theo chiều "lên" của màn hình (trong không gian đã xoay)
   const halfRows = VH / (TS * KY) / 2, extra = 8 * LVL * KZ / (TS * KY);
-  const x0 = Math.max(0, Math.floor(camera.x - VW / 2 / TS) - 1), x1 = Math.min(W - 1, Math.ceil(camera.x + VW / 2 / TS) + 1);
-  const y0 = Math.max(0, Math.floor(camera.y - halfRows - extra) - 1), y1 = Math.min(H - 1, Math.ceil(camera.y + halfRows + extra) + 3);
+  const hw = VW / 2 / TS + 1, hh = halfRows + extra + 1;
+  const ex = Math.abs(YC) * hw + Math.abs(YS) * hh, ey = Math.abs(YS) * hw + Math.abs(YC) * hh; // khung nhìn đã xoay
+  const x0 = Math.max(0, Math.floor(camera.x - ex) - 2), x1 = Math.min(W - 1, Math.ceil(camera.x + ex) + 2);
+  const y0 = Math.max(0, Math.floor(camera.y - ey) - 2), y1 = Math.min(H - 1, Math.ceil(camera.y + ey) + 3);
   const draws = [];
 
-  // ---- lớp mặt đất: co theo trục Y để tạo góc nghiêng ----
-  ctx.save(); ctx.translate(0, VH / 2); ctx.scale(1, KY); ctx.translate(0, -VH / 2);
+  // ---- lớp mặt đất: xoay quanh tâm màn hình rồi co theo trục Y để tạo góc nghiêng ----
+  ctx.save(); ctx.translate(VW / 2, VH / 2); ctx.scale(1, KY); ctx.rotate(camera.yaw); ctx.translate(-VW / 2, -VH / 2);
   if (room) {
     const off = GZ(0);
-    ctx.translate(0, -off);
+    lift(off);
     for (let ly = 0; ly < room.h; ly++) for (let lx = 0; lx < room.w; lx++) drawRoomTile(room.x0 + lx, room.y0 + ly, room.grid[ly * room.w + lx], lx, ly, room, time);
-    ctx.translate(0, off);
-    draws.push([room.y0 + 0.5, up(room.y0 + 1, 0, () => drawBackWall(room, time, nightAmount()))]);
+    drawMatHint(room, time);
+    lift(-off);
+    draws.push([depth(room.x0, room.y0 + 0.5), up(room.x0, room.y0 + 1, 0, () => drawBackWall(room, time, nightAmount()))]);
     for (const [kind, fx_, fy_, fw, fh] of room.furn) {
-      const ay = room.y0 + fy_ + fh - 0.02;
-      draws.push([ay, up(ay, 0, () => drawFurn(kind, (room.x0 + fx_) * TS - cam.x, (room.y0 + fy_) * TS - cam.y, fw * TS, fh * TS, time, room.theme))]);
+      const ax = room.x0 + fx_, ay = room.y0 + fy_ + fh - 0.02;
+      draws.push([depth(ax + fw / 2, ay), up(ax, ay, 0, () => drawFurn(kind, ax * TS - cam.x, (room.y0 + fy_) * TS - cam.y, fw * TS, fh * TS, time, room.theme))]);
     }
   } else {
+    // chỉ lấy các ô thật sự nằm trong màn hình (khung nhìn đã xoay), kèm khoá chiều sâu để vẽ từ xa tới gần
+    const tiles = [], keys = [], mx = VW / 2 + 40, top = -VH / 2 - 9 * LVL * KZ, bot = VH / 2 + 70, rot = YS !== 0 || YC !== 1;
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      const i = y * W + x, t = map[i], z = ZM[i], off = GZ(z);
-      ctx.translate(0, -off);
+      const dx = x + 0.5 - camera.x, dy = y + 0.5 - camera.y, rx = (dx * YC - dy * YS) * TS, ry = dx * YS + dy * YC;
+      const sy = ry * TS * KY - (ZM[y * W + x] - camera.z) * LVL * KZ;
+      if (rx < -mx || rx > mx || sy < top || sy > bot) continue;
+      tiles.push(y * W + x); keys.push(ry);
+    }
+    if (rot) { const ord = tiles.map((_, i) => i).sort((a, b) => keys[a] - keys[b]); for (let i = 0; i < ord.length; i++) ord[i] = tiles[ord[i]]; tiles.length = 0; tiles.push(...ord); }
+    // các mặt vách dốc nhìn thấy được: pháp tuyến hướng về phía camera
+    const faces = [[0, 1, 0, 1, 1, 1, 1], [0, -1, 0, 0, 1, 0, 0.86], [1, 0, 1, 0, 1, 1, 0.8], [-1, 0, 0, 0, 0, 1, 0.92]]
+      .filter(([nx, ny]) => nx * YS + ny * YC > 0.02);
+    for (const i of tiles) {
+      const x = i % W, y = (i / W) | 0, t = map[i], z = ZM[i], off = GZ(z);
+      lift(off);
       drawGround(x, y, t, time);
       if (z) { ctx.fillStyle = `rgba(255,255,255,${z * 0.02})`; ctx.fillRect(x * TS - cam.x, y * TS - cam.y, TS + 0.75, TS + 0.75); } // càng cao càng sáng
-      if (y > 0 && ZM[i - W] > z) { ctx.fillStyle = 'rgba(70,45,110,0.16)'; ctx.fillRect(x * TS - cam.x, y * TS - cam.y, TS + 0.75, 9); } // bóng chân dốc
-      ctx.translate(0, off);
-      const zs = y + 1 < H ? ZM[i + W] : 0;
-      if (z > zs) drawCliff(x, y, t, off, GZ(zs));
-      if (t === T.TREE) draws.push([y + 0.9, up(y + 0.9, z, () => drawTree(x, y, time))]);
-      else if (t === T.ROCK) draws.push([y + 0.85, up(y + 0.85, z, () => drawRock(x, y))]);
-      else if (t === T.BUSH) draws.push([y + 0.85, up(y + 0.85, z, () => drawBush(x, y, time))]);
+      groundAO(i, x, y, z);
+      lift(-off);
+      for (const [nx, ny, ax, ay, bx, by, lum] of faces) {
+        const qx = x + nx, qy = y + ny, zn = (qx < 0 || qy < 0 || qx >= W || qy >= H) ? 0 : ZM[qy * W + qx];
+        if (z > zn) drawCliff(x + ax, y + ay, x + bx, y + by, t, off, GZ(zn), lum);
+      }
+      if (t === T.TREE) draws.push([depth(x + 0.5, y + 0.9), up(x + 0.5, y + 0.9, z, () => drawTree(x, y, time))]);
+      else if (t === T.ROCK) draws.push([depth(x + 0.5, y + 0.85), up(x + 0.5, y + 0.85, z, () => drawRock(x, y))]);
+      else if (t === T.BUSH) draws.push([depth(x + 0.5, y + 0.85), up(x + 0.5, y + 0.85, z, () => drawBush(x, y, time))]);
     }
-    for (const h of houses) if (h.x + h.w >= x0 - 2 && h.x <= x1 + 2 && h.y + h.h >= y0 && h.y <= y1 + 2) { const ay = h.y + h.h - 0.05; draws.push([ay, up(ay, tz(h.x, h.y + h.h - 1), () => drawHouse(h))]); }
-    for (const l of lamps) draws.push([l.y, up(l.y, zAt(l.x, l.y), () => drawLamp(l))]);
+    for (const h of houses) if (h.x + h.w >= x0 - 4 && h.x <= x1 + 4 && h.y + h.h >= y0 - 4 && h.y <= y1 + 4) {
+      // nhà là khối 3D thật (tường + mái chóp), sắp theo tâm nền nhà; bóng đổ nằm trên mặt đất
+      const hz = tz(h.x, h.y + h.h - 1), off = GZ(hz);
+      lift(off); drawHouseShadow(h); lift(-off);
+      draws.push([depth(h.x + h.w / 2, h.y + h.h / 2), () => drawHouse(h, time, hz)]);
+    }
+    for (const l of lamps) draws.push([depth(l.x, l.y), up(l.x, l.y, zAt(l.x, l.y), () => drawLamp(l, time))]);
   }
-  if (me.dest) drawDest(me.dest, time, GZ(tz(Math.floor(me.dest.x), Math.floor(me.dest.y))));
+  if (me.dest) { const off = GZ(tz(Math.floor(me.dest.x), Math.floor(me.dest.y))); lift(off); drawDest(me.dest, time); lift(-off); }
+  if (doorH && doorA > 0) { const off = GZ(tz(doorH.doorX, doorH.doorY + 1)); lift(off); drawDoorGlow(doorH, time, doorA); lift(-off); }
   ctx.restore();
 
   // ---- các vật đứng, sắp theo chiều sâu ----
-  for (const id in ents) { const en = ents[id]; draws.push([en.y, up(en.y, zAt(en.x, en.y), () => drawEntity(id, en.x, en.y, en.dir, en.anim, en.moving))]); }
-  const myLook = info[myId] && info[myId].look;
-  if (myLook) for (const g of me.trail) draws.push([g.y - 0.01, up(g.y, zAt(g.x, g.y), () => { ctx.globalAlpha = g.life * 0.4; drawChar(ctx, g.x * TS - cam.x, g.y * TS - cam.y, myLook, g.dir, 0.1, true); ctx.globalAlpha = 1; })]);
-  draws.push([me.y, up(me.y, mz, () => drawEntity(myId, me.x, me.y, me.dir, me.anim, me.moving))]);
+  for (const id in ents) { const en = ents[id]; draws.push([depth(en.x, en.y), up(en.x, en.y, zAt(en.x, en.y), () => drawEntity(id, en.x, en.y, sdir(en.dir), en.anim, en.moving))]); }
+  const myLook = info[myId] && info[myId].look, myDir = me.fv && (YS !== 0 || YC !== 1) ? sdirV(me.fv[0], me.fv[1]) : sdir(me.dir);
+  if (myLook) for (const g of me.trail) draws.push([depth(g.x, g.y) - 0.01, up(g.x, g.y, zAt(g.x, g.y), () => { ctx.globalAlpha = g.life * 0.4; drawChar(ctx, g.x * TS - cam.x, g.y * TS - cam.y, myLook, myDir, 0.1, true); ctx.globalAlpha = 1; })]);
+  draws.push([depth(me.x, me.y), up(me.x, me.y, mz, () => drawEntity(myId, me.x, me.y, myDir, me.anim, me.moving))]);
   draws.sort((a, b) => a[0] - b[0]);
   for (const d of draws) d[1]();
 
+  // ---- sương xa: phía trên màn hình là "xa" camera, càng nghiêng càng mờ sương => cảm giác sâu ----
+  if (!room && camera.tilt > 0.03) {
+    const n = nightAmount(), k = camera.tilt, sky = n > 0.5 ? '120,110,190' : '222,240,255';
+    const hz = ctx.createLinearGradient(0, 0, 0, VH * 0.6);
+    hz.addColorStop(0, `rgba(${sky},${0.7 * k})`); hz.addColorStop(0.35, `rgba(${sky},${0.28 * k})`); hz.addColorStop(1, `rgba(${sky},0)`);
+    ctx.fillStyle = hz; ctx.fillRect(0, 0, VW, VH * 0.6);
+    const fg = ctx.createLinearGradient(0, VH * 0.78, 0, VH); // tiền cảnh tối nhẹ, như ống kính
+    fg.addColorStop(0, 'rgba(70,40,90,0)'); fg.addColorStop(1, `rgba(70,40,90,${0.16 * k})`);
+    ctx.fillStyle = fg; ctx.fillRect(0, VH * 0.78, VW, VH * 0.22);
+  }
+
   // ---- hiệu ứng ----
   for (const f of fx) {
-    const dur = f.k === 'pop' ? 1 : f.k === 'dash' ? 0.7 : f.k === 'sleep' ? 1.6 : 0.6, k = f.t / dur, px = PX(f.x), py = PY(f.y, zAt(f.x, f.y));
+    const dur = f.k === 'pop' ? 1 : f.k === 'dash' ? 0.7 : f.k === 'sleep' ? 1.6 : 0.6, k = f.t / dur, [px, py] = P(f.x, f.y, zAt(f.x, f.y));
     ctx.globalAlpha = Math.min(1, (1 - k) * 1.6);
     if (f.k === 'pop') {
       ctx.font = '800 17px "Nunito", system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round';
@@ -898,7 +1077,7 @@ function render(time) {
     else if (f.k === 'sleep') { ctx.font = '800 16px "Nunito", system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#7a6cff'; for (let i = 0; i < 3; i++) ctx.fillText('z', px + 6 + i * 8 + Math.sin(f.t * 6 + i) * 3, py - 18 - i * 10 - k * 26); }
     else if (f.k === 'bad') { ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px - 7, py - 7); ctx.lineTo(px + 7, py + 7); ctx.moveTo(px + 7, py - 7); ctx.lineTo(px - 7, py + 7); ctx.stroke(); }
     else if (f.k === 'dash') { // vệt sáng + sao lấp lánh dọc đường lướt, vòng toả ở điểm đến
-      const qx = PX(f.x1), qy = PY(f.y1, zAt(f.x1, f.y1));
+      const [qx, qy] = P(f.x1, f.y1, zAt(f.x1, f.y1));
       const gr = ctx.createLinearGradient(px, py - 14, qx, qy - 14);
       gr.addColorStop(0, 'rgba(255,179,201,0)'); gr.addColorStop(1, 'rgba(255,92,138,0.85)');
       ctx.strokeStyle = gr; ctx.lineCap = 'round'; ctx.lineWidth = 14 * (1 - k) + 2;
@@ -924,8 +1103,8 @@ function render(time) {
       dctx.globalCompositeOperation = 'source-over'; dctx.clearRect(0, 0, vw, vh);
       dctx.fillStyle = `rgba(38,28,92,${0.66 * n})`; dctx.fillRect(0, 0, vw, vh);
       dctx.globalCompositeOperation = 'destination-out';
-      const light = (x, y, r) => {
-        const px = PX(x), py = PY(y, zAt(x, y));
+      const light = (x, y, r, dy = 0) => {
+        const [px, p0] = P(x, y, zAt(x, y)), py = p0 + dy;
         const g = dctx.createRadialGradient(px, py, 0, px, py, r);
         g.addColorStop(0, 'rgba(0,0,0,0.95)'); g.addColorStop(1, 'rgba(0,0,0,0)');
         dctx.fillStyle = g; dctx.fillRect(px - r, py - r, r * 2, r * 2);
@@ -933,24 +1112,24 @@ function render(time) {
       light(me.x, me.y - 0.6, 150);
       for (const id in ents) light(ents[id].x, ents[id].y - 0.6, 90);
       for (const l of lamps) light(l.x, l.y - 1, 260);
-      for (const h of houses) for (const wx of [1, 4]) light(h.x + wx + 0.5, h.y + h.h * 0.35 + 0.8, 70);
+      for (const h of houses) for (const wx of [1, 4]) light(h.x + wx + 0.5, h.y + h.h, 70, YC > 0 ? -54 : 0);
       dctx.globalCompositeOperation = 'source-over';
       ctx.drawImage(dark, 0, 0);
     }
   }
 
   // bong bóng chat (trên lớp tối)
-  for (const id in ents) { const en = ents[id]; up(en.y, zAt(en.x, en.y), () => drawBubble(id, en.x, en.y))(); }
-  up(me.y, mz, () => drawBubble(myId, me.x, me.y))();
+  for (const id in ents) { const en = ents[id]; up(en.x, en.y, zAt(en.x, en.y), () => drawBubble(id, en.x, en.y))(); }
+  up(me.x, me.y, mz, () => drawBubble(myId, me.x, me.y))();
+  if (doorH && doorA > 0) drawDoorPrompt(doorH, time, doorA);
 
   // gợi ý tương tác
   let near = null;
   for (const id in ents) if (ents[id].npc && Math.hypot(ents[id].x - me.x, ents[id].y - me.y) < 2.2) near = id;
-  const door = near ? null : nearDoor();
-  if (near || door) {
+  if (near && doorH && doorA > 0.5) near = null; // đang đứng trước cửa: ưu tiên gợi ý vào nhà
+  if (near) {
     ctx.font = '800 13px "Nunito", system-ui'; ctx.textAlign = 'center';
-    const coarse = matchMedia('(pointer: coarse)').matches;
-    const txt = near ? `💬 Nói chuyện với ${info[near].name}` : `${door.theme === 'cafe' ? '☕' : '🚪'} ${coarse ? 'Chạm E' : 'Nhấn E'} để vào ${door.name}`, tw = ctx.measureText(txt).width + 22, yy = VH - 150 - (matchMedia('(pointer: coarse)').matches ? 40 : -30);
+    const txt = `💬 Nói chuyện với ${info[near].name}`, tw = ctx.measureText(txt).width + 22, yy = VH - 150 - (matchMedia('(pointer: coarse)').matches ? 40 : -30);
     ctx.beginPath(); ctx.roundRect(VW / 2 - tw / 2, yy, tw, 28, 14); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#ffb3c9'; ctx.stroke();
     ctx.fillStyle = '#c2255c'; ctx.fillText(txt, VW / 2, yy + 19);
   }
@@ -963,6 +1142,61 @@ function render(time) {
   if (showMini) drawMinimap(room);
 }
 let hudPos = '';
+
+// ---------------- Chú thích đồ vật khi rê chuột (máy tính) ----------------
+const TILE_TIP = () => ({
+  [T.TREE]: ['🌳 Cây xanh', 'Gỗ tốt để làm đồ. Chặt (E) được gỗ, thỉnh thoảng rơi táo.'],
+  [T.ROCK]: ['🪨 Tảng đá', 'Đập (E) để lấy đá; đá có tinh thể xanh thì lấp lánh hơn.'],
+  [T.BUSH]: ['🫐 Bụi dâu', 'Hái (E) để lấy quả mọng ngọt lịm.'],
+  [T.FLOWER]: ['🌸 Thảm hoa', 'Hái (E) một bông hoa — quà tặng ai cũng thích.'],
+  [T.MUSHROOM]: ['🍄 Nấm đỏ', 'Mọc ở chỗ râm mát. Hái (E) được.'],
+  [T.SHELL]: ['🐚 Vỏ sò', 'Sóng đánh dạt vào bờ. Nhặt (E) làm kỷ niệm.'],
+  [T.STUMP]: ['🪵 Gốc cây', 'Cây sẽ mọc lại sau một lúc.'],
+  [T.WATER]: ['🌊 Biển', 'Nước trong veo. Đứng cạnh và nhấn E để câu cá.'],
+  [T.BRIDGE]: ['🌉 Cầu gỗ', 'Ván gỗ kêu cót két dưới chân.'],
+  [T.SAND]: ['🏖️ Bãi cát', 'Cát mịn, ấm nắng.'], [T.ROAD]: ['🛤️ Đường đất', 'Dẫn về quảng trường trung tâm.'],
+  [T.PLAZA]: ['⛲ Quảng trường', 'Nơi mọi người tụ họp, trò chuyện.'], [T.GRASS]: ['🌿 Bãi cỏ', ''],
+  [T.FLOOR]: ['🪵 Sàn gỗ', ''], [T.MAT]: ['🚪 Thảm cửa', 'Bước lên đây để ra ngoài.'],
+});
+const FURN_NAME = {
+  beans: '🫘 Kệ hạt cà phê', bar: '☕ Quầy bar Cafe 448', menuboard: '📋 Bảng menu', pastry: '🥐 Tủ bánh', ctable: '🪑 Bàn cà phê', csofa: '🛋️ Sofa da',
+  bed: '🛏️ Giường', table: '🍽️ Bàn ăn', counter: '🧾 Quầy', shelf: '🗄️ Kệ đồ', books: '📚 Giá sách', potions: '🧪 Kệ thuốc',
+  barrel: '🛢️ Thùng gỗ', plant: '🪴 Chậu cây', furnace: '🔥 Lò nung', anvil: '⚒️ Đe rèn', rack: '🗡️ Giá vũ khí', desk: '🖋️ Bàn làm việc',
+  wardrobe: '👗 Tủ áo', fireplace: '🔥 Lò sưởi', dummy: '🎯 Hình nộm tập', reception: '🛎️ Quầy lễ tân', coatrack: '🧥 Giá treo áo',
+  clock: '🕰️ Đồng hồ quả lắc', nightstand: '💡 Tủ đầu giường', screen: '🌸 Bình phong', sofa: '🛋️ Ghế sofa', coffeetable: '☕ Bàn trà', suitcase: '🧳 Va li',
+};
+let tipT = null, tipKey = '';
+function hideTip() { const el = $('tip'); if (el) el.classList.remove('show'); tipKey = ''; }
+function hoverTip(cx, cy) {
+  clearTimeout(hoverTip.t);
+  hoverTip.t = setTimeout(() => showTip(cx, cy), 90);
+}
+function showTip(cx, cy) {
+  if (!myId || tiltDrag) return hideTip();
+  if (!tipT) tipT = TILE_TIP();
+  const [wx, wy] = screenToWorld(cx, cy), tx = Math.floor(wx), ty = Math.floor(wy);
+  let title = '', body = '';
+  // nhân vật dưới con trỏ
+  const vx = cx / Z, vy = cy / Z;
+  for (const id in ents) { const en = ents[id], [qx, qy] = P(en.x, en.y, zAt(en.x, en.y)); if (Math.abs(qx - vx) < 13 && vy < qy + 4 && vy > qy - 46) { const p = info[id]; if (p) { title = (p.npc ? '🧑‍🌾 ' : '🙂 ') + p.name; body = p.npc ? (p.title || 'Dân làng') + ' · nhấp để trò chuyện' : 'Người chơi · nhấp để xem hồ sơ'; } break; } }
+  const room = roomAt(me.x);
+  if (!title && room) {
+    const f = room.furn.find(([, fx_, fy_, fw, fh]) => tx >= room.x0 + fx_ && tx < room.x0 + fx_ + fw && ty >= room.y0 + fy_ && ty < room.y0 + fy_ + fh);
+    if (f) { title = FURN_NAME[f[0]] || '🪑 Đồ nội thất'; body = f[0] === 'bed' && room.theme === 'motel' ? 'Ngủ một giấc: 2 🪙 (nhấn E bên cạnh)' : room.theme === 'cafe' && (f[0] === 'bar' || f[0] === 'menuboard') ? 'Nhấn E khi đứng cạnh để xem menu và gọi món.' : 'Nhấn E khi đứng cạnh để xem.'; }
+  }
+  if (!title && !room) {
+    const h = houses.find(h => tx >= h.x && tx < h.x + h.w && ty >= h.y && ty < h.y + h.h);
+    if (h) { title = '🏠 ' + h.name; body = (h.desc || '') + ' Đến trước cửa và nhấn E để vào.'; }
+    else if (lamps.some(l => Math.hypot(l.x - wx, l.y - wy) < 0.7)) { title = '🏮 Đèn đường'; body = 'Tự sáng khi trời tối.'; }
+  }
+  if (!title) { const t = tileAt(tx, ty), d = tipT[t]; if (d && d[1]) { [title, body] = d; if (!room && ZM && tx >= 0 && ty >= 0 && tx < W && ty < H && ZM[ty * W + tx] >= 3) body += ` (độ cao ${ZM[ty * W + tx]} m)`; } }
+  const el = $('tip');
+  if (!title) return hideTip();
+  const key = title + body;
+  if (key !== tipKey) { tipKey = key; el.replaceChildren(Object.assign(document.createElement('b'), { textContent: title }), Object.assign(document.createElement('span'), { textContent: body })); }
+  el.style.transform = `translate(${Math.min(cx + 16, innerWidth - el.offsetWidth - 8)}px, ${Math.min(cy + 18, innerHeight - el.offsetHeight - 8)}px)`;
+  el.classList.add('show');
+}
 
 // ---------------- Bản đồ nhỏ ----------------
 const MINI_COL = ['#6bc0ee', '#fbebb8', '#a6e07f', '#4fb36a', '#b57a4a', '#b5aedc', '#f0d3a8', '#f0dcd9', '#ff8fb1', '#c58a5a', '#ffb3c9', '#d9a066', '#ff6b81', '#2f9e5a', '#ffc9dc'];
@@ -987,6 +1221,11 @@ function drawMinimap(room) {
     mctx.fillStyle = '#c8874a'; mctx.strokeStyle = '#fffaf3'; mctx.lineWidth = 1.5; mctx.beginPath(); mctx.arc(cx, cy, 4, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
   }
   const [mx, my] = room ? [room.door[0] + 0.5, room.door[1] + 0.5] : [me.x, me.y];
+  if (!room) { // hình nón tầm nhìn theo hướng camera
+    const a = Math.atan2(-YC, -YS), r = 22;
+    mctx.fillStyle = 'rgba(255,255,255,0.35)'; mctx.beginPath(); mctx.moveTo(mx * s, my * s);
+    mctx.arc(mx * s, my * s, r, a - 0.55, a + 0.55); mctx.closePath(); mctx.fill();
+  }
   mctx.fillStyle = '#ff3b3b'; mctx.fillRect(mx * s - 2, my * s - 2, 4, 4);
 }
 

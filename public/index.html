@@ -21,6 +21,7 @@
 <canvas id="game"></canvas>
 <div id="fade" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="tip" aria-hidden="true"></div>
 
 <!-- Trang giới thiệu (website tĩnh): hiện khi mở trang và sau khi đăng xuất -->
 <div id="home" class="hidden" aria-label="Trang giới thiệu Đảo Gió Lành">
@@ -177,9 +178,9 @@
 </div>
 <canvas id="minimap" class="hidden" width="160" height="160"></canvas>
 <div id="toolbar" class="hidden">
-  <button id="btnPhone" class="btn btn-tool" title="Điện thoại · nhắn tin trợ lý Linh (P)" aria-label="Điện thoại"><i class="bi bi-phone"></i><span id="phBadge" class="ph-badge hidden">0</span></button>
-  <button id="btnHelp" class="btn btn-tool" title="Hướng dẫn (H)"><i class="bi bi-question-lg"></i></button>
-  <button id="btnTilt" class="btn btn-tool" title="Đổi góc nhìn (V) · R/F chỉnh nghiêng · chuột phải kéo"><i class="bi bi-badge-3d"></i></button>
+  <button id="btnPhone" class="btn btn-tool" title="Điện thoại · nhắn tin trợ lý Linh (P)" aria-label="Điện thoại"><i class="bi bi-phone"></i><span id="phBadge" class="ph-badge hidden">0</span></button>  <button id="btnHelp" class="btn btn-tool" title="Hướng dẫn (H)"><i class="bi bi-question-lg"></i></button>
+  <button id="btnTilt" class="btn btn-tool" title="Đổi góc nhìn (V) · R/F chỉnh nghiêng · chuột phải kéo lên/xuống"><i class="bi bi-badge-3d"></i></button>
+  <button id="btnYaw" class="btn btn-tool" title="Về hướng Bắc (C) · Q/X xoay · chuột phải kéo trái/phải"><i id="yawIco" class="bi bi-compass"></i></button>
   <button id="btnZin" class="btn btn-tool" title="Phóng to"><i class="bi bi-zoom-in"></i></button>
   <button id="btnZout" class="btn btn-tool" title="Thu nhỏ"><i class="bi bi-zoom-out"></i></button>
   <button id="btnMap" class="btn btn-tool" title="Bản đồ nhỏ (M)"><i class="bi bi-map"></i></button>
@@ -285,8 +286,8 @@
       <li class="mb-1"><kbd>E</kbd> / <kbd>Space</kbd> nói chuyện với NPC, chặt cây, đập đá, hái nấm, hái dâu, nhặt vỏ sò, câu cá (đứng nhìn ra nước), hái hoa</li>
       <li class="mb-1"><b>Chạm / click</b> vào mặt đất để tự đi tới đó (có dò đường). Chạm cây, đá, bụi, nước, hoa, nấm... để đi tới và thao tác luôn. Chạm NPC để đi tới nói chuyện, chạm người chơi để xem hồ sơ. Chạm vào <b>bản đồ nhỏ</b> để đi xa</li>
       <li class="mb-1"><b>Giữ chuột / giữ ngón tay</b> để nhân vật đi theo con trỏ · <b>Chạm đúp</b> hoặc <kbd>Shift</kbd> để lướt nhanh (có hồi chiêu)</li>
-      <li class="mb-1"><b>Vào nhà</b>: chạm vào cửa nhà (hoặc đứng trước cửa nhấn <kbd>E</kbd>). Bước lên thảm hồng ở cửa để ra</li>
-      <li class="mb-1"><b>Góc nhìn</b>: nút 3D / <kbd>V</kbd> đổi kiểu, <kbd>R</kbd>/<kbd>F</kbd> nghiêng thêm/bớt, Shift + cuộn hoặc kéo chuột phải. Đứng trên đồi cao sẽ nhìn được xa hơn</li>
+      <li class="mb-1"><b>Vào nhà</b>: đi tới trước cửa, khi phím <kbd>E</kbd> sáng lên thì nhấn <kbd>E</kbd> (hoặc chạm vào cửa). Bước lên thảm ở cửa để ra</li>
+      <li class="mb-1"><b>Góc nhìn</b>: nút 3D / <kbd>V</kbd> đổi kiểu, <kbd>R</kbd>/<kbd>F</kbd> nghiêng thêm/bớt, Shift + cuộn hoặc <b>giữ chuột phải kéo lên/xuống</b>. <b>Xoay quanh nhân vật</b>: giữ chuột phải kéo trái/phải, <kbd>Q</kbd>/<kbd>X</kbd> xoay 45°, vặn hai ngón trên điện thoại, <kbd>C</kbd> hoặc nút la bàn để về hướng Bắc. Rê chuột lên đồ vật để xem chú thích. Đứng trên đồi cao sẽ nhìn được xa hơn</li>
       <li class="mb-1"><b>Zoom</b> (giới hạn 0.9×–2×): bóp hai ngón / cuộn chuột / <kbd>+</kbd> <kbd>-</kbd> / nút 🔍 · <b>X, Y, Z, T</b> ở góc trái là tọa độ 4 chiều (Z = độ cao, T = giờ trong ngày)</li>
       <li class="mb-1"><b>Đăng ký / Đăng nhập</b> bằng tên + mật khẩu để giữ nhân vật khi đổi máy (nút đăng xuất ở thanh công cụ). Người cùng mạng Wi-Fi vào bằng địa chỉ IP của máy chạy game (xem cửa sổ server)</li>
       <li class="mb-1"><b>Cafe 448</b> ☕ ở phía tây bắc quảng trường: đứng trước cửa nhấn <kbd>E</kbd> (hoặc nút E trên điện thoại) để vào. Trong quán nhấn <kbd>E</kbd> ở quầy bar / bảng menu để xem menu và gọi món</li>

@@ -42,7 +42,9 @@ Mở http://localhost:3000 (mở thêm tab khác để thử nhiều người ch
 - Bản đồ nhỏ, click nhân vật để xem hồ sơ.
 - **Cafe 448** ☕ (phía tây bắc quảng trường): đứng trước cửa nhấn `E` hoặc nút E trên điện thoại để vào xem nội thất (quầy bar có máy espresso, kệ hạt, tủ bánh, bàn tròn, sofa, bảng menu phấn). Nhấn `E` ở quầy bar / bảng menu để mở **menu lấy từ bộ slide "Cafe 448 · Menu Đồ Uống"** (Canva): 7 nhóm đồ uống với tên, mô tả, giá; gọi món bằng vàng (10k = 1 🪙). Dữ liệu menu nằm ở hằng `CAFE` trong `server.js`; sửa slide thì cập nhật lại ở đó.
 - **Trợ lý Linh + điện thoại trong game** 📱: phím `P` hoặc nút điện thoại mở giao diện nhắn tin. Linh trả lời theo tình trạng thật trong game (chỉ đường tới quán, giờ, túi đồ, gợi ý món, mẹo kiếm vàng) và nhận **đặt món giao tận nơi** (+1 🪙 phí). Lịch sử tin nhắn lưu theo nhân vật. Gặp Linh trực tiếp sau quầy bar của quán.
-- Góc nhìn 3D (nghiêng 0–100%, phím `V`/`R`/`F`) áp dụng cho cả quán và nội thất bên trong.
+- Quán Cafe 448 và nội thất bên trong hiển thị đúng với camera 3D (nghiêng, xoay).
+- Camera 3D: giữ chuột phải kéo lên/xuống để nghiêng, kéo trái/phải để xoay quanh nhân vật (hoặc `Q`/`X` xoay 45°, vặn hai ngón trên điện thoại, `C` hay nút la bàn để về hướng Bắc). Mặt đất, sườn đồi và nhà (tường + mái chóp) được dựng theo phép chiếu nên xoay hướng nào cũng đúng khối; xa camera có sương mờ tạo chiều sâu. Đứng khuất sau nhà thì nhà tự mờ đi.
+- Đến trước cửa nhà, phím `E` sáng lên kèm tên nhà; nhấn `E` để vào. Rê chuột lên cây, đá, nhà, NPC, đồ nội thất để xem chú thích.
 
 ## Cấu trúc
 - `server.js` — server HTTP + WebSocket, sinh bản đồ, NPC, kinh tế, lưu dữ liệu vào `data/players.json`.
