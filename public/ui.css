@@ -1,0 +1,98 @@
+/* =============================================================
+   Giao diện trong game — phong cách đường phố / neon (hiphop, nghệ thuật), nền kính tối, chữ sắc nét.
+   Chỉ áp dụng khi đã vào game (body.ingame); màn hình đăng nhập giữ nguyên.
+   ============================================================= */
+body.ingame {
+  --n-pink: #ff2d95; --n-cyan: #19e3ff; --n-yellow: #ffe14d; --n-violet: #8b5cff; --n-lime: #9bff4d;
+  --g-bg: rgba(18, 13, 36, .78); --g-bd: rgba(255, 255, 255, .16); --g-ink: #f6f2ff; --g-soft: #b9b0d6;
+  font-family: "Be Vietnam Pro", "Nunito", system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+body.ingame .glass, body.ingame .game-card, body.ingame #log {
+  background: var(--g-bg) !important; color: var(--g-ink) !important; border: 1px solid var(--g-bd) !important;
+  backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 45, 149, .12), inset 0 1px 0 rgba(255, 255, 255, .1) !important; border-radius: 16px !important;
+}
+body.ingame .game-card { --bs-card-bg: transparent; --bs-card-cap-bg: transparent; --bs-body-color: var(--g-ink); color: var(--g-ink); }
+body.ingame .game-card .card-header { border-bottom: 1px solid var(--g-bd); cursor: grab; touch-action: none; background: linear-gradient(90deg, rgba(255,45,149,.22), rgba(25,227,255,.14)) !important; }
+body.ingame .text-gold { color: var(--n-yellow) !important; }
+body.ingame .text-body-secondary, body.ingame small { color: var(--g-soft) !important; }
+body.ingame .btn-close { filter: invert(1) brightness(1.6); opacity: .85; }
+body.ingame kbd { background: rgba(255, 255, 255, .12); color: var(--n-cyan); box-shadow: none; border: 1px solid var(--g-bd); }
+body.ingame .btn-gold { --bs-btn-bg: var(--n-pink); --bs-btn-border-color: transparent; --bs-btn-hover-bg: #ff5cb0; background-image: linear-gradient(135deg, #ff2d95, #8b5cff); border: 0; color: #fff; box-shadow: 0 4px 16px rgba(255, 45, 149, .45); }
+body.ingame .btn-soft, body.ingame .btn-outline-warning, body.ingame .btn-outline-light { --bs-btn-color: var(--g-ink); --bs-btn-bg: rgba(255,255,255,.08); --bs-btn-border-color: var(--g-bd); --bs-btn-hover-bg: rgba(255,255,255,.18); --bs-btn-hover-color: #fff; --bs-btn-hover-border-color: var(--n-cyan); box-shadow: none; }
+body.ingame .form-control, body.ingame .form-control:focus { background: rgba(255, 255, 255, .08); color: var(--g-ink); border: 1px solid var(--g-bd); border-radius: 12px; }
+body.ingame .form-control::placeholder { color: var(--g-soft); }
+body.ingame .list-group { --bs-list-group-color: var(--g-ink); --bs-list-group-border-color: var(--g-bd); }
+body.ingame .list-group-item { background: transparent; color: var(--g-ink); }
+body.ingame .badge.text-bg-secondary { background: rgba(255, 255, 255, .18) !important; }
+body.ingame .section-h, body.ingame h6 { color: var(--n-cyan); letter-spacing: .04em; }
+body.ingame .table { --bs-table-color: var(--g-ink); --bs-table-bg: transparent; }
+body.ingame code { color: var(--n-pink); }
+
+/* ---- HUD gọn: tên + tiền + giờ; chạm để mở rộng ---- */
+body.ingame #hud { pointer-events: auto; cursor: pointer; padding: 6px 10px; max-width: min(340px, 74vw); font-size: 12.5px; border-radius: 14px !important; }
+body.ingame #hud .hud-name { color: #fff !important; font-weight: 800; letter-spacing: .01em; }
+body.ingame #hud .hud-name i { color: var(--n-pink); }
+body.ingame #hudPos, body.ingame #hudIsland, body.ingame #hudInv, body.ingame #hudHint { display: none; }
+body.ingame #hud.expanded #hudPos, body.ingame #hud.expanded #hudIsland, body.ingame #hud.expanded #hudInv { display: flex; }
+body.ingame #hud.expanded #hudIsland { display: block; }
+body.ingame .gold-badge { background: linear-gradient(135deg, #ffe14d, #ff9d2e) !important; color: #2a1a00 !important; font-weight: 800; }
+body.ingame .clock-badge { background: rgba(25, 227, 255, .18) !important; color: var(--n-cyan) !important; border: 1px solid rgba(25, 227, 255, .4); }
+body.ingame .chip { background: rgba(255, 255, 255, .1); border: 1px solid var(--g-bd); color: var(--g-ink); }
+body.ingame .chip b { color: var(--n-yellow); }
+body.ingame #hudIsland { color: var(--g-soft); font-size: 11.5px; }
+
+/* ---- Bản đồ nhỏ ---- */
+body.ingame #minimap { border: 2px solid rgba(255, 255, 255, .5); box-shadow: 0 0 0 2px var(--n-pink), 0 0 22px rgba(255, 45, 149, .55), 0 8px 20px rgba(0, 0, 0, .4); width: 112px; height: 112px; }
+
+/* ---- Thanh công cụ => nút burger, bấm mở danh sách ---- */
+body.ingame #toolbar { top: calc(132px + env(safe-area-inset-top)); flex-direction: column; align-items: flex-end; gap: 8px; }
+body.ingame #toolbar > *:not(#menuBtn) { display: none !important; }
+body.ingame #toolbar.open { background: var(--g-bg); border: 1px solid var(--g-bd); border-radius: 16px; padding: 8px; backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 45, 149, .2); max-height: calc(100dvh - 150px); overflow-y: auto; }
+body.ingame #toolbar.open > *:not(#menuBtn):not(.hidden) { display: flex !important; }
+body.ingame #toolbar .btn-tool, body.ingame #toolbar #musicBtn { width: auto; height: 38px; min-width: 38px; border-radius: 12px !important; padding: 0 12px 0 8px; gap: 9px; justify-content: flex-start; align-items: center; font-size: 17px; color: var(--g-ink) !important; background: rgba(255, 255, 255, .07) !important; border: 1px solid var(--g-bd) !important; box-shadow: none; position: static; font-weight: 700; }
+body.ingame #toolbar .btn-tool:hover, body.ingame #toolbar .btn-tool.on { background: linear-gradient(135deg, rgba(255,45,149,.5), rgba(139,92,255,.5)) !important; border-color: var(--n-pink) !important; color: #fff !important; }
+body.ingame #toolbar .btn-tool i, body.ingame #toolbar #musicBtn i { color: var(--n-cyan); }
+body.ingame #toolbar .btn-tool .tl { font-size: 13px; white-space: nowrap; }
+body.ingame #toolbar #menuBtn { display: grid !important; width: 44px; height: 44px; padding: 0; place-items: center; border-radius: 14px !important; font-size: 22px; color: #fff !important;
+  background: linear-gradient(135deg, #ff2d95, #8b5cff) !important; border: 0 !important; box-shadow: 0 6px 20px rgba(255, 45, 149, .55); }
+body.ingame #menuBtn .ph-badge { position: absolute; top: -4px; right: -4px; }
+
+/* ---- Chat ---- */
+body.ingame #chat .input-group { background: var(--g-bg); border: 1px solid var(--g-bd); border-radius: 14px; backdrop-filter: blur(16px); }
+body.ingame #chat .input-group-text, body.ingame #chat .form-control { background: transparent !important; color: var(--g-ink); border: 0; }
+body.ingame #chat .input-group-text { color: var(--n-pink); }
+body.ingame #log { font-size: 13px; line-height: 1.4; }
+body.ingame #log .k-sys { color: var(--n-yellow); } body.ingame #log .k-say b { color: var(--n-cyan); } body.ingame #log .k-me { color: var(--n-violet); filter: brightness(1.6); }
+body.ingame #chatToggle { background: var(--g-bg) !important; color: var(--n-pink) !important; border: 1px solid var(--g-bd) !important; }
+
+/* ---- Gợi ý rê chuột / thông báo ---- */
+body.ingame #tip { background: var(--g-bg); color: var(--g-ink); border: 1px solid var(--g-bd); backdrop-filter: blur(12px); border-radius: 12px; }
+body.ingame #tip b { color: var(--n-cyan); }
+body.ingame #toast { background: linear-gradient(135deg, rgba(255,45,149,.9), rgba(139,92,255,.9)); color: #fff; border: 0; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); font-weight: 700; }
+
+/* ---- Popup kéo được: tay nắm + nhỏ gọn ---- */
+body.ingame .panel, body.ingame #dialog, body.ingame #phone { max-width: 94vw; }
+body.ingame .panel { width: min(400px, 90vw); max-height: 70dvh; }
+body.ingame .dragging { opacity: .88; transition: none !important; animation: none !important; }
+body.ingame .cm-head, body.ingame .ph-status, body.ingame .ph-head { cursor: grab; touch-action: none; }
+body.ingame #dialog { width: min(440px, 90vw); }
+body.ingame #phone { inset: auto; right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); background: none; display: block; }
+body.ingame #phone.hidden { display: none; }
+body.ingame .ph-frame { width: min(290px, 86vw); height: min(500px, 62dvh); min-height: 340px; border-width: 7px; border-radius: 28px; box-shadow: 0 14px 40px rgba(0, 0, 0, .55), 0 0 0 2px rgba(255, 45, 149, .6); }
+@media (max-width: 700px) { body.ingame #phone { inset: auto; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); background: none; } body.ingame .ph-frame { width: min(280px, 82vw); height: min(440px, 56dvh); } }
+
+/* ---- Bảng xây dựng ---- */
+body.ingame #buildPanel { background: var(--g-bg); color: var(--g-ink); border: 1px solid var(--g-bd); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); backdrop-filter: blur(16px); cursor: grab; }
+body.ingame #buildPanel button { background: rgba(255, 255, 255, .08); border: 1px solid var(--g-bd); color: var(--g-ink); }
+body.ingame #buildPanel button.sel { border-color: var(--n-pink); background: rgba(255, 45, 149, .3); box-shadow: 0 0 12px rgba(255, 45, 149, .5); }
+
+/* ---- Lớp 3D sắc nét ---- */
+body.r3d #game { image-rendering: auto; }
+body.r3d #gl { image-rendering: auto; }
+
+body.ingame #hud .gold-badge { white-space: nowrap; overflow: visible; padding: 3px 9px; }
+body.ingame #hud { max-width: min(380px, 92vw); white-space: nowrap; }
+body.ingame #menuBtn .burger { display: grid; gap: 5px; width: 22px; }
+body.ingame #menuBtn .burger i { display: block; height: 3px; border-radius: 2px; background: #fff; }
+body.ingame #menuBtn .burger i:nth-child(2) { width: 70%; justify-self: end; }

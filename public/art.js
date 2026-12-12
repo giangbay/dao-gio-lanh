@@ -943,7 +943,7 @@ function drawMotelWall(r, time, night) {
   }
   // biển tên
   ctx.font = '800 12px "Baloo 2", "Nunito", system-ui'; ctx.textAlign = 'center';
-  const label = `${r.name} · 🌙 Nghỉ trọ 2 🪙`, tw = ctx.measureText(label).width + 22;
+  const label = `${r.name} · 🌙 Nghỉ trọ 20.000₫`, tw = ctx.measureText(label).width + 22;
   blob(ctx, x0 + w / 2 - tw / 2, top - 4, tw, 21, 10, '#fff7fb', MOTEL.runner, 2);
   ctx.fillStyle = '#c2255c'; ctx.fillText(label, x0 + w / 2, top + 11);
 }

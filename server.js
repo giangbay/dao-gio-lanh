@@ -217,7 +217,7 @@ const rooms = houses.map((h, r) => {
 function roomAt(x) { if (!(x >= IX)) return null; return rooms[Math.floor((x - IX) / RGAP)] || null; }
 
 // ---------------- Cafe 448: menu lấy từ bộ slide "Cafe 448 · Menu Đồ Uống" (Canva) ----------------
-// Giá trong slide tính bằng nghìn đồng (k); trong game quy ra vàng: 10k = 1 🪙 (làm tròn lên).
+// Giá trong slide tính bằng nghìn đồng (k); trong game quy ra vàng: 10k = 10.000₫ (làm tròn lên).
 const CAFE = {
   name: 'Cafe 448', tagline: 'Mỗi ly là một câu chuyện — pha bằng hạt cà phê Việt rang mộc mỗi tuần.', est: 'EST. 2026 · SÀI GÒN',
   canva: 'https://www.canva.com/d/MkEqaKWfZOF2cfM',
@@ -252,6 +252,7 @@ const CAFE = {
   ],
 };
 const cafeGold = k => Math.ceil(k / 10);
+const vnd = g => (Math.round(g) * 10000).toLocaleString('vi-VN') + '₫'; // 1 vàng trong game = 10.000₫
 const PHONE_FEE = 1; // phí giao tận nơi khi đặt món qua điện thoại
 const cafeRoom = () => rooms.find(r => r.theme === 'cafe');
 const cafeHouse = () => houses.find(h => h.theme === 'cafe');
@@ -327,7 +328,7 @@ const npcs = [
   const r = rooms.find(r => r.theme === 'motel');
   if (r) npcs.push({ id: 'n8', name: 'Cô Mận', role: 'Chủ nhà nghỉ', x: r.x0 + 2.5, y: r.y0 + 1.7, home: [r.x0 + 2.5, r.y0 + 1.7], wander: 1.4,
     look: { skin: '#f6d2b0', hair: '#6b3f5a', shirt: '#4dbfa8', pants: '#5b4a7a', hat: 'ribbon' },
-    lines: [`Chào mừng đến Nhà nghỉ Ven Đường! Một giấc ngủ chỉ ${INN_PRICE} 🪙 thôi, cứ chọn giường nào trống nhé.`,
+    lines: [`Chào mừng đến Nhà nghỉ Ven Đường! Một giấc ngủ chỉ ${vnd(INN_PRICE)} thôi, cứ chọn giường nào trống nhé.`,
       'Ghế sofa bên kia ai cũng được ngồi, bánh quy trên bàn là của nhà mời!', 'Đồng hồ quả lắc kia là của bà cô để lại, chưa trễ một phút nào đâu.',
       'Lữ khách hôm qua kể ngoài biển có cá vàng to bằng cánh tay đấy!'] });
 }
@@ -1032,10 +1033,10 @@ function handleAct(c, x, y) {
   } else if (t === T.FURN) {
     const r = roomAt(x), f = r && r.furn.find(([, fx, fy, fw, fh]) => x >= r.x0 + fx && x < r.x0 + fx + fw && y >= r.y0 + fy && y < r.y0 + fy + fh);
     if (f && f[0] === 'bed' && r.theme === 'motel') {
-      if (c.d.gold < INN_PRICE) return sys(c, `Cô Mận: "Ngủ trọ ${INN_PRICE} 🪙 một giấc cháu ạ. Hết tiền thì ngồi tạm sofa nghỉ chân nhé!"`);
+      if (c.d.gold < INN_PRICE) return sys(c, `Cô Mận: "Ngủ trọ ${vnd(INN_PRICE)} một giấc cháu ạ. Hết tiền thì ngồi tạm sofa nghỉ chân nhé!"`);
       c.d.gold -= INN_PRICE; dirty = true; sendInv(c);
       send(c.ws, { t: 'fx', x, y, k: 'sleep' });
-      sys(c, `Bạn trả ${INN_PRICE} 🪙 và ngủ một giấc thật ngon trong chăn ấm... 💤 Tỉnh dậy thấy khoẻ khoắn hẳn! ✨`);
+      sys(c, `Bạn trả ${vnd(INN_PRICE)} và ngủ một giấc thật ngon trong chăn ấm... 💤 Tỉnh dậy thấy khoẻ khoắn hẳn! ✨`);
     } else if (f && r.theme === 'cafe' && (f[0] === 'bar' || f[0] === 'menuboard')) {
       send(c.ws, { t: 'cafemenu' });
       if (f[0] === 'bar') sys(c, 'Linh: "Bạn uống gì nè? Menu đây ạ ☕"');
@@ -1077,17 +1078,17 @@ function enterRoom(c, r) {
 function placeOrder(c, it, delivery) {
   const [name, k] = it, cost = cafeGold(k) + (delivery ? PHONE_FEE : 0);
   if (c.d.gold < cost) {
-    const msg = `Ơ, ${name} giá ${cost} 🪙${delivery ? ' (gồm phí giao)' : ''} mà bạn chỉ còn ${c.d.gold} 🪙 thôi. Bán bớt đồ cho Bà Tư rồi quay lại nha!`;
+    const msg = `Ơ, ${name} giá ${vnd(cost)}${delivery ? ' (gồm phí giao)' : ''} mà bạn chỉ còn ${vnd(c.d.gold)} thôi. Bán bớt đồ cho Bà Tư rồi quay lại nha!`;
     if (delivery) phonePush(c, 'a', msg); else sys(c, 'Linh: "' + msg + '"');
     return false;
   }
   c.d.gold -= cost; c.d.drinks = (c.d.drinks | 0) + 1; dirty = true; sendInv(c);
   send(c.ws, { t: 'fx', x: Math.floor(c.d.x), y: Math.floor(c.d.y - 0.5), k: 'pop', i: '☕' });
   if (delivery) {
-    phonePush(c, 'a', `Đã đặt 1 ${name} (${k}k = ${cafeGold(k)} 🪙 + ${PHONE_FEE} 🪙 phí giao). Shipper đang chạy tới chỗ bạn... 🛵`);
+    phonePush(c, 'a', `Đã đặt 1 ${name} (${k}k = ${vnd(cafeGold(k))} + ${vnd(PHONE_FEE)} phí giao). Shipper đang chạy tới chỗ bạn... 🛵`);
     setTimeout(() => { if (online.get(c.id) === c) { phonePush(c, 'a', `Ting ting! ${name} đã giao tới tay bạn rồi nè ☕ Chúc bạn ngon miệng!`); sys(c, `🛵 Shipper của Cafe 448 giao tới 1 ${name}. Bạn nhâm nhi một ngụm... thơm quá!`); } }, 3500);
   } else {
-    sys(c, `☕ Linh pha cho bạn 1 ${name} (${k}k → ${cost} 🪙). Bạn ngồi xuống nhâm nhi... ${it[2]}. Ngon tuyệt!`);
+    sys(c, `☕ Linh pha cho bạn 1 ${name} (${k}k → ${vnd(cost)}). Bạn ngồi xuống nhâm nhi... ${it[2]}. Ngon tuyệt!`);
     broadcastNear(c, `${c.d.name} gọi 1 ${name} ở Cafe 448.`);
   }
   return true;
@@ -1137,7 +1138,7 @@ function assistantReply(c, raw) {
     placeOrder(c, item.it, true);
     return pick(['Em ghi nhận đơn rồi nha ✍️', 'Ok bạn ơi, để em báo quầy pha liền!', 'Đơn của bạn em ưu tiên số một luôn 💨']);
   }
-  if (item) return `${item.it[0]} — ${item.it[1]}k (${cafeGold(item.it[1])} 🪙): ${item.it[2]}. Muốn em đặt giao tận nơi thì nhắn "đặt ${item.it[0].toLowerCase()}" nhé!`;
+  if (item) return `${item.it[0]} — ${item.it[1]}k (${vnd(cafeGold(item.it[1]))}): ${item.it[2]}. Muốn em đặt giao tận nơi thì nhắn "đặt ${item.it[0].toLowerCase()}" nhé!`;
   if (has('xin chao', 'chao', 'hello', 'hi', 'alo', 'hey')) {
     const hr = gameHour();
     return `${hr < 11 ? 'Chào buổi sáng' : hr < 14 ? 'Chào buổi trưa' : hr < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'} ${name}! Hôm nay em giúp gì được cho bạn nè? 😊`;
@@ -1162,13 +1163,13 @@ function assistantReply(c, raw) {
   }
   if (has('tien', 'vang', 'tui', 'do dac', 'hanh trang', 'kho')) {
     const list = Object.entries(c.d.inv || {}).filter(([, v]) => v > 0).map(([k, v]) => `${ITEMS[k] ? ITEMS[k].icon : '📦'}×${v}`).join(' ');
-    return `Bạn đang có ${c.d.gold} 🪙. Trong túi: ${list || 'trống trơn'}. ${c.d.gold < 3 ? 'Hơi cạn rồi, chặt gỗ hay câu cá bán cho Bà Tư kiếm thêm nha!' : 'Đủ mời em một ly cà phê rồi đó 😆'}`;
+    return `Bạn đang có ${vnd(c.d.gold)}. Trong túi: ${list || 'trống trơn'}. ${c.d.gold < 3 ? 'Hơi cạn rồi, chặt gỗ hay câu cá bán cho Bà Tư kiếm thêm nha!' : 'Đủ mời em một ly cà phê rồi đó 😆'}`;
   }
-  if (has('ca', 'cau ca', 'cau', 'fish')) return 'Câu cá: đứng sát mép nước, quay mặt ra nước rồi nhấn E. Hên thì dính cá vàng 🐠 bán 40 🪙 lận!';
+  if (has('ca', 'cau ca', 'cau', 'fish')) return 'Câu cá: đứng sát mép nước, quay mặt ra nước rồi nhấn E. Hên thì dính cá vàng 🐠 bán 400.000₫ lận!';
   if (has('go', 'cay', 'chat cay')) return 'Rừng phía bắc nhiều cây lắm. Đứng sát cây nhấn E để chặt, thỉnh thoảng còn rơi táo 🍎';
-  if (has('da', 'ngoc', 'dap da')) return 'Núi đá có ở rìa đảo. Đập đá có khi ra ngọc 💎 bán được 25 🪙!';
+  if (has('da', 'ngoc', 'dap da')) return 'Núi đá có ở rìa đảo. Đập đá có khi ra ngọc 💎 bán được 250.000₫!';
   if (has('mu', 'non', 'thoi trang')) return 'Mũ nón thì ghé Bà Tư ở quảng trường nha. Tai mèo với nơ hồng đang hot lắm 🎀';
-  if (has('ngu', 'met', 'nghi')) return 'Mệt thì ghé Nhà nghỉ Ven Đường của cô Mận, 2 🪙 một giấc thôi. Hoặc qua quán em ngồi sofa nghe nhạc cũng được 😌';
+  if (has('ngu', 'met', 'nghi')) return 'Mệt thì ghé Nhà nghỉ Ven Đường của cô Mận, 20.000₫ một giấc thôi. Hoặc qua quán em ngồi sofa nghe nhạc cũng được 😌';
   if (has('ai online', 'nguoi choi', 'ban be', 'online')) return `Đang có ${online.size} người trên đảo (tính cả bạn). Ra quảng trường là gặp ngay!`;
   if (has('ten gi', 'la ai', 'em la', 'ban la')) return 'Em là Linh, trợ lý riêng của bạn kiêm quản lý Cafe 448. Bạn tuyển em hôm nay đó, nhớ chưa 😄';
   if (has('giup', 'help', 'lam duoc gi', 'huong dan')) return 'Em có thể: chỉ đường tới quán ("quán ở đâu"), gợi ý đồ uống ("menu"), đặt món giao tận nơi ("đặt bạc xỉu"), xem giờ ("mấy giờ"), kiểm tra túi đồ ("tiền của tôi") và mách mẹo kiếm vàng (câu cá, chặt gỗ, đập đá) 💁‍♀️';

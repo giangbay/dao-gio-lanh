@@ -52,6 +52,7 @@ function shade(hex, f) {
 }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const now = () => Date.now() + clockSkew;
+const vnd = g => (Math.round(+g || 0) * 10000).toLocaleString('vi-VN') + '₫'; // 1 vàng trong game = 10.000₫
 // Hiển thị tiểu sử an toàn: dựng lại DOM chỉ với các thẻ định dạng cho phép, bỏ mọi thuộc tính.
 // Server đã lọc sẵn; đây là lớp bảo vệ thứ hai phòng khi dữ liệu lưu cũ hoặc server bị sửa sai.
 const BIO_ALLOWED = new Set(['P', 'STRONG', 'EM', 'B', 'I', 'U', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'BR']);
@@ -255,7 +256,7 @@ function addChat(m) {
 }
 
 function updateHud() {
-  $('hudGold').textContent = inv.gold;
+  $('hudGold').textContent = vnd(inv.gold);
   const it = k => Object.prototype.hasOwnProperty.call(ITEMS, k) ? ITEMS[k] : null;
   const chips = Object.entries(inv.inv).filter(([, v]) => v > 0).map(([k, v]) => `<span class="chip" title="${esc(it(k) ? it(k).name : k)}">${esc(it(k) ? it(k).icon : '📦')} ${esc(v)}</span>`).join('');
   $('hudInv').innerHTML = chips || '<span class="text-body-secondary">Túi trống</span>';
@@ -277,13 +278,13 @@ document.querySelectorAll('.panel .close').forEach(b => b.onclick = () => b.clos
 function renderShop() {
   $('shopSell').innerHTML = Object.entries(ITEMS).map(([k, it]) => {
     const have = inv.inv[k] || 0;
-    return `<div class="list-group-item d-flex align-items-center gap-2"><span class="flex-grow-1">${esc(it.icon)} ${esc(it.name)} <span class="badge text-bg-secondary">${esc(have)}</span> <small class="text-body-secondary">${esc(it.price)} 🪙/cái</small></span>
+    return `<div class="list-group-item d-flex align-items-center gap-2"><span class="flex-grow-1">${esc(it.icon)} ${esc(it.name)} <span class="badge text-bg-secondary">${esc(have)}</span> <small class="text-body-secondary">${vnd(esc(it.price))}/cái</small></span>
       <button class="btn btn-sm btn-outline-warning" data-sell="${esc(k)}" data-q="1" ${have ? '' : 'disabled'}>Bán 1</button>
       <button class="btn btn-sm btn-gold" data-sell="${esc(k)}" data-q="${esc(have)}" ${have ? '' : 'disabled'}>Bán hết</button></div>`;
   }).join('');
   $('shopHats').innerHTML = Object.entries(HATS).map(([k, h]) => {
     const owned = inv.hats.includes(k), worn = inv.hat === k;
-    const label = worn ? 'Đang đội' : owned ? 'Đội' : `Mua ${esc(h.price)} 🪙`;
+    const label = worn ? 'Đang đội' : owned ? 'Đội' : `Mua ${vnd(esc(h.price))}`;
     return `<div class="list-group-item d-flex align-items-center gap-2"><span class="flex-grow-1">${esc(h.name)}</span><button class="btn btn-sm ${worn ? 'btn-success' : owned ? 'btn-outline-light' : 'btn-gold'}" data-hat="${esc(k)}" ${worn || (!owned && inv.gold < h.price) ? 'disabled' : ''}>${label}</button></div>`;
   }).join('');
 }
@@ -856,10 +857,10 @@ function renderCafeMenu() {
     const cost = gold + (here ? 0 : C.fee);
     return `<div class="cm-item"><div class="cm-txt"><div class="cm-name">${esc(name)}${tag ? ` <span class="cm-tag">${esc(tag)}</span>` : ''}</div><div class="cm-desc">${esc(desc)}</div></div>
       <div class="cm-price">${esc(k)}k</div>
-      <button class="cm-order" data-i="${i}" ${inv.gold < cost ? 'disabled' : ''} title="${here ? 'Gọi tại quầy' : 'Đặt qua Linh, shipper giao tận nơi'}">${here ? 'Gọi' : '🛵 Đặt'} · ${esc(cost)} 🪙</button></div>`;
+      <button class="cm-order" data-i="${i}" ${inv.gold < cost ? 'disabled' : ''} title="${here ? 'Gọi tại quầy' : 'Đặt qua Linh, shipper giao tận nơi'}">${here ? 'Gọi' : '🛵 Đặt'} · ${vnd(esc(cost))}</button></div>`;
   }).join('');
-  $('cmWhere').textContent = here ? '☕ Bạn đang ở quán: gọi món tại quầy, Linh pha liền.' : `🛵 Bạn đang ở xa: đặt món qua Linh, phí giao +${C.fee} 🪙.`;
-  $('cmInfo').textContent = `🕖 ${C.hours} · ${C.topping} · ${C.note} · Quy đổi trong game: 10k = 1 🪙`;
+  $('cmWhere').textContent = here ? '☕ Bạn đang ở quán: gọi món tại quầy, Linh pha liền.' : `🛵 Bạn đang ở xa: đặt món qua Linh, phí giao +${vnd(C.fee)}.`;
+  $('cmInfo').textContent = `🕖 ${C.hours} · ${C.topping} · ${C.note} · Quy đổi trong game: 10k = 10.000₫`;
   $('cmCanva').href = C.canva;
 }
 $('cafeMenu').addEventListener('click', e => {
@@ -1422,7 +1423,7 @@ function showTip(cx, cy) {
   const room = roomAt(me.x);
   if (!title && room) {
     const f = room.furn.find(([, fx_, fy_, fw, fh]) => tx >= room.x0 + fx_ && tx < room.x0 + fx_ + fw && ty >= room.y0 + fy_ && ty < room.y0 + fy_ + fh);
-    if (f) { title = FURN_NAME[f[0]] || '🪑 Đồ nội thất'; body = f[0] === 'stairs' ? 'Chạm hoặc nhấn E khi đứng cạnh để lên / xuống tầng.' : f[0] === 'bed' && room.theme === 'motel' ? 'Ngủ một giấc: 2 🪙 (nhấn E bên cạnh)' : room.theme === 'cafe' && (f[0] === 'bar' || f[0] === 'menuboard') ? 'Nhấn E khi đứng cạnh để xem menu và gọi món.' : 'Nhấn E khi đứng cạnh để xem.'; }
+    if (f) { title = FURN_NAME[f[0]] || '🪑 Đồ nội thất'; body = f[0] === 'stairs' ? 'Chạm hoặc nhấn E khi đứng cạnh để lên / xuống tầng.' : f[0] === 'bed' && room.theme === 'motel' ? 'Ngủ một giấc: 20.000₫ (nhấn E bên cạnh)' : room.theme === 'cafe' && (f[0] === 'bar' || f[0] === 'menuboard') ? 'Nhấn E khi đứng cạnh để xem menu và gọi món.' : 'Nhấn E khi đứng cạnh để xem.'; }
   }
   if (!title && !room) {
     const h = houses.find(h => tx >= h.x && tx < h.x + h.w && ty >= h.y && ty < h.y + h.h);
