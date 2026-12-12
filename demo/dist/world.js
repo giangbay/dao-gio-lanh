@@ -365,6 +365,7 @@ let migrated = false;
   const stale = Date.now() - 30 * 24 * 3600 * 1000, removed = [];
   for (const [k, v] of Object.entries(raw)) {
     if (!TOKEN_RE.test(k) || !v || typeof v !== 'object') { removed.push(k); continue; }
+    if (!v.lastSeen) v.lastSeen = Date.now(); // dữ liệu cũ chưa ghi lần vào cuối: bắt đầu tính 30 ngày từ hôm nay, không coi là bỏ hoang
     // Dọn nhân vật bỏ hoang: không vào game 30 ngày và chưa có tiến trình gì
     const empty = (v.gold | 0) <= 10 && !Object.values(v.inv || {}).some(n => n > 0) && (v.hats || []).length <= 1;
     if (empty && (v.lastSeen || 0) < stale) { removed.push(k); continue; }

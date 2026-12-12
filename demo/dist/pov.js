@@ -217,13 +217,21 @@ function povRoomWall(S, u, v) { // giấy dán tường sọc, ốp gỗ chân t
   if (v > 2.72) return v > 2.8 ? S.trim : S.wood;
   return ((u * 4) | 0) & 1 ? S.stripe : S.paper;
 }
-function povRoomDoor(S, u, v) { // cửa ra vào đang mở: khung gỗ, ánh nắng bên ngoài hắt vào
+function povRoomDoor(S, u, v) { // cửa đôi bằng gỗ: ô kính phía trên (thấy trời), ô gỗ phía dưới, tay nắm vàng
   const a = Math.abs((u % 1) - 0.5);
   if (v > 2.12 || a > 0.46) return povRoomWall(S, u, v);
   if (v > 2.02 || a > 0.4) return S.wood2;
-  return DOOR_LIGHT[Math.min(DOOR_LIGHT.length - 1, (v * 3) | 0)];
+  if (a < 0.016) return DOORC.gap;
+  if (a < 0.07 && v > 0.93 && v < 1.07) return DOORC.knob;
+  const b = a - 0.016, inX = b > 0.06 && b < 0.32;
+  if (inX && v > 1.12 && v < 1.88) { // kính: trời xanh nhạt + vệt sáng chéo
+    if (b < 0.075 || b > 0.305 || v < 1.135 || v > 1.865) return DOORC.dark;
+    const d = b * 1.4 + (v - 1.12); return d > 0.5 && d < 0.6 ? DOORC.hi : DOORC.glass[Math.min(2, ((1.88 - v) * 4) | 0)];
+  }
+  if (inX && v > 0.22 && v < 0.88) return b < 0.075 || b > 0.305 || v < 0.235 || v > 0.865 ? DOORC.dark : DOORC.panel;
+  return DOORC.wood;
 }
-const DOOR_LIGHT = ['#fff8e6', '#fff3d6', '#ffeec6', '#ffe9b8', '#ffe4ab', '#ffe0a0', '#ffdc96'].map(h => pc(h));
+const DOORC = { gap: pc('#6b4a2a'), knob: pc('#ffd23f'), dark: pc('#a06a40'), wood: pc('#c58a5a'), panel: pc('#b97d4e'), hi: pc('#f4fcff'), glass: ['#a9dcf8', '#c3e8fb', '#dff3ff'].map(h => pc(h)) };
 function povFurnSide(k, lumI, u, v, topH) {
   const F = FURN_POV[k] || ['#c9a27a', '#a97c55'];
   if (topH - v < 0.06) return pc(F[0], FACE_LUM[lumI] * 0.92);
