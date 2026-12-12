@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const os = require('os');
+const zlib = require('zlib');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
@@ -541,14 +542,39 @@ const server = http.createServer((req, res) => {
   if (!file.startsWith(PUBLIC_DIR)) return fail(403, 'Forbidden');
   const type = Object.prototype.hasOwnProperty.call(MIME, path.extname(file)) ? MIME[path.extname(file)] : null;
   if (!type) return fail(404, 'Not found');
-  fs.readFile(file, (err, data) => {
+  staticFile(file, (err, f) => {
     if (err) return fail(404, 'Not found');
-    const head = { 'Content-Type': type, ...securityHeaders(req) };
+    const head = { 'Content-Type': type, Vary: 'Accept-Encoding', ...securityHeaders(req) };
     if (type.startsWith('text/html')) { const ck = sessionCookie(req); if (ck) head['Set-Cookie'] = ck; head['Cache-Control'] = 'no-store'; }
+    else { // JS/CSS/hình: trình duyệt giữ bản cũ và hỏi lại; file không đổi => trả 304, không gửi lại nội dung
+      head['Cache-Control'] = 'no-cache'; head.ETag = f.etag;
+      if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, head); return res.end(); }
+    }
+    const gz = f.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+    if (gz) head['Content-Encoding'] = 'gzip';
+    head['Content-Length'] = (gz ? f.gz : f.data).length;
     res.writeHead(200, head);
-    res.end(req.method === 'HEAD' ? undefined : data);
+    res.end(req.method === 'HEAD' ? undefined : gz ? f.gz : f.data);
   });
 });
+
+// File tĩnh: giữ trong RAM kèm bản nén gzip; mỗi yêu cầu chỉ kiểm tra thời điểm sửa file
+// (sửa code trong public/ vẫn có hiệu lực ngay, không cần khởi động lại server).
+const STATIC = new Map();
+function staticFile(file, cb) {
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) return cb(err || new Error('not a file'));
+    const hit = STATIC.get(file);
+    if (hit && hit.mtime === st.mtimeMs && hit.size === st.size) return cb(null, hit);
+    fs.readFile(file, (e, data) => {
+      if (e) return cb(e);
+      const text = /\.(js|css|html|svg|json)$/.test(file);
+      const f = { mtime: st.mtimeMs, size: st.size, data, gz: text && data.length > 1024 ? zlib.gzipSync(data, { level: 9 }) : null, etag: `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"` };
+      if (STATIC.size > 200) STATIC.clear();
+      STATIC.set(file, f); cb(null, f);
+    });
+  });
+}
 
 const ipOf = req => {
   if (!req) return 'local';
