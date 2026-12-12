@@ -21,7 +21,7 @@ Mở http://localhost:3000 (mở thêm tab khác để thử nhiều người ch
 
 ## Cấu trúc
 - `server.js` — server HTTP + WebSocket, sinh bản đồ, NPC, kinh tế, lưu dữ liệu vào `data/players.json`.
-- `public/` — client (HTML/CSS/Canvas, không dùng asset ngoài).
+- `public/` — client: giao diện Bootstrap 5 + CKEditor 5 (tải từ CDN, cần internet), đồ họa chibi/pastel vẽ bằng Canvas trong `art.js`, nhạc nền tự sinh trong `music.js`. Có cần điều khiển ảo cho điện thoại và manifest để thêm vào màn hình chính.
 
 ## Đưa lên mạng
 Cần host hỗ trợ Node.js + WebSocket chạy liên tục (VPS, Render, Railway, Fly.io...). Chạy `npm start`; host thường tự cấp biến `PORT`. Nên đặt sau HTTPS (game tự dùng `wss://`).

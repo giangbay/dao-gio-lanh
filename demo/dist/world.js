@@ -17,8 +17,8 @@ const SPEED = 5;            // ô / giây
 const DAY_MS = 10 * 60000;  // 1 ngày trong game = 10 phút
 const START = Date.now();
 
-const T = { WATER: 0, SAND: 1, GRASS: 2, TREE: 3, STUMP: 4, ROCK: 5, ROAD: 6, PLAZA: 7, WALL: 8, DOOR: 9, FLOWER: 10, BRIDGE: 11 };
-const SOLID = new Set([T.WATER, T.TREE, T.ROCK, T.WALL, T.DOOR]);
+const T = { WATER: 0, SAND: 1, GRASS: 2, TREE: 3, STUMP: 4, ROCK: 5, ROAD: 6, PLAZA: 7, WALL: 8, DOOR: 9, FLOWER: 10, BRIDGE: 11, MUSHROOM: 12, BUSH: 13, SHELL: 14 };
+const SOLID = new Set([T.WATER, T.TREE, T.ROCK, T.WALL, T.DOOR, T.BUSH]);
 
 // ---------------- Sinh bản đồ ----------------
 function hash(x, y, s) {
@@ -49,13 +49,15 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
   const h = fbm(x / 28, y / 28, SEED) + 0.45 - d * d * 0.9;
   let t = T.GRASS;
   if (h < 0.42) t = T.WATER;
-  else if (h < 0.47) t = T.SAND;
+  else if (h < 0.47) t = hash(x, y, SEED + 4) < 0.05 ? T.SHELL : T.SAND;
   else {
     const m = fbm(x / 18, y / 18, SEED + 50);
     const r = hash(x, y, SEED + 3);
     if (fbm(x / 12, y / 12, SEED + 7) > 0.66 && h > 0.55) t = T.ROCK;
     else if (m > 0.52 && r < 0.55) t = T.TREE;
     else if (r < 0.03) t = T.FLOWER;
+    else if (r < 0.042 && m > 0.46) t = T.MUSHROOM;
+    else if (r < 0.056) t = T.BUSH;
   }
   map[idx(x, y)] = t;
 }
@@ -113,13 +115,18 @@ function walkableBox(x, y) {
 
 // ---------------- Kinh tế ----------------
 const ITEMS = {
-  wood: { name: 'Gỗ', price: 2 }, stone: { name: 'Đá', price: 3 },
-  fish: { name: 'Cá', price: 5 }, flower: { name: 'Hoa', price: 1 },
+  wood: { name: 'Gỗ', icon: '🪵', price: 2 }, stone: { name: 'Đá', icon: '🪨', price: 3 },
+  fish: { name: 'Cá', icon: '🐟', price: 5 }, flower: { name: 'Hoa', icon: '🌸', price: 1 },
+  apple: { name: 'Táo', icon: '🍎', price: 3 }, berry: { name: 'Dâu rừng', icon: '🍓', price: 2 },
+  mushroom: { name: 'Nấm', icon: '🍄', price: 4 }, shell: { name: 'Vỏ sò', icon: '🐚', price: 6 },
+  gem: { name: 'Ngọc', icon: '💎', price: 25 }, goldfish: { name: 'Cá vàng', icon: '🐠', price: 40 },
 };
 const HATS = {
   none: { name: 'Không đội', price: 0 }, cap: { name: 'Mũ lưỡi trai', price: 15 },
   straw: { name: 'Nón lá', price: 20 }, flower: { name: 'Vòng hoa', price: 30 },
   wizard: { name: 'Mũ phù thủy', price: 60 }, crown: { name: 'Vương miện', price: 300 },
+  ribbon: { name: 'Nơ hồng', price: 18 }, cat: { name: 'Tai mèo', price: 25 }, bunny: { name: 'Tai thỏ', price: 25 },
+  bear: { name: 'Tai gấu', price: 30 }, star: { name: 'Kẹp ngôi sao', price: 40 },
 };
 
 // ---------------- NPC ----------------
@@ -139,6 +146,12 @@ const npcs = [
   { id: 'n5', name: 'Ông Chài', role: 'Ngư dân', x: CX + 4, y: CY + 18, home: [CX + 4, CY + 18], wander: 6,
     look: { skin: '#c68a5a', hair: '#555555', shirt: '#3a7a6a', pants: '#2c3e50', hat: 'straw' },
     lines: ['Đứng sát mép nước, nhìn xuống rồi nhấn E để câu.', 'Câu cá cần kiên nhẫn, chàng trai à.', 'Cá bán được giá nhất ở chỗ Bà Tư đấy.'] },
+  { id: 'n6', name: 'Tiểu Thố', role: 'Thợ làm bánh', x: CX + 4, y: CY - 3, home: [CX + 4, CY - 3], wander: 4,
+    look: { skin: '#ffe0cc', hair: '#fff3e0', shirt: '#ff9ec4', pants: '#8a6fd1', hat: 'bunny' },
+    lines: ['Bánh ngọt mới ra lò đây! Tiếc là hôm nay chưa bán, hihi.', 'Dâu rừng với táo là nguyên liệu xịn nhất đó nha~', 'Ai tìm được nấm đỏ chấm trắng thì mang lại cho tớ nhé!'] },
+  { id: 'n7', name: 'Mèo Mướp', role: 'Nhà thám hiểm', x: CX - 4, y: CY + 2.5, home: [CX - 4, CY + 2.5], wander: 5,
+    look: { skin: '#f6d2b0', hair: '#ff9f43', shirt: '#4dd0c8', pants: '#3b4a7a', hat: 'cat' },
+    lines: ['Meo! Trên bãi biển có vỏ sò xinh lắm đó.', 'Đập đá đôi khi ra cả ngọc quý, tin mình đi!', 'Cá vàng cực hiếm, câu được là phát tài luôn.'] },
 ];
 for (const n of npcs) { n.dir = 'down'; n.moving = false; n.target = null; n.wait = 0; }
 
@@ -174,7 +187,7 @@ function persist() {
 setInterval(persist, 15000);
 
 // ---------------- Mạng ----------------
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png' };
+const MIME = { '.svg': 'image/svg+xml', '.json': 'application/manifest+json', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p === '/') p = '/index.html';
@@ -193,6 +206,14 @@ let nextId = 1;
 const regrow = [];
 
 const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
+// Tiểu sử (từ CKEditor): chỉ giữ thẻ định dạng cơ bản, không thuộc tính; mọi thứ khác bị thoát ký tự
+const BIO_TAGS = /&lt;(\/?)(p|strong|em|b|i|u|ul|ol|li|blockquote|br)&gt;/g;
+function cleanBio(s) {
+  s = String(s || '').replace(/&nbsp;/g, ' ').slice(0, 1500);
+  s = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  s = s.replace(BIO_TAGS, '<$1$2>').replace(/&amp;(amp|lt|gt|quot|#39);/g, '&$1;').trim();
+  return s.replace(/<[^>]*>/g, '').trim() ? s : '';
+}
 const isColor = c => /^#[0-9a-fA-F]{6}$/.test(c);
 const send = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
 const broadcast = (m, except) => { const s = JSON.stringify(m); for (const c of online.values()) if (c !== except && c.ws.readyState === 1) c.ws.send(s); };
@@ -238,7 +259,7 @@ function handleJoin(ws, m) {
   const d = saves[token];
   const look = m.look || {};
   d.name = name;
-  d.bio = clean(m.bio, 200);
+  d.bio = cleanBio(m.bio);
   d.look = {
     skin: isColor(look.skin) ? look.skin : '#e8b98f', hair: isColor(look.hair) ? look.hair : '#3a2a1a',
     shirt: isColor(look.shirt) ? look.shirt : '#3a7bd5', pants: isColor(look.pants) ? look.pants : '#333344',
@@ -327,22 +348,38 @@ function handleAct(c, x, y) {
   if (Math.hypot(x + 0.5 - c.d.x, y + 0.5 - c.d.y) > 2.2) return;
   c.lastAct = now;
   const t = tileAt(x, y);
-  const gain = (item, n = 1) => { c.d.inv[item] = (c.d.inv[item] || 0) + n; dirty = true; sendInv(c); };
+  const gain = (item, n = 1) => {
+    c.d.inv[item] = (c.d.inv[item] || 0) + n; dirty = true; sendInv(c);
+    send(c.ws, { t: 'fx', x, y, k: 'pop', i: ITEMS[item].icon });
+  };
   const setTile = (v, back, after) => {
     map[idx(x, y)] = v; broadcast({ t: 'tile', x, y, v });
     if (back !== undefined) regrow.push({ x, y, v: back, at: now + after });
   };
   if (t === T.TREE) {
     gain('wood'); send(c.ws, { t: 'fx', x, y, k: 'chop' });
+    if (Math.random() < 0.15) { gain('apple'); sys(c, 'Một quả táo rơi xuống! 🍎'); }
     if (Math.random() < 0.3) setTile(T.STUMP, T.TREE, 90000);
   } else if (t === T.ROCK) {
-    if (Math.random() < 0.6) { gain('stone'); send(c.ws, { t: 'fx', x, y, k: 'mine' }); }
+    send(c.ws, { t: 'fx', x, y, k: 'mine' });
+    if (Math.random() < 0.6) gain('stone');
+    if (Math.random() < 0.1) { gain('gem'); sys(c, 'Lấp lánh! Bạn tìm thấy một viên ngọc 💎'); }
     if (Math.random() < 0.15) setTile(T.GRASS, T.ROCK, 180000);
   } else if (t === T.WATER) {
-    if (Math.random() < 0.35) { gain('fish'); sys(c, 'Bạn câu được một con cá! 🐟'); }
+    if (Math.random() < 0.35) {
+      if (Math.random() < 0.08) { gain('goldfish'); sys(c, 'Wow! Bạn câu được CÁ VÀNG hiếm! 🐠✨'); }
+      else { gain('fish'); sys(c, 'Bạn câu được một con cá! 🐟'); }
+    }
     send(c.ws, { t: 'fx', x, y, k: 'splash' });
   } else if (t === T.FLOWER) {
     gain('flower'); setTile(T.GRASS, T.FLOWER, 120000);
+  } else if (t === T.MUSHROOM) {
+    gain('mushroom'); setTile(T.GRASS, T.MUSHROOM, 100000);
+  } else if (t === T.SHELL) {
+    gain('shell'); setTile(T.SAND, T.SHELL, 100000);
+  } else if (t === T.BUSH) {
+    gain('berry', 1 + (Math.random() < 0.4 ? 1 : 0)); send(c.ws, { t: 'fx', x, y, k: 'chop' });
+    if (Math.random() < 0.35) setTile(T.GRASS, T.BUSH, 80000);
   } else if (t === T.DOOR) {
     const h = houses.find(h => h.doorX === x && h.doorY === y);
     if (h) send(c.ws, { t: 'dialog', id: null, name: h.name, text: h.desc + ' (Nội thất sẽ có trong bản cập nhật sau.)' });

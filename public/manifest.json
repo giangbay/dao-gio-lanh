@@ -1,0 +1,11 @@
+{
+  "name": "Đảo Gió Lành",
+  "short_name": "Đảo Gió Lành",
+  "description": "Thế giới mở nhập vai dễ thương cùng mọi người",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#ffe3f1",
+  "theme_color": "#ffb3c9",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

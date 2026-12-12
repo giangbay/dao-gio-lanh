@@ -3,8 +3,8 @@
 //  Đảo Gió Lành - client
 // =============================================================
 const TS = 32;
-const T = { WATER: 0, SAND: 1, GRASS: 2, TREE: 3, STUMP: 4, ROCK: 5, ROAD: 6, PLAZA: 7, WALL: 8, DOOR: 9, FLOWER: 10, BRIDGE: 11 };
-const SOLID = new Set([T.WATER, T.TREE, T.ROCK, T.WALL, T.DOOR]);
+const T = { WATER: 0, SAND: 1, GRASS: 2, TREE: 3, STUMP: 4, ROCK: 5, ROAD: 6, PLAZA: 7, WALL: 8, DOOR: 9, FLOWER: 10, BRIDGE: 11, MUSHROOM: 12, BUSH: 13, SHELL: 14 };
+const SOLID = new Set([T.WATER, T.TREE, T.ROCK, T.WALL, T.DOOR, T.BUSH]);
 const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 const $ = id => document.getElementById(id);
@@ -44,76 +44,6 @@ const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;
 const now = () => Date.now() + clockSkew;
 function dayPhase() { return (((now() - start) / dayMs) + 0.3) % 1; } // 0 = nửa đêm, 0.5 = trưa
 
-// ---------------- Vẽ nhân vật ----------------
-function drawChar(g, x, y, look, dir, anim, moving, scale = 1) {
-  g.save(); g.translate(x, y); g.scale(scale, scale);
-  const step = moving ? Math.sin(anim * 12) : 0;
-  const bob = moving ? Math.abs(Math.sin(anim * 12)) * 1.5 : 0;
-  g.fillStyle = 'rgba(0,0,0,0.25)';
-  g.beginPath(); g.ellipse(0, 0, 10, 4, 0, 0, Math.PI * 2); g.fill();
-  // chân
-  g.fillStyle = look.pants;
-  g.fillRect(-6, -10 + step * 2, 5, 9 - step * 2);
-  g.fillRect(1, -10 - step * 2, 5, 9 + step * 2);
-  g.translate(0, -bob);
-  // thân
-  g.fillStyle = look.shirt;
-  g.beginPath(); g.roundRect(-8, -24, 16, 15, 4); g.fill();
-  g.fillStyle = shade(look.shirt, 0.75);
-  g.fillRect(-8, -12, 16, 3);
-  // tay
-  g.fillStyle = look.skin;
-  if (dir === 'left' || dir === 'right') {
-    g.fillRect(-2 - step * 3, -20, 4, 9);
-  } else {
-    g.fillRect(-11, -22 - step, 3, 10); g.fillRect(8, -22 + step, 3, 10);
-  }
-  // đầu
-  g.fillStyle = look.skin;
-  g.beginPath(); g.arc(0, -32, 9, 0, Math.PI * 2); g.fill();
-  // tóc
-  g.fillStyle = look.hair;
-  g.beginPath();
-  if (dir === 'up') g.arc(0, -32, 9.5, 0, Math.PI * 2);
-  else { g.arc(0, -33, 9.5, Math.PI * 1.0, Math.PI * 2); g.rect(-9.5, -34, 3, 6); g.rect(6.5, -34, 3, 6); }
-  g.fill();
-  // mắt
-  if (dir !== 'up') {
-    g.fillStyle = '#1a1a1a';
-    const ox = dir === 'left' ? -3 : dir === 'right' ? 3 : 0;
-    if (dir === 'down') { g.fillRect(-4, -31, 2, 3); g.fillRect(2, -31, 2, 3); }
-    else g.fillRect(ox + (dir === 'left' ? -2 : 1), -31, 2, 3);
-  }
-  drawHat(g, look.hat, dir);
-  g.restore();
-}
-function drawHat(g, hat, dir) {
-  switch (hat) {
-    case 'straw':
-      g.fillStyle = '#e6c56f';
-      g.beginPath(); g.moveTo(-15, -36); g.lineTo(15, -36); g.lineTo(0, -50); g.closePath(); g.fill();
-      g.strokeStyle = '#b8954a'; g.lineWidth = 1; g.stroke(); break;
-    case 'cap':
-      g.fillStyle = '#c0392b';
-      g.beginPath(); g.arc(0, -36, 9.5, Math.PI, Math.PI * 2); g.fill();
-      if (dir !== 'up') { const s = dir === 'left' ? -1 : 1; g.fillRect(dir === 'down' ? -9 : (s > 0 ? 2 : -14), -37, 12, 3); } break;
-    case 'wizard':
-      g.fillStyle = '#3b2a7a';
-      g.beginPath(); g.moveTo(-13, -37); g.lineTo(13, -37); g.lineTo(3, -60); g.closePath(); g.fill();
-      g.fillStyle = '#f5d76e'; g.beginPath(); g.arc(1, -47, 2, 0, Math.PI * 2); g.fill(); break;
-    case 'crown':
-      g.fillStyle = '#f5c542';
-      g.beginPath(); g.moveTo(-8, -38); g.lineTo(-8, -46); g.lineTo(-4, -42); g.lineTo(0, -48); g.lineTo(4, -42); g.lineTo(8, -46); g.lineTo(8, -38); g.closePath(); g.fill();
-      g.fillStyle = '#e74c3c'; g.fillRect(-1, -42, 2, 2); break;
-    case 'flower':
-      for (let i = 0; i < 7; i++) {
-        const a = Math.PI + (i / 6) * Math.PI;
-        g.fillStyle = ['#ff6fa5', '#ffd23f', '#ffffff'][i % 3];
-        g.beginPath(); g.arc(Math.cos(a) * 9, -33 + Math.sin(a) * 8, 2.6, 0, Math.PI * 2); g.fill();
-      } break;
-  }
-}
-
 // ---------------- Màn hình tạo nhân vật ----------------
 const pv = $('preview').getContext('2d');
 function lookFromForm() { return { skin: $('skin').value, hair: $('hair').value, shirt: $('shirt').value, pants: $('pants').value, hat: 'none' }; }
@@ -130,7 +60,7 @@ function drawPreview() {
   if (saved) {
     $('name').value = saved.name || ''; $('bio').value = saved.bio || '';
     for (const k of ['skin', 'hair', 'shirt', 'pants']) if (saved.look && saved.look[k]) $(k).value = saved.look[k];
-    $('play').textContent = 'Tiếp tục cuộc phiêu lưu';
+    $('play').innerHTML = '<i class="bi bi-play-fill me-2"></i>Tiếp tục cuộc phiêu lưu';
   } else $('newChar').classList.add('hidden');
   drawPreview();
   $('play').onclick = connect;
@@ -142,7 +72,7 @@ function connect() {
   const name = $('name').value.trim();
   if (name.length < 2) { $('loginErr').textContent = 'Hãy đặt tên nhân vật (ít nhất 2 ký tự).'; return; }
   $('play').disabled = true; $('loginErr').textContent = 'Đang kết nối...';
-  const profile = { name, bio: $('bio').value, look: lookFromForm() };
+  const profile = { name, bio: window.bioEditor ? window.bioEditor.getData() : $('bio').value, look: lookFromForm() };
   ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
   ws.onopen = () => ws.send(JSON.stringify({ t: 'join', token: localStorage.getItem('rpg_token'), ...profile }));
   ws.onmessage = e => onMessage(JSON.parse(e.data), profile);
@@ -168,8 +98,8 @@ function onMessage(m, profile) {
       localStorage.setItem('rpg_token', m.token);
       localStorage.setItem('rpg_profile', JSON.stringify(profile));
       $('login').classList.add('hidden');
-      for (const id of ['hud', 'chat', 'minimap']) $(id).classList.remove('hidden');
-      if (matchMedia('(pointer: coarse)').matches) { $('pad').classList.remove('hidden'); $('padAct').classList.remove('hidden'); }
+      for (const id of ['hud', 'chat', 'minimap', 'toolbar']) $(id).classList.remove('hidden');
+      if (matchMedia('(pointer: coarse)').matches) { $('stick').classList.remove('hidden'); $('padAct').classList.remove('hidden'); document.body.classList.add('touch'); }
       $('hudName').textContent = profile.name;
       buildMinimap();
       addChat({ k: 'sys', text: 'Chào mừng đến Đảo Gió Lành! Nhấn H để xem hướng dẫn. Hãy ghé Bà Tư ở quảng trường nhé.' });
@@ -194,7 +124,7 @@ function onMessage(m, profile) {
     case 'inv': inv = m; updateHud(); if (!$('shop').classList.contains('hidden')) renderShop(); break;
     case 'chat': addChat(m); break;
     case 'dialog': openDialog(m); break;
-    case 'fx': fx.push({ x: m.x + 0.5, y: m.y + 0.5, k: m.k, t: 0 }); break;
+    case 'fx': fx.push({ x: m.x + 0.5, y: m.y + 0.5, k: m.k, t: 0, i: m.i }); break;
   }
 }
 
@@ -219,7 +149,8 @@ function addChat(m) {
 
 function updateHud() {
   $('hudGold').textContent = inv.gold;
-  $('hudInv').textContent = Object.entries(inv.inv).map(([k, v]) => `${ITEMS[k] ? ITEMS[k].name : k}: ${v}`).join(' · ');
+  const chips = Object.entries(inv.inv).filter(([, v]) => v > 0).map(([k, v]) => `<span class="chip" title="${ITEMS[k] ? ITEMS[k].name : k}">${ITEMS[k] ? ITEMS[k].icon : '📦'} ${v}</span>`).join('');
+  $('hudInv').innerHTML = chips || '<span class="text-body-secondary">Túi trống</span>';
 }
 
 // ---------------- Hội thoại / cửa hàng / hồ sơ ----------------
@@ -235,14 +166,14 @@ document.querySelectorAll('.panel .close').forEach(b => b.onclick = () => b.clos
 function renderShop() {
   $('shopSell').innerHTML = Object.entries(ITEMS).map(([k, it]) => {
     const have = inv.inv[k] || 0;
-    return `<div class="item"><span>${it.name} (có ${have}) — ${it.price} 🪙/cái</span>
-      <button data-sell="${k}" data-q="1" ${have ? '' : 'disabled'}>Bán 1</button>
-      <button data-sell="${k}" data-q="${have}" ${have ? '' : 'disabled'}>Bán hết</button></div>`;
+    return `<div class="list-group-item d-flex align-items-center gap-2"><span class="flex-grow-1">${it.icon} ${it.name} <span class="badge text-bg-secondary">${have}</span> <small class="text-body-secondary">${it.price} 🪙/cái</small></span>
+      <button class="btn btn-sm btn-outline-warning" data-sell="${k}" data-q="1" ${have ? '' : 'disabled'}>Bán 1</button>
+      <button class="btn btn-sm btn-gold" data-sell="${k}" data-q="${have}" ${have ? '' : 'disabled'}>Bán hết</button></div>`;
   }).join('');
   $('shopHats').innerHTML = Object.entries(HATS).map(([k, h]) => {
     const owned = inv.hats.includes(k), worn = inv.hat === k;
     const label = worn ? 'Đang đội' : owned ? 'Đội' : `Mua ${h.price} 🪙`;
-    return `<div class="item"><span>${h.name}</span><button data-hat="${k}" ${worn || (!owned && inv.gold < h.price) ? 'disabled' : ''}>${label}</button></div>`;
+    return `<div class="list-group-item d-flex align-items-center gap-2"><span class="flex-grow-1">${h.name}</span><button class="btn btn-sm ${worn ? 'btn-success' : owned ? 'btn-outline-light' : 'btn-gold'}" data-hat="${k}" ${worn || (!owned && inv.gold < h.price) ? 'disabled' : ''}>${label}</button></div>`;
   }).join('');
 }
 $('shop').onclick = e => {
@@ -255,7 +186,8 @@ function openProfile(id) {
   const p = info[id]; if (!p) return;
   $('pfName').textContent = p.npc ? `${p.name} (NPC)` : p.name;
   $('pfStatus').textContent = p.npc ? p.role : (p.status ? `“${p.status}”` : '');
-  $('pfBio').textContent = p.npc ? 'Cư dân của Đảo Gió Lành. Hãy lại gần và nhấn E để trò chuyện.' : (p.bio || 'Nhân vật này chưa viết tiểu sử.');
+  // Tiểu sử đã được máy chủ lọc, chỉ còn các thẻ định dạng an toàn
+  $('pfBio').innerHTML = p.npc ? 'Cư dân của Đảo Gió Lành. Hãy lại gần và nhấn E để trò chuyện.' : (p.bio || '<i>Nhân vật này chưa viết tiểu sử.</i>');
   $('profile').classList.remove('hidden');
 }
 
@@ -278,7 +210,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') { document.querySelectorAll('.panel, #dialog').forEach(p => p.classList.add('hidden')); return; }
   if (k === 'e' || k === ' ') { e.preventDefault(); interact(); return; }
   if (k === 'h') { $('help').classList.toggle('hidden'); return; }
-  if (k === 'm') { showMini = !showMini; mini.classList.toggle('hidden', !showMini); return; }
+  if (k === 'm') { toggleMini(); return; }
   if (k === '/') { e.preventDefault(); chatInput.focus(); chatInput.value = '/'; return; }
   keys[k] = true;
 });
@@ -287,9 +219,10 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 chatInput.addEventListener('focus', () => { for (const k in keys) keys[k] = false; });
 
 let cam = { x: 0, y: 0 };
+function toggleMini() { showMini = !showMini; mini.classList.toggle('hidden', !showMini); }
 cv.addEventListener('click', e => {
   if (!myId) return;
-  const wx = (e.clientX + cam.x) / TS, wy = (e.clientY + cam.y) / TS;
+  const wx = (e.clientX / Z + cam.x) / TS, wy = (e.clientY / Z + cam.y) / TS;
   let best = null, bd = 0.9;
   const cands = Object.entries(ents).map(([id, en]) => [id, en.x, en.y]).concat([[myId, me.x, me.y]]);
   for (const [id, x, y] of cands) {
@@ -353,131 +286,7 @@ function update(dt, t) {
     e.x += (e.tx - e.x) * k; e.y += (e.ty - e.y) * k;
     if (e.moving) e.anim += dt;
   }
-  for (let i = fx.length - 1; i >= 0; i--) if ((fx[i].t += dt) > 0.6) fx.splice(i, 1);
-}
-
-// ---------------- Vẽ thế giới ----------------
-const GROUND = {
-  [T.SAND]: ['#e3cf94', '#d9c487'], [T.GRASS]: ['#5a9a48', '#539242'], [T.ROAD]: ['#a7865a', '#9c7c51'],
-  [T.PLAZA]: ['#a9a49a', '#9e998f'],
-};
-function drawGround(x, y, t, time) {
-  const px = x * TS - cam.x, py = y * TS - cam.y;
-  const r = hash(x, y);
-  if (t === T.WATER) {
-    ctx.fillStyle = '#2f6fa8'; ctx.fillRect(px, py, TS, TS);
-    ctx.fillStyle = 'rgba(255,255,255,0.18)';
-    const o = Math.sin(time * 1.5 + x * 0.7 + y * 1.3) * 5;
-    if (r < 0.35) ctx.fillRect(px + 8 + o, py + 10 + r * 12, 10, 2);
-    // bờ nước
-    if (tileAt(x, y - 1) !== T.WATER && tileAt(x, y - 1) !== T.BRIDGE) { ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(px, py, TS, 3); }
-    return;
-  }
-  if (t === T.BRIDGE) {
-    ctx.fillStyle = '#2f6fa8'; ctx.fillRect(px, py, TS, TS);
-    ctx.fillStyle = '#8b5e34'; ctx.fillRect(px, py, TS, TS);
-    ctx.fillStyle = '#6e4826';
-    for (let i = 0; i < 4; i++) ctx.fillRect(px, py + i * 8 + 7, TS, 1);
-    return;
-  }
-  const base = GROUND[t] || GROUND[T.GRASS];
-  ctx.fillStyle = base[r < 0.5 ? 0 : 1]; ctx.fillRect(px, py, TS, TS);
-  if (t === T.GRASS || t === T.TREE || t === T.STUMP || t === T.FLOWER || t === T.ROCK || t === T.WALL || t === T.DOOR) {
-    if (r > 0.7) { ctx.fillStyle = '#4b8a3c'; ctx.fillRect(px + r * 20, py + (r * 97 % 1) * 24, 2, 5); ctx.fillRect(px + r * 20 + 3, py + (r * 97 % 1) * 24 + 1, 2, 4); }
-  }
-  if (t === T.PLAZA) { ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.strokeRect(px + 0.5, py + 0.5, TS - 1, TS - 1); }
-  if (t === T.FLOWER) {
-    const cols = ['#ff6fa5', '#ffd23f', '#ffffff', '#b28dff'];
-    for (let i = 0; i < 4; i++) {
-      const rr = hash(x * 7 + i, y * 3 + i);
-      ctx.fillStyle = cols[Math.floor(rr * 4)];
-      ctx.beginPath(); ctx.arc(px + 6 + rr * 20, py + 6 + hash(x + i, y * 5) * 20, 3, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-  if (t === T.STUMP) {
-    ctx.fillStyle = '#7a5230'; ctx.beginPath(); ctx.ellipse(px + 16, py + 20, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#c9a26b'; ctx.beginPath(); ctx.ellipse(px + 16, py + 18, 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-  }
-}
-function drawTree(x, y, time) {
-  const px = x * TS - cam.x + 16, py = y * TS - cam.y + 28;
-  const r = hash(x, y), sway = Math.sin(time + r * 10) * 1.2;
-  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(px, py, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#6b4423'; ctx.fillRect(px - 4, py - 16, 8, 16);
-  const g = r < 0.5 ? ['#2e6b2e', '#3c8a3a', '#4fa64a'] : ['#2b5e36', '#357a44', '#47965a'];
-  ctx.fillStyle = g[0]; ctx.beginPath(); ctx.arc(px + sway, py - 26, 17, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = g[1]; ctx.beginPath(); ctx.arc(px - 4 + sway, py - 31, 12, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = g[2]; ctx.beginPath(); ctx.arc(px - 6 + sway, py - 35, 6, 0, Math.PI * 2); ctx.fill();
-}
-function drawRock(x, y) {
-  const px = x * TS - cam.x + 16, py = y * TS - cam.y + 26;
-  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(px, py, 14, 5, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#7d7d85'; ctx.beginPath(); ctx.moveTo(px - 14, py); ctx.lineTo(px - 10, py - 16); ctx.lineTo(px + 2, py - 22); ctx.lineTo(px + 13, py - 12); ctx.lineTo(px + 14, py); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#9b9ba3'; ctx.beginPath(); ctx.moveTo(px - 10, py - 16); ctx.lineTo(px + 2, py - 22); ctx.lineTo(px + 4, py - 12); ctx.lineTo(px - 6, py - 8); ctx.closePath(); ctx.fill();
-}
-function drawHouse(h) {
-  const px = h.x * TS - cam.x, py = h.y * TS - cam.y, w = h.w * TS, hh = h.h * TS;
-  ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(px + 4, py + hh - 4, w, 8);
-  // tường
-  const wallTop = py + hh * 0.35;
-  ctx.fillStyle = '#d8c3a0'; ctx.fillRect(px, wallTop, w, hh - (wallTop - py));
-  ctx.fillStyle = '#8a6a44';
-  for (let i = 0; i <= h.w; i++) ctx.fillRect(px + i * TS - (i === h.w ? 4 : 0), wallTop, 4, hh - (wallTop - py));
-  // mái
-  ctx.fillStyle = '#9c3d2e';
-  ctx.beginPath(); ctx.moveTo(px - 10, wallTop + 6); ctx.lineTo(px + w / 2, py - TS * 0.9); ctx.lineTo(px + w + 10, wallTop + 6); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#7d2f23';
-  for (let i = 1; i < 5; i++) { const yy = wallTop + 6 - i * ((wallTop + 6 - (py - TS * 0.9)) / 5); const k = i / 5; ctx.fillRect(px - 10 + k * (w / 2 + 10), yy, (w + 20) * (1 - k), 2); }
-  // cửa sổ (sáng khi đêm)
-  const night = nightAmount();
-  for (const wx of [1, 4]) {
-    const xx = px + wx * TS + 6, yy = wallTop + 14;
-    ctx.fillStyle = night > 0.2 ? '#ffd56b' : '#4a6a8a'; ctx.fillRect(xx, yy, 20, 16);
-    ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 2; ctx.strokeRect(xx, yy, 20, 16); ctx.beginPath(); ctx.moveTo(xx + 10, yy); ctx.lineTo(xx + 10, yy + 16); ctx.stroke();
-  }
-  // cửa
-  const dx = (h.doorX - h.x) * TS + px;
-  ctx.fillStyle = '#5a3a1e'; ctx.fillRect(dx + 6, py + hh - 30, 20, 30);
-  ctx.fillStyle = '#e3c26a'; ctx.fillRect(dx + 21, py + hh - 16, 3, 3);
-  // biển tên
-  ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
-  const tw = ctx.measureText(h.name).width + 10;
-  ctx.fillStyle = '#3b2a17'; ctx.fillRect(px + w / 2 - tw / 2, wallTop - 2, tw, 15);
-  ctx.fillStyle = '#f0d9a6'; ctx.fillText(h.name, px + w / 2, wallTop + 9);
-}
-function drawLamp(l) {
-  const px = l.x * TS - cam.x, py = l.y * TS - cam.y + 10;
-  ctx.fillStyle = '#333'; ctx.fillRect(px - 2, py - 34, 4, 34);
-  ctx.fillStyle = nightAmount() > 0.15 ? '#ffe08a' : '#cfcfcf'; ctx.fillRect(px - 5, py - 42, 10, 9);
-}
-function drawEntity(id, x, y, dir, anim, moving) {
-  const p = info[id]; if (!p) return;
-  const px = x * TS - cam.x, py = y * TS - cam.y;
-  drawChar(ctx, px, py, p.look, dir, anim, moving);
-  ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
-  const label = p.npc ? `${p.name}` : p.name;
-  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,0.7)';
-  ctx.strokeText(label, px, py - 52);
-  ctx.fillStyle = p.npc ? '#9fe0ff' : id === myId ? '#f0c674' : '#ffffff';
-  ctx.fillText(label, px, py - 52);
-}
-function drawBubble(id, x, y) {
-  const b = bubbles[id];
-  if (!b) return;
-  if (Date.now() > b.until) { delete bubbles[id]; return; }
-  const px = x * TS - cam.x, py = y * TS - cam.y - 66;
-  ctx.font = (b.k === 'me' || b.k === 'whisper' ? 'italic ' : '') + (b.k === 'shout' ? 'bold ' : '') + '13px system-ui';
-  const words = b.text.split(' '), lines = []; let cur = '';
-  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > 190 && cur) { lines.push(cur); cur = w; } else cur = t; }
-  lines.push(cur);
-  const shown = lines.slice(0, 4);
-  const bw = Math.max(...shown.map(l => ctx.measureText(l).width)) + 14, bh = shown.length * 16 + 8;
-  ctx.fillStyle = b.k === 'me' ? 'rgba(60,30,80,0.9)' : b.k === 'shout' ? 'rgba(255,240,220,0.97)' : 'rgba(255,255,255,0.94)';
-  ctx.beginPath(); ctx.roundRect(px - bw / 2, py - bh, bw, bh, 8); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(px - 5, py); ctx.lineTo(px + 5, py); ctx.lineTo(px, py + 6); ctx.fill();
-  ctx.fillStyle = b.k === 'me' ? '#e9d2ff' : b.k === 'shout' ? '#b3470b' : '#222';
-  ctx.textAlign = 'center';
-  shown.forEach((l, i) => ctx.fillText(l, px, py - bh + 18 + i * 16));
+  for (let i = fx.length - 1; i >= 0; i--) if ((fx[i].t += dt) > (fx[i].k === 'pop' ? 1 : 0.6)) fx.splice(i, 1);
 }
 
 function nightAmount() {
@@ -485,10 +294,16 @@ function nightAmount() {
   return Math.max(0, Math.min(1, Math.cos(p * Math.PI * 2) * 1.4 + 0.1));
 }
 
+let Z = 1;
 function render(time) {
-  const vw = cv.width = innerWidth, vh = cv.height = innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  Z = innerWidth < 640 ? 0.8 : 1;                       // màn hình nhỏ: thu nhỏ để thấy rộng hơn
+  const vw = Math.ceil(innerWidth / Z), vh = Math.ceil(innerHeight / Z);
+  const cw = Math.round(innerWidth * dpr), ch = Math.round(innerHeight * dpr);
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+  ctx.setTransform(Z * dpr, 0, 0, Z * dpr, 0, 0);
   cam.x = Math.round(me.x * TS - vw / 2); cam.y = Math.round((me.y - 0.6) * TS - vh / 2);
-  ctx.fillStyle = '#2f6fa8'; ctx.fillRect(0, 0, vw, vh);
+  ctx.fillStyle = '#6bc0ee'; ctx.fillRect(0, 0, vw, vh);
   const x0 = Math.max(0, Math.floor(cam.x / TS) - 1), y0 = Math.max(0, Math.floor(cam.y / TS) - 1);
   const x1 = Math.min(W - 1, Math.ceil((cam.x + vw) / TS) + 1), y1 = Math.min(H - 1, Math.ceil((cam.y + vh) / TS) + 3);
   const draws = [];
@@ -497,6 +312,7 @@ function render(time) {
     drawGround(x, y, t, time);
     if (t === T.TREE) draws.push([y + 0.9, () => drawTree(x, y, time)]);
     else if (t === T.ROCK) draws.push([y + 0.85, () => drawRock(x, y)]);
+    else if (t === T.BUSH) draws.push([y + 0.85, () => drawBush(x, y, time)]);
   }
   for (const h of houses) if (h.x + h.w >= x0 - 2 && h.x <= x1 + 2 && h.y + h.h >= y0 && h.y <= y1 + 2) draws.push([h.y + h.h - 0.05, () => drawHouse(h)]);
   for (const l of lamps) draws.push([l.y, () => drawLamp(l)]);
@@ -507,18 +323,24 @@ function render(time) {
 
   // hiệu ứng tương tác
   for (const f of fx) {
-    const px = f.x * TS - cam.x, py = f.y * TS - cam.y, k = f.t / 0.6;
-    ctx.globalAlpha = 1 - k;
-    if (f.k === 'splash') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, 4 + k * 14, 0, Math.PI * 2); ctx.stroke(); }
-    else { ctx.fillStyle = f.k === 'chop' ? '#c9a26b' : '#bbb'; for (let i = 0; i < 5; i++) { const a = i * 1.3; ctx.fillRect(px + Math.cos(a) * k * 18, py - 10 + Math.sin(a) * k * 18 - k * 8, 4, 4); } }
+    const dur = f.k === 'pop' ? 1 : 0.6, k = f.t / dur, px = f.x * TS - cam.x, py = f.y * TS - cam.y;
+    ctx.globalAlpha = Math.min(1, (1 - k) * 1.6);
+    if (f.k === 'pop') {
+      ctx.font = '800 17px "Nunito", system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round';
+      const txt = '+1 ' + (f.i || '✨'), yy = py - 18 - k * 34;
+      ctx.strokeText(txt, px, yy); ctx.fillStyle = '#ff5c8a'; ctx.fillText(txt, px, yy);
+    } else if (f.k === 'splash') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(px, py, 4 + k * 14, 0, Math.PI * 2); ctx.stroke(); }
+    else { for (let i = 0; i < 5; i++) { const a = i * 1.3; star(ctx, px + Math.cos(a) * k * 20, py - 10 + Math.sin(a) * k * 18 - k * 8, 3.4, f.k === 'chop' ? '#ffe9a8' : '#e4ddff'); } }
     ctx.globalAlpha = 1;
   }
+  drawPetals(time, vw, vh);
 
-  // ngày / đêm
+  // ngày / đêm (tím mộng mơ)
   const n = nightAmount();
   if (n > 0.01) {
-    dark.width = vw; dark.height = vh;
-    dctx.fillStyle = `rgba(8,12,40,${0.72 * n})`; dctx.fillRect(0, 0, vw, vh);
+    if (dark.width !== vw || dark.height !== vh) { dark.width = vw; dark.height = vh; }
+    dctx.globalCompositeOperation = 'source-over'; dctx.clearRect(0, 0, vw, vh);
+    dctx.fillStyle = `rgba(38,28,92,${0.66 * n})`; dctx.fillRect(0, 0, vw, vh);
     dctx.globalCompositeOperation = 'destination-out';
     const light = (x, y, r) => {
       const px = x * TS - cam.x, py = y * TS - cam.y;
@@ -542,10 +364,10 @@ function render(time) {
   let near = null;
   for (const id in ents) if (ents[id].npc && Math.hypot(ents[id].x - me.x, ents[id].y - me.y) < 2.2) near = id;
   if (near) {
-    ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center';
-    const txt = `[E] Nói chuyện với ${info[near].name}`, tw = ctx.measureText(txt).width + 16;
-    ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.beginPath(); ctx.roundRect(vw / 2 - tw / 2, vh - 110, tw, 24, 6); ctx.fill();
-    ctx.fillStyle = '#f0c674'; ctx.fillText(txt, vw / 2, vh - 93);
+    ctx.font = '800 13px "Nunito", system-ui'; ctx.textAlign = 'center';
+    const txt = `💬 Nói chuyện với ${info[near].name}`, tw = ctx.measureText(txt).width + 22, yy = vh - 150 - (matchMedia('(pointer: coarse)').matches ? 40 : -30);
+    ctx.beginPath(); ctx.roundRect(vw / 2 - tw / 2, yy, tw, 28, 14); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#ffb3c9'; ctx.stroke();
+    ctx.fillStyle = '#c2255c'; ctx.fillText(txt, vw / 2, yy + 19);
   }
 
   // đồng hồ
@@ -555,7 +377,7 @@ function render(time) {
 }
 
 // ---------------- Bản đồ nhỏ ----------------
-const MINI_COL = ['#2f6fa8', '#e3cf94', '#5a9a48', '#2e6b2e', '#6b8a4a', '#7d7d85', '#a7865a', '#a9a49a', '#9c3d2e', '#9c3d2e', '#7fae5a', '#8b5e34'];
+const MINI_COL = ['#6bc0ee', '#fbebb8', '#a6e07f', '#4fb36a', '#b57a4a', '#b5aedc', '#f0d3a8', '#f0dcd9', '#ff8fb1', '#c58a5a', '#ffb3c9', '#d9a066', '#ff6b81', '#2f9e5a', '#ffc9dc'];
 function buildMinimap() {
   miniBase = document.createElement('canvas'); miniBase.width = W; miniBase.height = H;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) paintMiniTile(x, y);
@@ -574,10 +396,20 @@ function drawMinimap() {
 }
 
 // ---------------- Điều khiển cảm ứng ----------------
-document.querySelectorAll('#pad button').forEach(b => {
-  const k = b.dataset.k;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); keys[k] = true; b.setPointerCapture(e.pointerId); });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { keys[k] = false; });
-});
+// Cần điều khiển ảo (joystick) cho điện thoại
+const stick = $('stick'), knob = $('knob'); let stickId = null;
+function stickMove(e) {
+  const r = stick.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  let dx = e.clientX - cx, dy = e.clientY - cy; const max = r.width / 2 - 20, d = Math.hypot(dx, dy);
+  if (d > max) { dx *= max / d; dy *= max / d; }
+  knob.style.transform = `translate(${dx}px, ${dy}px)`;
+  const th = 14; keys['a'] = dx < -th; keys['d'] = dx > th; keys['w'] = dy < -th; keys['s'] = dy > th;
+}
+function stickEnd() { stickId = null; knob.style.transform = ''; for (const k of 'wasd') keys[k] = false; }
+stick.addEventListener('pointerdown', e => { e.preventDefault(); stickId = e.pointerId; stick.setPointerCapture(stickId); stickMove(e); });
+stick.addEventListener('pointermove', e => { if (e.pointerId === stickId) stickMove(e); });
+for (const ev of ['pointerup', 'pointercancel']) stick.addEventListener(ev, e => { if (e.pointerId === stickId) stickEnd(); });
+$('btnHelp').addEventListener('click', () => $('help').classList.toggle('hidden'));
+$('btnMap').addEventListener('click', toggleMini);
 $('btnE').addEventListener('click', interact);
 $('btnChat').addEventListener('click', () => chatInput.focus());
