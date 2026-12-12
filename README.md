@@ -72,3 +72,20 @@ Chạy bộ kiểm thử tấn công: `npm run test:security`
 
 ## Đưa lên mạng
 Cần host hỗ trợ Node.js + WebSocket chạy liên tục (VPS, Render, Railway, Fly.io...). Chạy `npm start`; host thường tự cấp biến `PORT`. Nên đặt sau HTTPS (game tự dùng `wss://`).
+
+## Chạy trên Google Cloud (Compute Engine)
+
+Mở [Cloud Shell](https://shell.cloud.google.com) rồi chạy:
+
+```bash
+git clone https://github.com/giangbay/dao-gio-lanh.git && cd dao-gio-lanh
+gcloud config set project <PROJECT_ID>
+bash deploy/gce-deploy.sh
+```
+
+- Tạo máy ảo `e2-micro` (Debian 12) ở `us-central1-a`, thuộc gói miễn phí của Google Cloud, kèm IP tĩnh và tường lửa mở cổng 80.
+- Máy ảo tự cài Node.js 22, chạy game bằng systemd (tự bật lại khi lỗi hoặc khởi động lại). Dữ liệu SQLite nằm ở `/var/lib/dao-gio-lanh` trên ổ đĩa của máy, không mất khi khởi động lại.
+- Cập nhật code mới nhất từ GitHub: chạy lại `bash deploy/gce-deploy.sh`.
+- Đổi vùng hoặc tên: `ZONE=asia-southeast1-b NAME=dao-gio-lanh bash deploy/gce-deploy.sh` (ngoài 3 vùng ở Mỹ thì máy ảo sẽ tính phí).
+- Xem log: `gcloud compute ssh dao-gio-lanh --zone us-central1-a --command 'sudo journalctl -u dao-gio-lanh -n 50'`.
+- Trang `/admin` chỉ mở từ chính máy chủ: `gcloud compute ssh dao-gio-lanh --zone us-central1-a -- -L 8080:localhost:80`, rồi mở `http://localhost:8080/admin`.
