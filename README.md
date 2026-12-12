@@ -40,6 +40,8 @@ Mở http://localhost:3000 (mở thêm tab khác để thử nhiều người ch
 - Thu thập: chặt cây (gỗ), đập đá, câu cá, hái hoa — tài nguyên mọc lại theo thời gian.
 - Chu kỳ ngày/đêm (10 phút/ngày) với ánh sáng đèn, cửa sổ.
 - Bản đồ nhỏ, click nhân vật để xem hồ sơ.
+- Camera 3D: giữ chuột phải kéo lên/xuống để nghiêng, kéo trái/phải để xoay quanh nhân vật (hoặc `Q`/`X` xoay 45°, vặn hai ngón trên điện thoại, `C` hay nút la bàn để về hướng Bắc). Mặt đất, sườn đồi và nhà (tường + mái chóp) được dựng theo phép chiếu nên xoay hướng nào cũng đúng khối; xa camera có sương mờ tạo chiều sâu. Đứng khuất sau nhà thì nhà tự mờ đi.
+- Đến trước cửa nhà, phím `E` sáng lên kèm tên nhà; nhấn `E` để vào. Rê chuột lên cây, đá, nhà, NPC, đồ nội thất để xem chú thích.
 
 ## Cấu trúc
 - `server.js` — server HTTP + WebSocket, sinh bản đồ, NPC, kinh tế, lưu dữ liệu vào `data/players.json`.
