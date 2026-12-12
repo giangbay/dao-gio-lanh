@@ -202,7 +202,7 @@ function onMessage(m, profile) {
       camera.init = false; lastSent = '';
       const r = roomAt(m.x); toast(r ? '🏠 ' + r.name : '🌤️ Ra ngoài đảo');
     }); break;
-    case 'tile': map[m.y * W + m.x] = m.v; paintMiniTile(m.x, m.y); break;
+    case 'tile': map[m.y * W + m.x] = m.v; paintMiniTile(m.x, m.y); povTileChanged(m.x, m.y); break;
     case 'inv': inv = m; updateHud(); if (!$('shop').classList.contains('hidden')) renderShop(); if (!$('cafeMenu').classList.contains('hidden')) renderCafeMenu(); break;
     case 'chat': addChat(m); break;
     case 'dialog': openDialog(m); break;
@@ -323,8 +323,9 @@ addEventListener('keydown', e => {
   if (k === 'h') { $('help').classList.toggle('hidden'); return; }
   if (k === 'm') { toggleMini(); return; }
   if (e.key === 'Shift' && !e.repeat) { dashKey(); return; }
-  if (k === 'r') { setTilt(camera.tiltT + 0.1); return; }
-  if (k === 'f') { setTilt(camera.tiltT - 0.1); return; }
+  if (pov.on && (k === 'q' || k === 'x')) { keys[k] = true; return; } // POV: giữ Q/X để quay đầu liên tục
+  if (k === 'r') { if (pov.on) setPitch(pov.pitch - 0.08); else setTilt(camera.tiltT + 0.1); return; }
+  if (k === 'f') { if (pov.on) setPitch(pov.pitch + 0.08); else setTilt(camera.tiltT - 0.1); return; }
   if (k === 'v' && !e.repeat) { cycleTilt(); return; }
   if (k === 'q' && !e.repeat) { stepYaw(-1); return; }
   if (k === 'x' && !e.repeat) { stepYaw(1); return; }
@@ -334,7 +335,7 @@ addEventListener('keydown', e => {
   if (k === '/') { e.preventDefault(); if (chatCollapsed()) setChat(false); chatInput.focus(); chatInput.value = '/'; return; }
   keys[k] = true;
 });
-addEventListener('keyup', e => { const k = e.key.toLowerCase(); keys[k] = false; if (k === ' ') spaceUp(); });
+addEventListener('keyup', e => { const k = e.key.toLowerCase(); keys[k] = false; if (k === ' ') spaceUp(); if (pov.on && (k === 'q' || k === 'x')) setYaw(camera.yawT, true); });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; spaceUp(); });
 chatInput.addEventListener('focus', () => { for (const k in keys) keys[k] = false; });
 
@@ -416,6 +417,8 @@ const z0 = clampZ(readJSON('dgl_zoom') || (innerWidth < 640 ? 1.1 : 1.5)), t0 = 
 const a0 = Number.isFinite(readJSON('dgl_yaw')) ? readJSON('dgl_yaw') % TAU : 0;
 const camera = { x: 0, y: 0, z: 0, zoom: z0, zoomT: z0, tilt: t0, tiltT: t0, yaw: a0, yawT: a0, blur: 0, init: false, high: false };
 let YS = Math.sin(a0), YC = Math.cos(a0), lastYawCss = '';
+const pov = { on: false, pitch: 0.06 }; // góc nhìn thứ nhất (pov.js): pitch > 0 = cúi nhìn xuống
+const RS = { k: 1, ema: 8, t: 0 }; // tự hạ độ nét khi máy vẽ chậm (chế độ nhìn từ trên)
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let Z = z0, KY = 1, KZ = 1, VW = 0, VH = 0, lastBlur = 0;
 function setZoom(v, quiet) {
@@ -439,7 +442,7 @@ function setYaw(v, quiet) {
   if (!quiet) toast('🧭 Đang nhìn về hướng ' + heading());
 }
 function stepYaw(dir) { // xoay từng nấc 45°, bắt về nấc gần nhất cho thẳng hàng
-  if (roomAt(me.x)) return toast('🏠 Trong nhà góc xoay cố định');
+  if (roomAt(me.x) && !pov.on) return toast('🏠 Trong nhà góc xoay cố định');
   const q = Math.PI / 4; setYaw(Math.round(camera.yawT / q) * q + dir * q);
 }
 function resetYaw() { setYaw(Math.round(camera.yawT / TAU) * TAU); }
@@ -452,7 +455,20 @@ const toWorld = (vx, vy) => [vx * YC + vy * YS, -vx * YS + vy * YC];
 // hướng hiển thị của nhân vật (hướng thật trong thế giới -> hướng trên màn hình)
 function sdirV(a, b) { const sx = a * YC - b * YS, sy = a * YS + b * YC; return Math.abs(sx) > Math.abs(sy) + 1e-6 ? (sx > 0 ? 'right' : 'left') : (sy > 0 ? 'down' : 'up'); }
 const sdir = d => (YS === 0 && YC === 1) ? d : sdirV(...(DIRV[d] || DIRV.down));
-function cycleTilt() {
+function setPitch(v) { pov.pitch = Math.max(-0.42, Math.min(0.55, v)); }
+function setPov(on) { // bật/tắt góc nhìn thứ nhất, chuyển cảnh mờ dần
+  if (on === (pov.want ?? pov.on) || !myId) return;
+  pov.want = on; // đang chuyển cảnh: bấm thêm không bật/tắt chồng lên nhau
+  fadeSwap(() => {
+    pov.on = on; pov.want = null; cv.classList.toggle('pov', on); $('btnPov').classList.toggle('on', on); hideTip(); me.steer = null;
+    if (on) { pov.pitch = 0.06; toast('👁️ Góc nhìn thứ nhất · chuột phải kéo để nhìn quanh · giữ Q/X quay đầu · V đổi góc'); }
+    else toast('🎥 Về góc nhìn từ trên cao');
+  });
+}
+function cycleTilt() { // trên cao -> 3/4 -> góc thấp -> góc nhìn thứ nhất -> ...
+  if (pov.want != null) return;
+  if (pov.on) { setPov(false); setTilt(TILTS[0][0], true); return; }
+  if (camera.tiltT >= TILTS[TILTS.length - 1][0] - 0.05) { setPov(true); return; }
   const i = TILTS.findIndex(([t]) => t > camera.tiltT + 0.05), [t, name] = TILTS[i < 0 ? 0 : i];
   setTilt(t, true); toast('🎥 ' + name);
 }
@@ -462,8 +478,8 @@ function camStep(dt) {
   camera.zoom += (camera.zoomT - camera.zoom) * e(7);
   camera.tilt += (camera.tiltT - camera.tilt) * e(5);
   // trong nhà luôn nhìn thẳng hướng Bắc; ngoài trời đi tới góc đã chọn theo đường ngắn nhất
-  const yt = roomAt(me.x) ? Math.round(camera.yaw / TAU) * TAU : camera.yawT + Math.round((camera.yaw - camera.yawT) / TAU) * TAU;
-  camera.yaw += (yt - camera.yaw) * e(8); if (Math.abs(yt - camera.yaw) < 1e-4) camera.yaw = yt;
+  const yt = roomAt(me.x) && !pov.on ? Math.round(camera.yaw / TAU) * TAU : camera.yawT + Math.round((camera.yaw - camera.yawT) / TAU) * TAU;
+  camera.yaw += (yt - camera.yaw) * e(pov.on ? 16 : 8); if (Math.abs(yt - camera.yaw) < 1e-4) camera.yaw = yt;
   YS = Math.sin(camera.yaw); YC = Math.cos(camera.yaw);
   if (Math.abs(YS) < 1e-6) YS = 0; if (Math.abs(YC - 1) < 1e-9) YC = 1;
   const yc = `rotate(${Math.round(-camera.yaw * 180 / Math.PI)}deg)`;
@@ -471,7 +487,7 @@ function camStep(dt) {
   if (!camera.init || Math.hypot(me.x - camera.x, me.y - 0.6 - camera.y) > 12) { camera.x = me.x; camera.y = me.y - 0.6; camera.z = mz; camera.init = true; }
   camera.x += (me.x - camera.x) * e(9); camera.y += (me.y - 0.6 - camera.y) * e(9); camera.z += (mz - camera.z) * e(6);
   KY = 1 - 0.5 * camera.tilt; KZ = 0.75 + 1.3 * camera.tilt; // nghiêng sâu hơn: mặt đất co nhiều, đồi dựng cao
-  Z = Math.max(0.6, camera.zoom * (1 - 0.035 * camera.z));
+  Z = pov.on ? 1 : Math.max(0.6, camera.zoom * (1 - 0.035 * camera.z)); // POV: zoom đổi góc mở ống kính (FOV)
   if (mz >= 6 && !camera.high) { camera.high = true; toast('⛰️ Điểm ngắm cảnh! Đứng trên cao nhìn được xa hơn'); }
   else if (mz < 4) camera.high = false;
   // mờ chuyển động: càng zoom nhanh càng mờ, rồi rõ dần lại
@@ -482,6 +498,7 @@ function camStep(dt) {
   if (b !== lastBlur) { cv.style.filter = b ? `blur(${b}px)` : ''; lastBlur = b; }
 }
 function P(x, y, z) { // thế giới -> màn hình (đơn vị điểm ảnh ảo)
+  if (pov.on) return povP(x, y, z);
   const dx = x - camera.x, dy = y - camera.y;
   return [(dx * YC - dy * YS) * TS + VW / 2, (dx * YS + dy * YC) * TS * KY - (z - camera.z) * LVL * KZ + VH / 2];
 }
@@ -496,6 +513,7 @@ const up = (x, y, z, fn, bx = x, by = y, kx = 1) => () => {
 $('btnZin').addEventListener('click', () => stepZoom(1));
 $('btnZout').addEventListener('click', () => stepZoom(-1));
 $('btnTilt').addEventListener('click', cycleTilt);
+$('btnPov').addEventListener('click', () => setPov(!pov.on));
 $('btnYaw').addEventListener('click', () => { resetYaw(); toast('🧭 Về hướng Bắc'); });
 let wheelAcc = 0, wheelT = 0;
 cv.addEventListener('wheel', e => {
@@ -513,15 +531,16 @@ const ptrs = new Map(); let pinch = null, press = null, lastTap = null, tiltDrag
 cv.addEventListener('contextmenu', e => e.preventDefault());
 cv.addEventListener('pointerdown', e => {
   if (!myId) return;
-  if (e.pointerType === 'mouse' && e.button === 2) { tiltDrag = { x: e.clientX, y: e.clientY, t: camera.tiltT, a: camera.yawT, room: !!roomAt(me.x) }; cv.classList.add('orbit'); hideTip(); return; }
+  if (e.pointerType === 'mouse' && e.button === 2) { tiltDrag = { x: e.clientX, y: e.clientY, t: camera.tiltT, a: camera.yawT, p: pov.pitch, room: !!roomAt(me.x) && !pov.on }; cv.classList.add('orbit'); hideTip(); return; }
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   try { cv.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ }
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (ptrs.size === 1) press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), steer: false };
+  if (ptrs.size === 1) press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), steer: false, touch: e.pointerType !== 'mouse' };
   else { press = null; me.steer = null; const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: camera.zoomT, ang: Math.atan2(b.y - a.y, b.x - a.x), a: camera.yawT }; }
 });
 cv.addEventListener('pointermove', e => {
   if (tiltDrag) {
+    if (pov.on) { setPitch(tiltDrag.p + (e.clientY - tiltDrag.y) / 420); camera.yawT = tiltDrag.a - (e.clientX - tiltDrag.x) / 260; return; } // nhìn quanh như game góc nhìn thứ nhất
     setTilt(tiltDrag.t + (tiltDrag.y - e.clientY) / 260, true);
     if (!tiltDrag.room) setYaw(tiltDrag.a + (e.clientX - tiltDrag.x) / 190, true);
     return;
@@ -535,6 +554,11 @@ cv.addEventListener('pointermove', e => {
     if (Math.abs(da) > 0.18 && !roomAt(me.x)) setYaw(pinch.a + da - Math.sign(da) * 0.18, true); // vặn hai ngón để xoay
   }
   else if (press && e.pointerId === press.id) {
+    if (pov.on && press.touch) { // POV trên điện thoại: kéo một ngón để nhìn quanh (đi bằng cần điều khiển)
+      if (!press.look && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) press.look = { x: e.clientX, y: e.clientY, a: camera.yawT, p: pov.pitch };
+      if (press.look) { camera.yawT = press.look.a - (e.clientX - press.look.x) / 220; setPitch(press.look.p + (e.clientY - press.look.y) / 360); }
+      return;
+    }
     if (!press.steer && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 12) startSteer();
     if (press.steer) me.steer = { x: e.clientX, y: e.clientY };
   }
@@ -545,7 +569,8 @@ function ptrUp(e) {
   ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null;
   if (press && e.pointerId === press.id) {
     const was = press; press = null; me.steer = null;
-    if (!was.steer && e.type === 'pointerup') handleTap(e.clientX, e.clientY);
+    if (was.look) setYaw(camera.yawT, true);
+    else if (!was.steer && e.type === 'pointerup') handleTap(e.clientX, e.clientY);
   }
 }
 cv.addEventListener('pointerup', ptrUp); cv.addEventListener('pointercancel', ptrUp);
@@ -561,6 +586,7 @@ function handleTap(x, y) {
 }
 
 function screenToWorld(sx, sy) { // đảo ngược phép chiếu (xoay + nghiêng + độ cao), lặp vài lần vì độ cao phụ thuộc vị trí
+  if (pov.on) return povScreenToWorld(sx, sy);
   const rx = (sx / Z - VW / 2) / TS, vy = sy / Z - VH / 2;
   let wx = camera.x, wy = camera.y;
   for (let i = 0; i < 5; i++) {
@@ -571,8 +597,8 @@ function screenToWorld(sx, sy) { // đảo ngược phép chiếu (xoay + nghiê
 }
 function onTap(sx, sy) {
   const [wx, wy] = screenToWorld(sx, sy), vx = sx / Z, vy = sy / Z;
-  let best = null, bd = 26;
-  const cands = Object.entries(ents).map(([id, en]) => [id, en.x, en.y]).concat([[myId, me.x, me.y]]);
+  let best = pov.on ? povHit(vx, vy) : null, bd = 26;
+  const cands = pov.on ? [] : Object.entries(ents).map(([id, en]) => [id, en.x, en.y]).concat([[myId, me.x, me.y]]);
   for (const [id, x, y] of cands) {
     const [qx, qy] = P(x, y, zAt(x, y)), d = Math.hypot(qx - vx, qy - 22 - vy);
     if (d < bd) { bd = d; best = id; }
@@ -726,7 +752,7 @@ function dashToward(wx, wy) {
   me.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); me.fv = [dx, dy];
   me.dash = { x0: me.x, y0: me.y, x1: ex, y1: ey, t: 0, dur: 0.2 + 0.14 * power, p: power };
   me.dashReady = performance.now() + DASH.cd + 60;
-  fx.push({ k: 'dash', x: me.x, y: me.y, x1: ex, y1: ey, t: 0, p: power });
+  fx.push({ k: 'dash', x: me.x, y: me.y, x1: ex, y1: ey, t: 0, p: power, me: 1 });
   if (power > 0.3) { fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: power }); fx.push({ k: 'speed', t: 0, p: power }); }
   shake = Math.max(shake, 2 + power * 6);
   buzz(power > 0.95 ? [18, 30, 26] : power > 0.3 ? 22 : 12);
@@ -857,7 +883,15 @@ function loop(t) {
   const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
   update(dt, t);
   camStep(dt);
+  const r0 = performance.now();
   render(t / 1000);
+  if (!pov.on) { // vẽ chậm (máy yếu / màn hình rất nét) => hạ độ nét canvas một chút, nhanh lại thì nâng lên
+    RS.ema += (performance.now() - r0 - RS.ema) * 0.08;
+    if (t - RS.t > 1500) {
+      if (RS.ema > 14 && RS.k > 0.6) { RS.k = Math.round((RS.k - 0.1) * 10) / 10; RS.t = t; }
+      else if (RS.ema < 6 && RS.k < 1) { RS.k = Math.round((RS.k + 0.1) * 10) / 10; RS.t = t; }
+    }
+  }
   const sk = shake && !REDUCED ? `translate(${((Math.random() - 0.5) * shake).toFixed(1)}px, ${((Math.random() - 0.5) * shake).toFixed(1)}px)` : '';
   if (sk !== cv.style.transform) cv.style.transform = sk;
   requestAnimationFrame(loop);
@@ -865,7 +899,7 @@ function loop(t) {
 
 function update(dt, t) {
   const e = r => 1 - Math.exp(-dt * r);
-  if (press && !press.steer && performance.now() - press.t > 220) startSteer(); // giữ chuột/ngón tay: đi theo con trỏ
+  if (press && !press.steer && !(pov.on && press.touch) && performance.now() - press.t > 220) startSteer(); // giữ chuột/ngón tay: đi theo con trỏ
   // trail (bóng mờ khi lướt) mờ dần
   for (let i = me.trail.length - 1; i >= 0; i--) if ((me.trail[i].life -= dt * 3.2) <= 0) me.trail.splice(i, 1);
   if (me.dash) { // đang lướt: nội suy mượt (ease-out), không gửi vị trí trung gian
@@ -931,6 +965,11 @@ function update(dt, t) {
   if (charge) { // thanh tích lực trên nút nhảy + rung khi đầy
     const p = chargePower(); $('btnJump').style.setProperty('--p', p.toFixed(3));
     if (p >= 1 && !charge.full) { charge.full = true; $('btnJump').classList.add('full'); buzz([10, 40, 10]); fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 0.5 }); }
+  }
+  if (pov.on) { // POV: Q/X quay đầu; đứng yên thì nhân vật nhìn theo hướng camera (E tương tác phía trước)
+    const tq = (keys['q'] ? 1 : 0) - (keys['x'] ? 1 : 0);
+    if (tq) camera.yawT += tq * dt * 2.3;
+    if (!me.moving && !me.dash) { me.fv = [-YS, -YC]; me.dir = Math.abs(YS) > Math.abs(YC) ? (YS < 0 ? 'right' : 'left') : (YC < 0 ? 'down' : 'up'); }
   }
   shake = shake > 0.05 ? shake * Math.exp(-dt * 9) : 0;
   { const dr = nearDoor(); if (dr) doorH = dr.h; doorA += ((dr ? 1 : 0) - doorA) * e(dr ? 9 : 6); if (doorA < 0.01) { doorA = 0; doorH = null; } $('btnE').classList.toggle('glow', !!dr); }
@@ -1018,7 +1057,7 @@ function drawMatHint(room, time) {
 }
 // Bảng phím "E" phát sáng phía trên cửa (vẽ đứng, sau lớp đêm để luôn sáng): [E] Vào <tên nhà>
 function drawDoorPrompt(h, time, a) {
-  const [sx, sy] = P(h.doorX + 0.5, h.doorY + 1, tz(h.doorX, h.doorY));
+  const [sx, sy] = pov.on ? [VW / 2, VH * 0.66 + 96] : P(h.doorX + 0.5, h.doorY + 1, tz(h.doorX, h.doorY));
   const pop = Math.min(1, a), ease = 1 + 2.2 * Math.pow(pop - 1, 3) + 1.2 * Math.pow(pop - 1, 2); // easeOutBack
   const s = 0.55 + 0.45 * ease, touch = matchMedia('(pointer: coarse)').matches;
   ctx.save(); ctx.globalAlpha = Math.min(1, a * 1.2); ctx.translate(sx, sy - 96 - (1 - pop) * 14); ctx.scale(s, s);
@@ -1075,7 +1114,8 @@ function drawSpeedLines(f) {
   ctx.restore();
 }
 function render(time) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (pov.on) return renderPov(time);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2) * RS.k;
   VW = innerWidth / Z; VH = innerHeight / Z;
   const cw = Math.round(innerWidth * dpr), ch = Math.round(innerHeight * dpr);
   if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
@@ -1165,39 +1205,7 @@ function render(time) {
     ctx.fillStyle = fg; ctx.fillRect(0, VH * 0.78, VW, VH * 0.22);
   }
 
-  // ---- hiệu ứng ----
-  for (const f of fx) {
-    if (f.k === 'speed') { drawSpeedLines(f); continue; }
-    const k = f.t / fxDur(f), [px, py] = P(f.x, f.y, zAt(f.x, f.y));
-    ctx.globalAlpha = Math.min(1, (1 - k) * 1.6);
-    if (f.k === 'pop') {
-      ctx.font = '800 17px "Nunito", system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round';
-      const txt = '+1 ' + (f.i || '✨'), yy = py - 18 - k * 34;
-      ctx.strokeText(txt, px, yy); ctx.fillStyle = '#ff5c8a'; ctx.fillText(txt, px, yy);
-    } else if (f.k === 'splash') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(px, py, 4 + k * 14, 0, Math.PI * 2); ctx.stroke(); }
-    else if (f.k === 'sleep') { ctx.font = '800 16px "Nunito", system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#7a6cff'; for (let i = 0; i < 3; i++) ctx.fillText('z', px + 6 + i * 8 + Math.sin(f.t * 6 + i) * 3, py - 18 - i * 10 - k * 26); }
-    else if (f.k === 'bad') { ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px - 7, py - 7); ctx.lineTo(px + 7, py + 7); ctx.moveTo(px + 7, py - 7); ctx.lineTo(px - 7, py + 7); ctx.stroke(); }
-    else if (f.k === 'dash') { // vệt sáng + sao lấp lánh dọc đường lướt, vòng toả ở điểm đến
-      const [qx, qy] = P(f.x1, f.y1, zAt(f.x1, f.y1));
-      const gr = ctx.createLinearGradient(px, py - 14, qx, qy - 14), pw = f.p || 0;
-      gr.addColorStop(0, pw > 0.5 ? 'rgba(120,230,255,0)' : 'rgba(255,179,201,0)'); gr.addColorStop(1, pw > 0.95 ? 'rgba(255,214,90,0.95)' : pw > 0.5 ? 'rgba(90,200,255,0.9)' : 'rgba(255,92,138,0.85)');
-      ctx.strokeStyle = gr; ctx.lineCap = 'round'; ctx.lineWidth = (14 + 12 * pw) * (1 - k) + 2;
-      ctx.beginPath(); ctx.moveTo(px, py - 14); ctx.lineTo(qx, qy - 14); ctx.stroke();
-      for (let i = 0; i < 7; i++) { const u = (i + 0.5) / 7, wob = Math.sin(i * 2.3 + f.t * 20) * 8; star(ctx, px + (qx - px) * u, py - 14 + (qy - py) * u + wob - k * 14, 4 * (1 - k) + 1.5, i % 2 ? '#fff6a8' : '#ffd1e0'); }
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(qx, qy, 6 + k * 26, 4 + k * 14, 0, 0, Math.PI * 2); ctx.stroke();
-    }
-    else if (f.k === 'burst') { // sóng xung kích khi flash có tích lực
-      const r = 10 + k * (40 + 40 * f.p);
-      ctx.lineWidth = 5 * (1 - k) + 1; ctx.strokeStyle = f.p > 0.95 ? '#ffd65a' : '#7fe0ff';
-      ctx.beginPath(); ctx.ellipse(px, py - 4, r, r * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
-      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; star(ctx, px + Math.cos(a) * r * 1.1, py - 4 + Math.sin(a) * r * 0.6, 3 * (1 - k) + 1, i % 2 ? '#fff' : '#bff1ff'); }
-    } else if (f.k === 'dust' || f.k === 'land') { // bụi khi bật nhảy / tiếp đất
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
-      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI + (f.k === 'land' ? 0 : Math.PI), r = 4 + k * 16; ctx.beginPath(); ctx.ellipse(px + Math.cos(a) * r * 1.4, py + Math.sin(a) * r * 0.3 - k * 4, 4 * (1 - k) + 1, 3 * (1 - k) + 0.8, 0, 0, Math.PI * 2); ctx.fill(); }
-      if (f.k === 'land') { ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py, 6 + k * 18, 3 + k * 7, 0, 0, Math.PI * 2); ctx.stroke(); }
-    } else { for (let i = 0; i < 5; i++) { const a = i * 1.3; star(ctx, px + Math.cos(a) * k * 20, py - 10 + Math.sin(a) * k * 18 - k * 8, 3.4, f.k === 'chop' ? '#ffe9a8' : '#e4ddff'); } }
-    ctx.globalAlpha = 1;
-  }
+  drawFxAll(time);
 
   if (room) { // ánh đèn ấm trong nhà
     const g = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.2, VW / 2, VH / 2, Math.max(VW, VH) * 0.7);
@@ -1233,7 +1241,49 @@ function render(time) {
   up(me.x, me.y, mz, () => drawBubble(myId, me.x, me.y))();
   if (doorH && doorA > 0) drawDoorPrompt(doorH, time, doorA);
 
-  // gợi ý tương tác
+  drawTalkHint();
+
+  hudTail(room, mz);
+}
+let hudPos = '';
+// ---- hiệu ứng (dùng chung cho cả hai chế độ nhìn) ----
+function drawFxAll(time) {
+  for (const f of fx) {
+    if (f.k === 'speed') { drawSpeedLines(f); continue; }
+    if (pov.on && f.me && f.k === 'dash') { drawPovFlash(f); continue; } // POV: loé sáng quanh mắt thay cho vệt lướt
+    const k = f.t / fxDur(f), [px, py] = P(f.x, f.y, zAt(f.x, f.y));
+    ctx.globalAlpha = Math.min(1, (1 - k) * 1.6);
+    if (f.k === 'pop') {
+      ctx.font = '800 17px "Nunito", system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round';
+      const txt = '+1 ' + (f.i || '✨'), yy = py - 18 - k * 34;
+      ctx.strokeText(txt, px, yy); ctx.fillStyle = '#ff5c8a'; ctx.fillText(txt, px, yy);
+    } else if (f.k === 'splash') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(px, py, 4 + k * 14, 0, Math.PI * 2); ctx.stroke(); }
+    else if (f.k === 'sleep') { ctx.font = '800 16px "Nunito", system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#7a6cff'; for (let i = 0; i < 3; i++) ctx.fillText('z', px + 6 + i * 8 + Math.sin(f.t * 6 + i) * 3, py - 18 - i * 10 - k * 26); }
+    else if (f.k === 'bad') { ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px - 7, py - 7); ctx.lineTo(px + 7, py + 7); ctx.moveTo(px + 7, py - 7); ctx.lineTo(px - 7, py + 7); ctx.stroke(); }
+    else if (f.k === 'dash') { // vệt sáng + sao lấp lánh dọc đường lướt, vòng toả ở điểm đến
+      const [qx, qy] = P(f.x1, f.y1, zAt(f.x1, f.y1));
+      if (pov.on && (px < -9000 || qx < -9000)) { ctx.globalAlpha = 1; continue; } // POV: một đầu ở sau lưng camera
+      const gr = ctx.createLinearGradient(px, py - 14, qx, qy - 14), pw = f.p || 0;
+      gr.addColorStop(0, pw > 0.5 ? 'rgba(120,230,255,0)' : 'rgba(255,179,201,0)'); gr.addColorStop(1, pw > 0.95 ? 'rgba(255,214,90,0.95)' : pw > 0.5 ? 'rgba(90,200,255,0.9)' : 'rgba(255,92,138,0.85)');
+      ctx.strokeStyle = gr; ctx.lineCap = 'round'; ctx.lineWidth = (14 + 12 * pw) * (1 - k) + 2;
+      ctx.beginPath(); ctx.moveTo(px, py - 14); ctx.lineTo(qx, qy - 14); ctx.stroke();
+      for (let i = 0; i < 7; i++) { const u = (i + 0.5) / 7, wob = Math.sin(i * 2.3 + f.t * 20) * 8; star(ctx, px + (qx - px) * u, py - 14 + (qy - py) * u + wob - k * 14, 4 * (1 - k) + 1.5, i % 2 ? '#fff6a8' : '#ffd1e0'); }
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(qx, qy, 6 + k * 26, 4 + k * 14, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    else if (f.k === 'burst') { // sóng xung kích khi flash có tích lực
+      const r = 10 + k * (40 + 40 * f.p);
+      ctx.lineWidth = 5 * (1 - k) + 1; ctx.strokeStyle = f.p > 0.95 ? '#ffd65a' : '#7fe0ff';
+      ctx.beginPath(); ctx.ellipse(px, py - 4, r, r * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; star(ctx, px + Math.cos(a) * r * 1.1, py - 4 + Math.sin(a) * r * 0.6, 3 * (1 - k) + 1, i % 2 ? '#fff' : '#bff1ff'); }
+    } else if (f.k === 'dust' || f.k === 'land') { // bụi khi bật nhảy / tiếp đất
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI + (f.k === 'land' ? 0 : Math.PI), r = 4 + k * 16; ctx.beginPath(); ctx.ellipse(px + Math.cos(a) * r * 1.4, py + Math.sin(a) * r * 0.3 - k * 4, 4 * (1 - k) + 1, 3 * (1 - k) + 0.8, 0, 0, Math.PI * 2); ctx.fill(); }
+      if (f.k === 'land') { ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py, 6 + k * 18, 3 + k * 7, 0, 0, Math.PI * 2); ctx.stroke(); }
+    } else { for (let i = 0; i < 5; i++) { const a = i * 1.3; star(ctx, px + Math.cos(a) * k * 20, py - 10 + Math.sin(a) * k * 18 - k * 8, 3.4, f.k === 'chop' ? '#ffe9a8' : '#e4ddff'); } }
+    ctx.globalAlpha = 1;
+  }
+}
+function drawTalkHint() { // gợi ý nói chuyện với NPC ở gần
   let near = null;
   for (const id in ents) if (ents[id].npc && Math.hypot(ents[id].x - me.x, ents[id].y - me.y) < 2.2) near = id;
   if (near && doorH && doorA > 0.5) near = null; // đang đứng trước cửa: ưu tiên gợi ý vào nhà
@@ -1243,15 +1293,16 @@ function render(time) {
     ctx.beginPath(); ctx.roundRect(VW / 2 - tw / 2, yy, tw, 28, 14); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#ffb3c9'; ctx.stroke();
     ctx.fillStyle = '#c2255c'; ctx.fillText(txt, VW / 2, yy + 19);
   }
-
+}
+function hudTail(room, mz) {
   // đồng hồ (trục T) + tọa độ (X, Y, Z)
   const hours = dayPhase() * 24;
-  $('hudClock').textContent = `T ${String(Math.floor(hours)).padStart(2, '0')}:${String(Math.floor((hours % 1) * 60)).padStart(2, '0')} ${hours >= 6 && hours < 18 ? '☀️' : '🌙'}`;
+  const clk = `T ${String(Math.floor(hours)).padStart(2, '0')}:${String(Math.floor((hours % 1) * 60)).padStart(2, '0')} ${hours >= 6 && hours < 18 ? '☀️' : '🌙'}`;
+  if (clk !== hudTail.clk) { hudTail.clk = clk; $('hudClock').textContent = clk; } // chỉ chạm DOM khi đổi phút
   const pos = room ? `🏠|–|0.0` : `${me.x.toFixed(1)}|${me.y.toFixed(1)}|${mz.toFixed(1)}`;
   if (pos !== hudPos) { hudPos = pos; const p = pos.split('|'); $('hX').textContent = p[0]; $('hY').textContent = p[1]; $('hZ').textContent = p[2]; }
   if (showMini) drawMinimap(room);
 }
-let hudPos = '';
 
 // ---------------- Chú thích đồ vật khi rê chuột (máy tính) ----------------
 const TILE_TIP = () => ({
@@ -1288,7 +1339,9 @@ function showTip(cx, cy) {
   let title = '', body = '';
   // nhân vật dưới con trỏ
   const vx = cx / Z, vy = cy / Z;
-  for (const id in ents) { const en = ents[id], [qx, qy] = P(en.x, en.y, zAt(en.x, en.y)); if (Math.abs(qx - vx) < 13 && vy < qy + 4 && vy > qy - 46) { const p = info[id]; if (p) { title = (p.npc ? '🧑‍🌾 ' : '🙂 ') + p.name; body = p.npc ? (p.title || 'Dân làng') + ' · nhấp để trò chuyện' : 'Người chơi · nhấp để xem hồ sơ'; } break; } }
+  const ph = pov.on ? povHit(vx, vy) : null;
+  if (ph && info[ph]) { const p = info[ph]; title = (p.npc ? '🧑‍🌾 ' : '🙂 ') + p.name; body = p.npc ? (p.title || 'Dân làng') + ' · nhấp để trò chuyện' : 'Người chơi · nhấp để xem hồ sơ'; }
+  else if (!pov.on) for (const id in ents) { const en = ents[id], [qx, qy] = P(en.x, en.y, zAt(en.x, en.y)); if (Math.abs(qx - vx) < 13 && vy < qy + 4 && vy > qy - 46) { const p = info[id]; if (p) { title = (p.npc ? '🧑‍🌾 ' : '🙂 ') + p.name; body = p.npc ? (p.title || 'Dân làng') + ' · nhấp để trò chuyện' : 'Người chơi · nhấp để xem hồ sơ'; } break; } }
   const room = roomAt(me.x);
   if (!title && room) {
     const f = room.furn.find(([, fx_, fy_, fw, fh]) => tx >= room.x0 + fx_ && tx < room.x0 + fx_ + fw && ty >= room.y0 + fy_ && ty < room.y0 + fy_ + fh);

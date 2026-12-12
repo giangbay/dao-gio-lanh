@@ -243,6 +243,9 @@ body.touch #hudHint { display: none; }
 
 /* ---------- Xoay camera, gợi ý phím E, chú thích đồ vật ---------- */
 #game.orbit { cursor: grabbing; }
+#game.pov { cursor: crosshair; }
+#game.pov.orbit { cursor: grabbing; }
+#btnPov.on { background: var(--pink) !important; color: #fff !important; }
 #yawIco { display: inline-block; transition: transform .12s linear; }
 #tip { position: fixed; left: 0; top: 0; z-index: 44; pointer-events: none; max-width: 260px;
   padding: 7px 11px; border-radius: 12px; background: rgba(255, 255, 255, .96); border: 2px solid #ffcfe0;
