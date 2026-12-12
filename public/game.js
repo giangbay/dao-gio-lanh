@@ -616,7 +616,7 @@ function onTap(sx, sy) {
     const [qx, qy] = P(x, y, zAt(x, y)), d = Math.hypot(qx - vx, qy - 22 - vy);
     if (d < bd) { bd = d; best = id; }
   }
-  if (best) { if (best === myId || !ents[best].npc) return openProfile(best); return goNpc(best); }
+  if (best && best !== myId && ents[best] && ents[best].npc) return goNpc(best); // người chơi: không mở hồ sơ, chỉ đi tới điểm chạm
   goTo(Math.floor(wx), Math.floor(wy));
 }
 mini.addEventListener('pointerdown', e => {
@@ -1418,8 +1418,8 @@ function showTip(cx, cy) {
   // nhân vật dưới con trỏ
   const vx = cx / Z, vy = cy / Z;
   const ph = pov.on && !R3D.on ? povHit(vx, vy) : null;
-  if (ph && info[ph]) { const p = info[ph]; title = (p.npc ? '🧑‍🌾 ' : '🙂 ') + p.name; body = p.npc ? (p.title || 'Dân làng') + ' · nhấp để trò chuyện' : 'Người chơi · nhấp để xem hồ sơ'; }
-  else if (!pov.on || R3D.on) for (const id in ents) { const en = ents[id], [qx, qy] = P(en.x, en.y, zAt(en.x, en.y)); if (Math.abs(qx - vx) < 13 && vy < qy + 4 && vy > qy - 46) { const p = info[id]; if (p) { title = (p.npc ? '🧑‍🌾 ' : '🙂 ') + p.name; body = p.npc ? (p.title || 'Dân làng') + ' · nhấp để trò chuyện' : 'Người chơi · nhấp để xem hồ sơ'; } break; } }
+  if (false && ph && info[ph]) { const p = info[ph]; title = (p.npc ? '🧑‍🌾 ' : '🙂 ') + p.name; body = p.npc ? (p.title || 'Dân làng') + ' · nhấp để trò chuyện' : 'Người chơi · nhấp để xem hồ sơ'; }
+  else if (false) for (const id in ents) { const en = ents[id], [qx, qy] = P(en.x, en.y, zAt(en.x, en.y)); if (Math.abs(qx - vx) < 13 && vy < qy + 4 && vy > qy - 46) { const p = info[id]; if (p) { title = (p.npc ? '🧑‍🌾 ' : '🙂 ') + p.name; body = p.npc ? (p.title || 'Dân làng') + ' · nhấp để trò chuyện' : 'Người chơi · nhấp để xem hồ sơ'; } break; } }
   const room = roomAt(me.x);
   if (!title && room) {
     const f = room.furn.find(([, fx_, fy_, fw, fh]) => tx >= room.x0 + fx_ && tx < room.x0 + fx_ + fw && ty >= room.y0 + fy_ && ty < room.y0 + fy_ + fh);
