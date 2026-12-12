@@ -178,12 +178,15 @@
 </div>
 <canvas id="minimap" class="hidden" width="160" height="160"></canvas>
 <div id="toolbar" class="hidden">
-  <button id="btnPhone" class="btn btn-tool" title="Điện thoại · nhắn tin trợ lý Linh (P)" aria-label="Điện thoại"><i class="bi bi-phone"></i><span id="phBadge" class="ph-badge hidden">0</span></button>  <button id="btnHelp" class="btn btn-tool" title="Hướng dẫn (H)"><i class="bi bi-question-lg"></i></button>
+  <button id="btnPhone" class="btn btn-tool" title="Điện thoại · nhắn tin trợ lý Linh (P)" aria-label="Điện thoại"><i class="bi bi-phone"></i><span id="phBadge" class="ph-badge hidden">0</span></button>
+  <button id="btnHelp" class="btn btn-tool" title="Hướng dẫn (H)"><i class="bi bi-question-lg"></i></button>
   <button id="btnTilt" class="btn btn-tool" title="Đổi góc nhìn (V) · R/F chỉnh nghiêng · chuột phải kéo lên/xuống"><i class="bi bi-badge-3d"></i></button>
   <button id="btnPov" class="btn btn-tool" title="Góc nhìn thứ nhất (POV) — nhìn qua mắt nhân vật · V cũng chuyển tới"><i class="bi bi-eye"></i></button>
   <button id="btnYaw" class="btn btn-tool" title="Về hướng Bắc (C) · Q/X xoay · chuột phải kéo trái/phải"><i id="yawIco" class="bi bi-compass"></i></button>
   <button id="btnZin" class="btn btn-tool" title="Phóng to"><i class="bi bi-zoom-in"></i></button>
   <button id="btnZout" class="btn btn-tool" title="Thu nhỏ"><i class="bi bi-zoom-out"></i></button>
+  <button id="btn3d" class="btn btn-tool" title="Bật/tắt chế độ 3D (G)"><i class="bi bi-box"></i></button>
+  <button id="btnBuild" class="btn btn-tool hidden" title="Xây dựng (B) — chỉ quản trị viên"><i class="bi bi-hammer"></i></button>
   <button id="btnMap" class="btn btn-tool" title="Bản đồ nhỏ (M)"><i class="bi bi-map"></i></button>
   <button id="btnLogout" class="btn btn-tool" title="Đăng xuất" aria-label="Đăng xuất"><i class="bi bi-box-arrow-right"></i></button>
 </div>
@@ -313,9 +316,11 @@
 </div>
 
 <script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+<script src="three.min.js"></script>
 <script src="art.js"></script>
 <script src="game.js"></script>
 <script src="pov.js"></script>
+<script src="r3d.js"></script>
 <script src="editor.js"></script>
 <script src="music.js"></script>
 </body>

@@ -354,3 +354,15 @@ html, body { overscroll-behavior: none; }
 #btnJump { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; color: #8a4a00; }
 #btnJump .jump-ico { font-size: 34px; font-weight: 900; } #btnJump small { font-size: 11px; font-weight: 900; letter-spacing: .5px; margin-top: 2px; }
 #btnFlash { line-height: 1; }
+
+/* ---- Chế độ 3D (three.js): canvas WebGL nằm dưới, canvas 2D trong suốt phía trên để vẽ tên / chat / hiệu ứng ---- */
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: none; z-index: 0; touch-action: none; }
+body.r3d #game { position: fixed; inset: 0; z-index: 1; background: transparent; }
+#btn3d.on, #btnBuild.on { background: var(--pink-deep, #ff5c8a); color: #fff; }
+#buildPanel { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 22; width: min(620px, 94vw); padding: 10px 12px; border-radius: 18px;
+  background: rgba(255, 255, 255, .94); border: 3px solid #ffb3c9; box-shadow: 0 6px 0 #e08aa5, 0 14px 30px rgba(120, 40, 80, .25); font-family: "Nunito", system-ui, sans-serif; color: #5b3a4a; }
+#buildPanel b { margin-right: 10px; } #buildPanel .bp-hint { font-size: 12px; opacity: .75; }
+#buildPanel .bp-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#buildPanel button { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 12px; border: 2px solid #ffd1e0; background: #fff8fb; font-weight: 800; font-size: 13px; color: #5b3a4a; cursor: pointer; }
+#buildPanel button i { width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid rgba(0,0,0,.25); display: inline-block; }
+#buildPanel button.sel { border-color: #ff5c8a; background: #ffe3ee; box-shadow: 0 0 0 2px #ff5c8a55; }
