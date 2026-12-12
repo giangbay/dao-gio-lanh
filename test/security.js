@@ -213,7 +213,23 @@ function get(p) {
     fz.send({ t: 'jump' }); fz.send({ t: 'jump' }); await sleep(100);
     check('Server thông báo cú nhảy cho người xung quanh (có giãn cách)', fz.inbox.filter(m => m.t === 'fx' && m.k === 'jump').length === 1);
     fz.ws.close();
-    check('Server gửi bản đồ nội thất cho từng nhà', Array.isArray(hw.rooms) && hw.rooms.length === hw.houses.length && room.grid.length === room.w * room.h);
+    check('Server gửi bản đồ nội thất cho từng nhà (+ các tầng trên của Cafe 448)', Array.isArray(hw.rooms) && hw.rooms.length >= hw.houses.length && hw.rooms.slice(0, hw.houses.length).every(r => r.grid.length === r.w * r.h) && hw.rooms.filter(r => r.stairs && r.stairs.length).length >= 4);
+
+    // Quyền admin, xây dựng và bay lướt
+    const ad = await join(); await sleep(100);
+    ad.send({ t: 'build', x: 30, y: 80, v: 8 });
+    check('Người thường không xây được công trình', !(await ad.wait('tile', 400)));
+    ad.send({ t: 'chat', text: '/admin sai-khoa-sai-khoa' });
+    check('Sai khoá quản trị thì không có quyền admin', !(await ad.wait('admin', 400)));
+    ad.send({ t: 'fly', on: 1 });
+    const fl = await ad.wait('fx', 600);
+    check('Bay lướt được server chấp nhận ngoài trời', !!(fl && fl.k === 'fly' && fl.on === 1));
+    const p0 = ad.welcome.me;
+    ad.send({ t: 'move', x: p0.x + 2, y: p0.y, dir: 'right', moving: true });
+    ad.send({ t: 'move', x: p0.x + 40, y: p0.y, dir: 'right', moving: true });
+    check('Đang bay vẫn bị giới hạn tốc độ (không dịch chuyển tức thời)', !!(await ad.wait('correct', 600)));
+    ad.send({ t: 'fly', on: 0 }); await sleep(100);
+    ad.ws.close();
     hz.ws.close();
 
     // 10c. Phiên cookie: mỗi trình duyệt một phiên, giữ nhân vật; ai vào cũng ở quảng trường

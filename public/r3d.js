@@ -517,7 +517,8 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     cv.addEventListener('pointerdown', e => { if (!R.build || e.button !== 0) return; e.stopImmediatePropagation(); e.preventDefault(); painting = true; lastPaint = ''; try { cv.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ } paint(e); }, true);
     cv.addEventListener('pointermove', e => {
       if (!R.build) return;
-      if (painting) { e.stopImmediatePropagation(); paint(e); }
+      if (painting || !e.buttons) { e.stopImmediatePropagation(); hideTip(); } // đang xây: không hiện chú thích đồ vật
+      if (painting) paint(e);
       const [wx, wy] = pick(e.clientX, e.clientY); showHover(Math.floor(wx), Math.floor(wy), !roomAt(me.x));
     }, true);
     const end = e => { if (!R.build) return; if (painting) { painting = false; e.stopImmediatePropagation(); } };

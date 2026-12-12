@@ -29,6 +29,8 @@ const LIMIT = {
   maxSaves: 50000,           // tổng số nhân vật được lưu
   moveBurst: 2.5,            // quãng đường (ô) tối đa được "dồn" khi mạng giật
   oocCooldownMs: 3000,       // giãn cách chat toàn server
+  flySpeedMul: 2.1, flyMaxMs: 40000, flyCooldownMs: 2500, // bay lướt trên mây: nhân tốc độ, thời gian tối đa mỗi lần, hồi sau khi hạ cánh
+  buildPerSec: 25,           // admin: số ô được sửa mỗi giây
 };
 // Đặt TRUST_PROXY=1 khi chạy sau reverse proxy (Nginx, Render...) để lấy đúng IP người chơi.
 const TRUST_PROXY = process.env.TRUST_PROXY === '1';
@@ -41,8 +43,8 @@ const SPEED = 5;            // ô / giây
 const DAY_MS = 10 * 60000;  // 1 ngày trong game = 10 phút
 const START = Date.now();
 
-const T = { WATER: 0, SAND: 1, GRASS: 2, TREE: 3, STUMP: 4, ROCK: 5, ROAD: 6, PLAZA: 7, WALL: 8, DOOR: 9, FLOWER: 10, BRIDGE: 11, MUSHROOM: 12, BUSH: 13, SHELL: 14, FLOOR: 15, FURN: 16, MAT: 17 };
-const SOLID = new Set([T.WATER, T.TREE, T.ROCK, T.WALL, T.DOOR, T.BUSH, T.FURN]);
+const T = { WATER: 0, SAND: 1, GRASS: 2, TREE: 3, STUMP: 4, ROCK: 5, ROAD: 6, PLAZA: 7, WALL: 8, DOOR: 9, FLOWER: 10, BRIDGE: 11, MUSHROOM: 12, BUSH: 13, SHELL: 14, FLOOR: 15, FURN: 16, MAT: 17, STAIRS: 18 };
+const SOLID = new Set([T.WATER, T.TREE, T.ROCK, T.WALL, T.DOOR, T.BUSH, T.FURN, T.STAIRS]);
 
 // ---------------- Sinh bản đồ ----------------
 function hash(x, y, s) {
@@ -155,12 +157,12 @@ const ROOM_FURN = [
     ['bed', 9, 1, 1, 2], ['nightstand', 10, 1, 1, 1], ['screen', 11, 1, 1, 2], ['bed', 12, 1, 1, 2], ['nightstand', 13, 1, 1, 1], ['bed', 14, 1, 1, 2],
     ['sofa', 1, 6, 3, 1], ['coffeetable', 1, 8, 3, 1], ['shelf', 12, 5, 3, 1], ['suitcase', 10, 8, 1, 1], ['suitcase', 11, 9, 1, 1],
     ['plant', 14, 9, 1, 1], ['plant', 5, 9, 1, 1]],
-  // Cafe 448 (phòng 14×10): quầy bar có máy espresso, kệ hạt cà phê, bảng menu, tủ bánh, bàn tròn, sofa góc
-  [['beans', 1, 1, 2, 1], ['bar', 1, 3, 4, 1], ['menuboard', 5, 1, 1, 1], ['pastry', 1, 6, 2, 1],
-    ['ctable', 9, 2, 1, 1], ['ctable', 11, 2, 1, 1], ['ctable', 9, 5, 1, 1], ['ctable', 11, 5, 1, 1],
-    ['csofa', 10, 8, 3, 1], ['plant', 1, 8, 1, 1], ['plant', 12, 1, 1, 1], ['plant', 4, 8, 1, 1]],
+  // Cafe 448 tầng 1 (nhà ống 9×15, cửa ở phía nam): cầu thang góc trong cùng bên trái, TV trên kệ gỗ, WC thụt vào,
+  // quầy bar chữ L, tủ kính, bàn cao; khoảng trống sát cửa để đóng hàng.
+  [['tvcab', 3, 1, 3, 1], ['wc', 6, 1, 2, 2], ['beans', 1, 4, 2, 1], ['bar', 1, 6, 5, 1], ['bar', 5, 7, 1, 3], ['menuboard', 7, 5, 1, 1],
+    ['pastry', 7, 3, 1, 1], ['ctable', 7, 8, 1, 1], ['ctable', 7, 10, 1, 1], ['plant', 1, 13, 1, 1], ['plant', 7, 13, 1, 1]],
 ];
-const ROOM_SIZE = { 7: [16, 11], 8: [14, 10] }; // phòng có kích thước riêng (mặc định RW × RH)
+const ROOM_SIZE = { 7: [16, 11], 8: [9, 15] }; // phòng có kích thước riêng (mặc định RW × RH)
 const ROOM_THEME = { 7: 'motel', 8: 'cafe' };   // phòng có giao diện riêng ở client
 const FURN_TEXT = {
   bed: 'Bạn ngả lưng một chút trên chiếc giường êm ái... 💤', table: 'Trên bàn có một ấm trà còn ấm.', shelf: 'Kệ gỗ xếp đầy đồ lặt vặt dễ thương.',
@@ -175,7 +177,9 @@ const FURN_TEXT = {
   beans: 'Những túi hạt Robusta Đắk Lắk và Arabica Cầu Đất, rang mộc mỗi tuần ☕',
   pastry: 'Tủ bánh: croissant bơ, bánh flan, tiramisu... thơm phức 🥐',
   ctable: 'Bàn gỗ tròn có ổ cắm và một lọ hoa nhỏ. Wi-Fi: cafe448 / matkhau: chamlaimotchut 😄',
-  csofa: 'Bạn lún sâu vào chiếc sofa da nâu, nghe nhạc lo-fi khe khẽ... thư thái quá ☕', coffeetable: 'Trên bàn có đĩa bánh quy và tờ báo "Tin Đảo Gió Lành".', suitcase: 'Va li của một lữ khách, dán đầy tem các bến cảng.',
+  csofa: 'Bạn lún sâu vào chiếc sofa da nâu, nghe nhạc lo-fi khe khẽ... thư thái quá ☕',  tvcab: 'Chiếc TV treo trên kệ gỗ sát tường đang chiếu bóng đá không tiếng 📺', wc: 'Cửa kính mờ của nhà vệ sinh, thụt vào trong góc.',
+  vach: 'Vách ngăn gỗ chia khu ngồi riêng tư.', carton: 'Thùng carton xếp gọn, ghi chữ Nga viết tay: hàng của mẹ gửi 📦',
+  coffeetable: 'Trên bàn có đĩa bánh quy và tờ báo "Tin Đảo Gió Lành".', suitcase: 'Va li của một lữ khách, dán đầy tem các bến cảng.',
 };
 const INN_PRICE = 2; // giá một giấc ngủ ở nhà nghỉ
 const rooms = houses.map((h, r) => {
@@ -188,6 +192,29 @@ const rooms = houses.map((h, r) => {
   h.room = r; h.theme = ROOM_THEME[r] || null;
   return { x0, y0, w, h: hh, name: h.name, desc: h.desc, theme: ROOM_THEME[r] || null, grid, furn, mat: [x0 + mx, y0 + my], door: [h.doorX, h.doorY] };
 });
+// Cafe 448: tầng 2-4 (phòng phụ, không gắn với ngôi nhà nào); cầu thang là các ô T.STAIRS, nối bằng r.stairs
+{
+  const base = rooms.find(r => r.theme === 'cafe'), W9 = 9, H15 = 15;
+  const mk = (floor, furn, name) => {
+    const idx = rooms.length, x0 = IX + idx * RGAP, grid = new Uint8Array(W9 * H15);
+    for (let y = 0; y < H15; y++) for (let x = 0; x < W9; x++) grid[y * W9 + x] = (x === 0 || y === 0 || x === W9 - 1 || y === H15 - 1) ? T.WALL : T.FLOOR;
+    for (const [, fx, fy, fw, fh] of furn) for (let y = fy; y < fy + fh; y++) for (let x = fx; x < fx + fw; x++) grid[y * W9 + x] = T.FURN;
+    const r = { x0, y0: 0, w: W9, h: H15, name: 'Cafe 448 · ' + name, desc: 'Cầu thang gỗ dẫn lên xuống các tầng.', theme: 'cafe', grid, furn, mat: [x0 + 1, 1], door: base.door, floor, stairs: [] };
+    rooms.push(r); return r;
+  };
+  const f2 = mk(2, [['ctable', 6, 3, 1, 1], ['ctable', 6, 5, 1, 1], ['csofa', 1, 11, 3, 1], ['csofa', 5, 12, 3, 1], ['vach', 3, 9, 1, 3], ['plant', 7, 1, 1, 1]], 'Tầng 2');
+  const f3 = mk(3, [['plant', 7, 1, 1, 1]], 'Tầng 3');
+  const f4 = mk(4, [['carton', 1, 11, 2, 2], ['carton', 6, 11, 2, 2], ['carton', 1, 2, 2, 2], ['carton', 6, 2, 2, 2]], 'Tầng 4 · Kho');
+  base.floor = 1; base.stairs = [];
+  const link = (a, ax, ay, b, bx, by, ex, ey) => { // ô cầu thang (w=2,h=2) ở a dẫn tới b, xuất hiện ở (ex, ey) trong b
+    for (let y = ay; y < ay + 2; y++) for (let x = ax; x < ax + 2; x++) a.grid[y * a.w + x] = T.STAIRS;
+    a.furn = a.furn.concat([['stairs', ax, ay, 2, 2]]);
+    a.stairs.push({ x: a.x0 + ax, y: a.y0 + ay, w: 2, h: 2, to: rooms.indexOf(b), ax: b.x0 + ex, ay: b.y0 + ey, up: b.floor > a.floor });
+  };
+  link(base, 1, 1, f2, 1, 1, 3.5, 2.6); link(f2, 1, 1, base, 1, 1, 3.5, 3.6);
+  link(f2, 4, 5, f3, 4, 5, 3.5, 5.6);   link(f3, 4, 5, f2, 4, 5, 3.5, 5.6);
+  link(f3, 4, 9, f4, 4, 9, 3.5, 9.6);   link(f4, 4, 9, f3, 4, 9, 3.5, 9.6);
+}
 function roomAt(x) { if (!(x >= IX)) return null; return rooms[Math.floor((x - IX) / RGAP)] || null; }
 
 // ---------------- Cafe 448: menu lấy từ bộ slide "Cafe 448 · Menu Đồ Uống" (Canva) ----------------
@@ -307,7 +334,7 @@ const npcs = [
 }
 { // Linh - trợ lý riêng của người chơi, làm quản lý ở Cafe 448 (đứng sau quầy bar); liên lạc qua điện thoại trong game
   const r = cafeRoom();
-  if (r) npcs.push({ id: 'n9', name: 'Linh', role: 'Trợ lý · Cafe 448', x: r.x0 + 3.5, y: r.y0 + 2.5, home: [r.x0 + 3, r.y0 + 2.5], wander: 1.2, cafe: true,
+  if (r) npcs.push({ id: 'n9', name: 'Linh', role: 'Trợ lý · Cafe 448', x: r.x0 + 3.5, y: r.y0 + 4.6, home: [r.x0 + 3, r.y0 + 4.6], wander: 0.9, cafe: true,
     look: { skin: '#f6d6b8', hair: '#3b2a20', shirt: '#c8874a', pants: '#4e392c', hat: 'star' },
     lines: ['Chào bạn! Em là Linh, trợ lý của bạn đây. Có gì cứ nhắn em qua điện thoại nhé (phím P hoặc nút 📱).',
       'Hôm nay quán có Cold Brew Cam Vàng mới, bạn thử không? Bấm "Xem menu" để gọi món nha.',
@@ -330,6 +357,9 @@ function tickNpcs(dt) {
     const step = Math.min(d, 1.6 * dt);
     const nx = n.x + dx / d * step, ny = n.y + dy / d * step;
     if (!walkableBox(nx, ny)) { n.target = null; n.wait = 1; continue; }
+    let blocked = false; // va chạm: NPC không đi xuyên người chơi, đứng chờ một chút
+    for (const o of online.values()) if (Math.abs(o.d.x - nx) < 0.65 && Math.abs(o.d.y - ny) < 0.65 && Math.hypot(o.d.x - nx, o.d.y - ny) < 0.62) { blocked = true; break; }
+    if (blocked) { n.moving = false; n.wait = 0.6; continue; }
     n.x = nx; n.y = ny; n.moving = true;
     n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
   }
@@ -351,6 +381,27 @@ try {
     CREATE TABLE IF NOT EXISTS sessions (sid TEXT PRIMARY KEY, token TEXT, created INTEGER, last_seen INTEGER);`);
 } catch (e) { db = null; console.warn('⚠️  Không mở được SQLite, dùng file JSON thay thế:', e && e.message); }
 const parseJSON = s => { try { return JSON.parse(s); } catch { return null; } };
+
+// ---------------- Quản trị viên & chỉnh sửa công trình ----------------
+// Admin = tài khoản có tên trong ADMIN_USERS (cách nhau bằng dấu phẩy), hoặc người gõ /admin <ADMIN_KEY> trong game.
+// Admin được đặt/xoá ô trên đảo (xây tường, trồng cây, lát đường...). Các chỉnh sửa lưu trong SQLite (bảng edits) và phát cho mọi người.
+const ADMIN_USERS = new Set(String(process.env.ADMIN_USERS || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean));
+const BUILD_TILES = new Set([T.WATER, T.SAND, T.GRASS, T.TREE, T.ROCK, T.ROAD, T.PLAZA, T.WALL, T.FLOWER, T.BRIDGE, T.BUSH, T.FLOOR, T.MUSHROOM]);
+const EDITS_FILE = path.join(DATA_DIR, 'edits.json');
+const edits = new Map(); // chỉ số ô -> loại ô do admin đặt
+function houseTile(x, y) { return houses.some(h => x >= h.x - 1 && x < h.x + h.w + 1 && y >= h.y - 1 && y < h.y + h.h + 2); } // nền nhà + 1 ô viền: không được sửa
+try {
+  if (db) db.exec('CREATE TABLE IF NOT EXISTS edits (i INTEGER PRIMARY KEY, v INTEGER NOT NULL)');
+  const rows = db ? db.prepare('SELECT i, v FROM edits').all() : (fs.existsSync(EDITS_FILE) ? (parseJSON(fs.readFileSync(EDITS_FILE, 'utf8')) || []) : []);
+  for (const { i, v } of rows) if (Number.isInteger(i) && i >= 0 && i < W * H && BUILD_TILES.has(v) && !houseTile(i % W, (i / W) | 0)) { edits.set(i, v); map[i] = v; }
+} catch (e) { console.warn('Không đọc được chỉnh sửa công trình:', e && e.message); }
+function saveEdit(i, v) {
+  edits.set(i, v);
+  try {
+    if (db) db.prepare('INSERT INTO edits (i, v) VALUES (?, ?) ON CONFLICT(i) DO UPDATE SET v = excluded.v').run(i, v);
+    else if (fs.renameSync) { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(EDITS_FILE + '.tmp', JSON.stringify([...edits].map(([i2, v2]) => ({ i: i2, v: v2 })))); fs.renameSync(EDITS_FILE + '.tmp', EDITS_FILE); }
+  } catch (e) { console.error('Lưu chỉnh sửa thất bại', e); }
+}
 
 // Dùng object không có prototype: khóa như "__proto__" hay "constructor" không trỏ vào Object.prototype
 let saves = Object.create(null);
@@ -773,16 +824,16 @@ function handleJoin(ws, m, ip, opts = {}) {
   if (sess && !opts.account) { sess.token = token; }
   if (sess) { sess.seen = Date.now(); saveSession(opts.sid); }
   dirty = true;
-  const c = { id: 'p' + (nextId++), ws, d, dir: 'down', moving: false, lastMove: Date.now(), moveBudget: LIMIT.moveBurst, lastChat: 0, lastOoc: 0, lastAct: 0 };
+  const c = { id: 'p' + (nextId++), ws, d, admin: !!(opts.account && ADMIN_USERS.has(opts.account.toLowerCase())), fly: false, dir: 'down', moving: false, lastMove: Date.now(), moveBudget: LIMIT.moveBurst, lastChat: 0, lastOoc: 0, lastAct: 0 };
   online.set(c.id, c);
   send(ws, {
     t: 'welcome', id: c.id, token, name: d.name, account: opts.account || null, w: W, h: H,
     map: Array.from(map, v => String.fromCharCode(65 + v)).join(''),
     houses, lamps, items: ITEMS, hats: HATS, speed: SPEED,
     cafe: { ...CAFE, menu: CAFE.menu.map(m => ({ ...m, items: m.items.map(it => [it[0], it[1], it[2], it[3] || '', cafeGold(it[1])]) })), fee: PHONE_FEE },
-    rooms: rooms.map(r => ({ x0: r.x0, y0: r.y0, w: r.w, h: r.h, name: r.name, theme: r.theme, grid: Array.from(r.grid, v => String.fromCharCode(65 + v)).join(''), furn: r.furn, mat: r.mat, door: r.door })),
+    rooms: rooms.map(r => ({ x0: r.x0, y0: r.y0, w: r.w, h: r.h, name: r.name, theme: r.theme, grid: Array.from(r.grid, v => String.fromCharCode(65 + v)).join(''), furn: r.furn, mat: r.mat, door: r.door, floor: r.floor || 0, stairs: r.stairs || [] })),
     ix: IX, rgap: RGAP, dash: { max: LIMIT.dashMax, maxCharged: LIMIT.dashMaxCharged, chargeMs: LIMIT.chargeMs, cd: LIMIT.dashCooldownMs, jumpCd: LIMIT.jumpCooldownMs },
-    session: sess ? opts.sid.slice(0, 6) : null,
+    session: sess ? opts.sid.slice(0, 6) : null, admin: !!c.admin,
     dayMs: DAY_MS, serverTime: Date.now(), start: START,
     me: { x: d.x, y: d.y },
     players: [...online.values()].map(publicInfo),
@@ -806,10 +857,13 @@ function handle(c, m) {
       const x = m.x, y = m.y;
       // "Ngân sách" quãng đường: hồi theo thời gian thực với tốc độ cho phép, không cộng dồn quá moveBurst.
       // Gửi dồn dập nhiều bước nhỏ không giúp đi nhanh hơn.
-      c.moveBudget = Math.min(LIMIT.moveBurst, c.moveBudget + SPEED * 1.2 * (now - c.lastMove) / 1000);
+      if (c.fly && now > c.flyUntil) landFly(c, 'Hết sức bay, bạn hạ cánh nhẹ nhàng ☁️');
+      const k = c.fly ? LIMIT.flySpeedMul : 1; // đang bay: được đi nhanh hơn và băng qua vật cản
+      c.moveBudget = Math.min(LIMIT.moveBurst * k, c.moveBudget + SPEED * 1.2 * k * (now - c.lastMove) / 1000);
       c.lastMove = now;
       const dist = Math.hypot(x - c.d.x, y - c.d.y);
-      if (dist > c.moveBudget || !pathClear(c.d.x, c.d.y, x, y)) {
+      const inAir = c.fly && x > 1.5 && y > 1.5 && x < W - 1.5 && y < H - 1.5;
+      if (dist > c.moveBudget || !(inAir || pathClear(c.d.x, c.d.y, x, y))) {
         send(c.ws, { t: 'correct', x: c.d.x, y: c.d.y });
       } else { c.d.x = x; c.d.y = y; c.moveBudget -= dist; }
       c.dir = ['up', 'down', 'left', 'right'].includes(m.dir) ? m.dir : c.dir;
@@ -824,6 +878,7 @@ function handle(c, m) {
       break;
     }
     case 'dash': { // flash: kiểm tra thời gian hồi, quãng đường (theo lực đã tích) và đường đi không xuyên vật cản
+      if (c.fly) return;
       if (typeof m.x !== 'number' || typeof m.y !== 'number' || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
       const dist = Math.hypot(m.x - c.d.x, m.y - c.d.y);
       const power = c.chargeAt ? Math.min(1, (now - c.chargeAt) / LIMIT.chargeMs) : 0;
@@ -835,6 +890,28 @@ function handle(c, m) {
       c.d.x = m.x; c.d.y = m.y; c.lastDash = now; c.lastMove = now;
       if (c.chargeAt) c.chargeAt = now; // vẫn giữ Space: tích lại từ đầu cho cú flash tiếp theo
       sendNear(c, 30, { t: 'fx', k: 'dash', id: c.id, x: x0, y: y0, x1: m.x, y1: m.y, p: Math.round(power * 100) / 100 });
+      break;
+    }
+    case 'fly': { // bay lướt trên mây: bật khi gõ Space 2 nhịp rồi giữ nhịp 3 (client); server chỉ cho bay ngoài trời, có giới hạn thời gian
+      if (m.on) {
+        if (c.fly || c.d.x >= IX || now < (c.flyReady || 0)) return send(c.ws, { t: 'fx', k: 'fly', id: c.id, on: 0 }); // từ chối: báo client hạ cánh
+        c.fly = true; c.flyUntil = now + LIMIT.flyMaxMs; c.moveBudget = LIMIT.moveBurst * LIMIT.flySpeedMul; c.lastMove = now;
+        broadcast({ t: 'fx', k: 'fly', id: c.id, on: 1 });
+      } else if (c.fly) landFly(c);
+      break;
+    }
+    case 'build': { // admin đặt / xoá ô công trình ngoài đảo
+      if (!c.admin) return;
+      c.buildTok = Math.min(LIMIT.buildPerSec * 2, (c.buildTok ?? LIMIT.buildPerSec) + LIMIT.buildPerSec * (now - (c.buildAt || now)) / 1000); c.buildAt = now;
+      if (c.buildTok < 1) return;
+      if (!Number.isInteger(m.x) || !Number.isInteger(m.y) || !BUILD_TILES.has(m.v)) return;
+      if (m.x < 2 || m.y < 2 || m.x >= W - 2 || m.y >= H - 2 || houseTile(m.x, m.y)) return send(c.ws, { t: 'tile', x: m.x, y: m.y, v: tileAt(m.x, m.y) });
+      c.buildTok -= 1;
+      const i = idx(m.x, m.y);
+      if (map[i] === m.v) return;
+      if (SOLID.has(m.v)) for (const o of online.values()) if (Math.floor(o.d.x) === m.x && Math.floor(o.d.y - 0.15) === m.y) return send(c.ws, { t: 'tile', x: m.x, y: m.y, v: map[i] }); // không xây đè lên người
+      for (let k = regrow.length - 1; k >= 0; k--) if (regrow[k].x === m.x && regrow[k].y === m.y) regrow.splice(k, 1);
+      map[i] = m.v; saveEdit(i, m.v); broadcast({ t: 'tile', x: m.x, y: m.y, v: m.v });
       break;
     }
     case 'exit': { // ra khỏi nhà: phải đứng trên/gần thảm cửa
@@ -913,6 +990,11 @@ function handleAct(c, x, y) {
   if (Math.hypot(x + 0.5 - c.d.x, y + 0.5 - c.d.y) > 2.2) return;
   c.lastAct = now;
   const t = tileAt(x, y);
+  if (t === T.STAIRS) { // cầu thang giữa các tầng của Cafe 448
+    const r = roomAt(x), st = r && r.stairs.find(s => x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h);
+    if (st) { teleport(c, st.ax, st.ay); sys(c, st.up ? '⬆️ Bạn đi lên cầu thang.' : '⬇️ Bạn đi xuống cầu thang.'); }
+    return;
+  }
   const gain = (item, n = 1) => {
     c.d.inv[item] = (c.d.inv[item] || 0) + n; dirty = true; sendInv(c);
     send(c.ws, { t: 'fx', x, y, k: 'pop', i: ITEMS[item].icon });
@@ -962,7 +1044,24 @@ function handleAct(c, x, y) {
   }
 }
 
+// Hạ cánh: nếu đang ở trên vật cản (nước, cây, tường...) thì dời tới ô đi được gần nhất
+function landFly(c, note) {
+  c.fly = false; c.flyReady = Date.now() + LIMIT.flyCooldownMs;
+  let bx = c.d.x, by = c.d.y;
+  if (!walkableBox(bx, by)) {
+    let best = 1e9;
+    for (let dy = -9; dy <= 9; dy++) for (let dx = -9; dx <= 9; dx++) {
+      const tx = Math.floor(c.d.x) + dx + 0.5, ty = Math.floor(c.d.y) + dy + 0.6, d = Math.hypot(tx - c.d.x, ty - c.d.y);
+      if (d < best && walkableBox(tx, ty)) { best = d; bx = tx; by = ty; }
+    }
+    c.d.x = bx; c.d.y = by; c.lastMove = Date.now(); c.moveBudget = LIMIT.moveBurst; dirty = true;
+  }
+  send(c.ws, { t: 'correct', x: c.d.x, y: c.d.y });
+  broadcast({ t: 'fx', k: 'fly', id: c.id, on: 0 });
+  if (note) sys(c, note);
+}
 function teleport(c, x, y) {
+  if (c.fly) { c.fly = false; broadcast({ t: 'fx', k: 'fly', id: c.id, on: 0 }); }
   c.d.x = x; c.d.y = y; c.lastMove = Date.now(); c.moveBudget = LIMIT.moveBurst; c.moving = false; dirty = true;
   send(c.ws, { t: 'tp', x, y });
 }
@@ -1118,6 +1217,12 @@ function handleChat(c, text) {
       send(c.ws, { t: 'chat', k: 'pm', ...base, name: `→ ${o.d.name}`, text: msg });
       break;
     }
+    case '/admin': { // gõ /admin <ADMIN_KEY> để mở quyền xây dựng (cần đặt biến môi trường ADMIN_KEY dài từ 12 ký tự)
+      const kb = Buffer.from(rest), ab = Buffer.from(ADMIN_KEY), ok = ab.length >= 12 && kb.length === ab.length && crypto.timingSafeEqual(kb, ab);
+      if (!ok) { c.adminFails = (c.adminFails || 0) + 1; if (c.adminFails >= 5) c.ws.close(); return sys(c, 'Sai khoá quản trị.'); }
+      c.admin = true; send(c.ws, { t: 'admin', on: 1 }); sys(c, '🛠️ Bạn đã là Quản trị viên: bấm B để mở bảng xây dựng.');
+      break;
+    }
     case '/give': {
       const sp2 = rest.lastIndexOf(' ');
       const target = sp2 < 0 ? '' : rest.slice(0, sp2), amt = sp2 < 0 ? '' : rest.slice(sp2 + 1);
@@ -1152,7 +1257,7 @@ setInterval(() => {
   const r2 = v => Math.round(v * 100) / 100;
   broadcast({
     t: 's',
-    p: [...online.values()].map(c => [c.id, r2(c.d.x), r2(c.d.y), c.dir, c.moving ? 1 : 0]),
+    p: [...online.values()].map(c => [c.id, r2(c.d.x), r2(c.d.y), c.dir, c.moving ? 1 : 0, c.fly ? 1 : 0]),
     n: npcs.map(n => [n.id, r2(n.x), r2(n.y), n.dir, n.moving ? 1 : 0]),
   });
 }, 100);

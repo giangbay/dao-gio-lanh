@@ -52,9 +52,17 @@ Mở http://localhost:3000 (mở thêm tab khác để thử nhiều người ch
 - Tự tối ưu: khi máy vẽ chậm, độ nét canvas (chế độ nhìn từ trên) và độ phân giải POV tự hạ rồi nâng lại khi nhanh trở lại.
 - Đến trước cửa nhà, phím `E` sáng lên kèm tên nhà; nhấn `E` để vào. Rê chuột lên cây, đá, nhà, NPC, đồ nội thất để xem chú thích.
 
+## 3D, tầng lầu, quản trị và bay lướt
+
+- **Chế độ 3D** (mặc định, phím `G` để về 2D): `public/r3d.js` dựng cả đảo bằng three.js (đã chép sẵn `public/three.min.js` r128, không cần CDN): địa hình bậc thang, biển, cây/đá/bụi/hoa vẽ bằng instancing, nhà có mái, đèn đường sáng ban đêm, mây trôi, trời đổi màu theo giờ, nhân vật 3D lấy màu từ `look`. Canvas 2D cũ trở thành lớp phủ trong suốt (tên, bong bóng chat, hiệu ứng). Máy không có WebGL tự dùng bộ vẽ 2D như trước; độ nét 3D tự giảm khi máy chậm.
+- **Cafe 448 bốn tầng** (nhà ống 9×15): tầng 1 có quầy bar chữ L, TV trên kệ gỗ, WC thụt vào, cầu thang góc, khoảng trống sát cửa; tầng 2 có vách ngăn và bàn; tầng 3 trống; tầng 4 là kho. Cầu thang là ô `T.STAIRS`; chạm hoặc nhấn `E` để lên/xuống (xem `link(...)` trong `server.js`). Từ tầng 2 trở lên cầu thang ở giữa nhà.
+- **Quản trị viên**: đặt biến môi trường `ADMIN_USERS=ten1,ten2` (tên đăng nhập, không phân biệt hoa thường), hoặc gõ `/admin <ADMIN_KEY>` trong game (cần `ADMIN_KEY` ≥ 12 ký tự). Admin bấm `B` để mở bảng xây dựng: cỏ, cát, nước, đường, gạch, sàn, cầu, tường, cây, đá, bụi, hoa, nấm. Server kiểm tra quyền, tốc độ (25 ô/giây), vùng hợp lệ (không sửa nền nhà), không xây đè lên người; chỉnh sửa lưu trong SQLite (bảng `edits`, hoặc `data/edits.json` nếu không có SQLite) và phát cho mọi người.
+- **Va chạm**: người chơi và NPC đẩy nhau ra (bán kính ~0,28 ô), NPC không đi xuyên người chơi, nhảy lên thì vượt qua được; tường, đồ nội thất, cây, đá, nước vẫn chặn như cũ.
+- **Bay lướt sóng đạp mây**: bấm `Space` 2 lần rồi giữ nhịp 3 (≥ 0,22 giây). Bay nhanh gấp ~2, băng qua mọi vật cản nhưng vẫn trong đảo, ván lướt + vệt mây, người khác cũng thấy. Giữ `Space` để lên cao, chạm `Space` 2 lần để hạ cánh. Server giới hạn 40 giây mỗi lần, hồi 2,5 giây, không bay trong nhà, vẫn kiểm tra tốc độ; hạ cánh trên nước/cây thì được dời tới ô đi được gần nhất.
+
 ## Cấu trúc
 - `server.js` — server HTTP + WebSocket, sinh bản đồ, NPC, kinh tế, lưu dữ liệu vào `data/players.json`.
-- `public/` — client: giao diện Bootstrap 5 + CKEditor 5 (tải từ CDN, cần internet), đồ họa chibi/pastel vẽ bằng Canvas trong `art.js`, nhạc nền tự sinh trong `music.js`. Có cần điều khiển ảo cho điện thoại và manifest để thêm vào màn hình chính.
+- `public/` — client (`r3d.js` + `three.min.js` là bộ vẽ 3D): giao diện Bootstrap 5 + CKEditor 5 (tải từ CDN, cần internet), đồ họa chibi/pastel vẽ bằng Canvas trong `art.js`, nhạc nền tự sinh trong `music.js`. Có cần điều khiển ảo cho điện thoại và manifest để thêm vào màn hình chính.
 
 ## Bảo mật
 Mọi dữ liệu người chơi gửi lên đều được server kiểm tra lại, không tin vào trình duyệt:

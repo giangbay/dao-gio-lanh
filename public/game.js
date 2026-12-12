@@ -732,6 +732,7 @@ function spaceDown() {
   jump();
 }
 function spaceUp() {
+  if (flyArm && performance.now() - flyArm >= 220) startFly(); // nhả phím trước khi khung hình kế tiếp kịp kiểm tra: vẫn tính là đã giữ đủ lâu
   flyArm = 0; if (me.fly) me.fly.boost = false;
   if (!charge) return;
   charge = null; net({ t: 'charge', on: 0 });
@@ -742,7 +743,7 @@ function startFly() {
   if (roomAt(me.x) || me.fly || me.frozen) return;
   charge = null; net({ t: 'charge', on: 0 }); clearPath(); me.steer = null; me.dash = null;
   me.fly = { alt: 0, boost: false }; net({ t: 'fly', on: 1 });
-  for (let i = 0; i < 3; i++) fx.push({ k: 'burst', x: me.x, y: me.y, t: -i * 0.08, p: 0.6 });
+  fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 0.8 }); fx.push({ k: 'dust', x: me.x, y: me.y, t: 0 });
   shake = Math.max(shake, 4); buzz([12, 30, 12]);
   toast('☁️ Bay lướt trên mây! Giữ Space: bay cao · chạm Space 2 lần: hạ cánh');
 }
@@ -919,10 +920,8 @@ setInterval(() => { if (phoneOpen()) $('phClock').textContent = hhmm(Date.now())
 let lastT = performance.now(), lastSend = 0, lastSent = '';
 function loop(t) {
   const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
-  update(dt, t);
-  camStep(dt);
   const r0 = performance.now();
-  render(t / 1000);
+  try { update(dt, t); camStep(dt); render(t / 1000); } catch (err) { console.error('Lỗi vòng lặp game', err); } // một lỗi vẽ không được làm đứng cả game
   if (!pov.on) { // vẽ chậm (máy yếu / màn hình rất nét) => hạ độ nét canvas một chút, nhanh lại thì nâng lên
     RS.ema += (performance.now() - r0 - RS.ema) * 0.08;
     if (t - RS.t > 1500) {
