@@ -24,6 +24,8 @@ const bubbles = {}; // id -> {text, until, k}
 const fx = [];
 let inv = { gold: 0, inv: {}, hats: ['none'], hat: 'none' };
 let showMini = true;
+let CAFE = null; // menu Cafe 448 (từ server)
+let phoneLog = [], phoneUnread = 0, phTyping = 0;
 let miniBase = null;
 
 // ---------------- Tiện ích ----------------
@@ -148,6 +150,7 @@ function onMessage(m, profile) {
       map = new Uint8Array(W * H);
       for (let i = 0; i < W * H; i++) map[i] = m.map.charCodeAt(i) - 65;
       me.x = m.me.x; me.y = m.me.y;
+      CAFE = m.cafe || null;
       rooms = (m.rooms || []).map(r => ({ ...r, grid: Uint8Array.from(r.grid, ch => ch.charCodeAt(0) - 65) })); IXc = m.ix || Infinity; RGAPc = m.rgap || 60; DASH = m.dash || null;
       for (const p of m.players) info[p.id] = p;
       for (const n of m.npcs) { info[n.id] = { ...n, npc: true, bio: n.role }; }
@@ -188,9 +191,12 @@ function onMessage(m, profile) {
       const r = roomAt(m.x); toast(r ? '🏠 ' + r.name : '🌤️ Ra ngoài đảo');
     }); break;
     case 'tile': map[m.y * W + m.x] = m.v; paintMiniTile(m.x, m.y); break;
-    case 'inv': inv = m; updateHud(); if (!$('shop').classList.contains('hidden')) renderShop(); break;
+    case 'inv': inv = m; updateHud(); if (!$('shop').classList.contains('hidden')) renderShop(); if (!$('cafeMenu').classList.contains('hidden')) renderCafeMenu(); break;
     case 'chat': addChat(m); break;
     case 'dialog': openDialog(m); break;
+    case 'cafemenu': openCafeMenu(); break;
+    case 'phone': phoneLog = Array.isArray(m.list) ? m.list : []; phoneUnread = !phoneOpen() && phoneLog.length === 1 && phoneLog[0].f === 'a' ? 1 : 0; renderPhone(); break;
+    case 'sms': onSms(m.m); break;
     case 'fx':
       if (m.k === 'dash') { if (m.id !== myId) fx.push({ k: 'dash', x: m.x, y: m.y, x1: m.x1, y1: m.y1, t: 0 }); }
       else fx.push({ x: m.x + 0.5, y: m.y + 0.5, k: m.k, t: 0, i: m.i });
@@ -238,10 +244,13 @@ function updateHud() {
 function openDialog(m) {
   $('dlgName').textContent = m.name; $('dlgText').textContent = m.text;
   $('dlgShop').classList.toggle('hidden', !m.shop);
+  $('dlgCafe').classList.toggle('hidden', !m.cafe); $('dlgPhone').classList.toggle('hidden', !m.cafe);
   $('dialog').classList.remove('hidden');
 }
 $('dlgClose').onclick = () => $('dialog').classList.add('hidden');
 $('dlgShop').onclick = () => { $('dialog').classList.add('hidden'); renderShop(); $('shop').classList.remove('hidden'); };
+$('dlgCafe').onclick = () => { $('dialog').classList.add('hidden'); openCafeMenu(); };
+$('dlgPhone').onclick = () => { $('dialog').classList.add('hidden'); openPhone(); };
 document.querySelectorAll('.panel .close').forEach(b => b.onclick = () => b.closest('.panel').classList.add('hidden'));
 
 function renderShop() {
@@ -278,6 +287,10 @@ const keys = {};
 const chatInput = $('chatInput');
 addEventListener('keydown', e => {
   if (!myId) return;
+  if (document.activeElement === $('phInput')) {
+    if (e.key === 'Enter') { e.preventDefault(); sendSms(); } else if (e.key === 'Escape') closePhone();
+    return;
+  }
   if (document.activeElement === chatInput) {
     if (e.key === 'Enter') {
       const v = chatInput.value.trim();
@@ -289,7 +302,8 @@ addEventListener('keydown', e => {
   }
   const k = e.key.toLowerCase();
   if (e.key === 'Enter') { e.preventDefault(); if (chatCollapsed()) setChat(false); chatInput.focus(); return; }
-  if (e.key === 'Escape') { document.querySelectorAll('.panel, #dialog').forEach(p => p.classList.add('hidden')); return; }
+  if (e.key === 'Escape') { document.querySelectorAll('.panel, #dialog').forEach(p => p.classList.add('hidden')); closePhone(); return; }
+  if (k === 'p' && !e.repeat) { e.preventDefault(); phoneOpen() ? closePhone() : openPhone(); return; }
   if (k === 'e' || k === ' ') { e.preventDefault(); interact(); return; }
   if (k === 'h') { $('help').classList.toggle('hidden'); return; }
   if (k === 'm') { toggleMini(); return; }
@@ -623,11 +637,98 @@ function interact() {
     if (d < bd) { bd = d; best = id; }
   }
   if (best) return net({ t: 'talk', id: best });
+  const door = nearDoor();
+  if (door) { me.actT = 0.25; return net({ t: 'act', x: door.doorX, y: door.doorY }); } // đứng trước cửa: vào nhà dù đang quay hướng nào
   const [dx, dy] = DIRV[me.dir];
   const fx_ = Math.floor(me.x + dx * 0.8), fy_ = Math.floor(me.y - 0.15 + dy * 0.75);
   me.actT = 0.25;
   net({ t: 'act', x: fx_, y: fy_ });
 }
+
+function nearDoor() { // nhà có cửa ngay trước mặt nhân vật (chỉ khi ở ngoài đảo)
+  if (roomAt(me.x)) return null;
+  let best = null, bd = 1.7;
+  for (const h of houses) { const d = Math.hypot(h.doorX + 0.5 - me.x, h.doorY + 1.4 - me.y); if (d < bd) { bd = d; best = h; } }
+  return best;
+}
+
+// ---------------- Cafe 448: bảng menu (từ bộ slide) ----------------
+let cmTab = 0;
+const inCafe = () => { const r = roomAt(me.x); return !!(r && r.theme === 'cafe'); };
+function openCafeMenu(tab) {
+  if (!CAFE) return;
+  if (Number.isInteger(tab)) cmTab = tab;
+  renderCafeMenu();
+  $('cafeMenu').classList.remove('hidden');
+}
+function renderCafeMenu() {
+  const C = CAFE, cat = C.menu[cmTab] || C.menu[0], here = inCafe();
+  $('cmEst').textContent = C.est; $('cmTitle').textContent = C.name;
+  $('cmTabs').innerHTML = C.menu.map((m, i) => `<button class="cm-tab${i === cmTab ? ' on' : ''}" role="tab" aria-selected="${i === cmTab}" data-tab="${i}">${esc(m.icon)} ${esc(m.title)}</button>`).join('');
+  $('cmCat').innerHTML = `<span class="cm-no">${esc(cat.no)}</span><div><b>${esc(cat.title)}</b><small>${esc(cat.sub)}</small></div>`;
+  $('cmList').innerHTML = cat.items.map(([name, k, desc, tag, gold], i) => {
+    const cost = gold + (here ? 0 : C.fee);
+    return `<div class="cm-item"><div class="cm-txt"><div class="cm-name">${esc(name)}${tag ? ` <span class="cm-tag">${esc(tag)}</span>` : ''}</div><div class="cm-desc">${esc(desc)}</div></div>
+      <div class="cm-price">${esc(k)}k</div>
+      <button class="cm-order" data-i="${i}" ${inv.gold < cost ? 'disabled' : ''} title="${here ? 'Gọi tại quầy' : 'Đặt qua Linh, shipper giao tận nơi'}">${here ? 'Gọi' : '🛵 Đặt'} · ${esc(cost)} 🪙</button></div>`;
+  }).join('');
+  $('cmWhere').textContent = here ? '☕ Bạn đang ở quán: gọi món tại quầy, Linh pha liền.' : `🛵 Bạn đang ở xa: đặt món qua Linh, phí giao +${C.fee} 🪙.`;
+  $('cmInfo').textContent = `🕖 ${C.hours} · ${C.topping} · ${C.note} · Quy đổi trong game: 10k = 1 🪙`;
+  $('cmCanva').href = C.canva;
+}
+$('cafeMenu').addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]'); if (t) { cmTab = +t.dataset.tab; renderCafeMenu(); return; }
+  const o = e.target.closest('.cm-order'); if (o && !o.disabled) { net({ t: 'order', cat: cmTab, i: +o.dataset.i }); o.disabled = true; setTimeout(renderCafeMenu, 900); }
+});
+
+// ---------------- Điện thoại: nhắn tin với trợ lý Linh ----------------
+const LINH_LOOK = { skin: '#f6d6b8', hair: '#3b2a20', shirt: '#c8874a', pants: '#4e392c', hat: 'star' };
+const QUICK = ['Quán ở đâu?', 'Gợi ý đồ uống', 'Đặt cà phê sữa đá', 'Mấy giờ rồi?', 'Tiền của tôi', 'Giúp'];
+const phoneOpen = () => !$('phone').classList.contains('hidden');
+function openPhone() {
+  $('phone').classList.remove('hidden'); phoneUnread = 0; $('phClock').textContent = hhmm(Date.now()); renderPhone();
+  const g = $('phAva').getContext('2d'); g.clearRect(0, 0, 88, 88); drawChar(g, 44, 80, LINH_LOOK, 'down', 0, false, 1.25);
+  if (!matchMedia('(pointer: coarse)').matches) $('phInput').focus();
+}
+function closePhone() { $('phone').classList.add('hidden'); $('phInput').blur(); }
+const hhmm = at => { const d = new Date(at); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+function renderPhone() {
+  const b = $('phBadge'); b.textContent = phoneUnread; b.classList.toggle('hidden', !phoneUnread);
+  if (!phoneOpen()) return;
+  const log = $('phLog'); log.replaceChildren();
+  let lastDay = '';
+  for (const m of phoneLog) {
+    const day = new Date(m.at).toLocaleDateString('vi-VN');
+    if (day !== lastDay) { lastDay = day; const d = document.createElement('div'); d.className = 'ph-day'; d.textContent = day; log.appendChild(d); }
+    const row = document.createElement('div'); row.className = 'ph-row ' + (m.f === 'm' ? 'me' : 'her');
+    const bub = document.createElement('div'); bub.className = 'ph-bub'; bub.textContent = String(m.t); // luôn hiển thị dạng chữ
+    const tm = document.createElement('span'); tm.className = 'ph-time'; tm.textContent = hhmm(m.at);
+    bub.appendChild(tm); row.appendChild(bub); log.appendChild(row);
+  }
+  if (phTyping > Date.now()) { const t = document.createElement('div'); t.className = 'ph-row her'; t.innerHTML = '<div class="ph-bub ph-typing"><i></i><i></i><i></i></div>'; log.appendChild(t); }
+  $('phState').textContent = phTyping > Date.now() ? 'đang soạn tin...' : 'Trợ lý · đang hoạt động';
+  $('phQuick').innerHTML = QUICK.map(q => `<button class="ph-chip">${esc(q)}</button>`).join('');
+  log.scrollTop = log.scrollHeight;
+}
+function sendSms(text) {
+  const v = (text ?? $('phInput').value).trim(); if (!v) return;
+  net({ t: 'sms', text: v }); $('phInput').value = '';
+  phTyping = Date.now() + 4000; renderPhone(); setTimeout(renderPhone, 4100);
+}
+function onSms(m) {
+  if (!m || typeof m.t !== 'string') return;
+  phoneLog.push(m); if (phoneLog.length > 60) phoneLog.shift();
+  if (m.f === 'a') {
+    phTyping = 0;
+    if (!phoneOpen()) { phoneUnread++; toast('📱 Linh: ' + (m.t.length > 60 ? m.t.slice(0, 58) + '…' : m.t)); }
+  }
+  renderPhone();
+}
+$('btnPhone').addEventListener('click', () => (phoneOpen() ? closePhone() : openPhone()));
+$('phClose').addEventListener('click', closePhone);
+$('phSend').addEventListener('click', () => sendSms());
+$('phQuick').addEventListener('click', e => { const b = e.target.closest('.ph-chip'); if (b) sendSms(b.textContent); });
+setInterval(() => { if (phoneOpen()) $('phClock').textContent = hhmm(Date.now()); }, 1000); // đồng hồ thật, khớp giờ của tin nhắn
 
 // ---------------- Vòng lặp ----------------
 let lastT = performance.now(), lastSend = 0, lastSent = '';
@@ -845,9 +946,11 @@ function render(time) {
   // gợi ý tương tác
   let near = null;
   for (const id in ents) if (ents[id].npc && Math.hypot(ents[id].x - me.x, ents[id].y - me.y) < 2.2) near = id;
-  if (near) {
+  const door = near ? null : nearDoor();
+  if (near || door) {
     ctx.font = '800 13px "Nunito", system-ui'; ctx.textAlign = 'center';
-    const txt = `💬 Nói chuyện với ${info[near].name}`, tw = ctx.measureText(txt).width + 22, yy = VH - 150 - (matchMedia('(pointer: coarse)').matches ? 40 : -30);
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    const txt = near ? `💬 Nói chuyện với ${info[near].name}` : `${door.theme === 'cafe' ? '☕' : '🚪'} ${coarse ? 'Chạm E' : 'Nhấn E'} để vào ${door.name}`, tw = ctx.measureText(txt).width + 22, yy = VH - 150 - (matchMedia('(pointer: coarse)').matches ? 40 : -30);
     ctx.beginPath(); ctx.roundRect(VW / 2 - tw / 2, yy, tw, 28, 14); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#ffb3c9'; ctx.stroke();
     ctx.fillStyle = '#c2255c'; ctx.fillText(txt, VW / 2, yy + 19);
   }
@@ -879,6 +982,10 @@ function drawMinimap(room) {
   const s = 160 / W;
   if (me.dest && !room) { mctx.fillStyle = '#ffd43b'; mctx.strokeStyle = '#c2255c'; mctx.lineWidth = 1.5; mctx.beginPath(); mctx.arc(me.dest.x * s, me.dest.y * s, 3.2, 0, Math.PI * 2); mctx.fill(); mctx.stroke(); }
   for (const id in ents) { const en = ents[id]; if (en.x < W) { mctx.fillStyle = en.npc ? '#9fe0ff' : '#fff'; mctx.fillRect(en.x * s - 1.5, en.y * s - 1.5, 3, 3); } }
+  for (const h of houses) if (h.theme === 'cafe') { // đánh dấu Cafe 448
+    const cx = (h.x + h.w / 2) * s, cy = (h.y + h.h / 2) * s;
+    mctx.fillStyle = '#c8874a'; mctx.strokeStyle = '#fffaf3'; mctx.lineWidth = 1.5; mctx.beginPath(); mctx.arc(cx, cy, 4, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
+  }
   const [mx, my] = room ? [room.door[0] + 0.5, room.door[1] + 0.5] : [me.x, me.y];
   mctx.fillStyle = '#ff3b3b'; mctx.fillRect(mx * s - 2, my * s - 2, 4, 4);
 }

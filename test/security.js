@@ -191,6 +191,23 @@ function get(p) {
     check('Server gửi bản đồ nội thất cho từng nhà', Array.isArray(hw.rooms) && hw.rooms.length === hw.houses.length && room.grid.length === room.w * room.h);
     hz.ws.close();
 
+    // 10b. Cafe 448 + điện thoại trợ lý: dữ liệu gửi lên phải được kiểm tra
+    const cf = await join();
+    const ph = await cf.wait('phone');
+    check('Điện thoại có tin chào của trợ lý khi vào game', !!(ph && ph.list.length && ph.list[0].f === 'a'));
+    cf.send({ t: 'sms', text: '<img src=x onerror=alert(1)>‮ quán ở đâu' });
+    const s1 = await cf.wait('sms'), s2 = await cf.wait('sms', 3000);
+    check('Tin nhắn bị lọc ký tự đảo chiều, trợ lý trả lời', s1 && !/‮/.test(s1.m.t) && s2 && s2.m.f === 'a');
+    const gold0 = cf.inv.gold;
+    for (const bad of [{ cat: 99, i: 0 }, { cat: 0, i: -1 }, { cat: '0', i: 0 }, { cat: 0.5, i: 0 }, { cat: 0, i: 99 }]) cf.send({ t: 'order', ...bad });
+    await sleep(300);
+    check('Gọi món sai chỉ số / sai kiểu bị bỏ qua', !(await cf.wait('inv', 400)));
+    await sleep(900); cf.send({ t: 'order', cat: 6, i: 1 }); const oi = await cf.wait('inv', 800);
+    check('Đặt món từ xa trừ đúng giá + phí giao', oi && oi.gold === gold0 - (Math.ceil(52 / 10) + 1), oi ? `còn ${oi.gold}` : 'không phản hồi');
+    await sleep(900); cf.send({ t: 'order', cat: 6, i: 1 }); const oi2 = await cf.wait('inv', 800);
+    check('Không đủ vàng thì không gọi được món', !oi2);
+    cf.ws.close();
+
     // 11. Giới hạn tạo nhân vật mới hàng loạt
     let created = 0, blocked = null;
     for (let i = 0; i < 40 && !blocked; i++) {

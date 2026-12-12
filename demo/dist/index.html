@@ -176,10 +176,12 @@
   <div id="hudPos" class="mt-1 d-flex flex-wrap gap-1" title="Tọa độ 4 chiều: X, Y, Z (độ cao) và T (thời gian)"><span class="chip chip-x">X <b id="hX">0</b></span><span class="chip chip-y">Y <b id="hY">0</b></span><span class="chip chip-z">Z <b id="hZ">0</b> m</span></div>
   <div id="hudIsland" class="mt-1">🏝️ Diện tích đảo <b id="hArea">…</b> · đỉnh cao <b id="hPeak">0</b> m</div>
   <div id="hudInv" class="mt-1 d-flex flex-wrap gap-1"></div>
-  <div id="hudHint" class="mt-1"><kbd>WASD</kbd> đi · <kbd>E</kbd> tương tác · <kbd>Enter</kbd> chat · <kbd>H</kbd> trợ giúp</div>
+  <div id="hudHint" class="mt-1"><kbd>WASD</kbd> đi · <kbd>E</kbd> tương tác · <kbd>P</kbd> điện thoại · <kbd>Enter</kbd> chat · <kbd>H</kbd> trợ giúp</div>
 </div>
 <canvas id="minimap" class="hidden" width="160" height="160"></canvas>
-<div id="toolbar" class="hidden">  <button id="btnHelp" class="btn btn-tool" title="Hướng dẫn (H)"><i class="bi bi-question-lg"></i></button>
+<div id="toolbar" class="hidden">
+  <button id="btnPhone" class="btn btn-tool" title="Điện thoại · nhắn tin trợ lý Linh (P)" aria-label="Điện thoại"><i class="bi bi-phone"></i><span id="phBadge" class="ph-badge hidden">0</span></button>
+  <button id="btnHelp" class="btn btn-tool" title="Hướng dẫn (H)"><i class="bi bi-question-lg"></i></button>
   <button id="btnTilt" class="btn btn-tool" title="Đổi góc nhìn (V) · R/F chỉnh nghiêng · chuột phải kéo"><i class="bi bi-badge-3d"></i></button>
   <button id="btnZin" class="btn btn-tool" title="Phóng to"><i class="bi bi-zoom-in"></i></button>
   <button id="btnZout" class="btn btn-tool" title="Thu nhỏ"><i class="bi bi-zoom-out"></i></button>
@@ -215,6 +217,8 @@
     <h6 id="dlgName" class="card-title text-gold fw-bold"></h6>
     <p id="dlgText" class="card-text mb-3"></p>
     <div class="d-flex gap-2 justify-content-end">
+      <button id="dlgCafe" class="btn btn-cafe btn-sm hidden"><i class="bi bi-cup-hot-fill me-1"></i>Xem menu</button>
+      <button id="dlgPhone" class="btn btn-soft btn-sm hidden"><i class="bi bi-phone me-1"></i>Nhắn tin</button>
       <button id="dlgShop" class="btn btn-gold btn-sm hidden"><i class="bi bi-basket2-fill me-1"></i>Mua bán</button>
       <button id="dlgClose" class="btn btn-soft btn-sm">Đóng</button>
     </div>
@@ -226,6 +230,45 @@
   <div class="card-body">
     <h6 class="section-h">Bán nguyên liệu</h6><div id="shopSell" class="list-group mb-3"></div>
     <h6 class="section-h">Mũ nón &amp; phụ kiện</h6><div id="shopHats" class="list-group"></div>
+  </div>
+</div>
+
+<!-- Menu Cafe 448: nội dung lấy từ bộ slide "Cafe 448 · Menu Đồ Uống" -->
+<div id="cafeMenu" class="panel hidden cafe-card" role="dialog" aria-labelledby="cmTitle">
+  <div class="cm-head">
+    <div class="cm-est" id="cmEst"></div>
+    <h5 id="cmTitle" class="cm-title">Cafe 448</h5>
+    <div class="cm-sub">Menu Đồ Uống</div>
+    <button class="btn-close close cm-close" aria-label="Đóng"></button>
+  </div>
+  <div id="cmTabs" class="cm-tabs" role="tablist"></div>
+  <div class="cm-body">
+    <div id="cmCat" class="cm-cat"></div>
+    <div id="cmList" class="cm-list"></div>
+  </div>
+  <div class="cm-foot">
+    <div id="cmWhere" class="cm-where"></div>
+    <div id="cmInfo" class="cm-info"></div>
+    <a id="cmCanva" class="cm-canva" target="_blank" rel="noopener noreferrer"><i class="bi bi-easel2 me-1"></i>Xem bộ slide menu gốc trên Canva</a>
+  </div>
+</div>
+
+<!-- Điện thoại trong game: nhắn tin với trợ lý Linh -->
+<div id="phone" class="hidden" role="dialog" aria-label="Điện thoại">
+  <div class="ph-frame">
+    <div class="ph-status"><span id="phClock">--:--</span><span class="ph-notch"></span><span><i class="bi bi-reception-4"></i> <i class="bi bi-wifi"></i> <i class="bi bi-battery-full"></i></span></div>
+    <div class="ph-head">
+      <canvas id="phAva" class="ph-ava" width="88" height="88"></canvas>
+      <div class="ph-who"><b>Linh</b><small id="phState">Trợ lý · đang hoạt động</small></div>
+      <button id="phClose" class="ph-icon ms-auto" aria-label="Đóng điện thoại"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div id="phLog" class="ph-log" aria-live="polite"></div>
+    <div id="phQuick" class="ph-quick"></div>
+    <div class="ph-input">
+      <input id="phInput" maxlength="220" placeholder="Nhắn cho Linh..." autocomplete="off" aria-label="Tin nhắn">
+      <button id="phSend" class="ph-send" aria-label="Gửi"><i class="bi bi-send-fill"></i></button>
+    </div>
+    <div class="ph-home"></div>
   </div>
 </div>
 
@@ -249,6 +292,8 @@
       <li class="mb-1"><b>Góc nhìn</b>: nút 3D / <kbd>V</kbd> đổi kiểu, <kbd>R</kbd>/<kbd>F</kbd> nghiêng thêm/bớt, Shift + cuộn hoặc kéo chuột phải. Đứng trên đồi cao sẽ nhìn được xa hơn</li>
       <li class="mb-1"><b>Zoom</b> (giới hạn 0.9×–2×): bóp hai ngón / cuộn chuột / <kbd>+</kbd> <kbd>-</kbd> / nút 🔍 · <b>X, Y, Z, T</b> ở góc trái là tọa độ 4 chiều (Z = độ cao, T = giờ trong ngày)</li>
       <li class="mb-1"><b>Đăng ký / Đăng nhập</b> bằng tên + mật khẩu để giữ nhân vật khi đổi máy (nút đăng xuất ở thanh công cụ). Người cùng mạng Wi-Fi vào bằng địa chỉ IP của máy chạy game (xem cửa sổ server)</li>
+      <li class="mb-1"><b>Cafe 448</b> ☕ ở phía tây bắc quảng trường: đứng trước cửa nhấn <kbd>E</kbd> (hoặc nút E trên điện thoại) để vào. Trong quán nhấn <kbd>E</kbd> ở quầy bar / bảng menu để xem menu và gọi món</li>
+      <li class="mb-1"><b>Điện thoại</b> 📱: <kbd>P</kbd> hoặc nút điện thoại để nhắn tin với trợ lý Linh (hỏi đường, gợi ý đồ uống, đặt món giao tận nơi)</li>
       <li class="mb-1"><kbd>M</kbd> bản đồ nhỏ · <kbd>N</kbd> nhạc nền</li>
     </ul>
     <h6 class="section-h">Lệnh chat nhập vai</h6>

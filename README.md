@@ -40,6 +40,9 @@ Mở http://localhost:3000 (mở thêm tab khác để thử nhiều người ch
 - Thu thập: chặt cây (gỗ), đập đá, câu cá, hái hoa — tài nguyên mọc lại theo thời gian.
 - Chu kỳ ngày/đêm (10 phút/ngày) với ánh sáng đèn, cửa sổ.
 - Bản đồ nhỏ, click nhân vật để xem hồ sơ.
+- **Cafe 448** ☕ (phía tây bắc quảng trường): đứng trước cửa nhấn `E` hoặc nút E trên điện thoại để vào xem nội thất (quầy bar có máy espresso, kệ hạt, tủ bánh, bàn tròn, sofa, bảng menu phấn). Nhấn `E` ở quầy bar / bảng menu để mở **menu lấy từ bộ slide "Cafe 448 · Menu Đồ Uống"** (Canva): 7 nhóm đồ uống với tên, mô tả, giá; gọi món bằng vàng (10k = 1 🪙). Dữ liệu menu nằm ở hằng `CAFE` trong `server.js`; sửa slide thì cập nhật lại ở đó.
+- **Trợ lý Linh + điện thoại trong game** 📱: phím `P` hoặc nút điện thoại mở giao diện nhắn tin. Linh trả lời theo tình trạng thật trong game (chỉ đường tới quán, giờ, túi đồ, gợi ý món, mẹo kiếm vàng) và nhận **đặt món giao tận nơi** (+1 🪙 phí). Lịch sử tin nhắn lưu theo nhân vật. Gặp Linh trực tiếp sau quầy bar của quán.
+- Góc nhìn 3D (nghiêng 0–100%, phím `V`/`R`/`F`) áp dụng cho cả quán và nội thất bên trong.
 
 ## Cấu trúc
 - `server.js` — server HTTP + WebSocket, sinh bản đồ, NPC, kinh tế, lưu dữ liệu vào `data/players.json`.

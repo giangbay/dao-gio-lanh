@@ -124,6 +124,7 @@ const HOUSE_DEFS = [
   [-8, 10, 'Tiệm may Chỉ Hồng', 'Vải vóc đủ màu treo kín cửa sổ.'],
   [4, 10, 'Trạm lính gác', 'Vài thanh giáo dựng ngay ngắn bên tường.'],
   [11, 10, 'Nhà nghỉ Ven Đường', 'Cửa khép hờ, ánh đèn dầu leo lét.'],
+  [-14, -6, 'Cafe 448', 'Mùi cà phê rang thơm lừng, tiếng máy xay lách cách và nhạc lo-fi khe khẽ.'],
 ];
 const houses = HOUSE_DEFS.map(([ox, oy, name, desc]) => {
   const h = { x: CX + ox, y: CY + oy, w: 6, h: 4, name, desc };
@@ -151,9 +152,13 @@ const ROOM_FURN = [
     ['bed', 9, 1, 1, 2], ['nightstand', 10, 1, 1, 1], ['screen', 11, 1, 1, 2], ['bed', 12, 1, 1, 2], ['nightstand', 13, 1, 1, 1], ['bed', 14, 1, 1, 2],
     ['sofa', 1, 6, 3, 1], ['coffeetable', 1, 8, 3, 1], ['shelf', 12, 5, 3, 1], ['suitcase', 10, 8, 1, 1], ['suitcase', 11, 9, 1, 1],
     ['plant', 14, 9, 1, 1], ['plant', 5, 9, 1, 1]],
+  // Cafe 448 (phòng 14×10): quầy bar có máy espresso, kệ hạt cà phê, bảng menu, tủ bánh, bàn tròn, sofa góc
+  [['beans', 1, 1, 2, 1], ['bar', 1, 3, 4, 1], ['menuboard', 5, 1, 1, 1], ['pastry', 1, 6, 2, 1],
+    ['ctable', 9, 2, 1, 1], ['ctable', 11, 2, 1, 1], ['ctable', 9, 5, 1, 1], ['ctable', 11, 5, 1, 1],
+    ['csofa', 10, 8, 3, 1], ['plant', 1, 8, 1, 1], ['plant', 12, 1, 1, 1], ['plant', 4, 8, 1, 1]],
 ];
-const ROOM_SIZE = { 7: [16, 11] };      // phòng có kích thước riêng (mặc định RW × RH)
-const ROOM_THEME = { 7: 'motel' };      // phòng có giao diện riêng ở client
+const ROOM_SIZE = { 7: [16, 11], 8: [14, 10] }; // phòng có kích thước riêng (mặc định RW × RH)
+const ROOM_THEME = { 7: 'motel', 8: 'cafe' };   // phòng có giao diện riêng ở client
 const FURN_TEXT = {
   bed: 'Bạn ngả lưng một chút trên chiếc giường êm ái... 💤', table: 'Trên bàn có một ấm trà còn ấm.', shelf: 'Kệ gỗ xếp đầy đồ lặt vặt dễ thương.',
   counter: 'Một chiếc quầy gỗ bóng loáng.', barrel: 'Thùng gỗ thơm mùi táo.', plant: 'Chậu cây xanh mướt, ai đó tưới rất chăm.',
@@ -163,7 +168,11 @@ const FURN_TEXT = {
   dummy: 'Ma-nơ-canh đang mặc dở một bộ váy hồng.',
   reception: 'Bạn bấm chuông lễ tân: "Kính coong!" 🛎️ Sổ khách ghi đầy tên lữ khách khắp nơi.', coatrack: 'Giá treo áo có một chiếc khăn len và một cây ô hồng.',
   clock: 'Đồng hồ quả lắc kêu tích tắc... tích tắc... 🕰️', nightstand: 'Ngọn đèn ngủ toả ánh vàng dịu.', screen: 'Bình phong vẽ hoa anh đào, che cho khách ngủ ngon.',
-  sofa: 'Bạn ngồi phịch xuống sofa êm ái. Dễ chịu quá!', coffeetable: 'Trên bàn có đĩa bánh quy và tờ báo "Tin Đảo Gió Lành".', suitcase: 'Va li của một lữ khách, dán đầy tem các bến cảng.',
+  sofa: 'Bạn ngồi phịch xuống sofa êm ái. Dễ chịu quá!',
+  beans: 'Những túi hạt Robusta Đắk Lắk và Arabica Cầu Đất, rang mộc mỗi tuần ☕',
+  pastry: 'Tủ bánh: croissant bơ, bánh flan, tiramisu... thơm phức 🥐',
+  ctable: 'Bàn gỗ tròn có ổ cắm và một lọ hoa nhỏ. Wi-Fi: cafe448 / matkhau: chamlaimotchut 😄',
+  csofa: 'Bạn lún sâu vào chiếc sofa da nâu, nghe nhạc lo-fi khe khẽ... thư thái quá ☕', coffeetable: 'Trên bàn có đĩa bánh quy và tờ báo "Tin Đảo Gió Lành".', suitcase: 'Va li của một lữ khách, dán đầy tem các bến cảng.',
 };
 const INN_PRICE = 2; // giá một giấc ngủ ở nhà nghỉ
 const rooms = houses.map((h, r) => {
@@ -173,10 +182,50 @@ const rooms = houses.map((h, r) => {
   for (const [, fx, fy, fw, fh] of furn) for (let y = fy; y < fy + fh; y++) for (let x = fx; x < fx + fw; x++) grid[y * w + x] = T.FURN;
   const mx = Math.floor(w / 2), my = hh - 1;
   grid[my * w + mx] = T.MAT;
-  h.room = r;
+  h.room = r; h.theme = ROOM_THEME[r] || null;
   return { x0, y0, w, h: hh, name: h.name, desc: h.desc, theme: ROOM_THEME[r] || null, grid, furn, mat: [x0 + mx, y0 + my], door: [h.doorX, h.doorY] };
 });
 function roomAt(x) { if (!(x >= IX)) return null; return rooms[Math.floor((x - IX) / RGAP)] || null; }
+
+// ---------------- Cafe 448: menu lấy từ bộ slide "Cafe 448 · Menu Đồ Uống" (Canva) ----------------
+// Giá trong slide tính bằng nghìn đồng (k); trong game quy ra vàng: 10k = 1 🪙 (làm tròn lên).
+const CAFE = {
+  name: 'Cafe 448', tagline: 'Mỗi ly là một câu chuyện — pha bằng hạt cà phê Việt rang mộc mỗi tuần.', est: 'EST. 2026 · SÀI GÒN',
+  canva: 'https://www.canva.com/d/MkEqaKWfZOF2cfM',
+  hours: '7:00 – 22:30 · Tất cả các ngày', topping: 'Topping +10k: trân châu · kem muối · thạch · kem cheese', note: 'Giá đã bao gồm VAT · Size L +5k',
+  menu: [
+    { id: 'phin', no: '02', title: 'Cà phê phin', sub: 'Pha phin chậm rãi, đậm vị Việt.', icon: '☕', items: [
+      ['Cà phê đen (đá / nóng)', 25, 'Robusta nguyên chất, đắng sâu, hậu ngọt'], ['Cà phê sữa đá', 29, 'Phin đậm hòa sữa đặc, đúng vị Sài Gòn'],
+      ['Bạc xỉu', 32, 'Nhiều sữa, ít cà phê, béo nhẹ'], ['Cà phê muối', 35, 'Lớp kem muối mằn mặn trên nền cà phê đậm'],
+      ['Cà phê trứng', 39, 'Kem trứng đánh bông kiểu Hà Nội']] },
+    { id: 'espresso', no: '03', title: 'Espresso bar', sub: 'Espresso chiết xuất từ blend Arabica nhà rang.', icon: '🫖', items: [
+      ['Espresso', 35, 'Shot đơn đậm đặc, crema dày'], ['Americano', 39, 'Espresso pha loãng, thanh nhẹ'],
+      ['Cappuccino', 45, 'Espresso, sữa nóng và bọt sữa mịn'], ['Latte', 45, 'Êm, béo, có thể chọn latte art'],
+      ['Caramel Macchiato', 52, 'Vani, sữa, espresso và sốt caramel']] },
+    { id: 'tea', no: '04', title: 'Trà & trà trái cây', sub: 'Trà ủ lạnh mỗi sáng, trái cây tươi mỗi ngày.', icon: '🍑', items: [
+      ['Trà đào cam sả', 42, 'Best-seller giải nhiệt, thơm sả'], ['Trà vải hoa hồng', 42, 'Vải thiều ngọt dịu, hương hồng nhẹ'],
+      ['Trà chanh dây', 39, 'Chua ngọt sảng khoái'], ['Trà ổi hồng', 42, 'Ổi hồng ép tươi, thanh mát'],
+      ['Trà sen vàng', 45, 'Trà ô long, hạt sen, kem cheese']] },
+    { id: 'milktea', no: '05', title: 'Trà sữa & Matcha', sub: 'Matcha Uji nguyên chất, trân châu nấu mỗi 2 giờ.', icon: '🧋', items: [
+      ['Trà sữa trân châu đường đen', 39, 'Trà đen đậm, trân châu dai mềm'], ['Trà sữa ô long nướng', 45, 'Hương ô long rang, béo thơm'],
+      ['Matcha latte', 49, 'Matcha Nhật và sữa tươi'], ['Matcha kem muối', 52, 'Matcha đậm, lớp kem muối béo mặn']] },
+    { id: 'frappe', no: '06', title: 'Đá xay (Frappé)', sub: 'Mát lạnh, béo mịn — món ruột của các bạn trẻ.', icon: '🥤', items: [
+      ['Cà phê đá xay', 49, 'Cà phê phin xay cùng đá và sữa'], ['Cookies & Cream', 55, 'Bánh Oreo, kem tươi, sữa'],
+      ['Matcha đá xay', 55, 'Matcha Nhật, kem tươi phủ trên'], ['Chocolate đá xay', 52, 'Cacao đậm, sốt chocolate'],
+      ['Sữa chua dâu đá xay', 52, 'Sữa chua nhà làm, dâu Đà Lạt']] },
+    { id: 'juice', no: '07', title: 'Nước ép & Sinh tố', sub: 'Không đường hóa học, ép tại chỗ.', icon: '🥭', items: [
+      ['Nước ép cam', 39, 'Cam sành tươi, giàu vitamin C'], ['Nước ép dưa hấu', 35, 'Ngọt mát tự nhiên'],
+      ['Sinh tố bơ', 45, 'Bơ sáp Đắk Lắk, béo ngậy'], ['Sinh tố xoài', 42, 'Xoài cát chín cây'],
+      ['Sữa chua đánh đá', 32, 'Sữa chua nhà làm, chua ngọt vừa']] },
+    { id: 'signature', no: '08', title: 'Signature của 448', sub: 'Ba công thức riêng do barista nhà 448 sáng tạo.', icon: '⭐', items: [
+      ['448 Coconut Coffee', 49, 'Cà phê phin, cốt dừa xay mịn, dừa khô rang', 'BEST-SELLER'], ['Cold Brew Cam Vàng', 52, 'Cold brew ủ 18 giờ, cam vàng, mật ong', 'MỚI'],
+      ['Muối Phô Mai', 45, 'Cà phê muối phủ kem phô mai béo mặn', 'MỚI']] },
+  ],
+};
+const cafeGold = k => Math.ceil(k / 10);
+const PHONE_FEE = 1; // phí giao tận nơi khi đặt món qua điện thoại
+const cafeRoom = () => rooms.find(r => r.theme === 'cafe');
+const cafeHouse = () => houses.find(h => h.theme === 'cafe');
 const lamps = [[CX - 5, CY - 5], [CX + 6, CY - 5], [CX - 5, CY + 6], [CX + 6, CY + 6]].map(([x, y]) => ({ x: x + 0.5, y: y + 0.5 }));
 
 function walkableBox(x, y) {
@@ -239,6 +288,15 @@ const npcs = [
     lines: [`Chào mừng đến Nhà nghỉ Ven Đường! Một giấc ngủ chỉ ${INN_PRICE} 🪙 thôi, cứ chọn giường nào trống nhé.`,
       'Ghế sofa bên kia ai cũng được ngồi, bánh quy trên bàn là của nhà mời!', 'Đồng hồ quả lắc kia là của bà cô để lại, chưa trễ một phút nào đâu.',
       'Lữ khách hôm qua kể ngoài biển có cá vàng to bằng cánh tay đấy!'] });
+}
+{ // Linh - trợ lý riêng của người chơi, làm quản lý ở Cafe 448 (đứng sau quầy bar); liên lạc qua điện thoại trong game
+  const r = cafeRoom();
+  if (r) npcs.push({ id: 'n9', name: 'Linh', role: 'Trợ lý · Cafe 448', x: r.x0 + 3.5, y: r.y0 + 2.5, home: [r.x0 + 3, r.y0 + 2.5], wander: 1.2, cafe: true,
+    look: { skin: '#f6d6b8', hair: '#3b2a20', shirt: '#c8874a', pants: '#4e392c', hat: 'star' },
+    lines: ['Chào bạn! Em là Linh, trợ lý của bạn đây. Có gì cứ nhắn em qua điện thoại nhé (phím P hoặc nút 📱).',
+      'Hôm nay quán có Cold Brew Cam Vàng mới, bạn thử không? Bấm "Xem menu" để gọi món nha.',
+      'Hạt cà phê ở đây rang mộc mỗi tuần đó. Robusta Đắk Lắk với Arabica Cầu Đất!',
+      'Đang đi xa mà thèm cà phê thì nhắn em "đặt cà phê sữa đá", em nhờ shipper mang tới tận nơi.'] });
 }
 for (const n of npcs) { n.dir = 'down'; n.moving = false; n.target = null; n.wait = 0; }
 
@@ -626,6 +684,7 @@ function handleJoin(ws, m, ip, opts = {}) {
     t: 'welcome', id: c.id, token, name: d.name, account: opts.account || null, w: W, h: H,
     map: Array.from(map, v => String.fromCharCode(65 + v)).join(''),
     houses, lamps, items: ITEMS, hats: HATS, speed: SPEED,
+    cafe: { ...CAFE, menu: CAFE.menu.map(m => ({ ...m, items: m.items.map(it => [it[0], it[1], it[2], it[3] || '', cafeGold(it[1])]) })), fee: PHONE_FEE },
     rooms: rooms.map(r => ({ x0: r.x0, y0: r.y0, w: r.w, h: r.h, name: r.name, theme: r.theme, grid: Array.from(r.grid, v => String.fromCharCode(65 + v)).join(''), furn: r.furn, mat: r.mat, door: r.door })),
     ix: IX, rgap: RGAP, dash: { max: LIMIT.dashMax, cd: LIMIT.dashCooldownMs },
     dayMs: DAY_MS, serverTime: Date.now(), start: START,
@@ -634,6 +693,10 @@ function handleJoin(ws, m, ip, opts = {}) {
     npcs: npcs.map(n => ({ id: n.id, name: n.name, role: n.role, look: n.look })),
   });
   sendInv(c);
+  if (!Array.isArray(d.phone) || !d.phone.length) {
+    d.phone = [{ f: 'a', t: `Chào ${d.name}! Em là Linh, trợ lý bạn vừa tuyển nè 🥰 Em làm ở Cafe 448 (phía tây bắc quảng trường). Cần gì cứ nhắn em: chỉ đường, gợi ý đồ uống, đặt món giao tận nơi... Gõ "giúp" để xem hết nha!`, at: Date.now() }];
+  }
+  send(ws, { t: 'phone', list: d.phone.filter(x => x && typeof x.t === 'string').slice(-PHONE_MAX) });
   broadcast({ t: 'pjoin', p: publicInfo(c) }, c);
   broadcast({ t: 'chat', k: 'sys', text: `${name} đã đặt chân vào thế giới.` });
   return c;
@@ -683,7 +746,27 @@ function handle(c, m) {
       if (!n || Math.hypot(n.x - c.d.x, n.y - c.d.y) > 2.8) return;
       n.dir = Math.abs(c.d.x - n.x) > Math.abs(c.d.y - n.y) ? (c.d.x > n.x ? 'right' : 'left') : (c.d.y > n.y ? 'down' : 'up');
       n.wait = 4;
-      send(c.ws, { t: 'dialog', id: n.id, name: `${n.name} · ${n.role}`, text: n.lines[Math.floor(Math.random() * n.lines.length)], shop: !!n.shop });
+      send(c.ws, { t: 'dialog', id: n.id, name: `${n.name} · ${n.role}`, text: n.lines[Math.floor(Math.random() * n.lines.length)], shop: !!n.shop, cafe: !!n.cafe });
+      break;
+    }
+    case 'order': { // gọi món Cafe 448: tại quán, hoặc qua điện thoại (có phí giao)
+      if (!Number.isInteger(m.cat) || !Number.isInteger(m.i)) return;
+      const cat = CAFE.menu[m.cat], it = cat && cat.items[m.i];
+      if (!it || now - (c.lastOrder || 0) < 800) return;
+      c.lastOrder = now;
+      const r = roomAt(c.d.x), inCafe = !!(r && r.theme === 'cafe');
+      placeOrder(c, it, !inCafe);
+      break;
+    }
+    case 'sms': { // nhắn tin cho trợ lý qua điện thoại trong game
+      const text = cleanText(m.text, 220);
+      if (!text || now - (c.lastSms || 0) < 700) return;
+      c.lastSms = now;
+      phonePush(c, 'm', text);
+      const reply = assistantReply(c, text);
+      const at = Math.max(now + 600 + Math.min(1400, reply.length * 12), (c.smsNext || 0) + 400); // trả lời lần lượt, đúng thứ tự
+      c.smsNext = at;
+      setTimeout(() => { if (online.get(c.id) === c) phonePush(c, 'a', reply); }, at - now);
       break;
     }
     case 'sell': {
@@ -766,6 +849,9 @@ function handleAct(c, x, y) {
       c.d.gold -= INN_PRICE; dirty = true; sendInv(c);
       send(c.ws, { t: 'fx', x, y, k: 'sleep' });
       sys(c, `Bạn trả ${INN_PRICE} 🪙 và ngủ một giấc thật ngon trong chăn ấm... 💤 Tỉnh dậy thấy khoẻ khoắn hẳn! ✨`);
+    } else if (f && r.theme === 'cafe' && (f[0] === 'bar' || f[0] === 'menuboard')) {
+      send(c.ws, { t: 'cafemenu' });
+      if (f[0] === 'bar') sys(c, 'Linh: "Bạn uống gì nè? Menu đây ạ ☕"');
     } else if (f) sys(c, FURN_TEXT[f[0]] || 'Một món đồ nội thất xinh xắn.');
   }
 }
@@ -777,6 +863,116 @@ function teleport(c, x, y) {
 function enterRoom(c, r) {
   teleport(c, r.mat[0] + 0.5, r.mat[1] - 1 + 0.6);
   sys(c, `Bạn bước vào ${r.name}. ${r.desc} (Bước lên thảm ở cửa để ra ngoài.)`);
+  if (r.theme === 'cafe') {
+    sys(c, '☕ Nhấn E ở quầy bar hoặc bảng menu để xem menu và gọi món. Linh đứng sau quầy đó!');
+    if (!c.d.cafeVisited) { c.d.cafeVisited = true; dirty = true; setTimeout(() => { if (online.get(c.id) === c) phonePush(c, 'a', 'Em thấy bạn tới quán rồi nè! 🥰 Em đứng sau quầy bar, ghé chào em một tiếng nha. Lần đầu tới thì thử 448 Coconut Coffee nhé, best-seller đó.'); }, 1500); }
+  }
+}
+
+// ---------------- Cafe 448: gọi món ----------------
+function placeOrder(c, it, delivery) {
+  const [name, k] = it, cost = cafeGold(k) + (delivery ? PHONE_FEE : 0);
+  if (c.d.gold < cost) {
+    const msg = `Ơ, ${name} giá ${cost} 🪙${delivery ? ' (gồm phí giao)' : ''} mà bạn chỉ còn ${c.d.gold} 🪙 thôi. Bán bớt đồ cho Bà Tư rồi quay lại nha!`;
+    if (delivery) phonePush(c, 'a', msg); else sys(c, 'Linh: "' + msg + '"');
+    return false;
+  }
+  c.d.gold -= cost; c.d.drinks = (c.d.drinks | 0) + 1; dirty = true; sendInv(c);
+  send(c.ws, { t: 'fx', x: Math.floor(c.d.x), y: Math.floor(c.d.y - 0.5), k: 'pop', i: '☕' });
+  if (delivery) {
+    phonePush(c, 'a', `Đã đặt 1 ${name} (${k}k = ${cafeGold(k)} 🪙 + ${PHONE_FEE} 🪙 phí giao). Shipper đang chạy tới chỗ bạn... 🛵`);
+    setTimeout(() => { if (online.get(c.id) === c) { phonePush(c, 'a', `Ting ting! ${name} đã giao tới tay bạn rồi nè ☕ Chúc bạn ngon miệng!`); sys(c, `🛵 Shipper của Cafe 448 giao tới 1 ${name}. Bạn nhâm nhi một ngụm... thơm quá!`); } }, 3500);
+  } else {
+    sys(c, `☕ Linh pha cho bạn 1 ${name} (${k}k → ${cost} 🪙). Bạn ngồi xuống nhâm nhi... ${it[2]}. Ngon tuyệt!`);
+    broadcastNear(c, `${c.d.name} gọi 1 ${name} ở Cafe 448.`);
+  }
+  return true;
+}
+function broadcastNear(c, text) { // báo cho người đứng gần (trừ chính mình)
+  const msg = JSON.stringify({ t: 'chat', k: 'sys', text });
+  for (const o of online.values()) if (o !== c && Math.hypot(o.d.x - c.d.x, o.d.y - c.d.y) <= 14 && o.ws.readyState === 1) o.ws.send(msg);
+}
+
+// ---------------- Điện thoại: tin nhắn với trợ lý Linh ----------------
+const PHONE_MAX = 60;
+function phonePush(c, f, text) {
+  const msg = { f, t: text, at: Date.now() };
+  if (!Array.isArray(c.d.phone)) c.d.phone = [];
+  c.d.phone.push(msg);
+  while (c.d.phone.length > PHONE_MAX) c.d.phone.shift();
+  dirty = true;
+  send(c.ws, { t: 'sms', m: msg });
+}
+const fold = s => s.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase();
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function gameHour() { return ((((Date.now() - START) / DAY_MS) + 0.3) % 1) * 24; }
+function compass(dx, dy) {
+  const a = Math.atan2(dy, dx) * 180 / Math.PI; // 0 = đông, 90 = nam (y tăng xuống dưới)
+  const names = ['đông', 'đông nam', 'nam', 'tây nam', 'tây', 'tây bắc', 'bắc', 'đông bắc'];
+  return names[(Math.round(a / 45) + 8) % 8];
+}
+function findMenuItem(q) {
+  let best = null;
+  for (let ci = 0; ci < CAFE.menu.length; ci++) CAFE.menu[ci].items.forEach((it, i) => {
+    const n = fold(it[0]).replace(/\(.*?\)/g, '').trim();
+    if (n && q.includes(n) && (!best || n.length > best.len)) best = { it, ci, i, len: n.length };
+  });
+  return best;
+}
+// "Bộ não" của Linh: nhận diện từ khoá (không dấu) rồi trả lời theo tình trạng thật trong game
+function assistantReply(c, raw) {
+  const q = fold(raw), padded = ' ' + q.replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  const has = (...w) => w.some(x => padded.includes(' ' + x + ' ')); // so khớp nguyên từ / cụm từ
+  const r = roomAt(c.d.x), h = cafeHouse(), name = c.d.name;
+  const item = findMenuItem(q);
+  if (item && has('dat', 'goi', 'order', 'mua', 'ship', 'giao', 'cho minh', 'cho toi', 'cho anh', 'cho chi', 'cho em', 'lay')) {
+    const inCafe = !!(r && r.theme === 'cafe');
+    if (inCafe) return `Bạn đang ở quán mà! Ra quầy bar nhấn E gọi ${item.it[0]} cho nóng hổi nha, khỏi tốn phí ship 😄`;
+    if (Date.now() - (c.lastOrder || 0) < 800) return 'Từ từ thôi, shipper chạy không kịp á 😅';
+    c.lastOrder = Date.now();
+    placeOrder(c, item.it, true);
+    return pick(['Em ghi nhận đơn rồi nha ✍️', 'Ok bạn ơi, để em báo quầy pha liền!', 'Đơn của bạn em ưu tiên số một luôn 💨']);
+  }
+  if (item) return `${item.it[0]} — ${item.it[1]}k (${cafeGold(item.it[1])} 🪙): ${item.it[2]}. Muốn em đặt giao tận nơi thì nhắn "đặt ${item.it[0].toLowerCase()}" nhé!`;
+  if (has('xin chao', 'chao', 'hello', 'hi', 'alo', 'hey')) {
+    const hr = gameHour();
+    return `${hr < 11 ? 'Chào buổi sáng' : hr < 14 ? 'Chào buổi trưa' : hr < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'} ${name}! Hôm nay em giúp gì được cho bạn nè? 😊`;
+  }
+  if (has('cam on', 'thank', 'tks', 'thanks')) return pick(['Dạ không có gì ạ, việc của em mà 🥰', 'Có gì cứ nhắn em nha!', 'Hihi, phục vụ bạn là niềm vui của em ☕']);
+  if (has('may gio', 'gio roi', 'thoi gian', 'gio may')) {
+    const hr = gameHour(), hh = Math.floor(hr), mm = Math.floor((hr % 1) * 60);
+    return `Bây giờ là ${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} trên đảo ${hr >= 6 && hr < 18 ? '☀️' : '🌙'}. ${hr >= 7 && hr < 22.5 ? 'Quán đang mở cửa (7:00 – 22:30) nha!' : 'Giờ này quán đóng rồi, nhưng bạn ghé thì em vẫn mở cửa cho vào ngồi 😉'}`;
+  }
+  if (has('troi', 'thoi tiet', 'mua roi', 'nang')) { const hr = gameHour(); return hr >= 6 && hr < 18 ? 'Trời đang nắng đẹp, gió biển mát rượi. Hợp làm ly trà đào cam sả lắm đó 🍑' : 'Trời tối rồi, đèn đường đã bật. Đi đêm nhớ đừng ra quá xa thị trấn nha 🌙'; }
+  if (has('menu', 'thuc don', 'uong gi', 'mon gi', 'goi y', 'ngon', 'khat', 'best', 'signature')) {
+    const cat = pick(CAFE.menu), it = pick(cat.items);
+    return `Menu có 7 nhóm: ${CAFE.menu.map(m => m.title).join(', ')}. Hôm nay em gợi ý ${it[0]} (${it[1]}k): ${it[2]}. Ở quán thì nhấn E vào bảng menu, còn ở xa thì nhắn "đặt ${it[0].toLowerCase()}" nha!`;
+  }
+  if (has('toi dang o dau', 'minh dang o dau', 'vi tri')) return r ? `Bạn đang ở trong ${r.name}.` : `Bạn đang ở toạ độ X ${c.d.x.toFixed(0)}, Y ${c.d.y.toFixed(0)} — cách Cafe 448 khoảng ${Math.round(Math.hypot(h.doorX - c.d.x, h.doorY - c.d.y))} m về hướng ${compass(h.doorX - c.d.x, h.doorY - c.d.y)}.`;
+  if (has('quan', 'cafe', 'ca phe', 'cafe 448', '448', 'duong', 'o dau', 'chi duong', 'di sao')) {
+    if (r && r.theme === 'cafe') return 'Bạn đang ở Cafe 448 rồi đó! Em đứng sau quầy bar bên trái nè 👋';
+    if (r) return `Bạn đang ở trong ${r.name}. Ra ngoài trước (bước lên thảm ở cửa), rồi em chỉ đường tới quán cho!`;
+    const dx = h.doorX + 0.5 - c.d.x, dy = h.doorY + 1.5 - c.d.y, d = Math.round(Math.hypot(dx, dy));
+    if (d < 3) return 'Bạn đứng ngay trước cửa quán rồi! Nhấn E (hoặc nút E trên điện thoại) để vào nha ☕';
+    return `Cafe 448 ở phía tây bắc quảng trường, mái nâu có mái hiên sọc kem. Từ chỗ bạn đi về hướng ${compass(dx, dy)} khoảng ${d} m là tới. Đến cửa thì nhấn E để vào nhé!`;
+  }
+  if (has('tien', 'vang', 'tui', 'do dac', 'hanh trang', 'kho')) {
+    const list = Object.entries(c.d.inv || {}).filter(([, v]) => v > 0).map(([k, v]) => `${ITEMS[k] ? ITEMS[k].icon : '📦'}×${v}`).join(' ');
+    return `Bạn đang có ${c.d.gold} 🪙. Trong túi: ${list || 'trống trơn'}. ${c.d.gold < 3 ? 'Hơi cạn rồi, chặt gỗ hay câu cá bán cho Bà Tư kiếm thêm nha!' : 'Đủ mời em một ly cà phê rồi đó 😆'}`;
+  }
+  if (has('ca', 'cau ca', 'cau', 'fish')) return 'Câu cá: đứng sát mép nước, quay mặt ra nước rồi nhấn E. Hên thì dính cá vàng 🐠 bán 40 🪙 lận!';
+  if (has('go', 'cay', 'chat cay')) return 'Rừng phía bắc nhiều cây lắm. Đứng sát cây nhấn E để chặt, thỉnh thoảng còn rơi táo 🍎';
+  if (has('da', 'ngoc', 'dap da')) return 'Núi đá có ở rìa đảo. Đập đá có khi ra ngọc 💎 bán được 25 🪙!';
+  if (has('mu', 'non', 'thoi trang')) return 'Mũ nón thì ghé Bà Tư ở quảng trường nha. Tai mèo với nơ hồng đang hot lắm 🎀';
+  if (has('ngu', 'met', 'nghi')) return 'Mệt thì ghé Nhà nghỉ Ven Đường của cô Mận, 2 🪙 một giấc thôi. Hoặc qua quán em ngồi sofa nghe nhạc cũng được 😌';
+  if (has('ai online', 'nguoi choi', 'ban be', 'online')) return `Đang có ${online.size} người trên đảo (tính cả bạn). Ra quảng trường là gặp ngay!`;
+  if (has('ten gi', 'la ai', 'em la', 'ban la')) return 'Em là Linh, trợ lý riêng của bạn kiêm quản lý Cafe 448. Bạn tuyển em hôm nay đó, nhớ chưa 😄';
+  if (has('giup', 'help', 'lam duoc gi', 'huong dan')) return 'Em có thể: chỉ đường tới quán ("quán ở đâu"), gợi ý đồ uống ("menu"), đặt món giao tận nơi ("đặt bạc xỉu"), xem giờ ("mấy giờ"), kiểm tra túi đồ ("tiền của tôi") và mách mẹo kiếm vàng (câu cá, chặt gỗ, đập đá) 💁‍♀️';
+  return pick([
+    'Em chưa hiểu lắm 😅 Bạn thử hỏi "menu", "quán ở đâu", "mấy giờ rồi" hoặc "đặt cà phê sữa đá" nha!',
+    'Hihi, để em ghi lại đã. Còn gì cần em làm không? Gõ "giúp" để xem em làm được những gì nhé.',
+    'Dạ em nghe nè! Nếu bạn muốn uống gì thì nhắn tên món, em đặt liền 🛵',
+  ]);
 }
 
 function handleChat(c, text) {
