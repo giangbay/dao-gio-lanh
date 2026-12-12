@@ -15,7 +15,9 @@ const SAVE_FILE = path.join(DATA_DIR, 'players.json');
 
 // ---------------- Giới hạn bảo mật ----------------
 const LIMIT = {
-  dashMax: 5, dashCooldownMs: 1100, // lướt nhanh (nhấn đúp): quãng đường tối đa và thời gian hồi
+  dashMax: 5, dashCooldownMs: 650, // flash (nhấn đúp phím hướng): quãng đường cơ bản và thời gian hồi
+  dashMaxCharged: 11, chargeMs: 1200, // giữ Space để tích lực: tích đầy sau chargeMs thì flash xa tối đa dashMaxCharged ô
+  jumpCooldownMs: 380,       // nhảy (Space): giãn cách tối thiểu giữa hai lần nhảy
   maxPayload: 8 * 1024,      // byte tối đa mỗi gói tin WebSocket
   maxConnections: 300,       // tổng số kết nối cùng lúc
   maxConnPerIp: 6,           // số kết nối cùng lúc từ một IP
@@ -240,6 +242,19 @@ function pathClear(x0, y0, x1, y1) {
   return true;
 }
 
+// Chỗ xuất hiện ở quảng trường: rải quanh tâm (vòng tròn bán kính 1.5-4 ô), tránh đứng chồng lên người đang online
+function plazaSpot() {
+  let best = [CX + 3.5, CY + 3.5], bestGap = -1;
+  for (let i = 0; i < 24; i++) {
+    const a = Math.random() * Math.PI * 2, r = 1.5 + Math.random() * 2.5, x = CX + 0.5 + Math.cos(a) * r, y = CY + 0.5 + Math.sin(a) * r;
+    if (tileAt(Math.floor(x), Math.floor(y)) !== T.PLAZA || !walkableBox(x, y)) continue;
+    let gap = 9; for (const o of online.values()) gap = Math.min(gap, Math.hypot(o.d.x - x, o.d.y - y));
+    if (gap > bestGap) { best = [Math.round(x * 100) / 100, Math.round(y * 100) / 100]; bestGap = gap; }
+    if (gap > 1.4) break;
+  }
+  return best;
+}
+
 // ---------------- Kinh tế ----------------
 const ITEMS = {
   wood: { name: 'Gỗ', icon: '🪵', price: 2 }, stone: { name: 'Đá', icon: '🪨', price: 3 },
@@ -330,7 +345,8 @@ try {
   db = new DatabaseSync(DB_FILE);
   db.exec(`PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;
     CREATE TABLE IF NOT EXISTS players (token TEXT PRIMARY KEY, name TEXT, gold INTEGER NOT NULL DEFAULT 0, data TEXT NOT NULL, last_seen INTEGER);
-    CREATE TABLE IF NOT EXISTS accounts (user_key TEXT PRIMARY KEY, user TEXT NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL, token TEXT, created INTEGER);`);
+    CREATE TABLE IF NOT EXISTS accounts (user_key TEXT PRIMARY KEY, user TEXT NOT NULL, salt TEXT NOT NULL, hash TEXT NOT NULL, token TEXT, created INTEGER);
+    CREATE TABLE IF NOT EXISTS sessions (sid TEXT PRIMARY KEY, token TEXT, created INTEGER, last_seen INTEGER);`);
 } catch (e) { db = null; console.warn('⚠️  Không mở được SQLite, dùng file JSON thay thế:', e && e.message); }
 const parseJSON = s => { try { return JSON.parse(s); } catch { return null; } };
 
@@ -415,6 +431,45 @@ const authRecent = ip => { const t = Date.now(), l = (authFails.get(ip) || []).f
 const authBlocked = ip => authRecent(ip).length >= 10;
 const authFail = ip => { const l = authRecent(ip); l.push(Date.now()); authFails.set(ip, l); };
 
+// ---------------- Phiên truy cập (cookie) ----------------
+// Mỗi trình duyệt vào trang được cấp cookie dgl_sid (HttpOnly, ngẫu nhiên 128 bit). Server nhớ phiên đó đang giữ
+// nhân vật khách nào, nên xoá localStorage hay mở lại trình duyệt vẫn vào đúng nhân vật cũ. Trình duyệt khác = phiên khác.
+const SESSION_FILE = path.join(DATA_DIR, 'sessions.json');
+const SID_RE = /^[0-9a-f]{32}$/;
+const sessions = new Map(); // sid -> { token, created, seen }
+{
+  const list = db ? db.prepare('SELECT sid, token, created, last_seen FROM sessions').all()
+    : (fs.existsSync && fs.existsSync(SESSION_FILE) ? parseJSON(fs.readFileSync(SESSION_FILE, 'utf8')) || [] : []);
+  for (const r of list) if (r && SID_RE.test(r.sid)) sessions.set(r.sid, { token: TOKEN_RE.test(r.token || '') ? r.token : null, created: r.created || Date.now(), seen: r.last_seen || r.seen || 0 });
+}
+const UPSERT_SESSION = db && db.prepare(`INSERT INTO sessions (sid, token, created, last_seen) VALUES (?, ?, ?, ?)
+  ON CONFLICT(sid) DO UPDATE SET token = excluded.token, last_seen = excluded.last_seen`);
+function saveSession(sid) {
+  const s = sessions.get(sid); if (!s) return;
+  try {
+    if (db) return void UPSERT_SESSION.run(sid, s.token, s.created, s.seen);
+    if (!fs.renameSync) return; // bản chơi thử chạy trong trình duyệt: không có cookie phiên, không ghi file
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.writeFileSync(SESSION_FILE + '.tmp', JSON.stringify([...sessions].map(([k, v]) => ({ sid: k, ...v }))));
+    fs.renameSync(SESSION_FILE + '.tmp', SESSION_FILE);
+  } catch (e) { console.error('Lưu phiên thất bại', e); }
+}
+function cookieSid(req) {
+  const m = req && req.headers && /(?:^|;\s*)dgl_sid=([0-9a-f]{32})(?:;|$)/.exec(String(req.headers.cookie || ''));
+  return m ? m[1] : null;
+}
+const isHttps = req => !!(req.socket && req.socket.encrypted) || (TRUST_PROXY && String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https');
+// Trả về header Set-Cookie khi trình duyệt chưa có phiên (hoặc phiên giả mạo không có trên server)
+function sessionCookie(req) {
+  const sid = cookieSid(req);
+  if (sid && sessions.has(sid)) return null;
+  const nsid = crypto.randomBytes(16).toString('hex');
+  sessions.set(nsid, { token: null, created: Date.now(), seen: Date.now() });
+  if (sessions.size > LIMIT.maxSaves * 4) { // dọn phiên rỗng cũ nhất để bảng không phình mãi
+    for (const [k, v] of sessions) { if (!v.token) { sessions.delete(k); if (db) db.prepare('DELETE FROM sessions WHERE sid = ?').run(k); } if (sessions.size <= LIMIT.maxSaves * 3) break; }
+  }
+  return `dgl_sid=${nsid}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax${isHttps(req) ? '; Secure' : ''}`;
+}
 
 // ---------------- Mạng ----------------
 const MIME = { '.svg': 'image/svg+xml', '.json': 'application/manifest+json', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png' };
@@ -476,6 +531,10 @@ const server = http.createServer((req, res) => {
   if (p.includes('\0') || p.length > 200) return fail(400, 'Bad request');
   if (p === '/api/stats') return sendJSON(res, req, { online: online.size, players: Object.keys(saves).length, accounts: accounts.size, storage: db ? 'sqlite' : 'json' });
   if (p === '/admin') return adminPage(req, res);
+  if (p === '/api/session') { // trình duyệt hỏi: phiên này đang giữ nhân vật nào? (để điền sẵn màn hình vào game)
+    const sid = cookieSid(req), s = sid && sessions.get(sid), d = s && s.token && saves[s.token];
+    return sendJSON(res, req, { session: !!s, sid: s ? sid.slice(0, 6) : null, char: d && d.name ? { name: d.name, look: d.look, bio: d.bio || '' } : null });
+  }
   if (p.endsWith('/')) p += 'index.html';
   const file = path.normalize(path.join(PUBLIC_DIR, p));
   if (!file.startsWith(PUBLIC_DIR)) return fail(403, 'Forbidden');
@@ -483,7 +542,9 @@ const server = http.createServer((req, res) => {
   if (!type) return fail(404, 'Not found');
   fs.readFile(file, (err, data) => {
     if (err) return fail(404, 'Not found');
-    res.writeHead(200, { 'Content-Type': type, ...securityHeaders(req) });
+    const head = { 'Content-Type': type, ...securityHeaders(req) };
+    if (type.startsWith('text/html')) { const ck = sessionCookie(req); if (ck) head['Set-Cookie'] = ck; head['Cache-Control'] = 'no-store'; }
+    res.writeHead(200, head);
     res.end(req.method === 'HEAD' ? undefined : data);
   });
 });
@@ -567,7 +628,7 @@ function sendNear(c, radius, msg) {
 
 wss.on('connection', (ws, req) => {
   let c = null, joining = false;
-  const ip = ipOf(req);
+  const ip = ipOf(req), sid = cookieSid(req);
   connPerIp.set(ip, (connPerIp.get(ip) || 0) + 1);
   // Token bucket: mỗi kết nối được gửi tối đa msgPerSec gói/giây (dồn được msgBurst)
   let tokens = LIMIT.msgBurst, lastRefill = Date.now(), strikes = 0;
@@ -588,7 +649,7 @@ wss.on('connection', (ws, req) => {
           joining = true;
           handleAccountJoin(ws, m, ip).then(r => { c = r; if (r && ws.readyState !== 1) leave(r); }) // kết nối đã đóng trong lúc xác thực
             .catch(e => console.error('Lỗi đăng nhập', e)).finally(() => { joining = false; });
-        } else c = handleJoin(ws, m, ip);
+        } else c = handleJoin(ws, m, ip, { sid });
         return;
       }
       handle(c, m);
@@ -651,6 +712,11 @@ function handleJoin(ws, m, ip, opts = {}) {
   if (v.error) { send(ws, { t: 'err', text: v.error }); return null; }
   const name = v.name;
   let token = typeof m.token === 'string' && TOKEN_RE.test(m.token) && own(saves, m.token) ? m.token : null;
+  // Khách không gửi token (VD đã xoá dữ liệu trình duyệt): lấy lại nhân vật mà cookie phiên đang giữ.
+  // fresh = người chơi bấm "Tạo nhân vật mới" nên bỏ qua nhân vật cũ của phiên.
+  const sess = opts.sid && sessions.get(opts.sid);
+  const sessTok = sess && sess.token && own(saves, sess.token) && ![...accounts.values()].some(a => a.token === sess.token) ? sess.token : null;
+  if (!token && !opts.account && !m.fresh && sessTok) token = sessTok;
   // Tên là duy nhất: không trùng người đang online, cũng không trùng nhân vật đã lưu của người khác
   const key = nameKey(name);
   for (const t in saves) if (t !== token && saves[t].name && nameKey(saves[t].name) === key) {
@@ -675,7 +741,9 @@ function handleJoin(ws, m, ip, opts = {}) {
     shirt: isColor(look.shirt) ? look.shirt : '#3a7bd5', pants: isColor(look.pants) ? look.pants : '#333344',
     hat: (d.look && own(HATS, d.look.hat) && d.hats.includes(d.look.hat)) ? d.look.hat : 'none',
   };
-  if (!walkableBox(d.x, d.y)) { d.x = CX + 3.5; d.y = CY + 3.5; }
+  [d.x, d.y] = plazaSpot(); // mọi lượt vào game đều xuất hiện ở quảng trường, nơi mọi người tụ họp
+  if (sess && !opts.account) { sess.token = token; }
+  if (sess) { sess.seen = Date.now(); saveSession(opts.sid); }
   dirty = true;
   const c = { id: 'p' + (nextId++), ws, d, dir: 'down', moving: false, lastMove: Date.now(), moveBudget: LIMIT.moveBurst, lastChat: 0, lastOoc: 0, lastAct: 0 };
   online.set(c.id, c);
@@ -685,7 +753,8 @@ function handleJoin(ws, m, ip, opts = {}) {
     houses, lamps, items: ITEMS, hats: HATS, speed: SPEED,
     cafe: { ...CAFE, menu: CAFE.menu.map(m => ({ ...m, items: m.items.map(it => [it[0], it[1], it[2], it[3] || '', cafeGold(it[1])]) })), fee: PHONE_FEE },
     rooms: rooms.map(r => ({ x0: r.x0, y0: r.y0, w: r.w, h: r.h, name: r.name, theme: r.theme, grid: Array.from(r.grid, v => String.fromCharCode(65 + v)).join(''), furn: r.furn, mat: r.mat, door: r.door })),
-    ix: IX, rgap: RGAP, dash: { max: LIMIT.dashMax, cd: LIMIT.dashCooldownMs },
+    ix: IX, rgap: RGAP, dash: { max: LIMIT.dashMax, maxCharged: LIMIT.dashMaxCharged, chargeMs: LIMIT.chargeMs, cd: LIMIT.dashCooldownMs, jumpCd: LIMIT.jumpCooldownMs },
+    session: sess ? opts.sid.slice(0, 6) : null,
     dayMs: DAY_MS, serverTime: Date.now(), start: START,
     me: { x: d.x, y: d.y },
     players: [...online.values()].map(publicInfo),
@@ -697,7 +766,7 @@ function handleJoin(ws, m, ip, opts = {}) {
   }
   send(ws, { t: 'phone', list: d.phone.filter(x => x && typeof x.t === 'string').slice(-PHONE_MAX) });
   broadcast({ t: 'pjoin', p: publicInfo(c) }, c);
-  broadcast({ t: 'chat', k: 'sys', text: `${name} đã đặt chân vào thế giới.` });
+  broadcast({ t: 'chat', k: 'sys', text: `${name} đã xuất hiện ở quảng trường.` });
   return c;
 }
 
@@ -719,15 +788,25 @@ function handle(c, m) {
       c.moving = !!m.moving;
       break;
     }
-    case 'dash': { // lướt nhanh: kiểm tra thời gian hồi, quãng đường và đường đi không xuyên vật cản
+    case 'charge': c.chargeAt = m.on ? now : 0; break; // bắt đầu / thôi giữ Space (tích lực cho flash)
+    case 'jump': { // nhảy: chỉ là hiệu ứng cho người xung quanh thấy, vị trí vẫn đi theo gói 'move' như thường
+      if (now - (c.lastJump || 0) < LIMIT.jumpCooldownMs) return;
+      c.lastJump = now;
+      sendNear(c, 30, { t: 'fx', k: 'jump', id: c.id });
+      break;
+    }
+    case 'dash': { // flash: kiểm tra thời gian hồi, quãng đường (theo lực đã tích) và đường đi không xuyên vật cản
       if (typeof m.x !== 'number' || typeof m.y !== 'number' || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
       const dist = Math.hypot(m.x - c.d.x, m.y - c.d.y);
-      if (now - (c.lastDash || 0) < LIMIT.dashCooldownMs || dist > LIMIT.dashMax + 1 || !pathClear(c.d.x, c.d.y, m.x, m.y)) {
+      const power = c.chargeAt ? Math.min(1, (now - c.chargeAt) / LIMIT.chargeMs) : 0;
+      const max = LIMIT.dashMax + (LIMIT.dashMaxCharged - LIMIT.dashMax) * power;
+      if (now - (c.lastDash || 0) < LIMIT.dashCooldownMs || dist > max + 1 || !pathClear(c.d.x, c.d.y, m.x, m.y)) {
         send(c.ws, { t: 'correct', x: c.d.x, y: c.d.y }); return;
       }
       const x0 = c.d.x, y0 = c.d.y;
       c.d.x = m.x; c.d.y = m.y; c.lastDash = now; c.lastMove = now;
-      sendNear(c, 30, { t: 'fx', k: 'dash', id: c.id, x: x0, y: y0, x1: m.x, y1: m.y });
+      if (c.chargeAt) c.chargeAt = now; // vẫn giữ Space: tích lại từ đầu cho cú flash tiếp theo
+      sendNear(c, 30, { t: 'fx', k: 'dash', id: c.id, x: x0, y: y0, x1: m.x, y1: m.y, p: Math.round(power * 100) / 100 });
       break;
     }
     case 'exit': { // ra khỏi nhà: phải đứng trên/gần thảm cửa

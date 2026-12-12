@@ -177,7 +177,7 @@
   <div id="hudPos" class="mt-1 d-flex flex-wrap gap-1" title="Tọa độ 4 chiều: X, Y, Z (độ cao) và T (thời gian)"><span class="chip chip-x">X <b id="hX">0</b></span><span class="chip chip-y">Y <b id="hY">0</b></span><span class="chip chip-z">Z <b id="hZ">0</b> m</span></div>
   <div id="hudIsland" class="mt-1">🏝️ Diện tích đảo <b id="hArea">…</b> · đỉnh cao <b id="hPeak">0</b> m</div>
   <div id="hudInv" class="mt-1 d-flex flex-wrap gap-1"></div>
-  <div id="hudHint" class="mt-1"><kbd>WASD</kbd> đi · <kbd>E</kbd> tương tác · <kbd>P</kbd> điện thoại · <kbd>Enter</kbd> chat · <kbd>H</kbd> trợ giúp</div>
+  <div id="hudHint" class="mt-1"><kbd>WASD</kbd> đi · <kbd>Space</kbd> nhảy · hướng ×2 flash · <kbd>E</kbd> tương tác · <kbd>P</kbd> điện thoại · <kbd>Enter</kbd> chat · <kbd>H</kbd> trợ giúp</div>
 </div>
 <canvas id="minimap" class="hidden" width="160" height="160"></canvas>
 <div id="toolbar" class="hidden">
@@ -211,7 +211,7 @@
 </div>
 
 <div id="stick" class="hidden"><div id="knob"></div></div>
-<div id="padAct" class="hidden"><button id="btnChat" class="btn btn-act btn-act-sm"><i class="bi bi-chat-dots-fill"></i></button><button id="btnE" class="btn btn-act">E</button></div>
+<div id="padAct" class="hidden"><button id="btnChat" class="btn btn-act btn-act-sm" aria-label="Chat"><i class="bi bi-chat-dots-fill"></i></button><button id="btnE" class="btn btn-act" aria-label="Tương tác">E</button><button id="btnFlash" class="btn btn-act" aria-label="Flash">⚡</button><button id="btnJump" class="btn btn-act" aria-label="Nhảy, giữ để tích lực"><span class="jump-ico">⤒</span><small>NHẢY</small></button></div>
 
 <div id="dialog" class="hidden card game-card">
   <div class="card-body">
@@ -286,9 +286,10 @@
   <div class="card-body small">
     <ul class="list-unstyled mb-3">
       <li class="mb-1"><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> di chuyển · trên điện thoại dùng cần điều khiển</li>
-      <li class="mb-1"><kbd>E</kbd> / <kbd>Space</kbd> nói chuyện với NPC, chặt cây, đập đá, hái nấm, hái dâu, nhặt vỏ sò, câu cá (đứng nhìn ra nước), hái hoa</li>
+      <li class="mb-1"><kbd>Space</kbd> <b>nhảy</b> (giữ phím hướng để bật xa) · bấm một <b>phím hướng 2 lần thật nhanh</b> để <b>flash</b> · <b>giữ Space</b> để tích lực: flash lúc đang giữ sẽ xa gấp đôi, giữ tiếp để tích cho cú sau. Điện thoại: nút <i class="bi bi-chevron-double-up"></i> nhảy (giữ = tích lực), nút <i class="bi bi-lightning-charge-fill"></i> flash, hoặc gạt cần điều khiển 2 lần</li>
+      <li class="mb-1"><kbd>E</kbd> nói chuyện với NPC, chặt cây, đập đá, hái nấm, hái dâu, nhặt vỏ sò, câu cá (đứng nhìn ra nước), hái hoa</li>
       <li class="mb-1"><b>Chạm / click</b> vào mặt đất để tự đi tới đó (có dò đường). Chạm cây, đá, bụi, nước, hoa, nấm... để đi tới và thao tác luôn. Chạm NPC để đi tới nói chuyện, chạm người chơi để xem hồ sơ. Chạm vào <b>bản đồ nhỏ</b> để đi xa</li>
-      <li class="mb-1"><b>Giữ chuột / giữ ngón tay</b> để nhân vật đi theo con trỏ · <b>Chạm đúp</b> hoặc <kbd>Shift</kbd> để lướt nhanh (có hồi chiêu)</li>
+      <li class="mb-1"><b>Giữ chuột / giữ ngón tay</b> để nhân vật đi theo con trỏ · <b>Chạm đúp</b> hoặc <kbd>Shift</kbd> cũng flash (có hồi chiêu). Mọi người vào game đều xuất hiện ở quảng trường; mỗi trình duyệt có phiên riêng (cookie) giữ nhân vật của bạn</li>
       <li class="mb-1"><b>Vào nhà</b>: đi tới trước cửa, khi phím <kbd>E</kbd> sáng lên thì nhấn <kbd>E</kbd> (hoặc chạm vào cửa). Bước lên thảm ở cửa để ra</li>
       <li class="mb-1"><b>Góc nhìn</b>: nút 3D / <kbd>V</kbd> đổi kiểu, <kbd>R</kbd>/<kbd>F</kbd> nghiêng thêm/bớt, Shift + cuộn hoặc <b>giữ chuột phải kéo lên/xuống</b>. <b>Xoay quanh nhân vật</b>: giữ chuột phải kéo trái/phải, <kbd>Q</kbd>/<kbd>X</kbd> xoay 45°, vặn hai ngón trên điện thoại, <kbd>C</kbd> hoặc nút la bàn để về hướng Bắc. Rê chuột lên đồ vật để xem chú thích. Đứng trên đồi cao sẽ nhìn được xa hơn</li>
       <li class="mb-1"><b>Zoom</b> (giới hạn 0.9×–2×): bóp hai ngón / cuộn chuột / <kbd>+</kbd> <kbd>-</kbd> / nút 🔍 · <b>X, Y, Z, T</b> ở góc trái là tọa độ 4 chiều (Z = độ cao, T = giờ trong ngày)</li>

@@ -14,9 +14,9 @@ const results = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(`${ok ? 'ĐẠT ' : 'LỖI '} ${name}${detail ? ' — ' + detail : ''}`); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-function client(origin) {
+function client(origin, cookie) {
   return new Promise((res, rej) => {
-    const ws = new WebSocket(`ws://127.0.0.1:${PORT}`, origin ? { origin } : {});
+    const ws = new WebSocket(`ws://127.0.0.1:${PORT}`, { ...(origin ? { origin } : {}), ...(cookie ? { headers: { cookie } } : {}) });
     const inbox = [];
     ws.on('message', d => inbox.push(JSON.parse(d)));
     ws.on('open', () => res({ ws, inbox, send: m => ws.send(typeof m === 'string' ? m : JSON.stringify(m)),
@@ -24,6 +24,15 @@ function client(origin) {
     ws.on('error', rej);
     ws.on('unexpected-response', () => rej(new Error('rejected')));
   });
+}
+// đi từng bước nhỏ (đúng tốc độ cho phép) từ điểm a tới gần điểm b
+async function walkTo(c, a, b) {
+  let x = a.x, y = a.y;
+  for (let i = 0; i < 80 && Math.hypot(b.x - x, b.y - y) > 1; i++) {
+    const d = Math.hypot(b.x - x, b.y - y), s = Math.min(0.25, d - 0.9);
+    x += (b.x - x) / d * s; y += (b.y - y) / d * s;
+    c.send({ t: 'move', x, y, dir: 'down', moving: true }); await sleep(55);
+  }
 }
 const join = async (extra = {}) => { const c = await client(); c.send({ t: 'join', name: 'P' + Math.random().toString(36).slice(2, 8), ...extra }); c.welcome = await c.wait('welcome'); c.inv = await c.wait('inv'); return c; };
 function get(p) {
@@ -121,6 +130,7 @@ function get(p) {
 
     // 10. Tặng vàng số lạ
     const g1 = await join(); const g2 = await join();
+    await walkTo(g2, g2.welcome.me, g1.welcome.me); // ai vào cũng xuất hiện rải rác quanh quảng trường: đi lại gần để đưa vàng
     for (const amt of ['1e9', '-5', '0x10', '9999999999999999999', 'NaN']) g1.send({ t: 'chat', text: `/give ${g2.welcome && g2.welcome.players.find(p => p.id === g2.welcome.id).name} ${amt}` });
     await sleep(600);
     const gi = g1.inbox.filter(m => m.t === 'inv').pop() || g1.inv;
@@ -183,13 +193,46 @@ function get(p) {
     hz.send({ t: 'dash', x: hw.me.x + 30, y: hw.me.y }); const dc = await hz.wait('correct', 800);
     check('Lướt quá xa bị từ chối', !!dc);
     await sleep(1200);
-    hz.send({ t: 'dash', x: hw.me.x + 1.5, y: hw.me.y }); const dc2 = await hz.wait('correct', 600);
+    hz.send({ t: 'dash', x: hw.me.x + 1.5, y: hw.me.y }); const dc2 = await hz.wait('correct', 250);
+    hz.send({ t: 'dash', x: hw.me.x, y: hw.me.y }); const dc4 = await hz.wait('correct', 300);
+    check('Lướt liên tục khi chưa hồi chiêu bị từ chối', !!dc4);
     hz.send({ t: 'move', x: hw.me.x + 1.6, y: hw.me.y, dir: 'right', moving: true }); const dc3 = await hz.wait('correct', 400);
     check('Lướt hợp lệ được chấp nhận và vị trí server cập nhật theo', !dc2 && !dc3, dc2 ? 'bị correct' : dc3 ? 'move sau đó bị correct' : '');
-    hz.send({ t: 'dash', x: hw.me.x, y: hw.me.y }); const dc4 = await hz.wait('correct', 600);
-    check('Lướt liên tục khi chưa hồi chiêu bị từ chối', !!dc4);
+    // Flash có tích lực: chưa giữ Space thì không được flash xa hơn mức cơ bản; giữ đủ lâu thì được
+    const fz = await join(), fw = fz.welcome; await sleep(150);
+    const lim = fw.dash, far = { x: fw.me.x, y: fw.me.y };
+    // tìm hướng trống trên quảng trường / đường lớn để flash xa
+    const spot = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => ({ x: Math.round((far.x + dx * (lim.max + 3)) * 100) / 100, y: Math.round((far.y + dy * (lim.max + 3)) * 100) / 100 }));
+    fz.send({ t: 'dash', ...spot[0] }); const fc1 = await fz.wait('correct', 400);
+    check('Flash xa hơn mức cơ bản khi không tích lực bị từ chối', !!fc1);
+    await sleep(lim.cd + 50);
+    fz.send({ t: 'charge', on: 1 }); await sleep(lim.chargeMs + 100);
+    let okFar = false;
+    for (const sp of spot) { fz.send({ t: 'dash', ...sp }); const r = await fz.wait('correct', 300); if (!r) { okFar = true; break; } await sleep(lim.cd + 50); fz.send({ t: 'charge', on: 1 }); await sleep(lim.chargeMs + 100); }
+    check('Giữ Space đủ lâu thì flash xa hơn được chấp nhận', okFar);
+    fz.send({ t: 'jump' }); fz.send({ t: 'jump' }); await sleep(100);
+    check('Server thông báo cú nhảy cho người xung quanh (có giãn cách)', fz.inbox.filter(m => m.t === 'fx' && m.k === 'jump').length === 1);
+    fz.ws.close();
     check('Server gửi bản đồ nội thất cho từng nhà', Array.isArray(hw.rooms) && hw.rooms.length === hw.houses.length && room.grid.length === room.w * room.h);
     hz.ws.close();
+
+    // 10c. Phiên cookie: mỗi trình duyệt một phiên, giữ nhân vật; ai vào cũng ở quảng trường
+    const home = await get('/');
+    const ck = String((home.headers['set-cookie'] || [])[0] || '');
+    check('Trang chủ cấp cookie phiên HttpOnly', /^dgl_sid=[0-9a-f]{32};/.test(ck) && /HttpOnly/.test(ck) && /SameSite=Lax/.test(ck), ck.replace(/=[0-9a-f]{32}/, '=…'));
+    const sidCookie = ck.split(';')[0];
+    const s1c = await client(null, sidCookie); s1c.send({ t: 'join', name: 'PhienA' + Math.random().toString(36).slice(2, 5) }); const s1w = await s1c.wait('welcome');
+    const onPlaza = w => w && Math.abs(w.me.x - 80.5) <= 5 && Math.abs(w.me.y - 80.5) <= 5;
+    check('Người chơi mới xuất hiện ở quảng trường', onPlaza(s1w), s1w && `${s1w.me.x}, ${s1w.me.y}`);
+    s1c.ws.close(); await sleep(200);
+    const s2c = await client(null, sidCookie); s2c.send({ t: 'join', name: s1w.name }); const s2w = await Promise.race([s2c.wait('welcome'), s2c.wait('err')]);
+    check('Cùng cookie, không gửi token: vào lại đúng nhân vật cũ', s2w && s2w.t === 'welcome' && s2w.token === s1w.token && onPlaza(s2w), s2w && (s2w.text || ''));
+    s2c.ws.close(); await sleep(150);
+    const s3c = await client(null, 'dgl_sid=' + 'ab'.repeat(16)); s3c.send({ t: 'join', name: s1w.name }); const s3w = await Promise.race([s3c.wait('welcome'), s3c.wait('err')]);
+    check('Cookie lạ không lấy được nhân vật của phiên khác', s3w && s3w.t === 'err', s3w && s3w.t);
+    s3c.ws.close();
+    const sess = await get('/api/session');
+    check('/api/session không lộ token', sess.status === 200 && !/[0-9a-f]{32}/.test(sess.body));
 
     // 10b. Cafe 448 + điện thoại trợ lý: dữ liệu gửi lên phải được kiểm tra
     const cf = await join();

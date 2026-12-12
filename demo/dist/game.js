@@ -107,14 +107,25 @@ function setAuthMode(mode) {
   $('user').value = localStorage.getItem('dgl_user') || '';
   if ($('user').value) setAuthMode('login'); else setAuthMode('guest');
   drawPreview();
+  fetch('/api/session', { cache: 'no-store', credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).then(se => { // phiên cookie của trình duyệt này
+    if (!se || !se.session) return;
+    $('stats').dataset.sess = `🍪 Phiên #${se.sid}`;
+    if (se.char && !readJSON('rpg_profile') && !localStorage.getItem('dgl_fresh') && authMode === 'guest') { // xoá dữ liệu trình duyệt nhưng phiên vẫn còn: điền lại nhân vật cũ
+      $('name').value = se.char.name || ''; if (window.bioEditor) window.bioEditor.setData(se.char.bio || ''); else $('bio').value = se.char.bio || '';
+      for (const k of ['skin', 'hair', 'shirt', 'pants']) if (se.char.look && se.char.look[k]) $(k).value = se.char.look[k];
+      $('play').innerHTML = '<i class="bi bi-stars me-2"></i>Tiếp tục với ' + se.char.name.replace(/[&<>"']/g, '');
+    }
+    $('stats').textContent = [$('stats').dataset.sess, $('stats').dataset.st].filter(Boolean).join(' · '); $('stats').classList.remove('hidden');
+  }).catch(() => {});
   fetch('/api/stats', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(st => { // số người trên máy chủ
     if (!st) return;
-    $('stats').textContent = `🟢 ${st.online} người đang online · ${st.players} cư dân · ${st.accounts} tài khoản`;
+    $('stats').dataset.st = `🟢 ${st.online} người đang online · ${st.players} cư dân · ${st.accounts} tài khoản`;
+    $('stats').textContent = [$('stats').dataset.sess, $('stats').dataset.st].filter(Boolean).join(' · ');
     $('stats').classList.remove('hidden');
   }).catch(() => {});
   $('play').onclick = connect;
   for (const id of ['name', 'user', 'pass']) $(id).onkeydown = e => { if (e.key === 'Enter') connect(); };
-  $('newChar').onclick = () => { localStorage.removeItem('rpg_token'); localStorage.removeItem('rpg_profile'); location.reload(); };
+  $('newChar').onclick = () => { localStorage.removeItem('rpg_token'); localStorage.removeItem('rpg_profile'); localStorage.setItem('dgl_fresh', '1'); location.reload(); };
 })();
 
 function connect() {
@@ -129,7 +140,7 @@ function connect() {
   $('play').disabled = true; $('loginErr').textContent = 'Đang kết nối...';
   ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
   ws.onopen = () => ws.send(JSON.stringify(authMode === 'guest'
-    ? { t: 'join', token: localStorage.getItem('rpg_token'), ...profile }
+    ? { t: 'join', token: localStorage.getItem('rpg_token'), fresh: !!localStorage.getItem('dgl_fresh'), ...profile }
     : { t: 'join', mode: authMode, user, pass, token: authMode === 'register' ? localStorage.getItem('rpg_token') : undefined, ...profile }));
   ws.onmessage = e => onMessage(JSON.parse(e.data), profile);
   ws.onclose = () => {
@@ -155,16 +166,17 @@ function onMessage(m, profile) {
       for (const p of m.players) info[p.id] = p;
       for (const n of m.npcs) { info[n.id] = { ...n, npc: true, bio: n.role }; }
       if (m.account) localStorage.setItem('dgl_user', m.account); // chỉ nhớ tên đăng nhập, không bao giờ lưu mật khẩu
-      else { localStorage.setItem('rpg_token', m.token); localStorage.setItem('rpg_profile', JSON.stringify(profile)); }
+      else { localStorage.setItem('rpg_token', m.token); localStorage.setItem('rpg_profile', JSON.stringify(profile)); localStorage.removeItem('dgl_fresh'); }
       $('pass').value = '';
       $('login').classList.add('leaving'); setTimeout(() => $('login').classList.add('hidden'), 500); // mờ dần màn hình đăng nhập
       for (const id of ['hud', 'chat', 'minimap', 'toolbar']) $(id).classList.remove('hidden');
       setChat(readJSON('dgl_chat_collapsed') ?? (innerWidth < 700 || matchMedia('(pointer: coarse)').matches));
-      if (matchMedia('(pointer: coarse)').matches) { $('stick').classList.remove('hidden'); $('padAct').classList.remove('hidden'); document.body.classList.add('touch'); }
+      if (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0) { $('stick').classList.remove('hidden'); $('padAct').classList.remove('hidden'); document.body.classList.add('touch'); }
       $('hudName').textContent = m.name || profile.name;
       buildHeight(); buildMinimap();
       $('hArea').textContent = `${landArea.toLocaleString('vi-VN')} m² (${(landArea / 10000).toFixed(2)} ha)`; $('hPeak').textContent = peak;
-      addChat({ k: 'sys', text: 'Chào mừng đến Đảo Gió Lành! Nhấn H để xem hướng dẫn. Hãy ghé Bà Tư ở quảng trường nhé.' });
+      addChat({ k: 'sys', text: 'Chào mừng đến Đảo Gió Lành! Bạn đang ở quảng trường, nơi mọi người tụ họp. Space: nhảy · bấm phím hướng 2 lần: flash · giữ Space: tích lực flash xa hơn. Nhấn H để xem hướng dẫn.' });
+      setTimeout(() => toast(`📍 Quảng trường${m.session ? ' · 🍪 phiên #' + m.session : ''}`), 600);
       if (location.hash !== '#play') history.replaceState(null, '', '#play');
       requestAnimationFrame(loop);
       document.dispatchEvent(new CustomEvent('game:ready', { detail: { id: myId } }));
@@ -198,7 +210,8 @@ function onMessage(m, profile) {
     case 'phone': phoneLog = Array.isArray(m.list) ? m.list : []; phoneUnread = !phoneOpen() && phoneLog.length === 1 && phoneLog[0].f === 'a' ? 1 : 0; renderPhone(); break;
     case 'sms': onSms(m.m); break;
     case 'fx':
-      if (m.k === 'dash') { if (m.id !== myId) fx.push({ k: 'dash', x: m.x, y: m.y, x1: m.x1, y1: m.y1, t: 0 }); }
+      if (m.k === 'dash') { if (m.id !== myId) { fx.push({ k: 'dash', x: m.x, y: m.y, x1: m.x1, y1: m.y1, t: 0, p: +m.p || 0 }); if (m.p > 0.3) fx.push({ k: 'burst', x: m.x, y: m.y, t: 0, p: +m.p }); } }
+      else if (m.k === 'jump') { const en = ents[m.id]; if (en && m.id !== myId) en.jump = { t: 0, dur: JUMP_DUR }; }
       else fx.push({ x: m.x + 0.5, y: m.y + 0.5, k: m.k, t: 0, i: m.i });
       break;
   }
@@ -303,7 +316,9 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (e.key === 'Enter') { e.preventDefault(); if (chatCollapsed()) setChat(false); chatInput.focus(); return; }
   if (e.key === 'Escape') { document.querySelectorAll('.panel, #dialog').forEach(p => p.classList.add('hidden')); closePhone(); return; }
-  if (k === 'e' || k === ' ') { e.preventDefault(); interact(); return; }
+  if (k === 'e') { e.preventDefault(); interact(); return; }
+  if (k === ' ') { e.preventDefault(); if (!e.repeat) spaceDown(); return; }
+  if (DIRKEY[k] && !e.repeat) { e.preventDefault(); dirTap(DIRKEY[k]); }
   if (k === 'p' && !e.repeat) { e.preventDefault(); phoneOpen() ? closePhone() : openPhone(); return; }
   if (k === 'h') { $('help').classList.toggle('hidden'); return; }
   if (k === 'm') { toggleMini(); return; }
@@ -319,8 +334,8 @@ addEventListener('keydown', e => {
   if (k === '/') { e.preventDefault(); if (chatCollapsed()) setChat(false); chatInput.focus(); chatInput.value = '/'; return; }
   keys[k] = true;
 });
-addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+addEventListener('keyup', e => { const k = e.key.toLowerCase(); keys[k] = false; if (k === ' ') spaceUp(); });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; spaceUp(); });
 chatInput.addEventListener('focus', () => { for (const k in keys) keys[k] = false; });
 
 let cam = { x: 0, y: 0 };           // gốc vẽ cho art.js (pixel thế giới ở góc trên trái màn hình)
@@ -653,31 +668,76 @@ function arrive() {
   } else if (g.act) { face(g.tx + 0.5, g.ty + 0.5); me.actT = 0.25; net({ t: 'act', x: g.tx, y: g.ty }); }
 }
 
-// ---------------- Lướt nhanh (chạm đúp / Shift) ----------------
+// ---------------- Nhảy, flash và tích lực ----------------
+// Space: nhảy (đang giữ phím hướng thì bật xa theo hướng đó) · bấm một phím hướng 2 lần thật nhanh: flash theo hướng đó
+// Giữ Space: tích lực, flash lúc đang giữ sẽ xa hơn (tối đa DASH.maxCharged ô); giữ tiếp thì tích lại cho cú flash sau.
+// Chạm đúp màn hình / Shift: flash như cũ. Trên điện thoại: nút nhảy (giữ = tích lực), nút ⚡, gạt cần điều khiển 2 lần.
+const JUMP_DUR = 0.52, JUMP_H = 26, JUMP_BOOST = 1.18; // giây bay, độ cao (px), hệ số tốc độ khi bật xa (server cho phép tới 1.2)
+const DIRKEY = { w: 'up', arrowup: 'up', s: 'down', arrowdown: 'down', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right' };
+const SCREENV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+let charge = null, lastDirTap = null, shake = 0;
+const buzz = p => { if (!REDUCED && navigator.vibrate) try { navigator.vibrate(p); } catch { /* bỏ qua */ } }; // rung nhẹ (Android)
+function chargePower() { return charge && DASH ? Math.min(1, (performance.now() - charge.t) / (DASH.chargeMs || 1200)) : 0; }
+function spaceDown() {
+  if (!myId || me.frozen) return;
+  if (!charge) { charge = { t: performance.now(), full: false }; net({ t: 'charge', on: 1 }); }
+  jump();
+}
+function spaceUp() {
+  if (!charge) return;
+  charge = null; net({ t: 'charge', on: 0 });
+  $('btnJump').style.setProperty('--p', 0); $('btnJump').classList.remove('full');
+}
+function jump() {
+  if (me.jump || me.frozen) return;
+  if (roomAt(me.x) && tileAt(Math.floor(me.x), Math.floor(me.y - 0.15)) === T.MAT) return;
+  me.jump = { t: 0, dur: JUMP_DUR, leap: !!(keys['a'] || keys['d'] || keys['w'] || keys['s'] || keys['arrowleft'] || keys['arrowright'] || keys['arrowup'] || keys['arrowdown']) };
+  clearPath(); me.steer = null;
+  net({ t: 'jump' });
+  fx.push({ k: 'dust', x: me.x, y: me.y, t: 0 });
+  buzz(10);
+}
+function dirTap(dir) {
+  const t = performance.now();
+  if (lastDirTap && lastDirTap.dir === dir && t - lastDirTap.t < 280) { lastDirTap = null; flashScreen(...SCREENV[dir]); return; }
+  lastDirTap = { dir, t };
+}
+// flash theo một hướng trên màn hình (đổi sang hướng thế giới theo góc xoay camera)
+function flashScreen(sx, sy) {
+  if (!DASH) return;
+  let [vx, vy] = toWorld(sx, sy); const l = Math.hypot(vx, vy) || 1; vx /= l; vy /= l;
+  const reach = DASH.max + ((DASH.maxCharged || DASH.max) - DASH.max) * chargePower();
+  dashToward(me.x + vx * reach, me.y + vy * reach);
+}
 function dashToward(wx, wy) {
   if (!DASH || me.dash || me.frozen) return;
-  if (performance.now() < (me.dashReady || 0)) return toast('⏳ Đang hồi sức lướt...');
+  if (performance.now() < (me.dashReady || 0)) return toast('⏳ Đang hồi sức flash...');
   let dx = wx - me.x, dy = wy - me.y; const d = Math.hypot(dx, dy);
   if (d < 0.4) return;
   dx /= d; dy /= d;
-  const max = Math.min(DASH.max, d);
+  const power = chargePower();
+  const max = Math.min(DASH.max + ((DASH.maxCharged || DASH.max) - DASH.max) * power, d);
   let ex = me.x, ey = me.y;
   for (let s = 0.2; s <= max + 1e-6; s += 0.2) { const nx = me.x + dx * s, ny = me.y + dy * s; if (!walkableBox(nx, ny)) break; ex = nx; ey = ny; }
-  if (Math.hypot(ex - me.x, ey - me.y) < 0.6) return bad(Math.floor(wx), Math.floor(wy));
+  if (Math.hypot(ex - me.x, ey - me.y) < 0.6) return bad(Math.floor(me.x + dx), Math.floor(me.y + dy));
   ex = Math.round(ex * 100) / 100; ey = Math.round(ey * 100) / 100;
   clearPath(); me.steer = null;
   net({ t: 'dash', x: ex, y: ey });
   me.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up'); me.fv = [dx, dy];
-  me.dash = { x0: me.x, y0: me.y, x1: ex, y1: ey, t: 0, dur: 0.24 };
-  me.dashReady = performance.now() + DASH.cd + 80;
-  fx.push({ k: 'dash', x: me.x, y: me.y, x1: ex, y1: ey, t: 0 });
+  me.dash = { x0: me.x, y0: me.y, x1: ex, y1: ey, t: 0, dur: 0.2 + 0.14 * power, p: power };
+  me.dashReady = performance.now() + DASH.cd + 60;
+  fx.push({ k: 'dash', x: me.x, y: me.y, x1: ex, y1: ey, t: 0, p: power });
+  if (power > 0.3) { fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: power }); fx.push({ k: 'speed', t: 0, p: power }); }
+  shake = Math.max(shake, 2 + power * 6);
+  buzz(power > 0.95 ? [18, 30, 26] : power > 0.3 ? 22 : 12);
+  if (charge) { charge.t = performance.now(); charge.full = false; } // còn giữ Space: tích lại cho cú flash tiếp theo
 }
 function dashKey() {
   let vx = 0, vy = 0;
   if (keys['a'] || keys['arrowleft']) vx -= 1; if (keys['d'] || keys['arrowright']) vx += 1;
   if (keys['w'] || keys['arrowup']) vy -= 1; if (keys['s'] || keys['arrowdown']) vy += 1;
-  if (vx || vy) [vx, vy] = toWorld(vx, vy); else [vx, vy] = DIRV[me.dir];
-  const l = Math.hypot(vx, vy); dashToward(me.x + vx / l * DASH.max, me.y + vy / l * DASH.max);
+  if (vx || vy) flashScreen(vx, vy);
+  else { const [wx, wy] = me.fv || DIRV[me.dir]; const l = Math.hypot(wx, wy) || 1, r = DASH.max + ((DASH.maxCharged || DASH.max) - DASH.max) * chargePower(); dashToward(me.x + wx / l * r, me.y + wy / l * r); }
 }
 // Chuyển cảnh vào/ra nhà: mờ dần + nhoè rồi hiện lại
 function fadeSwap(fn) {
@@ -798,6 +858,8 @@ function loop(t) {
   update(dt, t);
   camStep(dt);
   render(t / 1000);
+  const sk = shake && !REDUCED ? `translate(${((Math.random() - 0.5) * shake).toFixed(1)}px, ${((Math.random() - 0.5) * shake).toFixed(1)}px)` : '';
+  if (sk !== cv.style.transform) cv.style.transform = sk;
   requestAnimationFrame(loop);
 }
 
@@ -815,6 +877,7 @@ function update(dt, t) {
     if (k >= 1) { me.dash = null; lastSent = ''; }
   } else if (!me.frozen) {
     let vx = 0, vy = 0;
+    const boost = me.jump && me.jump.leap ? JUMP_BOOST : 1;
     if (keys['a'] || keys['arrowleft']) vx -= 1;
     if (keys['d'] || keys['arrowright']) vx += 1;
     if (keys['w'] || keys['arrowup']) vy -= 1;
@@ -837,7 +900,8 @@ function update(dt, t) {
     if (want) { const l = Math.hypot(vx, vy); vx /= l; vy /= l; }
     if (direct && want) { me.spd = (me.spd || 0) + (SPEED - (me.spd || 0)) * e(14); me.vx = vx * me.spd; me.vy = vy * me.spd; }
     else { // tăng tốc / hãm mượt
-      me.vx += (vx * SPEED - me.vx) * e(want ? 14 : 22); me.vy += (vy * SPEED - me.vy) * e(want ? 14 : 22);
+      const air = me.jump ? 0.45 : 1; // trên không đổi hướng chậm hơn => cú nhảy có quán tính
+      me.vx += (vx * SPEED * boost - me.vx) * e((want ? 14 : 22) * air); me.vy += (vy * SPEED * boost - me.vy) * e((want ? 14 : 22) * air);
       me.spd = Math.hypot(me.vx, me.vy);
       if (!want && me.spd < 0.2) { me.vx = me.vy = 0; me.spd = 0; }
     }
@@ -859,6 +923,16 @@ function update(dt, t) {
     if (roomAt(me.x) && !me.exiting && tileAt(Math.floor(me.x), Math.floor(me.y - 0.15)) === T.MAT) { me.exiting = true; clearPath(); net({ t: 'move', x: me.x, y: me.y, dir: me.dir, moving: false }); net({ t: 'exit' }); }
   }
   if (me.actT > 0) me.actT -= dt;
+  if (me.jump && (me.jump.t += dt) >= me.jump.dur) { // tiếp đất: nhún + bụi
+    me.jump = null; me.land = 0.16; fx.push({ k: 'land', x: me.x, y: me.y, t: 0 }); buzz(8); lastSent = '';
+  }
+  if (me.land > 0) me.land -= dt;
+  for (const id in ents) { const en = ents[id]; if (en.jump && (en.jump.t += dt) >= en.jump.dur) { en.jump = null; en.land = 0.16; fx.push({ k: 'land', x: en.x, y: en.y, t: 0 }); } if (en.land > 0) en.land -= dt; }
+  if (charge) { // thanh tích lực trên nút nhảy + rung khi đầy
+    const p = chargePower(); $('btnJump').style.setProperty('--p', p.toFixed(3));
+    if (p >= 1 && !charge.full) { charge.full = true; $('btnJump').classList.add('full'); buzz([10, 40, 10]); fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 0.5 }); }
+  }
+  shake = shake > 0.05 ? shake * Math.exp(-dt * 9) : 0;
   { const dr = nearDoor(); if (dr) doorH = dr.h; doorA += ((dr ? 1 : 0) - doorA) * e(dr ? 9 : 6); if (doorA < 0.01) { doorA = 0; doorH = null; } $('btnE').classList.toggle('glow', !!dr); }
   const state = `${me.x.toFixed(2)},${me.y.toFixed(2)},${me.dir},${me.moving}`;
   if (!me.dash && !me.frozen && t - lastSend > 66 && state !== lastSent) {
@@ -871,9 +945,16 @@ function update(dt, t) {
     const k = e(12); en.x += (en.tx - en.x) * k; en.y += (en.ty - en.y) * k;
     if (en.moving) en.anim += dt;
   }
-  for (let i = fx.length - 1; i >= 0; i--) if ((fx[i].t += dt) > (fx[i].k === 'pop' ? 1 : fx[i].k === 'dash' ? 0.7 : fx[i].k === 'sleep' ? 1.6 : 0.6)) fx.splice(i, 1);
+  for (let i = fx.length - 1; i >= 0; i--) if ((fx[i].t += dt) > fxDur(fx[i])) fx.splice(i, 1);
 }
 
+function fxDur(f) { return f.k === 'pop' ? 1 : f.k === 'dash' ? 0.7 + 0.3 * (f.p || 0) : f.k === 'sleep' ? 1.6 : f.k === 'burst' ? 0.55 : f.k === 'speed' ? 0.45 : f.k === 'dust' || f.k === 'land' ? 0.45 : 0.6; }
+// nhảy: độ cao (px) và co giãn (sx, sy) của nhân vật
+function hopOf(o) {
+  if (o.jump) { const k = o.jump.t / o.jump.dur, h = Math.sin(Math.PI * k) * JUMP_H, st = k < 0.3 ? 1 - k / 0.3 : 0; return [h, 1 - 0.08 * st, 1 + 0.12 * st]; }
+  if (o.land > 0) { const q = o.land / 0.16; return [0, 1 + 0.16 * q, 1 - 0.16 * q]; }
+  return [0, 1, 1];
+}
 function nightAmount() {
   const p = dayPhase();
   return Math.max(0, Math.min(1, Math.cos(p * Math.PI * 2) * 1.4 + 0.1));
@@ -975,6 +1056,24 @@ function drawDest(d, time) { // dấu điểm đến (trên mặt đất)
   heart(ctx, px, py - 6 - Math.abs(Math.sin(time * 5)) * 3, 7, '#ff5c8a');
 }
 
+// vòng tích lực dưới chân: cung tròn đầy dần, hạt sáng hút vào trong; đầy thì đổi màu vàng và nhấp nháy
+function drawCharge(x, y, p, time) {
+  const full = p >= 1, col = full ? '255,214,90' : p > 0.5 ? '110,215,255' : '255,140,180', r = 13 + 6 * p;
+  ctx.save();
+  ctx.globalAlpha = 0.35 + 0.25 * p; ctx.fillStyle = `rgba(${col},0.35)`;
+  ctx.beginPath(); ctx.ellipse(x, y, r * 1.5, r * 0.62, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.globalAlpha = 1; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(${col},${full ? 0.75 + 0.25 * Math.sin(time * 18) : 0.95})`;
+  ctx.beginPath(); ctx.ellipse(x, y, r * 1.5, r * 0.62, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); ctx.stroke();
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + time * 3, q = (time * 1.6 + i / 8) % 1, rr = (1 - q) * r * 2.2; star(ctx, x + Math.cos(a) * rr * 1.4, y - 10 + Math.sin(a) * rr * 0.6 - q * 10, 2.4, i % 2 ? '#fff' : `rgb(${col})`); }
+  ctx.restore();
+}
+// vệt gió toả từ giữa màn hình khi flash mạnh
+function drawSpeedLines(f) {
+  const k = f.t / fxDur(f), cx = VW / 2, cy = VH / 2, R = Math.hypot(VW, VH) / 2;
+  ctx.save(); ctx.globalAlpha = (1 - k) * 0.55 * f.p; ctx.strokeStyle = '#fff'; ctx.lineCap = 'round';
+  for (let i = 0; i < 28; i++) { const a = i * 2.39996 + f.p * 7, r0 = R * (0.45 + 0.25 * ((i * 37) % 10) / 10) + k * 40; ctx.lineWidth = 1.5 + (i % 3); ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * (r0 + 60 + 60 * f.p), cy + Math.sin(a) * (r0 + 60 + 60 * f.p)); ctx.stroke(); }
+  ctx.restore();
+}
 function render(time) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   VW = innerWidth / Z; VH = innerHeight / Z;
@@ -1047,10 +1146,11 @@ function render(time) {
   ctx.restore();
 
   // ---- các vật đứng, sắp theo chiều sâu ----
-  for (const id in ents) { const en = ents[id]; draws.push([depth(en.x, en.y), up(en.x, en.y, zAt(en.x, en.y), () => drawEntity(id, en.x, en.y, sdir(en.dir), en.anim, en.moving))]); }
+  for (const id in ents) { const en = ents[id]; draws.push([depth(en.x, en.y), up(en.x, en.y, zAt(en.x, en.y), () => drawEntity(id, en.x, en.y, sdir(en.dir), en.anim, en.moving, hopOf(en)))]); }
   const myLook = info[myId] && info[myId].look, myDir = me.fv && (YS !== 0 || YC !== 1) ? sdirV(me.fv[0], me.fv[1]) : sdir(me.dir);
   if (myLook) for (const g of me.trail) draws.push([depth(g.x, g.y) - 0.01, up(g.x, g.y, zAt(g.x, g.y), () => { ctx.globalAlpha = g.life * 0.4; drawChar(ctx, g.x * TS - cam.x, g.y * TS - cam.y, myLook, myDir, 0.1, true); ctx.globalAlpha = 1; })]);
-  draws.push([depth(me.x, me.y), up(me.x, me.y, mz, () => drawEntity(myId, me.x, me.y, myDir, me.anim, me.moving))]);
+  if (charge && chargePower() > 0.08) draws.push([depth(me.x, me.y) - 0.02, up(me.x, me.y, mz, () => drawCharge(me.x * TS - cam.x, me.y * TS - cam.y, chargePower(), time))]);
+  draws.push([depth(me.x, me.y), up(me.x, me.y, mz, () => drawEntity(myId, me.x, me.y, myDir, me.anim, me.moving, hopOf(me)))]);
   draws.sort((a, b) => a[0] - b[0]);
   for (const d of draws) d[1]();
 
@@ -1067,7 +1167,8 @@ function render(time) {
 
   // ---- hiệu ứng ----
   for (const f of fx) {
-    const dur = f.k === 'pop' ? 1 : f.k === 'dash' ? 0.7 : f.k === 'sleep' ? 1.6 : 0.6, k = f.t / dur, [px, py] = P(f.x, f.y, zAt(f.x, f.y));
+    if (f.k === 'speed') { drawSpeedLines(f); continue; }
+    const k = f.t / fxDur(f), [px, py] = P(f.x, f.y, zAt(f.x, f.y));
     ctx.globalAlpha = Math.min(1, (1 - k) * 1.6);
     if (f.k === 'pop') {
       ctx.font = '800 17px "Nunito", system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round';
@@ -1078,14 +1179,23 @@ function render(time) {
     else if (f.k === 'bad') { ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px - 7, py - 7); ctx.lineTo(px + 7, py + 7); ctx.moveTo(px + 7, py - 7); ctx.lineTo(px - 7, py + 7); ctx.stroke(); }
     else if (f.k === 'dash') { // vệt sáng + sao lấp lánh dọc đường lướt, vòng toả ở điểm đến
       const [qx, qy] = P(f.x1, f.y1, zAt(f.x1, f.y1));
-      const gr = ctx.createLinearGradient(px, py - 14, qx, qy - 14);
-      gr.addColorStop(0, 'rgba(255,179,201,0)'); gr.addColorStop(1, 'rgba(255,92,138,0.85)');
-      ctx.strokeStyle = gr; ctx.lineCap = 'round'; ctx.lineWidth = 14 * (1 - k) + 2;
+      const gr = ctx.createLinearGradient(px, py - 14, qx, qy - 14), pw = f.p || 0;
+      gr.addColorStop(0, pw > 0.5 ? 'rgba(120,230,255,0)' : 'rgba(255,179,201,0)'); gr.addColorStop(1, pw > 0.95 ? 'rgba(255,214,90,0.95)' : pw > 0.5 ? 'rgba(90,200,255,0.9)' : 'rgba(255,92,138,0.85)');
+      ctx.strokeStyle = gr; ctx.lineCap = 'round'; ctx.lineWidth = (14 + 12 * pw) * (1 - k) + 2;
       ctx.beginPath(); ctx.moveTo(px, py - 14); ctx.lineTo(qx, qy - 14); ctx.stroke();
       for (let i = 0; i < 7; i++) { const u = (i + 0.5) / 7, wob = Math.sin(i * 2.3 + f.t * 20) * 8; star(ctx, px + (qx - px) * u, py - 14 + (qy - py) * u + wob - k * 14, 4 * (1 - k) + 1.5, i % 2 ? '#fff6a8' : '#ffd1e0'); }
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(qx, qy, 6 + k * 26, 4 + k * 14, 0, 0, Math.PI * 2); ctx.stroke();
     }
-    else { for (let i = 0; i < 5; i++) { const a = i * 1.3; star(ctx, px + Math.cos(a) * k * 20, py - 10 + Math.sin(a) * k * 18 - k * 8, 3.4, f.k === 'chop' ? '#ffe9a8' : '#e4ddff'); } }
+    else if (f.k === 'burst') { // sóng xung kích khi flash có tích lực
+      const r = 10 + k * (40 + 40 * f.p);
+      ctx.lineWidth = 5 * (1 - k) + 1; ctx.strokeStyle = f.p > 0.95 ? '#ffd65a' : '#7fe0ff';
+      ctx.beginPath(); ctx.ellipse(px, py - 4, r, r * 0.55, 0, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; star(ctx, px + Math.cos(a) * r * 1.1, py - 4 + Math.sin(a) * r * 0.6, 3 * (1 - k) + 1, i % 2 ? '#fff' : '#bff1ff'); }
+    } else if (f.k === 'dust' || f.k === 'land') { // bụi khi bật nhảy / tiếp đất
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI + (f.k === 'land' ? 0 : Math.PI), r = 4 + k * 16; ctx.beginPath(); ctx.ellipse(px + Math.cos(a) * r * 1.4, py + Math.sin(a) * r * 0.3 - k * 4, 4 * (1 - k) + 1, 3 * (1 - k) + 0.8, 0, 0, Math.PI * 2); ctx.fill(); }
+      if (f.k === 'land') { ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(px, py, 6 + k * 18, 3 + k * 7, 0, 0, Math.PI * 2); ctx.stroke(); }
+    } else { for (let i = 0; i < 5; i++) { const a = i * 1.3; star(ctx, px + Math.cos(a) * k * 20, py - 10 + Math.sin(a) * k * 18 - k * 8, 3.4, f.k === 'chop' ? '#ffe9a8' : '#e4ddff'); } }
     ctx.globalAlpha = 1;
   }
 
@@ -1238,9 +1348,27 @@ function stickMove(e) {
   if (d > max) { dx *= max / d; dy *= max / d; }
   knob.style.transform = `translate(${dx}px, ${dy}px)`;
   const th = 14; keys['a'] = dx < -th; keys['d'] = dx > th; keys['w'] = dy < -th; keys['s'] = dy > th;
+  stickVec = [dx / max, dy / max];
+  // gạt cần 2 lần liên tiếp cùng hướng (thả về giữa rồi gạt lại trong ~0.35 giây) => flash
+  const on = Math.hypot(dx, dy) > max * 0.6, t = performance.now(), a = Math.atan2(dy, dx);
+  if (on && !stickOn) {
+    if (lastFlick && t - lastFlick.t < 360 && Math.abs(Math.atan2(Math.sin(a - lastFlick.a), Math.cos(a - lastFlick.a))) < 0.8) { lastFlick = null; flashScreen(dx, dy); knob.classList.add('zap'); setTimeout(() => knob.classList.remove('zap'), 260); }
+    else lastFlick = { t, a };
+  }
+  stickOn = on;
 }
-function stickEnd() { stickId = null; knob.style.transform = ''; for (const k of 'wasd') keys[k] = false; }
-stick.addEventListener('pointerdown', e => { e.preventDefault(); stickId = e.pointerId; stick.setPointerCapture(stickId); stickMove(e); });
+let stickVec = [0, 0], stickOn = false, lastFlick = null;
+function stickEnd() { stickId = null; stickOn = false; stickVec = [0, 0]; knob.style.transform = ''; knob.classList.remove('drag'); for (const k of 'wasd') keys[k] = false; }
+stick.addEventListener('pointerdown', e => { e.preventDefault(); stickId = e.pointerId; stick.setPointerCapture(stickId); knob.classList.add('drag'); stickMove(e); });
+// Nút nhảy (= Space): chạm để nhảy, giữ để tích lực · Nút ⚡: flash theo hướng cần điều khiển (hoặc hướng đang nhìn).
+// Mỗi nút giữ ngón tay riêng (pointer capture), nên vừa giữ cần điều khiển vừa nhảy / flash được cùng lúc.
+function holdButton(el, down, up) {
+  el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ } el.classList.add('pressed'); down(); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => { if (!el.classList.contains('pressed')) return; el.classList.remove('pressed'); if (up) up(); });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+}
+holdButton($('btnJump'), spaceDown, spaceUp);
+holdButton($('btnFlash'), () => { if (Math.hypot(...stickVec) > 0.25) flashScreen(...stickVec); else dashKey(); });
 stick.addEventListener('pointermove', e => { if (e.pointerId === stickId) stickMove(e); });
 for (const ev of ['pointerup', 'pointercancel']) stick.addEventListener(ev, e => { if (e.pointerId === stickId) stickEnd(); });
 $('btnHelp').addEventListener('click', () => $('help').classList.toggle('hidden'));

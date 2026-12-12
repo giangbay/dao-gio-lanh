@@ -36,13 +36,14 @@ function heart(g, x, y, s, fill) {
 }
 
 // ---------------- Nhân vật chibi (đầu to, mắt to) ----------------
+let CHAR_SHADOW = true; // tắt khi nhân vật đang nhảy (bóng được vẽ riêng dưới đất)
 function drawChar(g, x, y, look, dir, anim, moving, scale = 1) {
   g.save(); g.translate(x, y); g.scale(scale, scale);
   g.lineJoin = 'round'; g.lineCap = 'round';
   const s = moving ? Math.sin(anim * 12) : 0;
   const bob = moving ? Math.abs(Math.sin(anim * 12)) * 2 : Math.sin(performance.now() / 600 + x) * 0.4;
   const blink = (performance.now() + x * 37) % 3700 < 140;
-  oval(g, 0, 0, 9, 3.4, 'rgba(90,50,80,0.22)');
+  if (CHAR_SHADOW) oval(g, 0, 0, 9, 3.4, 'rgba(90,50,80,0.22)');
   // chân + giày
   const shoe = shade(look.pants, 0.55);
   blob(g, -5.5, -8 + s * 1.5, 4.6, 8 - s * 1.5, 2, look.pants);
@@ -682,10 +683,17 @@ function pill(g, cx, cy, text, bg, fg, border) {
   g.lineWidth = 1.6; g.strokeStyle = border; g.stroke();
   g.fillStyle = fg; g.fillText(text, cx, cy + 4);
 }
-function drawEntity(id, x, y, dir, anim, moving) {
+function drawEntity(id, x, y, dir, anim, moving, hop) {
   const p = info[id]; if (!p) return;
-  const px = x * TS - cam.x, py = y * TS - cam.y;
-  drawChar(ctx, px, py, p.look, dir, anim, moving);
+  const px = x * TS - cam.x; let py = y * TS - cam.y;
+  const [h, sx, sy] = hop || [0, 1, 1];
+  if (h > 0.5 || sx !== 1) { // đang nhảy / vừa tiếp đất: bóng ở mặt đất co lại theo độ cao, thân nhân vật co giãn
+    const k = 1 - Math.min(0.55, h / 50);
+    oval(ctx, px, py, 9 * k * sx, 3.4 * k, `rgba(90,50,80,${0.22 * k})`);
+    ctx.save(); ctx.translate(px, py - h); ctx.scale(sx, sy);
+    CHAR_SHADOW = false; drawChar(ctx, 0, 0, p.look, dir, anim, h > 0.5 ? false : moving); CHAR_SHADOW = true;
+    ctx.restore(); py -= h;
+  } else drawChar(ctx, px, py, p.look, dir, anim, moving);
   const top = p.look.hat === 'wizard' ? 70 : p.look.hat === 'bunny' ? 62 : 55;
   if (p.npc) pill(ctx, px, py - top, `${p.name}`, 'rgba(225,245,255,0.95)', '#2b6f9c', '#7ac4ee');
   else if (id === myId) pill(ctx, px, py - top, p.name, 'rgba(255,240,200,0.97)', '#a55a00', '#ffb454');

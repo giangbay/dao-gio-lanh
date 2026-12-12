@@ -328,3 +328,26 @@ body.touch #hudHint { display: none; }
   .ph-frame { width: min(360px, 100vw); height: min(640px, 100dvh); border-width: 8px; border-radius: 30px; }
 }
 @media (max-height: 460px) and (orientation: landscape) { .ph-frame { height: calc(100dvh - 16px); } #phone { bottom: 8px; } }
+
+/* ===== Nhảy, flash, tích lực trên điện thoại (đa chạm: cần điều khiển + nút cùng lúc) ===== */
+html, body { overscroll-behavior: none; }
+#padAct { display: grid; grid-template-columns: auto auto; grid-template-areas: "chat e" "flash jump"; align-items: center; justify-items: center; gap: 10px 12px; }
+#btnChat { grid-area: chat; } #btnE { grid-area: e; width: 62px; height: 62px; font-size: 24px; }
+#btnFlash { grid-area: flash; width: 64px; height: 64px; font-size: 26px; background: radial-gradient(circle at 35% 30%, #dff6ff, #36b6f0); box-shadow: 0 5px 0 #1f7fb3; }
+#btnJump { grid-area: jump; position: relative; width: 86px; height: 86px; font-size: 34px; background: radial-gradient(circle at 35% 30%, #fff1c4, #ffb347); box-shadow: 0 6px 0 #d07a12; --p: 0; }
+#btnJump::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; pointer-events: none;
+  background: conic-gradient(from -90deg, #7fe0ff calc(var(--p) * 360deg), rgba(255,255,255,.25) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); }
+#btnJump.full::after { background: conic-gradient(#ffd65a 0 360deg); animation: chargeFull .5s ease-in-out infinite alternate; }
+@keyframes chargeFull { from { filter: drop-shadow(0 0 2px #ffd65a); } to { filter: drop-shadow(0 0 12px #ffcf3a); } }
+.btn-act { transition: transform .08s ease-out, box-shadow .08s ease-out, filter .15s; will-change: transform; -webkit-tap-highlight-color: transparent; }
+.btn-act.pressed { transform: translateY(4px) scale(.94); box-shadow: 0 1px 0 rgba(0,0,0,.25); filter: brightness(1.08) saturate(1.2); }
+#knob.drag { transition: transform .03s linear; }
+#knob:not(.drag) { transition: transform .32s cubic-bezier(.3, 1.6, .5, 1); }
+#knob.zap { box-shadow: 0 0 0 6px rgba(127,224,255,.7), 0 0 22px #36b6f0; }
+@media (max-width: 380px) { #btnJump { width: 76px; height: 76px; } #btnFlash, #btnE { width: 56px; height: 56px; } }
+@media (max-height: 460px) and (orientation: landscape) { #padAct { gap: 6px 10px; } #btnJump { width: 72px; height: 72px; } }
+@media (prefers-reduced-motion: reduce) { #knob:not(.drag) { transition: none; } #btnJump.full::after { animation: none; } }
+#btnJump { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; color: #8a4a00; }
+#btnJump .jump-ico { font-size: 34px; font-weight: 900; } #btnJump small { font-size: 11px; font-weight: 900; letter-spacing: .5px; margin-top: 2px; }
+#btnFlash { line-height: 1; }
