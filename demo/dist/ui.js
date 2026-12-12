@@ -15,7 +15,7 @@
       const s = document.createElement('span'); s.className = 'tl'; s.textContent = t; b.appendChild(s);
     });
     label(); setTimeout(label, 1500); // nút nhạc được thêm muộn
-    const setOpen = o => { tb.classList.toggle('open', o); mb.innerHTML = o ? '<i class="bi bi-x-lg"></i>' : '<i class="bi bi-list"></i>'; if (o) label(); };
+    const setOpen = o => { tb.classList.toggle('open', o); mb.classList.toggle('open', o); if (o) label(); };
     mb.addEventListener('click', e => { e.stopPropagation(); setOpen(!tb.classList.contains('open')); });
     tb.addEventListener('click', e => { if (e.target.closest('.btn-tool, #musicBtn') && !e.target.closest('#menuBtn')) setTimeout(() => setOpen(false), 120); });
     document.addEventListener('pointerdown', e => { if (tb.classList.contains('open') && !e.target.closest('#toolbar')) setOpen(false); });

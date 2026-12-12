@@ -187,6 +187,7 @@
   <button id="btnZin" class="btn btn-tool" title="Phóng to"><i class="bi bi-zoom-in"></i></button>
   <button id="btnZout" class="btn btn-tool" title="Thu nhỏ"><i class="bi bi-zoom-out"></i></button>
   <button id="btn3d" class="btn btn-tool" title="Bật/tắt chế độ 3D (G)"><i class="bi bi-box"></i></button>
+  <button id="btnAuto" class="btn btn-tool on" title="Tự động: camera xoay theo hướng đi, chạy liên tục, nút thông minh"><span>✨</span></button>
   <button id="btnBuild" class="btn btn-tool hidden" title="Xây dựng (B) — chỉ quản trị viên"><i class="bi bi-hammer"></i></button>
   <button id="btnMap" class="btn btn-tool" title="Bản đồ nhỏ (M)"><i class="bi bi-map"></i></button>
   <button id="btnLogout" class="btn btn-tool" title="Đăng xuất" aria-label="Đăng xuất"><i class="bi bi-box-arrow-right"></i></button>
@@ -212,8 +213,9 @@
   </div>
 </div>
 
+<div id="joyZone" class="hidden"></div>
 <div id="stick" class="hidden"><div id="knob"></div></div>
-<div id="padAct" class="hidden"><button id="btnChat" class="btn btn-act btn-act-sm" aria-label="Chat"><i class="bi bi-chat-dots-fill"></i></button><button id="btnE" class="btn btn-act" aria-label="Tương tác">E</button><button id="btnFlash" class="btn btn-act" aria-label="Flash">⚡</button><button id="btnJump" class="btn btn-act" aria-label="Nhảy, giữ để tích lực"><span class="jump-ico">⤒</span><small>NHẢY</small></button></div>
+<div id="padAct" class="hidden"><button id="btnChat" class="btn btn-act btn-act-sm" aria-label="Chat"><span class="ico">💬</span></button><button id="btnFly" class="btn btn-act btn-act-fly" aria-label="Khinh công: giữ để tụ lực, nhả ở vùng đỏ"><span class="ico">🕊️</span><small>BAY</small></button><button id="btnE" class="btn btn-act" aria-label="Tương tác"><span class="ico">E</span></button><button id="btnFlash" class="btn btn-act" aria-label="Flash">⚡</button><button id="btnJump" class="btn btn-act" aria-label="Nhảy, giữ để tích lực"><span class="jump-ico">⤒</span><small>NHẢY</small></button></div>
 
 <div id="dialog" class="hidden card game-card">
   <div class="card-body">

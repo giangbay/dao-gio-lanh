@@ -120,3 +120,32 @@ body.ingame #chat #chatHead { min-height: 38px; }
 body.ingame #chatToggle i { display: none; }
 body.ingame #chatToggle::before { content: '💬'; font-size: 15px; }
 @media (max-width: 700px) { body.ingame #chat { width: calc(100vw - 20px); } body.ingame #chat #log { max-height: 58px; font-size: 12px; } }
+
+/* ---- Điều khiển cảm ứng (điện thoại) kiểu neon ---- */
+#joyZone { position: fixed; left: 0; bottom: 0; width: 58vw; height: 62vh; height: 62dvh; z-index: 3; touch-action: none; }
+body.r3d #joyZone, body:not(.r3d) #joyZone { background: transparent; }
+body.ingame #stick { z-index: 12; width: 132px; height: 132px; left: calc(14px + env(safe-area-inset-left)); bottom: calc(22px + env(safe-area-inset-bottom)); background: radial-gradient(circle, rgba(18, 13, 36, .35) 55%, rgba(18, 13, 36, .62)); border: 2px solid rgba(25, 227, 255, .75);
+  box-shadow: 0 0 0 6px rgba(139, 92, 255, .18), 0 0 22px rgba(25, 227, 255, .35), inset 0 0 22px rgba(139, 92, 255, .35); backdrop-filter: blur(6px); }
+body.ingame #stick.float { box-shadow: 0 0 0 6px rgba(255, 45, 149, .25), 0 0 26px rgba(255, 45, 149, .55), inset 0 0 22px rgba(139, 92, 255, .35); border-color: #ff2d95; }
+body.ingame #stick::before { content: ''; position: absolute; inset: 14px; border-radius: 50%; border: 1px dashed rgba(255, 255, 255, .28); }
+body.ingame #stick::after { content: '▲'; position: absolute; left: 50%; top: 5px; transform: translateX(-50%); font-size: 11px; color: rgba(255, 255, 255, .6); }
+body.ingame #knob { width: 56px; height: 56px; margin: -28px 0 0 -28px; background: radial-gradient(circle at 35% 30%, #ff7ac0, #ff2d95 55%, #8b5cff); border: 2px solid #fff; box-shadow: 0 4px 14px rgba(255, 45, 149, .65); }
+body.ingame #knob.lock { background: radial-gradient(circle at 35% 30%, #fff6a8, #ffe14d 55%, #ff9a3d); box-shadow: 0 0 0 5px rgba(255, 225, 77, .45), 0 0 24px #ffe14d; }
+body.ingame #knob.lock::after { content: '🏃'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 22px; }
+body.ingame #padAct { z-index: 12; display: grid; grid-template-columns: repeat(3, auto); grid-template-areas: "chat fly e" ". flash jump"; gap: 10px 12px; right: calc(14px + env(safe-area-inset-right)); bottom: calc(22px + env(safe-area-inset-bottom)); }
+body.ingame #btnFly { grid-area: fly; } body.ingame #btnFlash { grid-area: flash; } body.ingame #btnJump { grid-area: jump; }
+body.ingame .btn-act { width: 66px; height: 66px; font-size: 24px; color: #fff; background: linear-gradient(145deg, rgba(139, 92, 255, .9), rgba(255, 45, 149, .9)); border: 2px solid rgba(255, 255, 255, .9); box-shadow: 0 6px 18px rgba(139, 92, 255, .55); display: grid; place-items: center; line-height: 1; }
+body.ingame .btn-act small { display: block; font-size: 9px; font-weight: 800; letter-spacing: .06em; margin-top: 1px; }
+body.ingame .btn-act .ico { font-size: 24px; line-height: 1; }
+body.ingame .btn-act-sm { width: 46px; height: 46px; background: linear-gradient(145deg, #19e3ff, #3d7bff); box-shadow: 0 6px 16px rgba(25, 227, 255, .45); }
+body.ingame .btn-act-fly { background: linear-gradient(145deg, #19e3ff, #8b5cff); box-shadow: 0 6px 18px rgba(25, 227, 255, .5); }
+body.ingame #btnFlash { background: linear-gradient(145deg, #ffe14d, #ff8a3d); color: #20102f; }
+body.ingame #btnE { width: 72px; height: 72px; opacity: .55; filter: saturate(.5); transition: opacity .15s, filter .15s, transform .15s; }
+body.ingame #btnE.ready { opacity: 1; filter: none; animation: eReady 1s ease-in-out infinite alternate; }
+@keyframes eReady { from { box-shadow: 0 0 0 0 rgba(255, 225, 77, .7), 0 6px 18px rgba(139, 92, 255, .55); } to { box-shadow: 0 0 0 10px rgba(255, 225, 77, 0), 0 6px 22px rgba(255, 45, 149, .8); } }
+body.ingame .btn-act.pressed { transform: scale(.92); filter: brightness(1.2); }
+body.ingame #toolbar .btn-tool.on:not(#menuBtn) { outline: 2px solid var(--n-yellow); }
+@media (max-width: 700px) { body.ingame #chat { bottom: calc(172px + env(safe-area-inset-bottom)); } body.ingame #qc { bottom: 190px; } }
+@media (max-height: 460px) and (orientation: landscape) { body.ingame .btn-act { width: 54px; height: 54px; } body.ingame #btnE { width: 58px; height: 58px; } body.ingame #stick { width: 108px; height: 108px; } #joyZone { width: 48vw; height: 80vh; } }
+body.touch #chatToggle { display: none !important; }
+@media (max-width: 700px) { body.ingame #qc { bottom: 270px; } }

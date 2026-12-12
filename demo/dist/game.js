@@ -173,7 +173,7 @@ function onMessage(m, profile) {
       $('login').classList.add('leaving'); setTimeout(() => $('login').classList.add('hidden'), 500); // mờ dần màn hình đăng nhập
       for (const id of ['hud', 'chat', 'minimap', 'toolbar']) $(id).classList.remove('hidden');
       setChat(readJSON('dgl_chat_collapsed') ?? (innerWidth < 700 || matchMedia('(pointer: coarse)').matches));
-      if (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0) { $('stick').classList.remove('hidden'); $('padAct').classList.remove('hidden'); document.body.classList.add('touch'); }
+      if (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0) { $('stick').classList.remove('hidden'); $('padAct').classList.remove('hidden'); $('joyZone').classList.remove('hidden'); document.body.classList.add('touch'); }
       $('hudName').textContent = m.name || profile.name;
       isAdmin = !!m.admin; $('btnBuild').classList.toggle('hidden', !isAdmin);
       buildHeight(); buildMinimap();
@@ -566,9 +566,12 @@ cv.addEventListener('pointermove', e => {
     if (Math.abs(da) > 0.18 && !roomAt(me.x)) setYaw(pinch.a + da - Math.sign(da) * 0.18, true); // vặn hai ngón để xoay
   }
   else if (press && e.pointerId === press.id) {
-    if (pov.on && press.touch) { // POV trên điện thoại: kéo một ngón để nhìn quanh (đi bằng cần điều khiển)
-      if (!press.look && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) press.look = { x: e.clientX, y: e.clientY, a: camera.yawT, p: pov.pitch };
-      if (press.look) { camera.yawT = press.look.a - (e.clientX - press.look.x) / 220; setPitch(press.look.p + (e.clientY - press.look.y) / 360); }
+    if (press.touch && !press.steer && (pov.on || (R3D.on && !roomAt(me.x)))) { // cảm ứng: kéo một ngón để xoay camera (POV: nhìn quanh) — giữ yên >0,22s thì đi theo ngón tay
+      if (!press.look && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) press.look = { x: e.clientX, y: e.clientY, a: camera.yawT, p: pov.pitch, t: camera.tiltT };
+      if (press.look) {
+        if (pov.on) { camera.yawT = press.look.a - (e.clientX - press.look.x) / 220; setPitch(press.look.p + (e.clientY - press.look.y) / 360); }
+        else { setYaw(press.look.a + (e.clientX - press.look.x) / 170, true); setTilt(press.look.t + (press.look.y - e.clientY) / 300, true); }
+      }
       return;
     }
     if (!press.steer && !press.mc && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 12) startSteer();
@@ -1015,7 +1018,7 @@ function loop(t) {
 
 function update(dt, t) {
   const e = r => 1 - Math.exp(-dt * r);
-  if (press && !press.steer && !press.mc && !(pov.on && press.touch) && performance.now() - press.t > 220) startSteer(); // giữ chuột/ngón tay: đi theo con trỏ
+  if (press && !press.steer && !press.mc && !press.look && performance.now() - press.t > 220) startSteer(); // giữ chuột/ngón tay: đi theo con trỏ
   // trail (bóng mờ khi lướt) mờ dần
   for (let i = me.trail.length - 1; i >= 0; i--) if ((me.trail[i].life -= dt * 3.2) <= 0) me.trail.splice(i, 1);
   if (me.dash) { // đang lướt: nội suy mượt (ease-out), không gửi vị trí trung gian
@@ -1096,8 +1099,9 @@ function update(dt, t) {
   if (me.land > 0) me.land -= dt;
   for (const id in ents) { const en = ents[id]; if (en.jump && (en.jump.t += dt) >= en.jump.dur) { en.jump = null; en.land = 0.16; fx.push({ k: 'land', x: en.x, y: en.y, t: 0 }); } if (en.land > 0) en.land -= dt; }
   if (flyArm && charge && performance.now() - flyArm >= 220) { flyArm = 0; startFly(); }
-  if (press && press.mc) { const p = Math.min(1, (performance.now() - press.t) / QC_MS); if (p > QC_TAP) qcShow(p); } else if (qcEl) qcHide();
-  if ((facingT -= dt) <= 0) { facingT = 0.15; facingScan(); }
+  { const t0 = press && press.mc ? press.t : flyHold ? flyHold.t : 0; if (t0) { const p = Math.min(1, (performance.now() - t0) / QC_MS); if (p > QC_TAP) qcShow(p); } else if (qcEl) qcHide(); }
+  if ((facingT -= dt) <= 0) { facingT = 0.15; facingScan(); smartAct(); }
+  autoTick(dt);
   if (charge) { // thanh tích lực trên nút nhảy + rung khi đầy
     const p = chargePower(); $('btnJump').style.setProperty('--p', p.toFixed(3));
     if (p >= 1 && !charge.full) { charge.full = true; $('btnJump').classList.add('full'); buzz([10, 40, 10]); fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 0.5 }); }
@@ -1576,8 +1580,46 @@ function stickMove(e) {
   stickOn = on;
 }
 let stickVec = [0, 0], stickOn = false, lastFlick = null;
-function stickEnd() { stickId = null; stickOn = false; stickVec = [0, 0]; knob.style.transform = ''; knob.classList.remove('drag'); for (const k of 'wasd') keys[k] = false; }
-stick.addEventListener('pointerdown', e => { e.preventDefault(); stickId = e.pointerId; stick.setPointerCapture(stickId); knob.classList.add('drag'); stickMove(e); });
+function stickEnd() { stickId = null; stickOn = false; stickVec = [0, 0]; stickFull = 0; knob.style.transform = ''; knob.classList.remove('drag'); stick.classList.remove('float'); stick.style.left = stick.style.top = stick.style.bottom = ''; for (const k of 'wasd') keys[k] = false; if (autoRun) keys['w'] = true; }
+// ---- Tự động hoá di chuyển (nút ✨ trong menu): chạy liên tục, camera xoay theo hướng rẽ, nút tương tác thông minh ----
+let autoMode = readJSON('dgl_auto') !== false, autoRun = false, stickFull = 0, runStill = 0;
+function setAuto(on) { autoMode = on; localStorage.setItem('dgl_auto', JSON.stringify(on)); $('btnAuto').classList.toggle('on', on); if (!on) cancelAutoRun(); toast(on ? '✨ Tự động: BẬT — gạt cần lên hết ~1 giây để tự chạy, camera tự xoay khi rẽ' : '✨ Tự động: TẮT'); }
+function cancelAutoRun() { if (!autoRun) return; autoRun = false; runStill = 0; knob.classList.remove('lock'); if (stickId == null) for (const k of 'wasd') keys[k] = false; }
+$('btnAuto').classList.toggle('on', autoMode); $('btnAuto').addEventListener('click', () => setAuto(!autoMode));
+function autoTick(dt) { // gọi mỗi khung hình
+  const m = Math.hypot(...stickVec);
+  if (autoMode && stickId != null && !autoRun) { // giữ cần lên hết ~0,8s => khoá chạy tự động, nhấc tay ra vẫn chạy
+    if (m > 0.9 && stickVec[1] < -0.45) { stickFull = stickFull || performance.now(); if (performance.now() - stickFull > 800) { autoRun = true; knob.classList.add('lock'); buzz(18); toast('🏃 Tự chạy — chạm cần điều khiển để dừng'); } } else stickFull = 0;
+  }
+  if (autoRun) { if (me.frozen || roomAt(me.x) || me.fly) cancelAutoRun(); else if (!me.moving) { runStill += dt; if (runStill > 0.6) { cancelAutoRun(); toast('🛑 Dừng tự chạy'); } } else runStill = 0; }
+  // rẽ: gạt cần lên + sang bên => camera xoay theo hướng rẽ (như game góc nhìn sau lưng)
+  if (autoMode && stickId != null && !roomAt(me.x) && stickVec[1] < -0.3 && Math.abs(stickVec[0]) > 0.28) camera.yawT -= stickVec[0] * dt * (pov.on ? 1.6 : 1.1) * AUTOTURN;
+}
+const AUTOTURN = 1;
+stick.addEventListener('pointerdown', e => { e.preventDefault(); cancelAutoRun(); stickId = e.pointerId; stick.setPointerCapture(stickId); knob.classList.add('drag'); stickMove(e); });
+// Cần điều khiển nổi: chạm vào nửa trái màn hình là cần xuất hiện ngay dưới ngón tay (không cần nhắm vào nút). Chạm nhanh vẫn là "đi tới điểm đó".
+const joyZone = $('joyZone'); let joyDown = null;
+joyZone.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' || joyDown || stickId != null || !myId) return;
+  e.preventDefault(); cancelAutoRun(); try { joyZone.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ }
+  joyDown = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), on: false };
+});
+joyZone.addEventListener('pointermove', e => {
+  if (!joyDown || e.pointerId !== joyDown.id) return;
+  if (!joyDown.on) {
+    if (Math.hypot(e.clientX - joyDown.x, e.clientY - joyDown.y) < 12) return;
+    joyDown.on = true; stickId = e.pointerId; // bắt đầu kéo: dựng cần nổi tại điểm chạm
+    const sw = stick.offsetWidth, cx = Math.max(sw / 2 + 8, Math.min(innerWidth * 0.6, joyDown.x)), cy = Math.max(sw / 2 + 8, Math.min(innerHeight - sw / 2 - 8, joyDown.y));
+    stick.classList.add('float'); stick.style.bottom = 'auto'; stick.style.left = (cx - sw / 2) + 'px'; stick.style.top = (cy - sw / 2) + 'px'; knob.classList.add('drag');
+  }
+  stickMove(e);
+});
+const joyUp = e => {
+  if (!joyDown || e.pointerId !== joyDown.id) return;
+  const d = joyDown; joyDown = null;
+  if (d.on) stickEnd(); else if (e.type === 'pointerup' && performance.now() - d.t < 350) handleTap(d.x, d.y);
+};
+joyZone.addEventListener('pointerup', joyUp); joyZone.addEventListener('pointercancel', joyUp);
 // Nút nhảy (= Space): chạm để nhảy, giữ để tích lực · Nút ⚡: flash theo hướng cần điều khiển (hoặc hướng đang nhìn).
 // Mỗi nút giữ ngón tay riêng (pointer capture), nên vừa giữ cần điều khiển vừa nhảy / flash được cùng lúc.
 function holdButton(el, down, up) {
@@ -1586,6 +1628,22 @@ function holdButton(el, down, up) {
   el.addEventListener('contextmenu', e => e.preventDefault());
 }
 holdButton($('btnJump'), spaceDown, spaceUp);
+// Nút 🕊️ BAY: giữ để tụ lực (xanh → vàng → ĐỎ) rồi nhả => khinh công; đang bay thì chạm để hạ cánh
+let flyHold = null;
+holdButton($('btnFly'), () => { if (me.fly) { stopFly(); toast('🛬 Hạ cánh'); return; } if (roomAt(me.x) || me.frozen) return toast('🏠 Ra ngoài trời mới bay được'); flyHold = { t: performance.now() }; }, () => {
+  if (!flyHold) return; const p = Math.min(1, (performance.now() - flyHold.t) / QC_MS); flyHold = null; qcHide();
+  if (p >= QC_RED) startGlide(); else toast('💨 Giữ nút tới vùng ĐỎ rồi nhả để bay');
+});
+// Nút E thông minh: đổi biểu tượng theo thứ đang đối diện / ở gần
+function smartAct() {
+  const b = $('btnE'), ico = b.firstChild; if (!b || !ico) return;
+  const dr = nearDoor(); let icon = 'E', on = false;
+  if (dr) { icon = '🚪'; on = true; }
+  else if (facing && /nhấn E/.test(facing.hint)) { on = true; icon = facing.kind === 'npc' ? '💬' : facing.title.includes('Cầu thang') ? '🪜' : '✋'; }
+  else { let nearNpc = false; for (const id in ents) if (ents[id].npc && Math.hypot(ents[id].x - me.x, ents[id].y - me.y) < 2.2) { nearNpc = true; break; } if (nearNpc) { icon = '💬'; on = true; } }
+  if (ico.textContent !== icon) ico.textContent = icon;
+  b.classList.toggle('ready', on);
+}
 holdButton($('btnFlash'), () => { if (Math.hypot(...stickVec) > 0.25) flashScreen(...stickVec); else dashKey(); });
 stick.addEventListener('pointermove', e => { if (e.pointerId === stickId) stickMove(e); });
 for (const ev of ['pointerup', 'pointercancel']) stick.addEventListener(ev, e => { if (e.pointerId === stickId) stickEnd(); });
