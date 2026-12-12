@@ -40,7 +40,7 @@
       writeFileSync: (f, d) => { try { ls.setItem(KEY, d); } catch (e) {} },
       mkdirSync() {}, readFile() {},
     },
-    path: { join: (...a) => a.join('/'), normalize: x => x, dirname: x => x, extname: () => '' },
+    path: { sep: '/', join: (...a) => a.join('/'), normalize: x => x, dirname: x => x, extname: () => '' },
     crypto: { randomBytes: n => ({ toString: () => Array.from(window.crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('') }) },
     ws: { WebSocketServer: class extends Emitter { constructor() { super(); wss = this; } } },
   };

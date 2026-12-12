@@ -40,8 +40,26 @@ function shade(hex, f) {
   const c = s => Math.max(0, Math.min(255, Math.round(((n >> s) & 255) * f)));
   return `rgb(${c(16)},${c(8)},${c(0)})`;
 }
-const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const now = () => Date.now() + clockSkew;
+// Hiển thị tiểu sử an toàn: dựng lại DOM chỉ với các thẻ định dạng cho phép, bỏ mọi thuộc tính.
+// Server đã lọc sẵn; đây là lớp bảo vệ thứ hai phòng khi dữ liệu lưu cũ hoặc server bị sửa sai.
+const BIO_ALLOWED = new Set(['P', 'STRONG', 'EM', 'B', 'I', 'U', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'BR']);
+function renderSafeHtml(target, html) {
+  target.replaceChildren();
+  const doc = new DOMParser().parseFromString(String(html || ''), 'text/html'); // DOMParser không chạy script
+  const copy = (from, to, depth) => {
+    for (const n of from.childNodes) {
+      if (n.nodeType === Node.TEXT_NODE) to.appendChild(document.createTextNode(n.nodeValue));
+      else if (n.nodeType === Node.ELEMENT_NODE && depth < 8) {
+        if (BIO_ALLOWED.has(n.tagName)) copy(n, to.appendChild(document.createElement(n.tagName)), depth + 1);
+        else copy(n, to, depth + 1); // thẻ lạ: bỏ thẻ, giữ chữ bên trong
+      }
+    }
+  };
+  copy(doc.body, target, 0);
+}
+function readJSON(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } }
 function dayPhase() { return (((now() - start) / dayMs) + 0.3) % 1; } // 0 = nửa đêm, 0.5 = trưa
 
 // ---------------- Màn hình tạo nhân vật ----------------
@@ -56,7 +74,7 @@ function drawPreview() {
   if (!myId) requestAnimationFrame(drawPreview);
 }
 (function initLogin() {
-  const saved = JSON.parse(localStorage.getItem('rpg_profile') || 'null');
+  const saved = readJSON('rpg_profile');
   if (saved) {
     $('name').value = saved.name || ''; $('bio').value = saved.bio || '';
     for (const k of ['skin', 'hair', 'shirt', 'pants']) if (saved.look && saved.look[k]) $(k).value = saved.look[k];
@@ -71,8 +89,9 @@ function drawPreview() {
 function connect() {
   const name = $('name').value.trim();
   if (name.length < 2) { $('loginErr').textContent = 'Hãy đặt tên nhân vật (ít nhất 2 ký tự).'; return; }
-  $('play').disabled = true; $('loginErr').textContent = 'Đang kết nối...';
   const profile = { name, bio: window.bioEditor ? window.bioEditor.getData() : $('bio').value, look: lookFromForm() };
+  if (profile.bio.length > 3000) { $('loginErr').textContent = 'Tiểu sử quá dài, hãy rút gọn bớt.'; return; }
+  $('play').disabled = true; $('loginErr').textContent = 'Đang kết nối...';
   ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
   ws.onopen = () => ws.send(JSON.stringify({ t: 'join', token: localStorage.getItem('rpg_token'), ...profile }));
   ws.onmessage = e => onMessage(JSON.parse(e.data), profile);
@@ -86,7 +105,7 @@ const net = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
 // ---------------- Xử lý tin nhắn ----------------
 function onMessage(m, profile) {
   switch (m.t) {
-    case 'err': $('loginErr').textContent = m.text; $('play').disabled = false; ws.close(); break;
+    case 'err': $('loginErr').textContent = String(m.text || 'Có lỗi xảy ra.'); $('play').disabled = false; ws.close(); break;
     case 'welcome': {
       myId = m.id; W = m.w; H = m.h; houses = m.houses; lamps = m.lamps; ITEMS = m.items; HATS = m.hats; SPEED = m.speed;
       dayMs = m.dayMs; start = m.start; clockSkew = m.serverTime - Date.now();
@@ -149,7 +168,8 @@ function addChat(m) {
 
 function updateHud() {
   $('hudGold').textContent = inv.gold;
-  const chips = Object.entries(inv.inv).filter(([, v]) => v > 0).map(([k, v]) => `<span class="chip" title="${ITEMS[k] ? ITEMS[k].name : k}">${ITEMS[k] ? ITEMS[k].icon : '📦'} ${v}</span>`).join('');
+  const it = k => Object.prototype.hasOwnProperty.call(ITEMS, k) ? ITEMS[k] : null;
+  const chips = Object.entries(inv.inv).filter(([, v]) => v > 0).map(([k, v]) => `<span class="chip" title="${esc(it(k) ? it(k).name : k)}">${esc(it(k) ? it(k).icon : '📦')} ${esc(v)}</span>`).join('');
   $('hudInv').innerHTML = chips || '<span class="text-body-secondary">Túi trống</span>';
 }
 
@@ -166,19 +186,19 @@ document.querySelectorAll('.panel .close').forEach(b => b.onclick = () => b.clos
 function renderShop() {
   $('shopSell').innerHTML = Object.entries(ITEMS).map(([k, it]) => {
     const have = inv.inv[k] || 0;
-    return `<div class="list-group-item d-flex align-items-center gap-2"><span class="flex-grow-1">${it.icon} ${it.name} <span class="badge text-bg-secondary">${have}</span> <small class="text-body-secondary">${it.price} 🪙/cái</small></span>
-      <button class="btn btn-sm btn-outline-warning" data-sell="${k}" data-q="1" ${have ? '' : 'disabled'}>Bán 1</button>
-      <button class="btn btn-sm btn-gold" data-sell="${k}" data-q="${have}" ${have ? '' : 'disabled'}>Bán hết</button></div>`;
+    return `<div class="list-group-item d-flex align-items-center gap-2"><span class="flex-grow-1">${esc(it.icon)} ${esc(it.name)} <span class="badge text-bg-secondary">${esc(have)}</span> <small class="text-body-secondary">${esc(it.price)} 🪙/cái</small></span>
+      <button class="btn btn-sm btn-outline-warning" data-sell="${esc(k)}" data-q="1" ${have ? '' : 'disabled'}>Bán 1</button>
+      <button class="btn btn-sm btn-gold" data-sell="${esc(k)}" data-q="${esc(have)}" ${have ? '' : 'disabled'}>Bán hết</button></div>`;
   }).join('');
   $('shopHats').innerHTML = Object.entries(HATS).map(([k, h]) => {
     const owned = inv.hats.includes(k), worn = inv.hat === k;
-    const label = worn ? 'Đang đội' : owned ? 'Đội' : `Mua ${h.price} 🪙`;
-    return `<div class="list-group-item d-flex align-items-center gap-2"><span class="flex-grow-1">${h.name}</span><button class="btn btn-sm ${worn ? 'btn-success' : owned ? 'btn-outline-light' : 'btn-gold'}" data-hat="${k}" ${worn || (!owned && inv.gold < h.price) ? 'disabled' : ''}>${label}</button></div>`;
+    const label = worn ? 'Đang đội' : owned ? 'Đội' : `Mua ${esc(h.price)} 🪙`;
+    return `<div class="list-group-item d-flex align-items-center gap-2"><span class="flex-grow-1">${esc(h.name)}</span><button class="btn btn-sm ${worn ? 'btn-success' : owned ? 'btn-outline-light' : 'btn-gold'}" data-hat="${esc(k)}" ${worn || (!owned && inv.gold < h.price) ? 'disabled' : ''}>${label}</button></div>`;
   }).join('');
 }
 $('shop').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.sell) net({ t: 'sell', item: b.dataset.sell, qty: +b.dataset.q });
+  if (b.dataset.sell) net({ t: 'sell', item: b.dataset.sell, qty: Math.max(1, parseInt(b.dataset.q, 10) || 1) });
   if (b.dataset.hat) net({ t: 'buyhat', hat: b.dataset.hat });
 };
 
@@ -186,8 +206,9 @@ function openProfile(id) {
   const p = info[id]; if (!p) return;
   $('pfName').textContent = p.npc ? `${p.name} (NPC)` : p.name;
   $('pfStatus').textContent = p.npc ? p.role : (p.status ? `“${p.status}”` : '');
-  // Tiểu sử đã được máy chủ lọc, chỉ còn các thẻ định dạng an toàn
-  $('pfBio').innerHTML = p.npc ? 'Cư dân của Đảo Gió Lành. Hãy lại gần và nhấn E để trò chuyện.' : (p.bio || '<i>Nhân vật này chưa viết tiểu sử.</i>');
+  if (p.npc) $('pfBio').textContent = 'Cư dân của Đảo Gió Lành. Hãy lại gần và nhấn E để trò chuyện.';
+  else if (p.bio) renderSafeHtml($('pfBio'), p.bio);
+  else $('pfBio').replaceChildren(Object.assign(document.createElement('i'), { textContent: 'Nhân vật này chưa viết tiểu sử.' }));
   $('profile').classList.remove('hidden');
 }
 

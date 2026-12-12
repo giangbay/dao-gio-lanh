@@ -9,7 +9,25 @@ const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
-const SAVE_FILE = path.join(__dirname, 'data', 'players.json');
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
+const SAVE_FILE = path.join(DATA_DIR, 'players.json');
+
+// ---------------- Giới hạn bảo mật ----------------
+const LIMIT = {
+  maxPayload: 8 * 1024,      // byte tối đa mỗi gói tin WebSocket
+  maxConnections: 300,       // tổng số kết nối cùng lúc
+  maxConnPerIp: 6,           // số kết nối cùng lúc từ một IP
+  msgPerSec: 30, msgBurst: 60, // tốc độ gửi gói tin (token bucket)
+  maxStrikes: 40,            // số gói bị bỏ trước khi ngắt kết nối
+  newCharsPerIpPerHour: Number(process.env.NEW_CHARS_PER_IP_HOUR) || 8, // số nhân vật mới mỗi IP mỗi giờ
+  maxSaves: 50000,           // tổng số nhân vật được lưu
+  moveBurst: 2.5,            // quãng đường (ô) tối đa được "dồn" khi mạng giật
+  oocCooldownMs: 3000,       // giãn cách chat toàn server
+};
+// Đặt TRUST_PROXY=1 khi chạy sau reverse proxy (Nginx, Render...) để lấy đúng IP người chơi.
+const TRUST_PROXY = process.env.TRUST_PROXY === '1';
+// Thêm các trang web khác được phép kết nối, cách nhau bằng dấu phẩy, VD: https://game.example.com
+const ALLOWED_ORIGINS = new Set((process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean));
 const W = 160, H = 160, SEED = 20261211;
 const CX = 80, CY = 80;
 const SPEED = 5;            // ô / giây
@@ -112,6 +130,13 @@ function walkableBox(x, y) {
   return true;
 }
 
+// Kiểm tra cả đoạn đường đi, không chỉ điểm đến (chống đi xuyên tường bằng một bước nhảy dài)
+function pathClear(x0, y0, x1, y1) {
+  const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.2));
+  for (let i = 1; i <= steps; i++) if (!walkableBox(x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps)) return false;
+  return true;
+}
+
 // ---------------- Kinh tế ----------------
 const ITEMS = {
   wood: { name: 'Gỗ', icon: '🪵', price: 2 }, stone: { name: 'Đá', icon: '🪨', price: 3 },
@@ -174,44 +199,141 @@ function tickNpcs(dt) {
 }
 
 // ---------------- Lưu trữ người chơi ----------------
-let saves = {};
-try { saves = JSON.parse(fs.readFileSync(SAVE_FILE, 'utf8')); } catch { saves = {}; }
+// Dùng object không có prototype: khóa như "__proto__" hay "constructor" không trỏ vào Object.prototype
+const TOKEN_RE = /^[0-9a-f]{32}$/;
+let saves = Object.create(null);
+try {
+  const raw = JSON.parse(fs.readFileSync(SAVE_FILE, 'utf8'));
+  const stale = Date.now() - 30 * 24 * 3600 * 1000;
+  for (const [k, v] of Object.entries(raw)) {
+    if (!TOKEN_RE.test(k) || !v || typeof v !== 'object') continue;
+    // Dọn nhân vật bỏ hoang: không vào game 30 ngày và chưa có tiến trình gì
+    const empty = (v.gold | 0) <= 10 && !Object.values(v.inv || {}).some(n => n > 0) && (v.hats || []).length <= 1;
+    if (empty && (v.lastSeen || 0) < stale) continue;
+    saves[k] = v;
+  }
+} catch { /* chưa có file lưu */ }
 let dirty = false;
 function persist() {
   if (!dirty) return;
   dirty = false;
-  fs.mkdirSync(path.dirname(SAVE_FILE), { recursive: true });
-  try { fs.writeFileSync(SAVE_FILE, JSON.stringify(saves)); } catch (e) { console.error('Lưu thất bại', e); }
+  try {
+    fs.mkdirSync(path.dirname(SAVE_FILE), { recursive: true });
+    // Ghi ra file tạm rồi đổi tên để file lưu không bị hỏng nếu server tắt giữa chừng
+    const tmp = SAVE_FILE + '.tmp';
+    fs.writeFileSync(tmp, JSON.stringify(saves));
+    if (fs.renameSync) fs.renameSync(tmp, SAVE_FILE);
+  } catch (e) { console.error('Lưu thất bại', e); }
 }
 setInterval(persist, 15000);
 
 // ---------------- Mạng ----------------
 const MIME = { '.svg': 'image/svg+xml', '.json': 'application/manifest+json', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png' };
+const PUBLIC_DIR = path.join(__dirname, 'public') + path.sep;
+const HOST_RE = /^(?:[a-z0-9.-]+|\[[0-9a-f:.]+\])(?::\d{1,5})?$/i;
+function securityHeaders(req) {
+  const host = HOST_RE.test(req.headers.host || '') ? req.headers.host : '';
+  const csp = [
+    "default-src 'self'",
+    "script-src 'self' https://cdn.jsdelivr.net https://cdn.ckeditor.com",
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
+    "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com",
+    "img-src 'self' data: blob:",
+    `connect-src 'self'${host ? ` ws://${host} wss://${host}` : ''}`,
+    "media-src 'self' blob: data:", "manifest-src 'self'", "worker-src 'self' blob:",
+    "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
+  ].join('; ');
+  return {
+    'Content-Security-Policy': csp,
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    'Cross-Origin-Opener-Policy': 'same-origin',
+  };
+}
 const server = http.createServer((req, res) => {
-  let p = decodeURIComponent(req.url.split('?')[0]);
-  if (p === '/') p = '/index.html';
-  const file = path.normalize(path.join(__dirname, 'public', p));
-  if (!file.startsWith(path.join(__dirname, 'public'))) { res.writeHead(403); return res.end(); }
+  const fail = (code, text) => { res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }); res.end(text); };
+  if (req.method !== 'GET' && req.method !== 'HEAD') return fail(405, 'Method not allowed');
+  let p;
+  try { p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); } catch { return fail(400, 'Bad request'); }
+  if (p.includes('\0') || p.length > 200) return fail(400, 'Bad request');
+  if (p.endsWith('/')) p += 'index.html';
+  const file = path.normalize(path.join(PUBLIC_DIR, p));
+  if (!file.startsWith(PUBLIC_DIR)) return fail(403, 'Forbidden');
+  const type = Object.prototype.hasOwnProperty.call(MIME, path.extname(file)) ? MIME[path.extname(file)] : null;
+  if (!type) return fail(404, 'Not found');
   fs.readFile(file, (err, data) => {
-    if (err) { res.writeHead(404); return res.end('Not found'); }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
-    res.end(data);
+    if (err) return fail(404, 'Not found');
+    res.writeHead(200, { 'Content-Type': type, ...securityHeaders(req) });
+    res.end(req.method === 'HEAD' ? undefined : data);
   });
 });
-const wss = new WebSocketServer({ server });
+
+const ipOf = req => {
+  if (!req) return 'local';
+  const fwd = TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+  return fwd || (req.socket && req.socket.remoteAddress) || 'unknown';
+};
+const connPerIp = new Map();
+const newCharLog = new Map(); // ip -> [thời điểm tạo nhân vật]
+function originAllowed(origin, host) {
+  if (!origin) return true; // công cụ không phải trình duyệt không gửi Origin; vẫn bị giới hạn tốc độ như mọi người
+  if (ALLOWED_ORIGINS.has(origin)) return true;
+  try { return new URL(origin).host === host; } catch { return false; }
+}
+const wss = new WebSocketServer({
+  server, maxPayload: LIMIT.maxPayload, perMessageDeflate: false,
+  verifyClient: ({ origin, req }, done) => {
+    if (!originAllowed(origin, req.headers.host)) return done(false, 403, 'Forbidden origin');
+    if (wss.clients.size >= LIMIT.maxConnections) return done(false, 503, 'Server full');
+    if ((connPerIp.get(ipOf(req)) || 0) >= LIMIT.maxConnPerIp) return done(false, 429, 'Too many connections');
+    done(true);
+  },
+});
 
 const online = new Map(); // id -> client
 let nextId = 1;
 const regrow = [];
 
-const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n);
+// ---------------- Làm sạch dữ liệu người chơi gửi lên ----------------
+const own = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+// Ký tự điều khiển, ký tự vô hình và ký tự đảo chiều văn bản (dùng để giả mạo tên, phá giao diện).
+// Giữ lại ZWJ (U+200D) và VS16 (U+FE0F) để emoji ghép vẫn hiển thị đúng.
+const UNSAFE_CHARS = /[\p{Cc}\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b\u200c\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\u3164\ufeff\uffa0\ufff9-\ufffb]/gu;
+function cleanText(s, max) {
+  if (typeof s !== 'string') return '';
+  s = s.normalize('NFC').replace(UNSAFE_CHARS, '')
+    .replace(/(\p{M}{2})\p{M}+/gu, '$1')  // chặn chữ "Zalgo" chồng dấu
+    .replace(/\s+/g, ' ').trim();
+  return Array.from(s).slice(0, max).join('').trim(); // cắt theo ký tự, không cắt đôi emoji
+}
+// Tên: chỉ chữ cái Latin (gồm tiếng Việt), số, khoảng trắng và _ . ' -
+const NAME_RE = /^[\p{Script=Latin}\p{N}](?:[\p{Script=Latin}\p{M}\p{N}_.'-]| (?! ))*$/u;
+const nameKey = n => n.toLocaleLowerCase('vi');
+const looseKey = n => n.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]/g, '');
+const RESERVED = ['admin', 'administrator', 'moderator', 'mod', 'gm', 'hethong', 'system', 'server', 'npc', 'quantri'];
+let npcNameKeys = null;
+function validateName(raw) {
+  if (!npcNameKeys) npcNameKeys = new Set(npcs.map(n => looseKey(n.name))); // không được đặt trùng tên NPC
+  const name = cleanText(raw, 16);
+  if (Array.from(name).length < 2) return { error: 'Tên phải có ít nhất 2 ký tự.' };
+  if (!NAME_RE.test(name)) return { error: 'Tên chỉ được dùng chữ cái, số, khoảng trắng và các dấu _ . \' -' };
+  const lk = looseKey(name);
+  if (lk.length < 2 || RESERVED.some(r => lk === r || lk.startsWith(r)) || npcNameKeys.has(lk)) return { error: 'Tên này được dành riêng, hãy chọn tên khác.' };
+  return { name };
+}
+const clean = cleanText;
 // Tiểu sử (từ CKEditor): chỉ giữ thẻ định dạng cơ bản, không thuộc tính; mọi thứ khác bị thoát ký tự
 const BIO_TAGS = /&lt;(\/?)(p|strong|em|b|i|u|ul|ol|li|blockquote|br)&gt;/g;
 function cleanBio(s) {
-  s = String(s || '').replace(/&nbsp;/g, ' ').slice(0, 1500);
+  if (typeof s !== 'string') return '';
+  s = s.normalize('NFC').replace(UNSAFE_CHARS, '').replace(/(\p{M}{2})\p{M}+/gu, '$1').replace(/&nbsp;/g, ' ').slice(0, 3000);
   s = s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   s = s.replace(BIO_TAGS, '<$1$2>').replace(/&amp;(amp|lt|gt|quot|#39);/g, '&$1;').trim();
-  return s.replace(/<[^>]*>/g, '').trim() ? s : '';
+  if ((s.match(/</g) || []).length > 120) return ''; // quá nhiều thẻ: coi như spam
+  const text = s.replace(/<[^>]*>/g, '').trim();
+  return text && text.length <= 1200 ? s : (text ? cleanBio('<p>' + text.slice(0, 1200) + '</p>') : '');
 }
 const isColor = c => /^#[0-9a-fA-F]{6}$/.test(c);
 const send = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
@@ -225,48 +347,71 @@ function sendNear(c, radius, msg) {
   for (const o of online.values()) if (Math.hypot(o.d.x - c.d.x, o.d.y - c.d.y) <= radius && o.ws.readyState === 1) o.ws.send(s);
 }
 
-wss.on('connection', ws => {
+wss.on('connection', (ws, req) => {
   let c = null;
-  ws.on('message', raw => {
+  const ip = ipOf(req);
+  connPerIp.set(ip, (connPerIp.get(ip) || 0) + 1);
+  // Token bucket: mỗi kết nối được gửi tối đa msgPerSec gói/giây (dồn được msgBurst)
+  let tokens = LIMIT.msgBurst, lastRefill = Date.now(), strikes = 0;
+  ws.on('error', () => {}); // lỗi giao thức (VD gói quá lớn): ws tự đóng kết nối, không để sập server
+  ws.on('message', (raw, isBinary) => {
+    const now = Date.now();
+    tokens = Math.min(LIMIT.msgBurst, tokens + (now - lastRefill) / 1000 * LIMIT.msgPerSec); lastRefill = now;
+    if (tokens < 1) { if (++strikes > LIMIT.maxStrikes) ws.close(1008, 'Rate limit'); return; }
+    tokens -= 1;
+    if (isBinary) return;
     let m;
     try { m = JSON.parse(raw); } catch { return; }
-    if (!m || typeof m.t !== 'string') return;
-    if (!c) { if (m.t === 'join') c = handleJoin(ws, m); return; }
-    handle(c, m);
+    if (!m || typeof m !== 'object' || Array.isArray(m) || typeof m.t !== 'string') return;
+    try {
+      if (!c) { if (m.t === 'join') c = handleJoin(ws, m, ip); return; }
+      handle(c, m);
+    } catch (e) { console.error('Lỗi xử lý gói tin', e); }
   });
   ws.on('close', () => {
+    const n = (connPerIp.get(ip) || 1) - 1;
+    if (n > 0) connPerIp.set(ip, n); else connPerIp.delete(ip);
     if (!c) return;
     online.delete(c.id);
+    c.d.lastSeen = Date.now();
     dirty = true;
     broadcast({ t: 'pleave', id: c.id });
     broadcast({ t: 'chat', k: 'sys', text: `${c.d.name} đã rời thế giới.` });
   });
 });
 
-function handleJoin(ws, m) {
-  const name = clean(m.name, 16);
-  if (name.length < 2) { send(ws, { t: 'err', text: 'Tên phải có ít nhất 2 ký tự.' }); return null; }
-  for (const o of online.values()) if (o.d.name.toLowerCase() === name.toLowerCase() && o.d.token !== m.token) {
-    send(ws, { t: 'err', text: 'Tên này đang có người dùng trong thế giới.' }); return null;
+function handleJoin(ws, m, ip) {
+  const v = validateName(m.name);
+  if (v.error) { send(ws, { t: 'err', text: v.error }); return null; }
+  const name = v.name;
+  let token = typeof m.token === 'string' && TOKEN_RE.test(m.token) && own(saves, m.token) ? m.token : null;
+  // Tên là duy nhất: không trùng người đang online, cũng không trùng nhân vật đã lưu của người khác
+  const key = nameKey(name);
+  for (const t in saves) if (t !== token && saves[t].name && nameKey(saves[t].name) === key) {
+    send(ws, { t: 'err', text: 'Tên này đã có người dùng, hãy chọn tên khác.' }); return null;
   }
-  let token = typeof m.token === 'string' && saves[m.token] ? m.token : null;
   if (token) for (const o of online.values()) if (o.d.token === token) { o.ws.close(); }
   if (!token) {
+    const now = Date.now(), log = (newCharLog.get(ip) || []).filter(t => now - t < 3600000);
+    if (log.length >= LIMIT.newCharsPerIpPerHour) { send(ws, { t: 'err', text: 'Bạn đã tạo quá nhiều nhân vật mới, hãy thử lại sau ít phút.' }); return null; }
+    if (Object.keys(saves).length >= LIMIT.maxSaves) { send(ws, { t: 'err', text: 'Thế giới đã đầy, hãy quay lại sau.' }); return null; }
+    log.push(now); newCharLog.set(ip, log);
     token = crypto.randomBytes(16).toString('hex');
     saves[token] = { token, x: CX + 3.5, y: CY + 3.5, gold: 10, inv: { wood: 0, stone: 0, fish: 0, flower: 0 }, hats: ['none'], status: 'Vừa đặt chân đến đảo' };
   }
   const d = saves[token];
+  d.lastSeen = Date.now();
   const look = m.look || {};
   d.name = name;
   d.bio = cleanBio(m.bio);
   d.look = {
     skin: isColor(look.skin) ? look.skin : '#e8b98f', hair: isColor(look.hair) ? look.hair : '#3a2a1a',
     shirt: isColor(look.shirt) ? look.shirt : '#3a7bd5', pants: isColor(look.pants) ? look.pants : '#333344',
-    hat: (d.look && d.hats.includes(d.look.hat)) ? d.look.hat : 'none',
+    hat: (d.look && own(HATS, d.look.hat) && d.hats.includes(d.look.hat)) ? d.look.hat : 'none',
   };
   if (!walkableBox(d.x, d.y)) { d.x = CX + 3.5; d.y = CY + 3.5; }
   dirty = true;
-  const c = { id: 'p' + (nextId++), ws, d, dir: 'down', moving: false, lastMove: Date.now(), lastChat: 0, lastAct: 0 };
+  const c = { id: 'p' + (nextId++), ws, d, dir: 'down', moving: false, lastMove: Date.now(), moveBudget: LIMIT.moveBurst, lastChat: 0, lastOoc: 0, lastAct: 0 };
   online.set(c.id, c);
   send(ws, {
     t: 'welcome', id: c.id, token, w: W, h: H,
@@ -287,20 +432,24 @@ function handle(c, m) {
   const now = Date.now();
   switch (m.t) {
     case 'move': {
-      const x = +m.x, y = +m.y;
-      if (!isFinite(x) || !isFinite(y)) return;
-      const dt = (now - c.lastMove) / 1000;
-      const maxD = SPEED * dt * 1.5 + 0.35;
-      if (Math.hypot(x - c.d.x, y - c.d.y) > maxD || !walkableBox(x, y)) {
-        send(c.ws, { t: 'correct', x: c.d.x, y: c.d.y });
-      } else { c.d.x = x; c.d.y = y; }
+      if (typeof m.x !== 'number' || typeof m.y !== 'number' || !Number.isFinite(m.x) || !Number.isFinite(m.y)) return;
+      const x = m.x, y = m.y;
+      // "Ngân sách" quãng đường: hồi theo thời gian thực với tốc độ cho phép, không cộng dồn quá moveBurst.
+      // Gửi dồn dập nhiều bước nhỏ không giúp đi nhanh hơn.
+      c.moveBudget = Math.min(LIMIT.moveBurst, c.moveBudget + SPEED * 1.2 * (now - c.lastMove) / 1000);
       c.lastMove = now;
+      const dist = Math.hypot(x - c.d.x, y - c.d.y);
+      if (dist > c.moveBudget || !pathClear(c.d.x, c.d.y, x, y)) {
+        send(c.ws, { t: 'correct', x: c.d.x, y: c.d.y });
+      } else { c.d.x = x; c.d.y = y; c.moveBudget -= dist; }
       c.dir = ['up', 'down', 'left', 'right'].includes(m.dir) ? m.dir : c.dir;
       c.moving = !!m.moving;
       break;
     }
-    case 'chat': handleChat(c, clean(m.text, 220)); break;
-    case 'act': handleAct(c, m.x | 0, m.y | 0); break;
+    case 'chat': handleChat(c, cleanText(m.text, 220)); break;
+    case 'act':
+      if (!Number.isInteger(m.x) || !Number.isInteger(m.y)) return;
+      handleAct(c, m.x, m.y); break;
     case 'talk': {
       const n = npcs.find(n => n.id === m.id);
       if (!n || Math.hypot(n.x - c.d.x, n.y - c.d.y) > 2.8) return;
@@ -310,9 +459,9 @@ function handle(c, m) {
       break;
     }
     case 'sell': {
-      if (!nearShop(c) || !ITEMS[m.item]) return;
-      const have = c.d.inv[m.item] || 0;
-      const q = Math.min(have, Math.max(1, m.qty | 0));
+      if (!nearShop(c) || !own(ITEMS, m.item)) return;
+      const have = own(c.d.inv, m.item) && Number.isSafeInteger(c.d.inv[m.item]) ? c.d.inv[m.item] : 0;
+      const q = Math.min(have, Math.max(1, Number.isSafeInteger(m.qty) ? m.qty : 1));
       if (q <= 0) return;
       c.d.inv[m.item] -= q; c.d.gold += q * ITEMS[m.item].price; dirty = true;
       sys(c, `Đã bán ${q} ${ITEMS[m.item].name} được ${q * ITEMS[m.item].price} vàng.`);
@@ -320,8 +469,8 @@ function handle(c, m) {
       break;
     }
     case 'buyhat': {
+      if (!own(HATS, m.hat)) return;
       const h = HATS[m.hat];
-      if (!h) return;
       if (!c.d.hats.includes(m.hat)) {
         if (!nearShop(c)) return;
         if (c.d.gold < h.price) return sys(c, 'Không đủ vàng.');
@@ -398,7 +547,11 @@ function handleChat(c, text) {
     case '/me': if (rest) sendNear(c, 14, { t: 'chat', k: 'me', ...base, text: rest }); break;
     case '/s': case '/shout': if (rest) sendNear(c, 45, { t: 'chat', k: 'shout', ...base, text: rest }); break;
     case '/n': case '/whisper': if (rest) sendNear(c, 3, { t: 'chat', k: 'whisper', ...base, text: rest }); break;
-    case '/ooc': case '/g': if (rest) broadcast({ t: 'chat', k: 'ooc', ...base, text: rest }); break;
+    case '/ooc': case '/g':
+      if (!rest) break;
+      if (now - c.lastOoc < LIMIT.oocCooldownMs) return sys(c, 'Chat toàn server: hãy đợi vài giây giữa các tin.');
+      c.lastOoc = now;
+      broadcast({ t: 'chat', k: 'ooc', ...base, text: rest }); break;
     case '/roll': {
       const max = Math.min(1000, Math.max(2, parseInt(rest) || 20));
       sendNear(c, 14, { t: 'chat', k: 'roll', ...base, text: `tung xúc xắc d${max}: ${1 + Math.floor(Math.random() * max)}` });
@@ -419,10 +572,11 @@ function handleChat(c, text) {
       break;
     }
     case '/give': {
-      const [target, amt] = rest.split(/\s+/);
-      const n = parseInt(amt);
+      const sp2 = rest.lastIndexOf(' ');
+      const target = sp2 < 0 ? '' : rest.slice(0, sp2), amt = sp2 < 0 ? '' : rest.slice(sp2 + 1);
+      const n = /^\d{1,7}$/.test(amt) ? Number(amt) : 0;
       const o = [...online.values()].find(o => o.d.name.toLowerCase() === (target || '').toLowerCase());
-      if (!o || o === c || !(n > 0)) return sys(c, 'Cú pháp: /give <tên> <số vàng> (đứng gần người đó)');
+      if (!o || o === c || !(n > 0)) return sys(c, 'Cú pháp: /give <tên> <số vàng> (số nguyên dương, đứng gần người đó)');
       if (Math.hypot(o.d.x - c.d.x, o.d.y - c.d.y) > 3) return sys(c, 'Bạn phải đứng gần người đó.');
       if (c.d.gold < n) return sys(c, 'Không đủ vàng.');
       c.d.gold -= n; o.d.gold += n; dirty = true;

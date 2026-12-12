@@ -4,7 +4,8 @@
   "description": "Web game thế giới mở nhập vai nhiều người chơi",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test:security": "node test/security.js"
   },
   "keywords": [],
   "author": "",
