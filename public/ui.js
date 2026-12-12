@@ -26,8 +26,8 @@
   });
 
   // ---- kéo di chuyển popup ----
-  const POP = '.panel, #dialog, #phone, #buildPanel';
-  const HEAD = '.card-header, .cm-head, .ph-status, .ph-head, #buildPanel';
+  const POP = '.panel, #dialog, #phone, #buildPanel, #chat';
+  const HEAD = '.card-header, .cm-head, .ph-status, .ph-head, #buildPanel, #chatHead';
   let drag = null;
   document.addEventListener('pointerdown', e => {
     if (e.button > 0 || e.target.closest('button, input, textarea, a, select, .btn-close')) return;

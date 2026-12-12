@@ -327,7 +327,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') { document.querySelectorAll('.panel, #dialog').forEach(p => p.classList.add('hidden')); closePhone(); return; }
   if (k === 'e') { e.preventDefault(); interact(); return; }
   if (k === ' ') { e.preventDefault(); if (!e.repeat) spaceDown(); return; }
-  if (DIRKEY[k] && !e.repeat) { e.preventDefault(); dirTap(DIRKEY[k]); }
+  if (DIRKEY[k] && !e.repeat) { e.preventDefault(); dirTap(DIRKEY[k]); keys[k] = true; if (me.fly && me.fly.glide) chordCheck(); }
   if (k === 'p' && !e.repeat) { e.preventDefault(); phoneOpen() ? closePhone() : openPhone(); return; }
   if (k === 'h') { $('help').classList.toggle('hidden'); return; }
   if (k === 'm') { toggleMini(); return; }
@@ -547,7 +547,7 @@ cv.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   try { cv.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ }
   ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (ptrs.size === 1) press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), steer: false, touch: e.pointerType !== 'mouse' };
+  if (ptrs.size === 1) press = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), steer: false, touch: e.pointerType !== 'mouse', mc: pov.on && e.pointerType === 'mouse' && !roomAt(me.x) && !me.fly && !me.frozen };
   else { press = null; me.steer = null; const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: camera.zoomT, ang: Math.atan2(b.y - a.y, b.x - a.x), a: camera.yawT }; }
 });
 cv.addEventListener('pointermove', e => {
@@ -571,7 +571,7 @@ cv.addEventListener('pointermove', e => {
       if (press.look) { camera.yawT = press.look.a - (e.clientX - press.look.x) / 220; setPitch(press.look.p + (e.clientY - press.look.y) / 360); }
       return;
     }
-    if (!press.steer && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 12) startSteer();
+    if (!press.steer && !press.mc && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 12) startSteer();
     if (press.steer) me.steer = { x: e.clientX, y: e.clientY };
   }
 });
@@ -582,6 +582,11 @@ function ptrUp(e) {
   if (press && e.pointerId === press.id) {
     const was = press; press = null; me.steer = null;
     if (was.look) setYaw(camera.yawT, true);
+    else if (was.mc) { // POV: nhả chuột — đủ lực (vùng đỏ sau vùng vàng) thì khinh công
+      const p = Math.min(1, (performance.now() - was.t) / QC_MS); qcHide();
+      if (e.type !== 'pointerup') return;
+      if (p >= QC_RED) startGlide(); else if (p > QC_TAP) toast('💨 Chưa đủ lực — giữ chuột tới vùng ĐỎ rồi nhả'); else handleTap(e.clientX, e.clientY);
+    }
     else if (!was.steer && e.type === 'pointerup') handleTap(e.clientX, e.clientY);
   }
 }
@@ -747,6 +752,79 @@ function startFly() {
   fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 0.8 }); fx.push({ k: 'dust', x: me.x, y: me.y, t: 0 });
   shake = Math.max(shake, 4); buzz([12, 30, 12]);
   toast('☁️ Bay lướt trên mây! Giữ Space: bay cao · chạm Space 2 lần: hạ cánh');
+}
+// ---- Khinh công (POV): tụ lực bằng chuột -> vùng đỏ -> vọt lên 5 m rồi lướt xuống chậm; combo W+W, WD+WD... kéo dài và đẩy thêm ----
+const QC_MS = 1500, QC_RED = 0.7, QC_TAP = 0.2, GLIDE_UP = 0.55, GLIDE_DOWN = 4.2, GLIDE_H = 5;
+let qcEl = null;
+function qcShow(p) {
+  if (!qcEl) { qcEl = document.createElement('div'); qcEl.id = 'qc'; qcEl.innerHTML = '<div class="qc-bar"><i class="g"></i><i class="y"></i><i class="r"></i><b></b></div><span></span>'; document.body.appendChild(qcEl); }
+  qcEl.classList.add('show'); qcEl.firstChild.lastChild.style.width = (p * 100).toFixed(1) + '%';
+  const z = p >= QC_RED ? 'r' : p >= 0.45 ? 'y' : 'g'; qcEl.dataset.z = z;
+  qcEl.lastChild.textContent = z === 'r' ? 'NHẢ CHUỘT!' : z === 'y' ? 'Tụ thêm...' : 'Tụ lực';
+}
+function qcHide() { if (qcEl) qcEl.classList.remove('show'); }
+function startGlide() {
+  if (roomAt(me.x) || me.fly || me.frozen) return;
+  if (!R3D.on) return toast('🕊️ Khinh công cần chế độ 3D (phím G)');
+  charge = null; net({ t: 'charge', on: 0 }); clearPath(); me.steer = null; me.dash = null;
+  me.fly = { alt: 0, boost: false, glide: { t: 0, combos: 0 } }; net({ t: 'fly', on: 1 });
+  fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 1 }); fx.push({ k: 'dust', x: me.x, y: me.y, t: 0 });
+  shake = Math.max(shake, 6); buzz([14, 30, 14]);
+  toast('🕊️ Khinh công! Vọt lên 5 m rồi lướt xuống · thêm combo W+W, WD+WD để lướt tiếp');
+}
+// tổ hợp phím hướng (nhấn cùng lúc rồi nhấn lại y như vậy trong 0,4 s)
+let chordT = 0, lastChord = null;
+const DIRSIG = { up: 'W', down: 'S', left: 'A', right: 'D' };
+function chordCheck() {
+  clearTimeout(chordT);
+  chordT = setTimeout(() => {
+    const held = ['up', 'down', 'left', 'right'].filter(d => Object.keys(DIRKEY).some(k => DIRKEY[k] === d && keys[k]));
+    if (!held.length) return;
+    const sig = held.join('+'), t = performance.now();
+    if (lastChord && lastChord.sig === sig && t - lastChord.t < 420) { lastChord = null; glideCombo(held); } else lastChord = { sig, t };
+  }, 45);
+}
+function glideCombo(dirs) {
+  const g = me.fly && me.fly.glide; if (!g) return;
+  if (g.combos >= 4) return toast('🕊️ Hết hơi — chỉ tối đa 4 combo mỗi lần bay');
+  let sx = 0, sy = 0; for (const d of dirs) { sx += SCREENV[d][0]; sy += SCREENV[d][1]; }
+  const [vx, vy] = toWorld(sx, sy), l = Math.hypot(vx, vy) || 1;
+  g.combos++; g.t = Math.max(GLIDE_UP, g.t - 1.2); // lấy lại độ cao, kéo dài đường lướt
+  me.fly.combo = { until: performance.now() + 750, vx: vx / l, vy: vy / l };
+  fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 0.7 }); fx.push({ k: 'speed', t: 0, p: 0.8 });
+  shake = Math.max(shake, 3); buzz(16);
+  toast('💨 Combo ' + dirs.map(d => DIRSIG[d]).join('') + '×2 · ' + g.combos + '/4');
+}
+// "Biến ảo" theo dõi sự kiện phía trước: quét vài ô đối diện nhân vật, ghi vào facing và hiện ở thanh nhỏ
+let facing = null, facingT = 0, facingEl = null, facingKey = '';
+function facingScan() {
+  if (!myId) return;
+  const [fx_, fy_] = me.fv || DIRV[me.dir] || [0, 1], l = Math.hypot(fx_, fy_) || 1, dx = fx_ / l, dy = fy_ / l, room = roomAt(me.x);
+  let res = null, bd = 3.4;
+  for (const id in ents) { // người / NPC phía trước (trong hình nón ~±35°)
+    const en = ents[id], ex = en.x - me.x, ey = en.y - me.y, d = Math.hypot(ex, ey), p = info[id];
+    if (!p || d > bd || d < 0.1 || (ex * dx + ey * dy) / d < 0.82) continue;
+    bd = d; res = { kind: p.npc ? 'npc' : 'player', id, title: (p.npc ? '🧑‍🌾 ' : '🙂 ') + p.name, hint: p.npc ? (d < 2.2 ? 'nhấn E để trò chuyện' : 'lại gần để trò chuyện') : 'người chơi', d };
+  }
+  for (let s = 0.7; s <= 3.2 && !res; s += 0.5) {
+    const tx = Math.floor(me.x + dx * s), ty = Math.floor(me.y + dy * s);
+    if (room) {
+      const f = room.furn.find(([, a, b, w, h]) => tx >= room.x0 + a && tx < room.x0 + a + w && ty >= room.y0 + b && ty < room.y0 + b + h);
+      if (f) res = { kind: 'furn', title: FURN_NAME[f[0]] || '🪑 Đồ nội thất', hint: f[0] === 'stairs' ? 'nhấn E để lên/xuống tầng' : 'nhấn E khi đứng cạnh', d: s };
+    } else {
+      const h = houses.find(h => tx >= h.x && tx < h.x + h.w && ty >= h.y && ty < h.y + h.h);
+      if (h) { const dr = nearDoor(); res = { kind: 'house', title: '🏠 ' + h.name, hint: dr && dr.h === h ? 'nhấn E để vào' : 'đi tới cửa để vào', d: s }; }
+      else if (lamps.some(lp => Math.hypot(lp.x - (me.x + dx * s), lp.y - (me.y + dy * s)) < 0.8)) res = { kind: 'lamp', title: '🏮 Đèn đường', hint: 'tự sáng khi trời tối', d: s };
+      else { const t = tileAt(tx, ty); if (t === T.WATER) res = { kind: 'water', title: '🌊 Biển', hint: me.fly ? 'bay lướt qua được' : 'không đi qua được — bay lướt hoặc đi cầu', d: s }; else if (t === T.TREE || t === T.ROCK) res = { kind: 'solid', title: t === T.TREE ? '🌳 Cây' : '🪨 Đá', hint: 'vật cản', d: s }; }
+    }
+  }
+  facing = res; window.facing = res; // các phần khác của game có thể đọc biến này
+  const key = res ? res.title + res.hint : '';
+  if (key === facingKey) return; facingKey = key;
+  if (!facingEl) { facingEl = document.createElement('div'); facingEl.id = 'facing'; document.body.appendChild(facingEl); }
+  if (!res) { facingEl.classList.remove('show'); return; }
+  facingEl.replaceChildren(Object.assign(document.createElement('b'), { textContent: '👁 ' + res.title }), Object.assign(document.createElement('span'), { textContent: res.hint }));
+  facingEl.classList.add('show');
 }
 function stopFly() { if (!me.fly) return; me.fly = null; net({ t: 'fly', on: 0 }); lastSent = ''; }
 function toggle3d() {
@@ -937,7 +1015,7 @@ function loop(t) {
 
 function update(dt, t) {
   const e = r => 1 - Math.exp(-dt * r);
-  if (press && !press.steer && !(pov.on && press.touch) && performance.now() - press.t > 220) startSteer(); // giữ chuột/ngón tay: đi theo con trỏ
+  if (press && !press.steer && !press.mc && !(pov.on && press.touch) && performance.now() - press.t > 220) startSteer(); // giữ chuột/ngón tay: đi theo con trỏ
   // trail (bóng mờ khi lướt) mờ dần
   for (let i = me.trail.length - 1; i >= 0; i--) if ((me.trail[i].life -= dt * 3.2) <= 0) me.trail.splice(i, 1);
   if (me.dash) { // đang lướt: nội suy mượt (ease-out), không gửi vị trí trung gian
@@ -949,7 +1027,7 @@ function update(dt, t) {
     if (k >= 1) { me.dash = null; lastSent = ''; }
   } else if (!me.frozen) {
     let vx = 0, vy = 0;
-    const boost = me.fly ? (me.fly.boost ? 2.1 : 1.8) : me.jump && me.jump.leap ? JUMP_BOOST : 1;
+    const boost = me.fly ? (me.fly.boost || (me.fly.combo && performance.now() < me.fly.combo.until) ? 2.1 : 1.8) : me.jump && me.jump.leap ? JUMP_BOOST : 1;
     if (keys['a'] || keys['arrowleft']) vx -= 1;
     if (keys['d'] || keys['arrowright']) vx += 1;
     if (keys['w'] || keys['arrowup']) vy -= 1;
@@ -968,6 +1046,7 @@ function update(dt, t) {
         else { const n = me.path[0], ex = n[0] - me.x, ey = n[1] - me.y, ed = Math.hypot(ex, ey) || 1; vx = ex / ed; vy = ey / ed; }
       } else { vx = dx / d; vy = dy / d; }
     }
+    if (!(vx || vy) && me.fly && me.fly.combo && performance.now() < me.fly.combo.until) { vx = me.fly.combo.vx; vy = me.fly.combo.vy; } // đà của combo
     const want = !!(vx || vy);
     if (want) { const l = Math.hypot(vx, vy); vx /= l; vy /= l; }
     if (direct && want) { me.spd = (me.spd || 0) + (SPEED - (me.spd || 0)) * e(14); me.vx = vx * me.spd; me.vy = vy * me.spd; }
@@ -993,7 +1072,12 @@ function update(dt, t) {
       if (!$('shop').classList.contains('hidden')) $('shop').classList.add('hidden');
     }
     if (me.fly) { // độ cao khi bay + hiệu ứng tay lái
-      me.fly.alt += ((me.fly.boost ? 4.2 : 2.2) - me.fly.alt) * e(3);
+      const G = me.fly.glide;
+      if (G) { // khinh công: vọt lên GLIDE_H m (ease-out) rồi lướt xuống chậm tới khi chạm đất
+        G.t += dt;
+        if (G.t < GLIDE_UP) me.fly.alt = GLIDE_H * (1 - Math.pow(1 - G.t / GLIDE_UP, 3));
+        else { const k = (G.t - GLIDE_UP) / GLIDE_DOWN; me.fly.alt = GLIDE_H * Math.pow(Math.max(0, 1 - k), 1.15); if (k >= 1) { stopFly(); toast('🛬 Tiếp đất nhẹ nhàng'); fx.push({ k: 'land', x: me.x, y: me.y, t: 0 }); } }
+      } else me.fly.alt += ((me.fly.boost ? 4.2 : 2.2) - me.fly.alt) * e(3);
       if (roomAt(me.x)) stopFly();
     } else if (!me.jump) { // va chạm: người chơi và NPC là vật thể rắn (bán kính ~0.28), đẩy nhau ra; nhảy lên thì bay qua đầu được
       for (const id in ents) {
@@ -1012,6 +1096,8 @@ function update(dt, t) {
   if (me.land > 0) me.land -= dt;
   for (const id in ents) { const en = ents[id]; if (en.jump && (en.jump.t += dt) >= en.jump.dur) { en.jump = null; en.land = 0.16; fx.push({ k: 'land', x: en.x, y: en.y, t: 0 }); } if (en.land > 0) en.land -= dt; }
   if (flyArm && charge && performance.now() - flyArm >= 220) { flyArm = 0; startFly(); }
+  if (press && press.mc) { const p = Math.min(1, (performance.now() - press.t) / QC_MS); if (p > QC_TAP) qcShow(p); } else if (qcEl) qcHide();
+  if ((facingT -= dt) <= 0) { facingT = 0.15; facingScan(); }
   if (charge) { // thanh tích lực trên nút nhảy + rung khi đầy
     const p = chargePower(); $('btnJump').style.setProperty('--p', p.toFixed(3));
     if (p >= 1 && !charge.full) { charge.full = true; $('btnJump').classList.add('full'); buzz([10, 40, 10]); fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 0.5 }); }
@@ -1411,6 +1497,7 @@ function hoverTip(cx, cy) {
   hoverTip.t = setTimeout(() => showTip(cx, cy), 90);
 }
 function showTip(cx, cy) {
+  return hideTip(); // đã bỏ chú thích khi trỏ chuột: thay bằng thanh "Trước mặt" (facingScan)
   if (!myId || tiltDrag) return hideTip();
   if (!tipT) tipT = TILE_TIP();
   const [wx, wy] = screenToWorld(cx, cy), tx = Math.floor(wx), ty = Math.floor(wy);

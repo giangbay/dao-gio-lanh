@@ -96,3 +96,27 @@ body.ingame #hud { max-width: min(380px, 92vw); white-space: nowrap; }
 body.ingame #menuBtn .burger { display: grid; gap: 5px; width: 22px; }
 body.ingame #menuBtn .burger i { display: block; height: 3px; border-radius: 2px; background: #fff; }
 body.ingame #menuBtn .burger i:nth-child(2) { width: 70%; justify-self: end; }
+
+/* ---- thanh "Trước mặt" (biến theo dõi sự kiện đối diện) ---- */
+#facing { position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top)); transform: translate(-50%, -8px); z-index: 20; display: none; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; pointer-events: none; white-space: nowrap; max-width: 90vw;
+  background: rgba(18, 13, 36, .72); border: 1px solid rgba(25, 227, 255, .45); color: #fff; font: 600 12.5px 'Be Vietnam Pro', system-ui, sans-serif; backdrop-filter: blur(14px); opacity: 0; transition: opacity .18s, transform .18s; }
+#facing.show { display: flex; opacity: 1; transform: translate(-50%, 0); }
+#facing span { color: #19e3ff; font-weight: 500; }
+body:not(.ingame) #facing, body:not(.ingame) #qc { display: none !important; }
+@media (max-width: 700px) { #facing { top: auto; bottom: calc(172px + env(safe-area-inset-bottom)); } }
+/* ---- thanh tụ lực khinh công (POV, chuột) ---- */
+#qc { position: fixed; left: 50%; bottom: 22%; transform: translateX(-50%); z-index: 25; width: min(320px, 70vw); pointer-events: none; text-align: center; display: none; color: #fff; font: 800 13px 'Be Vietnam Pro', system-ui, sans-serif; text-shadow: 0 2px 6px #000; }
+#qc.show { display: block; }
+#qc .qc-bar { position: relative; display: flex; height: 16px; border-radius: 9px; overflow: hidden; border: 2px solid rgba(255, 255, 255, .85); background: #111; box-shadow: 0 4px 16px rgba(0, 0, 0, .5); }
+#qc .qc-bar i { display: block; height: 100%; } #qc i.g { width: 45%; background: #3de08a; } #qc i.y { width: 25%; background: #ffe14d; } #qc i.r { width: 30%; background: #ff3b5c; }
+#qc .qc-bar b { position: absolute; top: 0; left: 0; height: 100%; background: rgba(255, 255, 255, .45); border-right: 3px solid #fff; }
+#qc[data-z=r] span { color: #ff6b85; animation: qcp .25s infinite alternate; } @keyframes qcp { to { transform: scale(1.12); } }
+
+/* ---- Chat gọn, kéo được, không chắn màn hình 3D ---- */
+body.ingame #chat { width: min(380px, 62vw); }
+body.ingame #chat #log { max-height: 76px; background: rgba(18, 13, 36, .55) !important; border: 1px solid var(--g-bd) !important; border-radius: 14px 14px 0 0; backdrop-filter: blur(10px); pointer-events: none; font-weight: 600; -webkit-mask-image: linear-gradient(transparent, #000 35%); mask-image: linear-gradient(transparent, #000 35%); }
+body.ingame #chat #chatHead { cursor: grab; padding: 2px 0; min-height: 34px; align-items: center; gap: 8px; }
+body.ingame #chat #chatHead { min-height: 38px; }
+body.ingame #chatToggle i { display: none; }
+body.ingame #chatToggle::before { content: '💬'; font-size: 15px; }
+@media (max-width: 700px) { body.ingame #chat { width: calc(100vw - 20px); } body.ingame #chat #log { max-height: 58px; font-size: 12px; } }
