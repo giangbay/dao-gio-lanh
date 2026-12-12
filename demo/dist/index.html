@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Đảo Gió Lành — Thế giới mở Roleplay</title>
-<meta name="claude:search" content="Game nhập vai thế giới mở trên trình duyệt: đi lại trên một hòn đảo pixel có thị trấn, rừng, hồ và NPC, chat nhập vai với bong bóng lời thoại, chặt cây, câu cá, buôn bán và mua mũ nón. Có chu kỳ ngày đêm, bản đồ nhỏ và người chơi bot. Kiểu game RPG top-down nhiều người chơi, roleplay sandbox.">
+<meta name="claude:search" content="Game nhập vai thế giới mở trên trình duyệt, phong cách chibi pastel: trang giới thiệu, tạo nhân vật, đi lại trên hòn đảo có thị trấn, rừng, hồ, bãi biển và NPC, chat nhập vai với bong bóng lời thoại, chặt cây, câu cá, buôn bán và mua mũ nón. Những người mở cùng trang nhìn thấy nhau; có người chơi bot, ngày đêm, nhạc nền, nút đăng xuất. Kiểu RPG top-down nhiều người chơi, roleplay sandbox.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -21,6 +21,87 @@
 <body>
 <canvas id="game"></canvas>
 
+<!-- Trang giới thiệu (website tĩnh): hiện khi mở trang và sau khi đăng xuất -->
+<div id="home" class="hidden" aria-label="Trang giới thiệu Đảo Gió Lành">
+  <header class="home-nav">
+    <div class="home-inner d-flex align-items-center gap-2">
+      <span class="home-logo">🌸 Đảo Gió Lành</span>
+      <nav class="home-links ms-auto d-flex gap-1">
+        <button class="btn btn-link" data-go="h-features">Tính năng</button>
+        <button class="btn btn-link" data-go="h-how">Cách chơi</button>
+        <button class="btn btn-link" data-go="h-rp">Nhập vai</button>
+      </nav>
+      <button class="btn btn-gold btn-sm ms-2" data-play>Chơi ngay</button>
+    </div>
+  </header>
+
+  <section class="home-hero">
+    <div class="home-inner hero-grid">
+      <div>
+        <h1 class="game-title hero-title">Một hòn đảo nhỏ,<br>bao nhiêu là câu chuyện</h1>
+        <p class="hero-lead">Tạo nhân vật chibi của riêng bạn, dạo quanh thị trấn ven biển, trò chuyện nhập vai với bạn bè, câu cá, hái nấm và sắm cho mình chiếc mũ thật xinh.</p>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          <button class="btn btn-gold btn-lg" data-play><i class="bi bi-stars me-2"></i>Chơi ngay — miễn phí</button>
+          <button class="btn btn-soft btn-lg" data-go="h-how">Xem cách chơi</button>
+        </div>
+        <p class="hero-note">Chơi trên trình duyệt máy tính và điện thoại, không cần cài đặt.</p>
+      </div>
+      <div class="hero-art"><canvas id="heroArt" aria-label="Các nhân vật chibi đang vẫy tay trên đảo"></canvas></div>
+    </div>
+  </section>
+
+  <section id="h-features" class="home-band">
+    <div class="home-inner">
+      <h2 class="home-h2">Có gì trên đảo?</h2>
+      <div class="feat-grid">
+        <article class="feat"><span class="feat-ico">🗺️</span><h3>Thế giới mở</h3><p>Hòn đảo 160×160 ô với rừng, hồ, núi đá, bãi biển và thị trấn có quảng trường, quán trọ, lò rèn, thư viện.</p></article>
+        <article class="feat"><span class="feat-ico">👯</span><h3>Chơi cùng nhau</h3><p>Mọi người trên cùng máy chủ nhìn thấy nhau, đi cạnh nhau và nghe được lời nhau nói theo khoảng cách.</p></article>
+        <article class="feat"><span class="feat-ico">🎭</span><h3>Chat nhập vai</h3><p>Nói, hét, thì thầm, mô tả hành động bằng <code>/me</code>, tung xúc xắc <code>/roll</code>. Lời thoại hiện thành bong bóng trên đầu.</p></article>
+        <article class="feat"><span class="feat-ico">🎣</span><h3>Thu thập &amp; buôn bán</h3><p>Chặt cây, đập đá tìm ngọc, câu cá vàng, hái dâu, nhặt vỏ sò rồi mang đến sạp Bà Tư đổi lấy vàng.</p></article>
+        <article class="feat"><span class="feat-ico">🎀</span><h3>Trang điểm nhân vật</h3><p>Nón lá, tai mèo, tai thỏ, mũ phù thủy, vương miện... tự chọn màu da, tóc, áo, quần theo ý thích.</p></article>
+        <article class="feat"><span class="feat-ico">🌙</span><h3>Ngày và đêm</h3><p>Mỗi ngày trên đảo dài 10 phút. Khi đêm xuống, đèn đường và cửa sổ các ngôi nhà lần lượt sáng lên.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="h-how" class="home-band alt">
+    <div class="home-inner">
+      <h2 class="home-h2">Bắt đầu trong một phút</h2>
+      <ol class="steps">
+        <li><b>Tạo nhân vật.</b> Đặt tên, viết vài dòng tiểu sử và chọn màu sắc bạn thích.</li>
+        <li><b>Đi dạo.</b> Dùng <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> hoặc cần điều khiển trên điện thoại.</li>
+        <li><b>Tương tác.</b> Nhấn <kbd>E</kbd> để nói chuyện với dân làng, chặt cây, câu cá, hái hoa.</li>
+        <li><b>Trò chuyện.</b> Nhấn <kbd>Enter</kbd> để chat với người đứng gần. Bấm vào ai đó để xem hồ sơ.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="h-rp" class="home-band">
+    <div class="home-inner rp-grid">
+      <div>
+        <h2 class="home-h2">Lệnh nhập vai</h2>
+        <p>Đảo Gió Lành dành cho người thích kể chuyện. Hãy giữ vai của mình và tôn trọng câu chuyện của người khác.</p>
+        <p class="small text-body-secondary mb-0">Muốn nói chuyện ngoài vai? Dùng <code>/ooc</code> để mọi người biết.</p>
+      </div>
+      <table class="table table-sm rp-table mb-0">
+        <tr><td><code>/me vẫy tay</code></td><td>Mô tả hành động</td></tr>
+        <tr><td><code>/s Cứu với!</code></td><td>Hét to, nghe được từ xa</td></tr>
+        <tr><td><code>/n bí mật nhé</code></td><td>Thì thầm với người sát bên</td></tr>
+        <tr><td><code>/roll 20</code></td><td>Tung xúc xắc 20 mặt</td></tr>
+        <tr><td><code>/status Đang câu cá</code></td><td>Trạng thái trong hồ sơ</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="home-cta">
+    <div class="home-inner text-center">
+      <h2 class="home-h2">Đảo đang chờ bạn</h2>
+      <button class="btn btn-gold btn-lg" data-play><i class="bi bi-stars me-2"></i>Vào Đảo Gió Lành</button>
+    </div>
+  </section>
+  <footer class="home-foot"><div class="home-inner">Đảo Gió Lành · trò chơi nhập vai thế giới mở trên trình duyệt</div></footer>
+</div>
+
 <!-- Màn hình tạo nhân vật -->
 <div id="login">
   <div class="floaties" aria-hidden="true"><span>🌸</span><span>⭐</span><span>☁️</span><span>🍃</span><span>🌈</span><span>💖</span><span>🫧</span></div>
@@ -30,6 +111,7 @@
         <div class="text-center mb-3">
           <h1 class="game-title mb-0">Đảo Gió Lành</h1>
           <p class="sub mb-0">✨ Một thế giới mở để nhập vai cùng mọi người ✨</p>
+          <p class="sub mb-0 small">Bản chơi thử: Tiểu Vy, Hắc Phong và Mai Anh là bot. Người thật mở cùng trang sẽ nhìn thấy nhau.</p>
         </div>
         <div class="row g-3">
           <div class="col-sm-4 text-center">
@@ -57,6 +139,7 @@
         <div class="d-grid gap-1 col-sm-8 mx-auto">
           <button id="play" class="btn btn-gold btn-lg"><i class="bi bi-stars me-2"></i>Vào thế giới</button>
           <button id="newChar" class="btn btn-link btn-sm text-body-secondary">Tạo nhân vật mới (xóa tiến trình trên máy này)</button>
+          <button id="backHome" class="btn btn-link btn-sm text-body-secondary"><i class="bi bi-arrow-left me-1"></i>Về trang giới thiệu</button>
         </div>
       </div>
     </div>
@@ -77,6 +160,18 @@
 <div id="toolbar" class="hidden">
   <button id="btnHelp" class="btn btn-tool" title="Hướng dẫn (H)"><i class="bi bi-question-lg"></i></button>
   <button id="btnMap" class="btn btn-tool" title="Bản đồ nhỏ (M)"><i class="bi bi-map"></i></button>
+  <button id="btnLogout" class="btn btn-tool" title="Đăng xuất" aria-label="Đăng xuất"><i class="bi bi-box-arrow-right"></i></button>
+</div>
+
+<div id="logoutBox" class="panel hidden card game-card" role="dialog" aria-labelledby="logoutTitle">
+  <div class="card-header d-flex align-items-center"><h5 id="logoutTitle" class="mb-0 text-gold"><i class="bi bi-box-arrow-right me-2"></i>Đăng xuất?</h5><button class="btn-close ms-auto close" aria-label="Đóng"></button></div>
+  <div class="card-body">
+    <p class="mb-3">Nhân vật, vàng và đồ đạc của bạn vẫn được giữ trên máy này. Lần sau bấm <b>Chơi ngay</b> để tiếp tục cuộc phiêu lưu.</p>
+    <div class="d-flex gap-2 justify-content-end">
+      <button class="btn btn-soft close">Ở lại</button>
+      <button id="btnLogoutYes" class="btn btn-gold"><i class="bi bi-box-arrow-right me-1"></i>Đăng xuất</button>
+    </div>
+  </div>
 </div>
 
 <div id="chat" class="hidden">
@@ -141,12 +236,13 @@
   </div>
 </div>
 
-<script src="https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@ckeditor/ckeditor5-build-classic@41.4.2/build/ckeditor.js"></script>
 <script src="shim.js"></script>
 <script src="world.js"></script>
 <script src="bots.js"></script>
 <script src="art.js"></script>
 <script src="game.js"></script>
+<script src="room.js"></script>
 <script src="editor.js"></script>
 <script src="music.js"></script>
 </body>

@@ -96,6 +96,7 @@ function connect() {
   ws.onopen = () => ws.send(JSON.stringify({ t: 'join', token: localStorage.getItem('rpg_token'), ...profile }));
   ws.onmessage = e => onMessage(JSON.parse(e.data), profile);
   ws.onclose = () => {
+    if (leaving) return;
     if (!myId) { $('play').disabled = false; if ($('loginErr').textContent === 'Đang kết nối...') $('loginErr').textContent = 'Không kết nối được máy chủ.'; return; }
     addChat({ k: 'sys', text: 'Mất kết nối với máy chủ. Tải lại trang để vào lại.' });
   };
@@ -122,7 +123,9 @@ function onMessage(m, profile) {
       $('hudName').textContent = profile.name;
       buildMinimap();
       addChat({ k: 'sys', text: 'Chào mừng đến Đảo Gió Lành! Nhấn H để xem hướng dẫn. Hãy ghé Bà Tư ở quảng trường nhé.' });
+      if (location.hash !== '#play') history.replaceState(null, '', '#play');
       requestAnimationFrame(loop);
+      document.dispatchEvent(new CustomEvent('game:ready', { detail: { id: myId } }));
       break;
     }
     case 's': {
@@ -133,7 +136,8 @@ function onMessage(m, profile) {
         const e = ents[id] || (ents[id] = { x, y, anim: 0, npc: id[0] === 'n' });
         e.tx = x; e.ty = y; e.dir = dir; e.moving = !!mv;
       }
-      for (const id in ents) if (!seen.has(id)) delete ents[id];
+      // "r_..." là người chơi từ nơi khác (VD: phòng chung của bản chơi thử), không do server này quản lý
+      for (const id in ents) if (!seen.has(id) && !id.startsWith('r_')) delete ents[id];
       break;
     }
     case 'pjoin': case 'pinfo': info[m.p.id] = m.p; break;
@@ -164,6 +168,7 @@ function addChat(m) {
     const txt = m.k === 'me' ? `*${m.text}*` : m.k === 'roll' ? '🎲 ' + m.text.split(': ')[1] : m.text;
     bubbles[m.from] = { text: txt, k: m.k, until: Date.now() + 4000 + txt.length * 60 };
   }
+  document.dispatchEvent(new CustomEvent('game:chat', { detail: m }));
 }
 
 function updateHud() {
@@ -431,6 +436,82 @@ stick.addEventListener('pointerdown', e => { e.preventDefault(); stickId = e.poi
 stick.addEventListener('pointermove', e => { if (e.pointerId === stickId) stickMove(e); });
 for (const ev of ['pointerup', 'pointercancel']) stick.addEventListener(ev, e => { if (e.pointerId === stickId) stickEnd(); });
 $('btnHelp').addEventListener('click', () => $('help').classList.toggle('hidden'));
+
+// ---------------- Trang giới thiệu, điều hướng và đăng xuất ----------------
+// #home (mặc định): website tĩnh giới thiệu game · #play: tạo nhân vật / vào game
+let leaving = false;
+function route() {
+  if (leaving) return;
+  const play = location.hash === '#play';
+  if (myId && !play) { // đang chơi mà bấm "quay lại": hỏi trước khi rời thế giới
+    history.replaceState(null, '', '#play');
+    $('logoutBox').classList.remove('hidden');
+    return;
+  }
+  $('home').classList.toggle('hidden', play);
+  if (!myId) $('login').classList.toggle('hidden', !play);
+  if (!play) { $('home').scrollTop = 0; startHeroArt(); }
+}
+function goPlay() { location.hash = 'play'; }
+document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', goPlay));
+document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => {
+  const el = document.getElementById(b.dataset.go);
+  if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+}));
+$('backHome').addEventListener('click', () => { location.hash = 'home'; });
+$('btnLogout').addEventListener('click', () => $('logoutBox').classList.remove('hidden'));
+$('btnLogoutYes').addEventListener('click', logout);
+function logout() {
+  leaving = true;
+  document.dispatchEvent(new CustomEvent('game:logout'));
+  try { if (ws) ws.close(1000, 'logout'); } catch { /* đã đóng */ }
+  if (window.__worldFlush) window.__worldFlush(); // bản chơi thử: lưu thế giới trong trình duyệt trước khi tải lại
+  // Tải lại trang để xóa sạch trạng thái game, rồi mở trang giới thiệu
+  history.replaceState(null, '', '#home');
+  location.reload();
+}
+addEventListener('hashchange', route);
+
+// Tranh minh họa ở trang giới thiệu: vài nhân vật chibi vẫy tay trên bãi cỏ
+const HERO_CAST = [
+  { look: { skin: '#f6cfae', hair: '#7a4a3a', shirt: '#ff8fb1', pants: '#6f7bd6', hat: 'cat' }, x: 0.24, y: 0.72, dir: 'right' },
+  { look: { skin: '#e8b98f', hair: '#2b2b3a', shirt: '#5cc8b8', pants: '#3b4a7a', hat: 'straw' }, x: 0.5, y: 0.6, dir: 'down' },
+  { look: { skin: '#ffe0cc', hair: '#fff3e0', shirt: '#c6b3ff', pants: '#8a6fd1', hat: 'bunny' }, x: 0.76, y: 0.74, dir: 'left' },
+];
+let heroRaf = 0;
+function startHeroArt() {
+  if (heroRaf) return;
+  const c = $('heroArt'), g = c.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frame = t => {
+    heroRaf = 0;
+    if ($('home').classList.contains('hidden')) return;
+    const r = c.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    if (c.width !== Math.round(r.width * dpr)) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
+    const w = c.width, h = c.height, time = still ? 0 : t / 1000;
+    const sky = g.createLinearGradient(0, 0, 0, h * 0.45);
+    sky.addColorStop(0, '#9fdcff'); sky.addColorStop(1, '#dff3ff');
+    g.fillStyle = sky; g.fillRect(0, 0, w, h * 0.45);
+    g.fillStyle = '#6bc0ee'; g.fillRect(0, h * 0.36, w, h * 0.1);
+    g.fillStyle = '#fbebb8'; g.fillRect(0, h * 0.44, w, h * 0.05);
+    g.fillStyle = '#a6e07f'; g.fillRect(0, h * 0.48, w, h);
+    for (let i = 0; i < 26; i++) { // hoa trên cỏ
+      const fx_ = ((i * 97) % 100) / 100 * w, fy_ = h * (0.52 + ((i * 53) % 46) / 100);
+      g.fillStyle = ['#ff8fb1', '#fff', '#ffd84d', '#c6b3ff'][i % 4];
+      g.beginPath(); g.arc(fx_, fy_, h * 0.008, 0, Math.PI * 2); g.fill();
+    }
+    for (let i = 0; i < 3; i++) { // mây
+      const cx = ((time * 12 * (i + 1) + i * 260) % (w + 200)) - 100, cy = h * (0.08 + i * 0.09);
+      g.fillStyle = 'rgba(255,255,255,.9)';
+      for (const [dx, rr] of [[0, 1], [0.9, 0.8], [-0.9, 0.7]]) { g.beginPath(); g.arc(cx + dx * h * 0.05, cy, rr * h * 0.045, 0, Math.PI * 2); g.fill(); }
+    }
+    const scale = h / 150;
+    HERO_CAST.forEach((p, i) => drawChar(g, p.x * w, p.y * h + Math.sin(time * 2 + i) * scale, p.look, p.dir, time + i, false, scale));
+    if (!still) heroRaf = requestAnimationFrame(frame);
+  };
+  heroRaf = requestAnimationFrame(frame);
+}
+route();
 $('btnMap').addEventListener('click', toggleMini);
 $('btnE').addEventListener('click', interact);
 $('btnChat').addEventListener('click', () => chatInput.focus());

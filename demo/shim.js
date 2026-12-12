@@ -45,7 +45,10 @@
     ws: { WebSocketServer: class extends Emitter { constructor() { super(); wss = this; } } },
   };
   window.__require = n => mods[n];
-  window.__process = { env: {}, on() {}, exit() {} };
+  const exitHandlers = [];
+  window.__process = { env: {}, on(ev, fn) { if (ev === 'SIGTERM') exitHandlers.push(fn); }, exit() {} };
+  // Gọi khi người chơi đăng xuất: lưu ngay thế giới trong trình duyệt (như khi server tắt)
+  window.__worldFlush = () => { for (const fn of exitHandlers) { try { fn(); } catch (e) { /* bỏ qua */ } } };
   window.WebSocket = FakeWS;
   window.__ls = ls;
 })();
