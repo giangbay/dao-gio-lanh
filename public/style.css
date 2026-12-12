@@ -13,7 +13,7 @@
 html, body { margin: 0; height: 100%; overflow: hidden; font-family: var(--bs-body-font-family); font-weight: 600; overscroll-behavior: none; }
 body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 input, textarea, .ck-editor__editable { user-select: text; -webkit-user-select: text; }
-#game { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: manipulation; }
+#game { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; cursor: pointer; }
 .hidden { display: none !important; }
 .text-gold { color: var(--pink-deep) !important; }
 .text-body-secondary { color: var(--ink-soft) !important; }
@@ -88,7 +88,7 @@ code { color: #d6336c; background: #fff0f5; border-radius: 6px; padding: 1px 5px
 
 /* Chat */
 #chat { position: fixed; left: calc(10px + env(safe-area-inset-left)); bottom: calc(10px + env(safe-area-inset-bottom)); width: min(440px, 70vw); }
-#log { max-height: 180px; overflow-y: auto; padding: 6px 11px; font-size: 13.5px; line-height: 1.45; border-radius: 18px 18px 0 0; border-bottom: 0; font-weight: 700; }
+#log { max-height: 130px; overflow-y: auto; padding: 6px 11px; font-size: 13.5px; line-height: 1.45; border-radius: 18px 18px 0 0; border-bottom: 0; font-weight: 700; }
 #log:empty { display: none; }
 #log div { word-wrap: break-word; }
 #chat .input-group { border-radius: 0 0 18px 18px; overflow: hidden; border: 2px solid var(--pink-soft); background: #fff; }
@@ -192,3 +192,51 @@ body.touch #hudHint { display: none; }
 .home-links { display: flex; gap: 4px; margin-left: auto; }
 .home-nav [data-play] { margin-left: 8px; flex: none; }
 @media (max-width: 600px) { .home-nav [data-play] { margin-left: auto; } }
+/* 4D: X, Y, Z, T + diện tích đảo */
+.chip-x { border-color: #ffb3c9; } .chip-y { border-color: #b9e6a0; } .chip-z { border-color: #b8d4ff; }
+#hudPos .chip b { font-variant-numeric: tabular-nums; }
+#hudIsland { font-size: 11.5px; color: var(--ink-soft); }
+#minimap { cursor: pointer; touch-action: none; }
+@media (max-width: 700px) { #hudIsland { display: none; } #toolbar { gap: 6px; } .btn-tool, #musicBtn { width: 34px; height: 34px; font-size: 15px; } }
+
+@media (max-height: 460px) { #hudIsland { display: none; } }
+
+/* Tab đăng nhập */
+#authTabs .nav-link { color: var(--pink-deep); font-weight: 800; border-radius: 999px; }
+#authTabs .nav-link.active { background: var(--pink) !important; color: #fff; box-shadow: 0 3px 0 rgba(194,37,92,.35); }
+
+/* Chat thu gọn */
+#chatHead { display: flex; justify-content: flex-start; margin-bottom: 4px; }
+.btn-chat { width: 32px; height: 32px; font-size: 14px; position: relative; }
+.btn-chat.unread::after { content: ''; position: absolute; top: -2px; right: -2px; width: 11px; height: 11px; border-radius: 50%; background: #ff3b6b; border: 2px solid #fff; }
+#chat.collapsed { width: auto; }
+#chat.collapsed #log, #chat.collapsed .input-group { display: none; }
+#chat.collapsed #chatHead { margin: 0; }
+@media (max-height: 460px) { #chat.collapsed { transform: none; left: calc(10px + env(safe-area-inset-left)); } }
+@media (max-width: 700px) { #chat.collapsed { width: auto; } }
+
+/* ===== Chuyển động mượt ===== */
+#game { transition: filter .18s ease-out; will-change: filter; }
+#fade { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(255,246,250,.85), rgba(255,179,201,.95));
+  -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0);
+  transition: opacity .32s ease, backdrop-filter .32s ease, -webkit-backdrop-filter .32s ease; }
+#fade.on { opacity: 1; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+#toast { position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 50%; z-index: 45; pointer-events: none;
+  transform: translate(-50%, -14px) scale(.96); opacity: 0; filter: blur(3px);
+  background: rgba(255,255,255,.96); color: var(--pink-deep); font-weight: 800; font-size: 14px; padding: 7px 16px;
+  border-radius: 999px; border: 2px solid var(--pink-soft); box-shadow: 0 4px 14px rgba(194,37,92,.18);
+  transition: opacity .25s ease, transform .35s cubic-bezier(.2,1.4,.4,1), filter .25s ease; white-space: nowrap; }
+#toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); filter: blur(0); }
+#login { transition: opacity .45s ease, filter .45s ease, transform .45s ease; }
+#login.leaving { opacity: 0; filter: blur(8px); transform: scale(1.04); pointer-events: none; }
+@keyframes popIn { from { opacity: 0; transform: translateY(10px) scale(.94); filter: blur(4px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.panel:not(.hidden), #dialog:not(.hidden) { animation: popIn .32s cubic-bezier(.2,1.3,.4,1); }
+#hud:not(.hidden), #toolbar:not(.hidden), #minimap:not(.hidden), #chat:not(.hidden) { animation: fadeUp .45s ease both; }
+#toolbar:not(.hidden) { animation-delay: .08s; } #minimap:not(.hidden) { animation-delay: .04s; } #chat:not(.hidden) { animation-delay: .12s; }
+#chat:not(.collapsed) #log, #chat:not(.collapsed) .input-group { animation: fadeUp .28s ease; }
+.btn, .btn-tool, #musicBtn, .chip, .nav-link { transition: transform .18s ease, box-shadow .18s ease, background-color .2s ease, color .2s ease, opacity .2s ease; }
+.btn-tool:hover, #musicBtn:hover { transform: translateY(-2px); }
+#log div { animation: fadeUp .25s ease; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

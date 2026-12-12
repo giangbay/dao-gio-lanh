@@ -19,6 +19,8 @@
 </head>
 <body>
 <canvas id="game"></canvas>
+<div id="fade" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <!-- Trang giới thiệu (website tĩnh): hiện khi mở trang và sau khi đăng xuất -->
 <div id="home" class="hidden" aria-label="Trang giới thiệu Đảo Gió Lành">
@@ -109,9 +111,26 @@
       <div class="card-body p-3 p-sm-4">
         <div class="text-center mb-3">
           <h1 class="game-title mb-0">Đảo Gió Lành</h1>
+          <p id="stats" class="small fw-bold hidden mb-1" style="color:#2f9e5a"></p>
           <p class="sub mb-0">✨ Một thế giới mở để nhập vai cùng mọi người ✨</p>
         </div>
-        <div class="row g-3">
+        <ul id="authTabs" class="nav nav-pills nav-fill mb-3">
+          <li class="nav-item"><button class="nav-link active" data-mode="guest"><i class="bi bi-lightning-charge-fill me-1"></i>Chơi nhanh</button></li>
+          <li class="nav-item"><button class="nav-link" data-mode="login"><i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập</button></li>
+          <li class="nav-item"><button class="nav-link" data-mode="register"><i class="bi bi-person-plus-fill me-1"></i>Đăng ký</button></li>
+        </ul>
+        <div id="acctBox" class="hidden mb-3 mx-auto" style="max-width:420px">
+          <div class="mb-2">
+            <label for="user" class="form-label"><i class="bi bi-person-badge me-1"></i>Tên đăng nhập</label>
+            <input id="user" maxlength="20" class="form-control" placeholder="3-20 ký tự: chữ, số, dấu _" autocomplete="username" autocapitalize="none" spellcheck="false">
+          </div>
+          <div>
+            <label for="pass" class="form-label"><i class="bi bi-key me-1"></i>Mật khẩu</label>
+            <input id="pass" type="password" maxlength="64" class="form-control" placeholder="ít nhất 6 ký tự" autocomplete="current-password">
+          </div>
+          <div id="acctNote" class="form-text"></div>
+        </div>
+        <div id="charBox" class="row g-3">
           <div class="col-sm-4 text-center">
             <canvas id="preview" width="128" height="160" class="mb-2"></canvas>
             <div class="row g-2 colors">
@@ -151,12 +170,16 @@
     <span class="badge rounded-pill gold-badge"><span id="hudGold">0</span> 🪙</span>
     <span class="badge rounded-pill clock-badge" id="hudClock"></span>
   </div>
+  <div id="hudPos" class="mt-1 d-flex flex-wrap gap-1" title="Tọa độ 4 chiều: X, Y, Z (độ cao) và T (thời gian)"><span class="chip chip-x">X <b id="hX">0</b></span><span class="chip chip-y">Y <b id="hY">0</b></span><span class="chip chip-z">Z <b id="hZ">0</b> m</span></div>
+  <div id="hudIsland" class="mt-1">🏝️ Diện tích đảo <b id="hArea">…</b> · đỉnh cao <b id="hPeak">0</b> m</div>
   <div id="hudInv" class="mt-1 d-flex flex-wrap gap-1"></div>
   <div id="hudHint" class="mt-1"><kbd>WASD</kbd> đi · <kbd>E</kbd> tương tác · <kbd>Enter</kbd> chat · <kbd>H</kbd> trợ giúp</div>
 </div>
 <canvas id="minimap" class="hidden" width="160" height="160"></canvas>
-<div id="toolbar" class="hidden">
-  <button id="btnHelp" class="btn btn-tool" title="Hướng dẫn (H)"><i class="bi bi-question-lg"></i></button>
+<div id="toolbar" class="hidden">  <button id="btnHelp" class="btn btn-tool" title="Hướng dẫn (H)"><i class="bi bi-question-lg"></i></button>
+  <button id="btnTilt" class="btn btn-tool" title="Đổi góc nhìn (V) · R/F chỉnh nghiêng · chuột phải kéo"><i class="bi bi-badge-3d"></i></button>
+  <button id="btnZin" class="btn btn-tool" title="Phóng to"><i class="bi bi-zoom-in"></i></button>
+  <button id="btnZout" class="btn btn-tool" title="Thu nhỏ"><i class="bi bi-zoom-out"></i></button>
   <button id="btnMap" class="btn btn-tool" title="Bản đồ nhỏ (M)"><i class="bi bi-map"></i></button>
   <button id="btnLogout" class="btn btn-tool" title="Đăng xuất" aria-label="Đăng xuất"><i class="bi bi-box-arrow-right"></i></button>
 </div>
@@ -173,6 +196,7 @@
 </div>
 
 <div id="chat" class="hidden">
+  <div id="chatHead"><button id="chatToggle" class="btn btn-tool btn-chat" title="Thu gọn / mở rộng chat"><i class="bi bi-chevron-down"></i></button></div>
   <div id="log" class="glass"></div>
   <div class="input-group input-group-sm">
     <span class="input-group-text"><i class="bi bi-chat-heart"></i></span>
@@ -216,7 +240,12 @@
     <ul class="list-unstyled mb-3">
       <li class="mb-1"><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> di chuyển · trên điện thoại dùng cần điều khiển</li>
       <li class="mb-1"><kbd>E</kbd> / <kbd>Space</kbd> nói chuyện với NPC, chặt cây, đập đá, hái nấm, hái dâu, nhặt vỏ sò, câu cá (đứng nhìn ra nước), hái hoa</li>
-      <li class="mb-1"><b>Chạm / click</b> vào nhân vật để xem hồ sơ</li>
+      <li class="mb-1"><b>Chạm / click</b> vào mặt đất để tự đi tới đó (có dò đường). Chạm cây, đá, bụi, nước, hoa, nấm... để đi tới và thao tác luôn. Chạm NPC để đi tới nói chuyện, chạm người chơi để xem hồ sơ. Chạm vào <b>bản đồ nhỏ</b> để đi xa</li>
+      <li class="mb-1"><b>Giữ chuột / giữ ngón tay</b> để nhân vật đi theo con trỏ · <b>Chạm đúp</b> hoặc <kbd>Shift</kbd> để lướt nhanh (có hồi chiêu)</li>
+      <li class="mb-1"><b>Vào nhà</b>: chạm vào cửa nhà (hoặc đứng trước cửa nhấn <kbd>E</kbd>). Bước lên thảm hồng ở cửa để ra</li>
+      <li class="mb-1"><b>Góc nhìn</b>: nút 3D / <kbd>V</kbd> đổi kiểu, <kbd>R</kbd>/<kbd>F</kbd> nghiêng thêm/bớt, Shift + cuộn hoặc kéo chuột phải. Đứng trên đồi cao sẽ nhìn được xa hơn</li>
+      <li class="mb-1"><b>Zoom</b> (giới hạn 0.9×–2×): bóp hai ngón / cuộn chuột / <kbd>+</kbd> <kbd>-</kbd> / nút 🔍 · <b>X, Y, Z, T</b> ở góc trái là tọa độ 4 chiều (Z = độ cao, T = giờ trong ngày)</li>
+      <li class="mb-1"><b>Đăng ký / Đăng nhập</b> bằng tên + mật khẩu để giữ nhân vật khi đổi máy (nút đăng xuất ở thanh công cụ). Người cùng mạng Wi-Fi vào bằng địa chỉ IP của máy chạy game (xem cửa sổ server)</li>
       <li class="mb-1"><kbd>M</kbd> bản đồ nhỏ · <kbd>N</kbd> nhạc nền</li>
     </ul>
     <h6 class="section-h">Lệnh chat nhập vai</h6>

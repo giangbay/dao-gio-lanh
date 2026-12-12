@@ -7,6 +7,7 @@ cp public/style.css public/game.js public/art.js public/music.js public/editor.j
 sed -e 's#<title>\(.*\)</title>#<title>\1</title>\n<meta name="claude:search" content="Game nhập vai thế giới mở trên trình duyệt, phong cách chibi pastel: trang giới thiệu, tạo nhân vật, đi lại trên hòn đảo có thị trấn, rừng, hồ, bãi biển và NPC, chat nhập vai với bong bóng lời thoại, chặt cây, câu cá, buôn bán và mua mũ nón. Những người mở cùng trang nhìn thấy nhau; có người chơi bot, ngày đêm, nhạc nền, nút đăng xuất. Kiểu RPG top-down nhiều người chơi, roleplay sandbox.">#' \
     -e 's#<p class="sub mb-0">\(.*\)</p>#<p class="sub mb-0">\1</p>\n          <p class="sub mb-0 small">Bản chơi thử: Tiểu Vy, Hắc Phong và Mai Anh là bot. Người thật mở cùng trang sẽ nhìn thấy nhau.</p>#' \
     -e 's#https://cdn.ckeditor.com/ckeditor5/41.4.2/classic/ckeditor.js#https://cdn.jsdelivr.net/npm/@ckeditor/ckeditor5-build-classic@41.4.2/build/ckeditor.js#' \
+    -e 's#</head>#<style>\#authTabs { display: none; }</style>\n</head>#' \
     -e 's#<script src="art.js"></script>#<script src="shim.js"></script>\n<script src="world.js"></script>\n<script src="bots.js"></script>\n<script src="art.js"></script>#' \
     -e 's#<script src="game.js"></script>#<script src="game.js"></script>\n<script src="room.js"></script>#' \
     public/index.html > demo/dist/index.html

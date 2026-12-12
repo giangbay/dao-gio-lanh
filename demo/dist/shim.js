@@ -34,10 +34,12 @@
   }
   const KEY = 'rpg_world_saves';
   const mods = {
-    http: { createServer: () => ({ listen: (p, cb) => cb && cb() }) },
+    http: { createServer: () => ({ listen: (...a) => { const cb = a[a.length - 1]; if (typeof cb === 'function') cb(); } }) },
+    os: { networkInterfaces: () => ({}) },
     fs: {
       readFileSync: () => { const v = ls.getItem(KEY); if (!v) throw new Error('no save'); return v; },
       writeFileSync: (f, d) => { try { ls.setItem(KEY, d); } catch (e) {} },
+      existsSync: f => String(f).endsWith('players.json') && !!ls.getItem(KEY),
       mkdirSync() {}, readFile() {},
     },
     path: { sep: '/', join: (...a) => a.join('/'), normalize: x => x, dirname: x => x, extname: () => '' },

@@ -9,8 +9,30 @@ npm start
 ```
 Mở http://localhost:3000 (mở thêm tab khác để thử nhiều người chơi). Đổi cổng bằng biến `PORT`.
 
+## Database
+- Dữ liệu nằm trong **SQLite** tại `data/game.db` trên chính máy chạy server (bảng `players` và `accounts`). Dùng SQLite có sẵn trong Node ≥ 22.13, không cần cài thêm. Lần đầu chạy, dữ liệu cũ trong `players.json`/`accounts.json` được tự chuyển sang (file cũ vẫn giữ làm bản sao).
+- Xem database: mở `http://localhost:3000/admin` **trên chính máy chạy server** (máy khác bị chặn). Muốn xem từ máy khác, đặt biến `ADMIN_KEY` (≥ 12 ký tự) rồi mở `http://<IP>:3000/admin?key=<ADMIN_KEY>`.
+- `/api/stats` trả về số người online / nhân vật / tài khoản (hiện trên màn hình đăng nhập).
+- Mở bằng công cụ khác (VD DB Browser for SQLite) được, nhưng nên tắt server trước khi sửa tay.
+
+## Đăng nhập và chơi từ máy khác qua IP
+- **Tài khoản**: màn hình đầu có 3 tab — *Chơi nhanh* (khách, nhớ bằng trình duyệt), *Đăng nhập*, *Đăng ký*. Đăng ký khi đang có nhân vật khách trên máy sẽ gắn nhân vật đó vào tài khoản. Mật khẩu chỉ lưu dạng băm scrypt; sai 10 lần/10 phút từ một IP thì bị khoá tạm.
+- Đây là server Node.js (`npm start`), **không dùng extension Live Server** của VS Code (Live Server chỉ phục vụ file tĩnh, không có WebSocket nên game không chạy).
+- Các bước:
+  1. Trên máy chạy game: `npm start`. Cửa sổ sẽ in dòng `📡 Người cùng mạng Wi-Fi/LAN vào bằng: http://192.168.x.x:3000`.
+  2. Máy kia (điện thoại, laptop) kết nối **cùng Wi-Fi/mạng LAN**, mở trình duyệt vào đúng địa chỉ đó.
+  3. Không vào được thì là do tường lửa Windows. Mở PowerShell **Run as administrator** trên máy chạy game:
+     ```powershell
+     # cho phép cổng 3000 trong mạng riêng tư
+     New-NetFirewallRule -DisplayName "Dao Gio Lanh 3000" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Private
+     # nếu mạng nhà đang bị Windows coi là Public (kiểm tra: Get-NetConnectionProfile)
+     Set-NetConnectionProfile -InterfaceAlias "Ethernet" -NetworkCategory Private
+     ```
+  4. IP trong mạng nhà có thể đổi sau khi khởi động lại router; xem lại dòng 📡 mỗi lần chạy, hoặc đặt IP cố định (DHCP reservation) trong router.
+- Đặt `HOST=127.0.0.1` nếu chỉ muốn chơi trên chính máy này. Muốn cho người ngoài Internet vào thì phải chuyển tiếp cổng trên router và nên đặt sau HTTPS, vì mật khẩu đi qua đường truyền.
+
 ## Tính năng
-- Bản đồ 160×160 ô sinh theo thuật toán (biển, bãi cát, rừng, núi đá, hồ, cầu), thị trấn trung tâm với 8 ngôi nhà, quảng trường, đèn đường.
+- Bản đồ 160×160 ô sinh theo thuật toán (biển, bãi cát, rừng, núi đá, hồ, cầu), thị trấn trung tâm với 8 ngôi nhà vào được bên trong (mỗi nhà có nội thất riêng), quảng trường, đèn đường.
 - Tạo nhân vật: tên, tiểu sử, màu da/tóc/áo/quần. Tiến trình (vị trí, vàng, đồ, mũ) được lưu ở server theo token trong trình duyệt.
 - Multiplayer thời gian thực qua WebSocket, server kiểm tra va chạm và tốc độ (chống dịch chuyển).
 - Chat nhập vai: nói thường (người gần nghe), `/me`, `/s` (hét), `/n` (nói thầm), `/ooc`, `/pm`, `/roll`, `/status`, `/give`. Bong bóng chat trên đầu nhân vật.

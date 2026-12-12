@@ -134,6 +134,63 @@ function get(p) {
     check('Chat thường vẫn gửi được (kể cả ký tự < > & ")', said && said.text === 'Xin chào <3 & "bạn"', said && said.text);
     g1.ws.close(); g2.ws.close();
 
+    // 10b. Tài khoản: đăng ký, đăng nhập, mật khẩu băm, chặn dò mật khẩu
+    const reg = await client(); reg.send({ t: 'join', mode: 'register', user: 'Lan_01', pass: 'matkhau123', name: 'LanTest', bio: '<b>hi</b>' });
+    const rw = await Promise.race([reg.wait('welcome', 3000), reg.wait('err', 3000)]);
+    check('Đăng ký tài khoản mới vào được game', rw && rw.t === 'welcome' && rw.account === 'Lan_01' && rw.name === 'LanTest', JSON.stringify(rw && (rw.text || rw.account)));
+    reg.ws.close(); await sleep(150);
+    const dup = await client(); dup.send({ t: 'join', mode: 'register', user: 'lan_01', pass: 'khacnhau99', name: 'LanTest2' });
+    const dr = await dup.wait('err', 3000);
+    check('Không đăng ký trùng tên đăng nhập (không phân biệt hoa thường)', !!dr, dr && dr.text); dup.ws.close();
+    const li = await client(); li.send({ t: 'join', mode: 'login', user: 'LAN_01', pass: 'matkhau123' });
+    const lw = await Promise.race([li.wait('welcome', 3000), li.wait('err', 3000)]);
+    check('Đăng nhập đúng mật khẩu lấy lại đúng nhân vật', lw && lw.t === 'welcome' && lw.name === 'LanTest' && lw.token === rw.token, JSON.stringify(lw && (lw.text || lw.name)));
+    const lp = (lw && lw.players || []).find(p => p.id === lw.id);
+    check('Đăng nhập lại không làm hỏng tiểu sử đã lọc', lp && lp.bio === '<p>hi</p>' || (lp && /^<(p|strong|b)>/.test(lp.bio) && !/&amp;lt;/.test(lp.bio)), lp && lp.bio);
+    li.ws.close(); await sleep(150);
+    const wp = await client(); wp.send({ t: 'join', mode: 'login', user: 'Lan_01', pass: 'saimatkhau' });
+    const wr = await wp.wait('err', 3000);
+    check('Sai mật khẩu bị từ chối', wr && /Sai/.test(wr.text), wr && wr.text); wp.ws.close();
+    const sh = await client(); sh.send({ t: 'join', mode: 'register', user: 'abcd', pass: '123', name: 'Short' });
+    const shr = await sh.wait('err', 3000);
+    check('Mật khẩu quá ngắn bị từ chối', !!shr, shr && shr.text); sh.ws.close();
+    const px = await client(); px.send({ t: 'join', mode: 'register', user: '__proto__', pass: 'matkhau123', name: 'ProtoUser' });
+    const pxr = await Promise.race([px.wait('welcome', 3000), px.wait('err', 3000)]); px.ws.close();
+    const unk = await client(); unk.send({ t: 'join', mode: 'login', user: 'constructor', pass: 'matkhau123' });
+    const unkr = await unk.wait('err', 3000); unk.ws.close();
+    check('Tên đăng nhập đặc biệt (__proto__, constructor) không làm sập server', !crashed && !!pxr && !!unkr && /Sai/.test(unkr.text), unkr && unkr.text);
+    const accRaw = ['game.db', 'game.db-wal', 'accounts.json'].map(f => path.join(DATA, f)).filter(f => fs.existsSync(f)).map(f => fs.readFileSync(f, 'latin1')).join('');
+    check('Database tài khoản không chứa mật khẩu nguyên văn', accRaw.includes('Lan_01') && !accRaw.includes('matkhau123'), accRaw.length + ' byte đã quét');
+    let locked = null;
+    for (let i = 0; i < 14 && !locked; i++) {
+      const b = await client(); b.send({ t: 'join', mode: 'login', user: 'Lan_01', pass: 'doan' + i + 'xxx' });
+      const r = await b.wait('err', 3000); if (r && /quá nhiều/.test(r.text)) locked = r.text; b.ws.close();
+    }
+    check('Dò mật khẩu liên tục bị khoá tạm thời', !!locked, locked || 'không bị khoá');
+    const ok2 = await client(); ok2.send({ t: 'join', mode: 'login', user: 'Lan_01', pass: 'matkhau123' });
+    const ok2r = await Promise.race([ok2.wait('welcome', 3000), ok2.wait('err', 3000)]); ok2.ws.close();
+    check('Khi đang bị khoá, ngay cả mật khẩu đúng cũng phải chờ', ok2r && ok2r.t === 'err', ok2r && ok2r.t);
+
+    // 10c. Vào nhà, ra nhà, lướt nhanh
+    const hz = await join(); const hw = hz.welcome; await sleep(150);
+    const house = hw.houses[0], room = hw.rooms[0];
+    // dịch chuyển hợp lệ tới trước cửa bằng nhiều bước nhỏ là quá lâu; thay vào đó kiểm tra: đứng xa mà mở cửa thì không vào được
+    hz.send({ t: 'act', x: house.doorX, y: house.doorY });
+    const farTp = await hz.wait('tp', 800);
+    check('Không mở cửa nhà từ xa', !farTp);
+    hz.send({ t: 'exit' }); const badExit = await hz.wait('tp', 600);
+    check('Đang ở ngoài thì không "ra khỏi nhà" được', !badExit);
+    hz.send({ t: 'dash', x: hw.me.x + 30, y: hw.me.y }); const dc = await hz.wait('correct', 800);
+    check('Lướt quá xa bị từ chối', !!dc);
+    await sleep(1200);
+    hz.send({ t: 'dash', x: hw.me.x + 1.5, y: hw.me.y }); const dc2 = await hz.wait('correct', 600);
+    hz.send({ t: 'move', x: hw.me.x + 1.6, y: hw.me.y, dir: 'right', moving: true }); const dc3 = await hz.wait('correct', 400);
+    check('Lướt hợp lệ được chấp nhận và vị trí server cập nhật theo', !dc2 && !dc3, dc2 ? 'bị correct' : dc3 ? 'move sau đó bị correct' : '');
+    hz.send({ t: 'dash', x: hw.me.x, y: hw.me.y }); const dc4 = await hz.wait('correct', 600);
+    check('Lướt liên tục khi chưa hồi chiêu bị từ chối', !!dc4);
+    check('Server gửi bản đồ nội thất cho từng nhà', Array.isArray(hw.rooms) && hw.rooms.length === hw.houses.length && room.grid.length === room.w * room.h);
+    hz.ws.close();
+
     // 11. Giới hạn tạo nhân vật mới hàng loạt
     let created = 0, blocked = null;
     for (let i = 0; i < 40 && !blocked; i++) {
@@ -148,8 +205,9 @@ function get(p) {
   } catch (e) {
     check('Bộ kiểm thử chạy hết', false, e.message);
   } finally {
-    srv.kill('SIGTERM');
-    fs.rmSync(DATA, { recursive: true, force: true });
+    if (!crashed) { srv.kill('SIGTERM'); await Promise.race([new Promise(r => srv.once('exit', r)), sleep(3000)]); }
+    // Windows có thể còn khoá file database thêm chốc lát sau khi server tắt
+    try { fs.rmSync(DATA, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { /* thư mục tạm, bỏ qua */ }
     const bad = results.filter(r => !r.ok).length;
     console.log(`\n${results.length - bad}/${results.length} mục đạt`);
     process.exit(bad ? 1 : 0);

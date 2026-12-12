@@ -168,7 +168,7 @@ function drawGround(x, y, t, time) {
   const px = x * TS - cam.x, py = y * TS - cam.y;
   const r = hash(x, y);
   if (t === T.WATER || t === T.BRIDGE) {
-    ctx.fillStyle = (x + y) % 2 ? '#74c8f2' : '#6bc0ee'; ctx.fillRect(px, py, TS, TS);
+    ctx.fillStyle = (x + y) % 2 ? '#74c8f2' : '#6bc0ee'; ctx.fillRect(px, py, TS + 0.75, TS + 0.75);
     if (t === T.WATER) {
       ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
       const o = Math.sin(time * 1.6 + x * 0.7 + y * 1.3) * 4;
@@ -184,14 +184,14 @@ function drawGround(x, y, t, time) {
       return;
     }
     // cầu gỗ
-    ctx.fillStyle = '#d9a066'; ctx.fillRect(px, py, TS, TS);
+    ctx.fillStyle = '#d9a066'; ctx.fillRect(px, py, TS + 0.75, TS + 0.75);
     ctx.fillStyle = '#b97f48';
     for (let i = 0; i < 4; i++) ctx.fillRect(px, py + i * 8 + 7, TS, 1.5);
     ctx.fillStyle = '#fff3d6'; ctx.fillRect(px, py, 3, TS); ctx.fillRect(px + TS - 3, py, 3, TS);
     return;
   }
   const base = GROUND[t] || GROUND[T.GRASS];
-  ctx.fillStyle = base[(x + y) % 2 === 0 ? 0 : 1]; ctx.fillRect(px, py, TS, TS);
+  ctx.fillStyle = base[(x + y) % 2 === 0 ? 0 : 1]; ctx.fillRect(px, py, TS + 0.75, TS + 0.75);
   if (GRASSY.has(t)) {
     if (r > 0.62) { // cỏ túm
       const gx = px + 5 + (r * 61 % 1) * 20, gy = py + 8 + (r * 97 % 1) * 16;
@@ -377,4 +377,295 @@ function drawPetals(time, vw, vh) {
     const y = ((p.y * vh + time * 22 * p.s) % (vh + 40)) - 20;
     ctx.globalAlpha = 0.75; oval(ctx, x, y, 4 * p.s, 2.2 * p.s, p.c, null, 1, time * p.s + p.ph); ctx.globalAlpha = 1;
   }
+}
+
+// ---------------- Nội thất trong nhà ----------------
+const ROOM_STYLE = [ // giấy dán tường, sọc, sàn
+  ['#ffe3ee', '#ffd1e0', '#f3d3a6'], ['#ffe9d6', '#ffd9b8', '#e8c49a'], ['#e3f7e6', '#cdeed3', '#f0d6ae'], ['#ece6ff', '#ddd3ff', '#e9cfa6'],
+  ['#fff1d6', '#ffe4b0', '#f1cf9f'], ['#ffe0f0', '#ffc9e3', '#f5d8b0'], ['#e2f0ff', '#cfe3ff', '#e6c79c'], ['#fff0e6', '#ffdccc', '#f3d6ab'],
+];
+const roomStyle = r => ROOM_STYLE[Math.floor((r.x0 - 1000) / 60) % ROOM_STYLE.length] || ROOM_STYLE[0];
+function drawRoomTile(x, y, t, lx, ly, r, time) {
+  if (r.theme === 'motel') return drawMotelTile(x, y, t, lx, ly, r, time);
+  const px = x * TS - cam.x, py = y * TS - cam.y, st = roomStyle(r), S = TS + 0.75;
+  if (t === T.WALL) {
+    const edge = lx === 0 || lx === r.w - 1;
+    ctx.fillStyle = ly === 0 ? '#c98fa8' : edge ? '#d7a6c4' : '#c98fa8'; ctx.fillRect(px, py, S, S);
+    ctx.fillStyle = '#ecc6db'; ctx.fillRect(px, py, S, 6);
+    return;
+  }
+  ctx.fillStyle = ly % 2 ? st[2] : shade(st[2], 0.96); ctx.fillRect(px, py, S, S); // ván sàn gỗ
+  ctx.fillStyle = 'rgba(150,95,60,0.22)'; ctx.fillRect(px, py + TS - 1.5, S, 1.5);
+  ctx.fillRect(px + ((lx * 13 + ly * 7) % 3) * 10 + 4, py, 1.5, TS);
+  if (lx >= 4 && lx <= 7 && ly >= 4 && ly <= 6) { // thảm tròn giữa phòng
+    ctx.fillStyle = 'rgba(255,143,177,0.35)'; ctx.fillRect(px, py, S, S);
+    if (lx === 5 && ly === 5) heart(ctx, px + TS, py + 18, 7, 'rgba(255,255,255,0.8)');
+  }
+  if (t === T.MAT) {
+    blob(ctx, px + 3, py + 6, TS - 6, TS - 10, 6, '#ff9fbf', OUT, 1.2);
+    ctx.font = '800 9px "Nunito", system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('RA', px + TS / 2, py + 21);
+    ctx.globalAlpha = 0.6 + Math.sin(time * 4) * 0.3; heart(ctx, px + TS / 2, py + 2, 4, '#ff5c8a'); ctx.globalAlpha = 1;
+  }
+}
+// Bức tường phía sau (đứng thẳng), có cửa sổ và biển tên
+function drawBackWall(r, time, night) {
+  if (r.theme === 'motel') return drawMotelWall(r, time, night);
+  const st = roomStyle(r), x0 = (r.x0 + 1) * TS - cam.x, w = (r.w - 2) * TS, base = (r.y0 + 1) * TS - cam.y, hgt = TS * 2.3, top = base - hgt;
+  ctx.fillStyle = st[0]; ctx.fillRect(x0, top, w, hgt);
+  ctx.fillStyle = st[1]; for (let i = 0; i < w; i += 16) ctx.fillRect(x0 + i, top, 7, hgt);
+  ctx.fillStyle = '#c98fa8'; ctx.fillRect(x0, base - 8, w, 8); ctx.fillStyle = '#e8b4cc'; ctx.fillRect(x0, top, w, 5);
+  for (const wx of [0.22, 0.78]) { // cửa sổ: ngày xanh trời, đêm tím có sao
+    const cx = x0 + w * wx, cy = top + hgt * 0.42;
+    blob(ctx, cx - 20, cy - 17, 40, 32, 10, night > 0.5 ? '#3b3172' : '#bfe6ff', OUT, 1.6);
+    if (night > 0.5) { star(ctx, cx - 8, cy - 6, 3, '#fff6a8'); star(ctx, cx + 9, cy + 3, 2.2, '#fff'); }
+    else { oval(ctx, cx - 4, cy + 2, 9, 4, '#fff', null); oval(ctx, cx + 6, cy, 6, 3, '#fff', null); }
+    ctx.strokeStyle = OUT; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(cx, cy - 17); ctx.lineTo(cx, cy + 15); ctx.moveTo(cx - 20, cy - 1); ctx.lineTo(cx + 20, cy - 1); ctx.stroke();
+    oval(ctx, cx, cy + 17, 23, 3.5, '#ffb3c9', OUT, 1.2);
+  }
+  ctx.font = '800 12px "Baloo 2", "Nunito", system-ui'; ctx.textAlign = 'center';
+  const tw = ctx.measureText(r.name).width + 20;
+  blob(ctx, x0 + w / 2 - tw / 2, top + 6, tw, 20, 10, '#fff7fb', '#ff8fb1', 2);
+  ctx.fillStyle = '#c2255c'; ctx.fillText(r.name, x0 + w / 2, top + 20);
+}
+// Đồ nội thất: (px, py) là góc trên-trái chỗ đặt, w × h là kích thước chỗ đặt; đồ được vẽ "đứng" lên phía trên
+function drawFurn(kind, px, py, w, h, time, theme) {
+  const b = py + h; // mép dưới (chân đồ)
+  oval(ctx, px + w / 2, b - 3, w / 2 - 2, 4, 'rgba(90,50,80,0.18)');
+  if (theme === 'motel' && drawMotelFurn(kind, px, py, w, h, time)) return;
+  switch (kind) {
+    case 'bed':
+      blob(ctx, px + 3, py - 8, w - 6, h + 4, 7, '#c58a5a');
+      blob(ctx, px + 5, py - 2, w - 10, h - 6, 6, '#fff');
+      blob(ctx, px + 5, py + 12, w - 10, h - 20, 6, '#ff9fbf'); heart(ctx, px + w / 2, py + h / 2 + 8, 5, '#fff');
+      blob(ctx, px + 8, py, w - 16, 9, 4, '#fff6fb');
+      break;
+    case 'table':
+      blob(ctx, px + 4, b - 16, 4, 13, 2, '#b57a4a'); blob(ctx, px + w - 8, b - 16, 4, 13, 2, '#b57a4a');
+      blob(ctx, px + 1, b - 24, w - 2, 10, 5, '#e0a873');
+      disc(ctx, px + w * 0.35, b - 25, 4, '#fff'); disc(ctx, px + w * 0.65, b - 26, 3.5, '#ffd1e0');
+      break;
+    case 'counter':
+      blob(ctx, px + 1, b - 26, w - 2, 24, 4, '#d9a066'); blob(ctx, px, b - 30, w, 7, 3, '#f0c48c');
+      for (let i = 1; i < w / TS; i++) { ctx.fillStyle = 'rgba(120,70,40,.3)'; ctx.fillRect(px + i * TS, b - 22, 1.5, 18); }
+      disc(ctx, px + 12, b - 33, 4, '#ffe066');
+      break;
+    case 'shelf': case 'books': case 'potions': {
+      const hh = kind === 'shelf' ? 36 : 50;
+      blob(ctx, px + 1, b - hh - 2, w - 2, hh, 4, '#c58a5a');
+      for (let r = 0; r < (kind === 'shelf' ? 2 : 3); r++) {
+        const ry = b - hh + 4 + r * 15;
+        ctx.fillStyle = '#8f5d3b'; ctx.fillRect(px + 4, ry + 11, w - 8, 2.5);
+        for (let i = 0; px + 6 + i * 7 < px + w - 8; i++) {
+          const c = ['#ff8fb1', '#8fd0ff', '#ffd23f', '#b79cf2', '#7fd49a'][(i + r * 2) % 5];
+          if (kind === 'potions') { disc(ctx, px + 9 + i * 7, ry + 7, 3, c, OUT, 1); }
+          else if (kind === 'books') { blob(ctx, px + 6 + i * 7, ry, 5, 11, 1, c, OUT, 0.8); }
+          else if (i % 3 === 0) { disc(ctx, px + 9 + i * 7, ry + 7, 3.5, c, OUT, 1); }
+        }
+      }
+      if (kind === 'potions') { ctx.globalAlpha = 0.5 + Math.sin(time * 3) * 0.3; star(ctx, px + w - 10, b - hh + 2, 3, '#fff6a8'); ctx.globalAlpha = 1; }
+      break;
+    }
+    case 'barrel':
+      blob(ctx, px + 5, b - 26, w - 10, 24, 8, '#c58a5a'); ctx.fillStyle = '#8f5d3b'; ctx.fillRect(px + 5, b - 20, w - 10, 2.5); ctx.fillRect(px + 5, b - 10, w - 10, 2.5);
+      oval(ctx, px + w / 2, b - 26, w / 2 - 5, 3.5, '#e0a873', OUT, 1.2);
+      break;
+    case 'plant':
+      blob(ctx, px + 9, b - 14, 14, 12, 4, '#ff9f7a');
+      for (const [ox, oy, r] of [[-5, -20, 6], [5, -22, 6], [0, -28, 6.5]]) disc(ctx, px + 16 + ox, b + oy + Math.sin(time * 2 + ox) * 0.6, r, '#7fd49a');
+      break;
+    case 'furnace':
+      blob(ctx, px + 2, b - 40, w - 4, 38, 8, '#a8a0b8'); blob(ctx, px + w / 2 - 14, b - 24, 28, 18, 8, '#4a3550');
+      ctx.globalAlpha = 0.75 + Math.sin(time * 9) * 0.2; oval(ctx, px + w / 2, b - 13, 9, 5 + Math.sin(time * 7) * 1.5, '#ff9a3c'); oval(ctx, px + w / 2, b - 12, 5, 3, '#ffe066'); ctx.globalAlpha = 1;
+      break;
+    case 'anvil':
+      blob(ctx, px + 10, b - 14, 12, 12, 2, '#6d6580'); blob(ctx, px + 3, b - 22, 26, 9, 4, '#8f86a3');
+      break;
+    case 'rack':
+      blob(ctx, px + 2, b - 12, w - 4, 6, 3, '#b57a4a');
+      for (let i = 0; i < w / 12 - 1; i++) { const sx = px + 10 + i * 12; ctx.strokeStyle = '#8f5d3b'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(sx, b - 8); ctx.lineTo(sx, b - 44); ctx.stroke(); ctx.fillStyle = '#d6dbe8'; ctx.beginPath(); ctx.moveTo(sx, b - 52); ctx.lineTo(sx - 3, b - 44); ctx.lineTo(sx + 3, b - 44); ctx.closePath(); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 1; ctx.stroke(); }
+      break;
+    case 'desk':
+      blob(ctx, px + 2, b - 22, w - 4, 20, 4, '#c58a5a'); blob(ctx, px, b - 26, w, 7, 3, '#e0a873');
+      blob(ctx, px + 10, b - 33, 14, 8, 2, '#fff'); disc(ctx, px + w - 14, b - 30, 3.5, '#4a3550');
+      break;
+    case 'wardrobe':
+      blob(ctx, px + 2, b - 48, w - 4, 46, 6, '#d9a066'); ctx.fillStyle = '#8f5d3b'; ctx.fillRect(px + w / 2 - 0.75, b - 44, 1.5, 38);
+      disc(ctx, px + w / 2 - 4, b - 25, 1.8, '#ffe066'); disc(ctx, px + w / 2 + 4, b - 25, 1.8, '#ffe066');
+      break;
+    case 'fireplace':
+      blob(ctx, px + 2, b - 42, w - 4, 40, 6, '#e8b4a0'); blob(ctx, px - 2, b - 46, w + 4, 8, 4, '#c98f7a');
+      blob(ctx, px + w / 2 - 18, b - 28, 36, 24, 10, '#4a3550');
+      ctx.globalAlpha = 0.8 + Math.sin(time * 8) * 0.15;
+      heart(ctx, px + w / 2, b - 12 - Math.sin(time * 6) * 1.5, 7, '#ff9a3c'); heart(ctx, px + w / 2, b - 10, 4, '#ffe066'); ctx.globalAlpha = 1;
+      break;
+    case 'dummy':
+      blob(ctx, px + 15, b - 10, 3, 8, 1, '#8f5d3b'); oval(ctx, px + 16, b - 3, 7, 2.5, '#8f5d3b');
+      blob(ctx, px + 8, b - 34, 16, 24, 8, '#ff9fbf'); disc(ctx, px + 16, b - 38, 5, '#f0d3b8');
+      break;
+    default: blob(ctx, px + 2, b - 20, w - 4, 18, 4, '#d9a066');
+  }
+}
+
+// ================= Nhà nghỉ Ven Đường: giao diện riêng =================
+// Tông bạc hà - gỗ mật ong, thảm đỏ hồng dẫn lối, góc sofa, đèn ngủ vàng ấm
+const MOTEL = { paper: '#e6f4ef', paper2: '#cde9df', wood: '#c9a27a', wood2: '#a97c55', floor: ['#ecc896', '#e4bc86'], runner: '#e8577a', gold: '#ffd23f', rug: '#7fcfc0' };
+function drawMotelTile(x, y, t, lx, ly, r, time) {
+  const px = x * TS - cam.x, py = y * TS - cam.y, S = TS + 0.75;
+  if (t === T.WALL) {
+    ctx.fillStyle = ly === 0 ? MOTEL.wood2 : '#b88a62'; ctx.fillRect(px, py, S, S);
+    ctx.fillStyle = '#e2c09a'; ctx.fillRect(px, py, S, 6);
+    if (ly === r.h - 1) { ctx.fillStyle = 'rgba(80,50,30,.25)'; ctx.fillRect(px, py + 6, S, 2); }
+    return;
+  }
+  // sàn gỗ ván chéo (xương cá)
+  ctx.fillStyle = MOTEL.floor[(lx + ly) % 2]; ctx.fillRect(px, py, S, S);
+  ctx.strokeStyle = 'rgba(140,90,50,0.22)'; ctx.lineWidth = 1.2; ctx.beginPath();
+  if ((lx + ly) % 2) { ctx.moveTo(px, py + TS / 2); ctx.lineTo(px + TS, py + TS / 2); } else { ctx.moveTo(px + TS / 2, py); ctx.lineTo(px + TS / 2, py + TS); }
+  ctx.stroke();
+  const mid = Math.floor(r.w / 2);
+  if ((lx === mid - 1 || lx === mid) && ly >= 3) { // thảm đỏ dẫn từ cửa vào
+    ctx.fillStyle = MOTEL.runner; ctx.fillRect(px, py, S, S);
+    ctx.fillStyle = MOTEL.gold; ctx.fillRect(lx === mid - 1 ? px + 2 : px + TS - 4, py, 2.5, S);
+    if (ly % 2) { ctx.globalAlpha = 0.55; heart(ctx, lx === mid - 1 ? px + TS : px, py + 18, 4.5, '#ffd1e0'); ctx.globalAlpha = 1; }
+    if (ly === 3) { ctx.fillStyle = MOTEL.gold; ctx.fillRect(px, py, S, 2.5); }
+  }
+  if (lx >= 1 && lx <= 4 && ly >= 5 && ly <= 9) { // thảm tròn góc sofa
+    const cx = (r.x0 + 2.5) * TS - cam.x, cy = (r.y0 + 7.3) * TS - cam.y;
+    ctx.save(); ctx.beginPath(); ctx.rect(px, py, S, S); ctx.clip();
+    oval(ctx, cx, cy, 2.2 * TS, 1.9 * TS, MOTEL.rug, null); oval(ctx, cx, cy, 1.8 * TS, 1.5 * TS, null, '#fff', 2);
+    ctx.restore();
+  }
+  if (t === T.MAT) {
+    blob(ctx, px + 2, py + 6, TS - 4, TS - 10, 6, MOTEL.runner, OUT, 1.2);
+    ctx.font = '800 9px "Nunito", system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText('RA', px + TS / 2, py + 21);
+    ctx.globalAlpha = 0.6 + Math.sin(time * 4) * 0.3; heart(ctx, px + TS / 2, py + 2, 4, MOTEL.gold); ctx.globalAlpha = 1;
+  }
+}
+function drawMotelWall(r, time, night) {
+  const x0 = (r.x0 + 1) * TS - cam.x, w = (r.w - 2) * TS, base = (r.y0 + 1) * TS - cam.y, hgt = TS * 2.6, top = base - hgt;
+  // giấy dán tường hoạ tiết thoi + ốp gỗ chân tường
+  ctx.fillStyle = MOTEL.paper; ctx.fillRect(x0, top, w, hgt);
+  ctx.fillStyle = MOTEL.paper2;
+  for (let yy = top + 10; yy < base - 26; yy += 18) for (let xx = x0 + ((yy - top) % 36 ? 9 : 0); xx < x0 + w; xx += 18) {
+    ctx.beginPath(); ctx.moveTo(xx, yy - 4); ctx.lineTo(xx + 4, yy); ctx.lineTo(xx, yy + 4); ctx.lineTo(xx - 4, yy); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = MOTEL.wood; ctx.fillRect(x0, base - 24, w, 24); ctx.fillStyle = MOTEL.wood2; ctx.fillRect(x0, base - 24, w, 3); ctx.fillRect(x0, base - 3, w, 3);
+  for (let xx = x0 + 16; xx < x0 + w; xx += 32) { ctx.fillStyle = 'rgba(120,80,45,.25)'; ctx.fillRect(xx, base - 20, 1.5, 16); }
+  ctx.fillStyle = '#b6dccf'; ctx.fillRect(x0, top, w, 6);
+  const X = tx => (r.x0 + tx) * TS - cam.x; // toạ độ theo ô trong phòng
+  // bảng treo chìa khoá phía trên quầy lễ tân
+  blob(ctx, X(1.4), top + 14, TS * 2.6, 34, 6, '#a97c55', OUT, 1.4);
+  ctx.font = '800 9px "Nunito", system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff6e0'; ctx.fillText('CHÌA KHOÁ', X(2.7), top + 24);
+  for (let i = 0; i < 5; i++) { const kx = X(1.75) + i * 14; disc(ctx, kx, top + 30, 1.5, '#5b3a4a', null); ctx.strokeStyle = MOTEL.gold; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(kx, top + 30); ctx.lineTo(kx, top + 40); ctx.stroke(); disc(ctx, kx, top + 42, 3, i === 2 ? null : MOTEL.gold, OUT, 1); }
+  // biển "Lễ tân"
+  blob(ctx, X(1.6), base - 46, TS * 2.2, 15, 7, '#fff', MOTEL.runner, 1.6);
+  ctx.fillStyle = MOTEL.runner; ctx.font = '800 10px "Nunito", system-ui'; ctx.fillText('🛎️ LỄ TÂN', X(2.7), base - 35);
+  // tranh phong cảnh (con đường ven biển)
+  blob(ctx, X(7) - 26, top + 14, 52, 36, 4, '#d9a066', OUT, 1.6);
+  ctx.fillStyle = '#bfe6ff'; ctx.fillRect(X(7) - 21, top + 19, 42, 26);
+  ctx.fillStyle = '#7fcfc0'; ctx.fillRect(X(7) - 21, top + 33, 42, 12);
+  ctx.fillStyle = '#f0d3a8'; ctx.beginPath(); ctx.moveTo(X(7) - 6, top + 45); ctx.lineTo(X(7) + 6, top + 45); ctx.lineTo(X(7) + 1, top + 33); ctx.lineTo(X(7) - 1, top + 33); ctx.closePath(); ctx.fill();
+  disc(ctx, X(7) + 12, top + 25, 4, '#ffd23f', null);
+  // cửa sổ có rèm, mỗi giường một ô
+  for (const wx of [9.5, 12.5, 14.5]) {
+    const cx = X(wx), cy = top + hgt * 0.4;
+    blob(ctx, cx - 15, cy - 15, 30, 28, 8, night > 0.5 ? '#3b3172' : '#bfe6ff', OUT, 1.5);
+    if (night > 0.5) star(ctx, cx + 4, cy - 4, 2.6, '#fff6a8'); else oval(ctx, cx - 2, cy + 2, 7, 3, '#fff', null);
+    ctx.fillStyle = '#ff9fbf'; // rèm hai bên, khẽ đung đưa
+    const sway = Math.sin(time * 1.5 + wx) * 1.5;
+    ctx.beginPath(); ctx.moveTo(cx - 17, cy - 17); ctx.quadraticCurveTo(cx - 8 + sway, cy, cx - 15, cy + 15); ctx.lineTo(cx - 17, cy + 15); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(cx + 17, cy - 17); ctx.quadraticCurveTo(cx + 8 + sway, cy, cx + 15, cy + 15); ctx.lineTo(cx + 17, cy + 15); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = MOTEL.wood2; ctx.fillRect(cx - 19, cy - 19, 38, 3);
+  }
+  // đèn tường toả sáng
+  for (const lx_ of [5.5, 11.5]) {
+    const cx = X(lx_), cy = base - 48;
+    ctx.globalAlpha = 0.25 + night * 0.35 + Math.sin(time * 3 + lx_) * 0.04;
+    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 34); g.addColorStop(0, '#fff2b8'); g.addColorStop(1, 'rgba(255,242,184,0)');
+    ctx.fillStyle = g; ctx.fillRect(cx - 34, cy - 34, 68, 68); ctx.globalAlpha = 1;
+    blob(ctx, cx - 6, cy - 4, 12, 10, 4, '#fff3c4', OUT, 1.2); ctx.fillStyle = MOTEL.wood2; ctx.fillRect(cx - 1.5, cy + 6, 3, 6);
+  }
+  // biển tên
+  ctx.font = '800 12px "Baloo 2", "Nunito", system-ui'; ctx.textAlign = 'center';
+  const label = `${r.name} · 🌙 Nghỉ trọ 2 🪙`, tw = ctx.measureText(label).width + 22;
+  blob(ctx, x0 + w / 2 - tw / 2, top - 4, tw, 21, 10, '#fff7fb', MOTEL.runner, 2);
+  ctx.fillStyle = '#c2255c'; ctx.fillText(label, x0 + w / 2, top + 11);
+}
+function drawMotelFurn(kind, px, py, w, h, time) {
+  const b = py + h;
+  switch (kind) {
+    case 'reception': // quầy lễ tân: mặt gỗ, chuông, sổ khách, chậu hoa nhỏ
+      blob(ctx, px + 1, b - 30, w - 2, 28, 5, MOTEL.wood); blob(ctx, px - 2, b - 34, w + 4, 8, 4, '#e2c09a');
+      ctx.fillStyle = MOTEL.wood2; for (let i = 1; i < 4; i++) ctx.fillRect(px + i * w / 4, b - 26, 1.5, 22);
+      ctx.fillStyle = MOTEL.gold; ctx.fillRect(px + 6, b - 15, w - 12, 2);
+      blob(ctx, px + 14, b - 42, 22, 9, 2, '#fff', OUT, 1); ctx.fillStyle = '#e8577a'; ctx.fillRect(px + 24.5, b - 42, 1.5, 9); // sổ khách
+      { const by = b - 37 - (Math.sin(time * 2) > 0.97 ? 2 : 0); ctx.beginPath(); ctx.arc(px + w - 30, by, 6, Math.PI, 0); ctx.fillStyle = MOTEL.gold; ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 1.2; ctx.stroke(); ctx.fillStyle = '#c99a2e'; ctx.fillRect(px + w - 37, by, 14, 2.5); disc(ctx, px + w - 30, by - 7, 1.6, MOTEL.gold, OUT, 1); } // chuông
+      blob(ctx, px + w - 14, b - 44, 9, 9, 3, '#ff9f7a', OUT, 1); disc(ctx, px + w - 9.5, b - 47, 3.5, '#ff8fb1', null); disc(ctx, px + w - 6, b - 45, 2.5, '#fff6a8', null);
+      return true;
+    case 'coatrack':
+      ctx.strokeStyle = MOTEL.wood2; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(px + 16, b - 4); ctx.lineTo(px + 16, b - 50); ctx.moveTo(px + 16, b - 46); ctx.lineTo(px + 8, b - 52); ctx.moveTo(px + 16, b - 46); ctx.lineTo(px + 24, b - 52); ctx.stroke();
+      oval(ctx, px + 16, b - 3, 9, 3, MOTEL.wood2);
+      blob(ctx, px + 4, b - 50, 8, 22, 4, '#7fcfc0', OUT, 1); // khăn len
+      ctx.strokeStyle = '#ff8fb1'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(px + 24, b - 50); ctx.lineTo(px + 25, b - 20); ctx.stroke(); // ô hồng
+      return true;
+    case 'clock': { // đồng hồ quả lắc
+      blob(ctx, px + 7, b - 58, 18, 56, 5, MOTEL.wood2); disc(ctx, px + 16, b - 47, 7, '#fff8e8', OUT, 1.2);
+      const a = (time % 60) / 60 * Math.PI * 2; ctx.strokeStyle = OUT; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(px + 16, b - 47); ctx.lineTo(px + 16 + Math.sin(a) * 5, b - 47 - Math.cos(a) * 5); ctx.moveTo(px + 16, b - 47); ctx.lineTo(px + 19, b - 46); ctx.stroke();
+      blob(ctx, px + 11, b - 36, 10, 28, 3, '#5b3a4a');
+      const sw = Math.sin(time * 3.2) * 0.35; ctx.strokeStyle = MOTEL.gold; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(px + 16, b - 34); ctx.lineTo(px + 16 + Math.sin(sw) * 18, b - 34 + Math.cos(sw) * 18); ctx.stroke();
+      disc(ctx, px + 16 + Math.sin(sw) * 18, b - 34 + Math.cos(sw) * 18, 3, MOTEL.gold, OUT, 1);
+      return true;
+    }
+    case 'nightstand': { // tủ đầu giường + đèn ngủ toả sáng
+      blob(ctx, px + 5, b - 20, w - 10, 18, 3, MOTEL.wood); disc(ctx, px + w / 2, b - 12, 1.8, MOTEL.gold, OUT, 0.8);
+      const g = ctx.createRadialGradient(px + w / 2, b - 32, 0, px + w / 2, b - 32, 30);
+      g.addColorStop(0, `rgba(255,236,160,${0.55 + Math.sin(time * 2.5) * 0.06})`); g.addColorStop(1, 'rgba(255,236,160,0)');
+      ctx.fillStyle = g; ctx.fillRect(px + w / 2 - 30, b - 62, 60, 60);
+      ctx.fillStyle = MOTEL.wood2; ctx.fillRect(px + w / 2 - 1, b - 28, 2, 8);
+      ctx.beginPath(); ctx.moveTo(px + w / 2 - 8, b - 28); ctx.lineTo(px + w / 2 + 8, b - 28); ctx.lineTo(px + w / 2 + 5, b - 38); ctx.lineTo(px + w / 2 - 5, b - 38); ctx.closePath();
+      ctx.fillStyle = '#fff3c4'; ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 1.2; ctx.stroke();
+      return true;
+    }
+    case 'screen': // bình phong vẽ hoa anh đào
+      for (let i = 0; i < 3; i++) {
+        const sx = px + 2 + i * 9.5, sy = b - 58 + (i % 2) * 2;
+        blob(ctx, sx, sy, 10, 54, 2, '#fff6ef', MOTEL.wood2, 1.6);
+        for (let k = 0; k < 2; k++) { const fy = sy + 12 + k * 18 + i * 4; for (let p = 0; p < 5; p++) disc(ctx, sx + 5 + Math.cos(p * 1.257) * 2.2, fy + Math.sin(p * 1.257) * 2.2, 1.5, '#ffb3c9', null); }
+      }
+      return true;
+    case 'bed': // giường nhà nghỉ: chăn bạc hà kẻ ô, gối trắng, gấu bông
+      blob(ctx, px + 2, py - 10, w - 4, h + 6, 6, MOTEL.wood2);
+      blob(ctx, px + 4, py - 3, w - 8, h - 6, 5, '#fff');
+      blob(ctx, px + 4, py + 12, w - 8, h - 20, 5, MOTEL.rug);
+      ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.2; ctx.beginPath();
+      for (let i = 1; i < 3; i++) { ctx.moveTo(px + 4 + i * (w - 8) / 3, py + 12); ctx.lineTo(px + 4 + i * (w - 8) / 3, py + h - 8); } ctx.stroke();
+      blob(ctx, px + 7, py - 1, w - 14, 9, 4, '#fffafc');
+      disc(ctx, px + w / 2, py + 22, 4.5, '#e0a873', OUT, 1); disc(ctx, px + w / 2 - 3.5, py + 18, 1.8, '#e0a873', OUT, 0.8); disc(ctx, px + w / 2 + 3.5, py + 18, 1.8, '#e0a873', OUT, 0.8);
+      return true;
+    case 'sofa':
+      blob(ctx, px + 2, b - 36, w - 4, 20, 9, '#ff8fb1'); // lưng ghế
+      blob(ctx, px + 4, b - 22, w - 8, 16, 6, '#ffb3c9');
+      blob(ctx, px, b - 28, 10, 24, 5, '#ff8fb1'); blob(ctx, px + w - 10, b - 28, 10, 24, 5, '#ff8fb1');
+      ctx.strokeStyle = 'rgba(194,37,92,.35)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(px + w / 3, b - 21); ctx.lineTo(px + w / 3, b - 8); ctx.moveTo(px + 2 * w / 3, b - 21); ctx.lineTo(px + 2 * w / 3, b - 8); ctx.stroke();
+      blob(ctx, px + 14, b - 32, 14, 11, 5, MOTEL.rug); heart(ctx, px + w - 22, b - 26, 5, '#fff'); // gối tựa
+      return true;
+    case 'coffeetable':
+      blob(ctx, px + 8, b - 12, 4, 10, 2, MOTEL.wood2); blob(ctx, px + w - 12, b - 12, 4, 10, 2, MOTEL.wood2);
+      oval(ctx, px + w / 2, b - 15, w / 2 - 4, 7, '#e2c09a', OUT, 1.4);
+      oval(ctx, px + w / 2 - 14, b - 17, 8, 3, '#fff', OUT, 1); for (let i = 0; i < 3; i++) disc(ctx, px + w / 2 - 18 + i * 4, b - 18, 1.8, '#c58a5a', null); // đĩa bánh quy
+      blob(ctx, px + w / 2 + 6, b - 20, 14, 8, 1, '#fff', OUT, 0.8); ctx.fillStyle = '#5b3a4a'; ctx.fillRect(px + w / 2 + 8, b - 18, 9, 1); ctx.fillRect(px + w / 2 + 8, b - 16, 7, 1); // tờ báo
+      blob(ctx, px + w / 2 + 24, b - 23, 6, 7, 2, '#fff', OUT, 1); // tách trà
+      ctx.globalAlpha = 0.5; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(px + w / 2 + 27, b - 25); ctx.quadraticCurveTo(px + w / 2 + 30 + Math.sin(time * 3) * 2, b - 30, px + w / 2 + 27, b - 35); ctx.stroke(); ctx.globalAlpha = 1;
+      return true;
+    case 'suitcase': {
+      const col = (px | 0) % 2 ? '#7fb2ff' : '#ff9f7a';
+      blob(ctx, px + 6, b - 26, 20, 24, 4, col); ctx.strokeStyle = OUT; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(px + 12, b - 26); ctx.lineTo(px + 12, b - 31); ctx.lineTo(px + 20, b - 31); ctx.lineTo(px + 20, b - 26); ctx.stroke();
+      disc(ctx, px + 13, b - 17, 3, '#fff6a8', OUT, 0.8); blob(ctx, px + 17, b - 12, 6, 5, 1, '#fff', OUT, 0.8); // tem dán
+      return true;
+    }
+  }
+  return false;
 }
