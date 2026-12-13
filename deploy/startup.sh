@@ -4,6 +4,7 @@
 set -euo pipefail
 meta() { curl -fs -H 'Metadata-Flavor: Google' "http://metadata.google.internal/computeMetadata/v1/instance/attributes/$1" || true; }
 REPO="$(meta repo)"; BRANCH="$(meta branch)"; ALLOWED="$(meta allowed-origins)"
+ADMINS="$(meta admin-users | tr -cd 'A-Za-z0-9_,')"; PUBURL="$(meta public-url | tr -cd 'A-Za-z0-9:/._-')" # chỉ giữ ký tự hợp lệ
 REPO="${REPO:-https://github.com/giangbay/dao-gio-lanh.git}"; BRANCH="${BRANCH:-main}"
 APP=/opt/dao-gio-lanh DATA=/var/lib/dao-gio-lanh
 
@@ -33,6 +34,7 @@ Wants=network-online.target
 User=game
 WorkingDirectory=$APP
 Environment=NODE_ENV=production PORT=80 DATA_DIR=$DATA ALLOWED_ORIGINS=$ALLOWED
+Environment=ADMIN_USERS=$ADMINS PUBLIC_URL=$PUBURL
 ExecStart=/usr/bin/node server.js
 Restart=always
 RestartSec=3

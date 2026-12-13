@@ -76,6 +76,18 @@ Nói chuyện với kỹ sư (E) để xem đang làm hạng mục nào và còn
 
 Kỹ sư không xây đè lên người đang đứng. Admin vẫn sửa đè được các ô đường kỹ sư đã lát.
 
+## Quản trị viên: báo cáo công việc & doanh thu trên điện thoại
+
+- Tạo tài khoản trong game (tab **Đăng ký**), rồi đưa tên đăng nhập vào `ADMIN_USERS`.
+  - Chạy tại máy: `ADMIN_USERS=quanly npm start`.
+  - Google Cloud: `ADMIN_USERS=quanly bash deploy/gce-deploy.sh`.
+- Admin mở điện thoại (phím `P`) sẽ thấy thêm tab **📊 Báo cáo**:
+  - doanh thu và số đơn hôm nay, so với hôm qua, biểu đồ 7 ngày;
+  - món bán chạy, doanh thu theo nhóm món;
+  - người online, khách và tài khoản mới, tiến độ Kỹ sư Bảo.
+- Mỗi đơn gọi món được ghi vào bảng `sales`. Hiện mới có đơn gọi trong game; kế hoạch nối dữ liệu bán hàng thật của quán xem ở [`docs/ke-hoach-moc-nhien.md`](docs/ke-hoach-moc-nhien.md).
+- SEO: đặt `PUBLIC_URL=https://ten-mien` (Google Cloud: `PUBLIC_URL=... bash deploy/gce-deploy.sh`) để trang chủ có `canonical`, `og:url` và ảnh chia sẻ đầy đủ. `robots.txt` và `sitemap.xml` do server tạo.
+
 ## Cấu trúc
 - `server.js` — server HTTP + WebSocket, sinh bản đồ, NPC, kinh tế, lưu dữ liệu vào `data/players.json`.
 - `public/` — client (`r3d.js` + `three.min.js` là bộ vẽ 3D): giao diện Bootstrap 5 + CKEditor 5 (tải từ CDN, cần internet), đồ họa chibi/pastel vẽ bằng Canvas trong `art.js`, nhạc nền tự sinh trong `music.js`. Có cần điều khiển ảo cho điện thoại và manifest để thêm vào màn hình chính.

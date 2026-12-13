@@ -175,7 +175,7 @@ function onMessage(m, profile) {
       setChat(readJSON('dgl_chat_collapsed') ?? (innerWidth < 700 || matchMedia('(pointer: coarse)').matches));
       if (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0) { $('stick').classList.remove('hidden'); $('padAct').classList.remove('hidden'); $('joyZone').classList.remove('hidden'); document.body.classList.add('touch'); }
       $('hudName').textContent = m.name || profile.name;
-      isAdmin = !!m.admin; $('btnBuild').classList.toggle('hidden', !isAdmin);
+      isAdmin = !!m.admin; $('btnBuild').classList.toggle('hidden', !isAdmin); setPhoneAdmin();
       buildHeight(); buildMinimap();
       try { R3D.init(); } catch (e) { console.warn('3D không khởi tạo được, dùng 2D', e); }
       $('hArea').textContent = `${landArea.toLocaleString('vi-VN')} m² (${(landArea / 10000).toFixed(2)} ha)`; $('hPeak').textContent = peak;
@@ -214,13 +214,15 @@ function onMessage(m, profile) {
       break;
     }
     case 'tile': map[m.y * W + m.x] = m.v; paintMiniTile(m.x, m.y); povTileChanged(m.x, m.y); if (R3D.ok) R3D.tileChanged(m.x, m.y); break;
-    case 'admin': isAdmin = !!m.on; $('btnBuild').classList.toggle('hidden', !isAdmin); break;
+    case 'admin': isAdmin = !!m.on; $('btnBuild').classList.toggle('hidden', !isAdmin); setPhoneAdmin(); break;
     case 'inv': inv = m; updateHud(); if (!$('shop').classList.contains('hidden')) renderShop(); if (!$('cafeMenu').classList.contains('hidden')) renderCafeMenu(); break;
     case 'chat': addChat(m); break;
     case 'dialog': openDialog(m); break;
     case 'cafemenu': openCafeMenu(); break;
     case 'phone': phoneLog = Array.isArray(m.list) ? m.list : []; phoneUnread = !phoneOpen() && phoneLog.length === 1 && phoneLog[0].f === 'a' ? 1 : 0; renderPhone(); break;
     case 'sms': onSms(m.m); break;
+    case 'report': phReportData = m.r; renderReport(); break;
+    case 'reportTick': if (phTab === 'report' && phoneOpen()) net({ t: 'report' }); break;
     case 'fx':
       if (m.k === 'dash') { if (m.id !== myId) { fx.push({ k: 'dash', x: m.x, y: m.y, x1: m.x1, y1: m.y1, t: 0, p: +m.p || 0 }); if (m.p > 0.3) fx.push({ k: 'burst', x: m.x, y: m.y, t: 0, p: +m.p }); } }
       else if (m.k === 'fly') {
@@ -1011,10 +1013,11 @@ const QUICK = ['Quán ở đâu?', 'Gợi ý đồ uống', 'Đặt cà phê s�
 const phoneOpen = () => !$('phone').classList.contains('hidden');
 function openPhone() {
   $('phone').classList.remove('hidden'); phoneUnread = 0; $('phClock').textContent = hhmm(Date.now()); renderPhone();
+  if (phTab === 'report') setPhoneTab('report');
   const g = $('phAva').getContext('2d'); g.clearRect(0, 0, 88, 88); drawChar(g, 44, 80, LINH_LOOK, 'down', 0, false, 1.25);
   if (!matchMedia('(pointer: coarse)').matches) $('phInput').focus();
 }
-function closePhone() { $('phone').classList.add('hidden'); $('phInput').blur(); }
+function closePhone() { $('phone').classList.add('hidden'); $('phInput').blur(); clearInterval(phReportT); }
 const hhmm = at => { const d = new Date(at); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function renderPhone() {
   const b = $('phBadge'); b.textContent = phoneUnread; b.classList.toggle('hidden', !phoneUnread);
@@ -1030,7 +1033,7 @@ function renderPhone() {
     bub.appendChild(tm); row.appendChild(bub); log.appendChild(row);
   }
   if (phTyping > Date.now()) { const t = document.createElement('div'); t.className = 'ph-row her'; t.innerHTML = '<div class="ph-bub ph-typing"><i></i><i></i><i></i></div>'; log.appendChild(t); }
-  $('phState').textContent = phTyping > Date.now() ? 'đang soạn tin...' : 'Trợ lý · đang hoạt động';
+  if (phTab !== 'report') $('phState').textContent = phTyping > Date.now() ? 'đang soạn tin...' : 'Trợ lý · đang hoạt động';
   $('phQuick').innerHTML = QUICK.map(q => `<button class="ph-chip">${esc(q)}</button>`).join('');
   log.scrollTop = log.scrollHeight;
 }
@@ -1045,9 +1048,52 @@ function onSms(m) {
   if (m.f === 'a') {
     phTyping = 0;
     if (!phoneOpen()) { phoneUnread++; toast('📱 Linh: ' + (m.t.length > 60 ? m.t.slice(0, 58) + '…' : m.t)); }
-  }
+  } else if (m.f === 'r' && !phoneOpen()) { phoneUnread++; toast('📊 ' + (m.t.length > 70 ? m.t.slice(0, 68) + '…' : m.t)); }
   renderPhone();
 }
+// ---- Điện thoại của quản trị viên: tab "Báo cáo" (công việc + doanh thu quán), số liệu lấy từ server, chỉ admin mới nhận được ----
+let phTab = 'chat', phReportData = null, phReportT = 0;
+function setPhoneAdmin() { $('phTabs').classList.toggle('hidden', !isAdmin); if (!isAdmin) setPhoneTab('chat'); }
+function setPhoneTab(tab) {
+  phTab = tab; const rep = tab === 'report';
+  $('phTabChat').classList.toggle('on', !rep); $('phTabReport').classList.toggle('on', rep);
+  document.querySelector('#phone .ph-who b').textContent = rep ? 'Báo cáo quán' : 'Linh';
+  $('phState').textContent = rep ? 'Công việc & doanh thu · chỉ quản trị viên' : 'Trợ lý · đang hoạt động';
+  $('phTabChat').setAttribute('aria-selected', String(!rep)); $('phTabReport').setAttribute('aria-selected', String(rep));
+  for (const id of ['phLog', 'phQuick']) $(id).classList.toggle('hidden', rep);
+  document.querySelector('#phone .ph-input').classList.toggle('hidden', rep); $('phReport').classList.toggle('hidden', !rep);
+  clearInterval(phReportT);
+  if (rep) { net({ t: 'report' }); phReportT = setInterval(() => { if (phoneOpen() && phTab === 'report') net({ t: 'report' }); }, 15000); renderReport(); }
+  else renderPhone();
+}
+const vndF = n => Math.round(n).toLocaleString('vi-VN') + '₫';
+function phEl(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; } // luôn gán chữ bằng textContent
+function renderReport() {
+  const box = $('phReport'), r = phReportData; if (!box || phTab !== 'report') return;
+  box.replaceChildren();
+  if (!r) { box.appendChild(phEl('div', 'rp-empty', 'Đang tải báo cáo...')); return; }
+  const card = (title) => { const c = phEl('section', 'rp-card'); c.appendChild(phEl('h6', null, title)); box.appendChild(c); return c; };
+  const kpis = (c, list) => { const g = phEl('div', 'rp-kpis'); for (const [v, l] of list) { const k = phEl('div', 'rp-kpi'); k.appendChild(phEl('b', null, v)); k.appendChild(phEl('small', null, l)); g.appendChild(k); } c.appendChild(g); };
+  const t = r.today, diff = r.yesterday ? Math.round((t.revenue - r.yesterday) / r.yesterday * 100) : null;
+  const c1 = card('☕ Doanh thu hôm nay');
+  kpis(c1, [[vndF(t.revenue), 'doanh thu'], [t.orders, 'đơn'], [vndF(t.avg), 'TB / đơn'], [t.delivery, 'đơn giao']]);
+  c1.appendChild(phEl('p', 'rp-note', (diff == null ? 'Hôm qua chưa có đơn.' : `So với hôm qua: ${diff >= 0 ? '▲' : '▼'} ${Math.abs(diff)}%`) + (t.peak != null ? ` · Giờ đông nhất: ${t.peak}h` : '')));
+  const c2 = card('📈 7 ngày gần nhất'), max = Math.max(1, ...r.week.map(d => d.revenue)), bars = phEl('div', 'rp-bars');
+  for (const d of r.week) { const col = phEl('div', 'rp-bar'); col.title = `${d.day}: ${vndF(d.revenue)} · ${d.orders} đơn`; const f = phEl('i'); f.style.height = Math.max(2, d.revenue / max * 100) + '%'; col.appendChild(f); col.appendChild(phEl('small', null, d.day)); bars.appendChild(col); }
+  c2.appendChild(bars); c2.appendChild(phEl('p', 'rp-note', `Tổng 7 ngày: ${vndF(r.week.reduce((s, d) => s + d.revenue, 0))} · ${r.week.reduce((s, d) => s + d.orders, 0)} đơn`));
+  const c3 = card('🏆 Món bán chạy hôm nay');
+  if (!r.top.length) c3.appendChild(phEl('p', 'rp-note', 'Chưa có đơn nào hôm nay.'));
+  for (const [i, it] of r.top.entries()) { const row = phEl('div', 'rp-row'); row.appendChild(phEl('span', null, `${i + 1}. ${it.item}`)); row.appendChild(phEl('b', null, `${it.qty} ly · ${vndF(it.revenue)}`)); c3.appendChild(row); }
+  if (r.cats.length) { const c4 = card('🗂️ Theo nhóm món (7 ngày)'); for (const ct of r.cats) { const row = phEl('div', 'rp-row'); row.appendChild(phEl('span', null, ct.name)); row.appendChild(phEl('b', null, vndF(ct.revenue))); c4.appendChild(row); } }
+  const w = r.work, b = w.builder, c5 = card('🧰 Công việc');
+  kpis(c5, [[w.online, 'đang online'], [w.visitorsToday, 'khách hôm nay'], [w.newAccounts, 'tài khoản mới'], [w.accounts, 'tổng tài khoản']]);
+  const prog = phEl('div', 'rp-prog'), pf = phEl('i'); pf.style.width = b.pct + '%'; prog.appendChild(pf); c5.appendChild(prog);
+  c5.appendChild(phEl('p', 'rp-note', b.project ? `Kỹ sư Bảo: ${b.project} (${b.part}/${b.parts}) · ${b.pct}% · còn ${b.leftText}` : 'Kỹ sư Bảo: đã hoàn thiện bản đồ 100%'));
+  const src = Object.keys(r.sources).length ? Object.entries(r.sources).map(([k, n]) => `${k === 'game' ? 'trong game' : k}: ${n}`).join(', ') : 'chưa có';
+  box.appendChild(phEl('p', 'rp-foot', `Nguồn đơn (7 ngày): ${src}. Chưa nối máy bán hàng thật của quán, nên số trên là đơn gọi trong game theo giá menu. Cập nhật ${hhmm(r.at)}.`));
+}
+$('phTabChat').addEventListener('click', () => setPhoneTab('chat'));
+$('phTabReport').addEventListener('click', () => setPhoneTab('report'));
 $('btnPhone').addEventListener('click', () => (phoneOpen() ? closePhone() : openPhone()));
 $('phClose').addEventListener('click', closePhone);
 $('phSend').addEventListener('click', () => sendSms());

@@ -586,6 +586,8 @@ const server = http.createServer((req, res) => {
   if (p.includes('\0') || p.length > 200) return fail(400, 'Bad request');
   if (p === '/api/stats') return sendJSON(res, req, { online: online.size, players: Object.keys(saves).length, accounts: accounts.size, storage: db ? 'sqlite' : 'json', builder: builderStatus() });
   if (p === '/admin') return adminPage(req, res);
+  const seo = seoFile(p, req);
+  if (seo) { res.writeHead(200, { 'Content-Type': seo[0], 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' }); return res.end(req.method === 'HEAD' ? undefined : seo[1]); }
   if (p === '/api/session') { // trình duyệt hỏi: phiên này đang giữ nhân vật nào? (để điền sẵn màn hình vào game)
     const sid = cookieSid(req), s = sid && sessions.get(sid), d = s && s.token && saves[s.token];
     return sendJSON(res, req, { session: !!s, sid: s ? sid.slice(0, 6) : null, char: d && d.name ? { name: d.name, look: d.look, bio: d.bio || '' } : null });
@@ -614,6 +616,19 @@ const server = http.createServer((req, res) => {
 // File tĩnh: giữ trong RAM kèm bản nén gzip; mỗi yêu cầu chỉ kiểm tra thời điểm sửa file
 // (sửa code trong public/ vẫn có hiệu lực ngay, không cần khởi động lại server).
 const STATIC = new Map();
+// SEO: PUBLIC_URL là địa chỉ chính thức của web (vd https://mocnhien.vn). Có nó thì trang chủ được gắn canonical, og:url
+// và ảnh chia sẻ dạng địa chỉ đầy đủ (Facebook, Zalo cần vậy); robots.txt / sitemap.xml cũng dùng nó.
+const PUBLIC_URL = (() => { try { const u = new URL(process.env.PUBLIC_URL || ''); return /^https?:$/.test(u.protocol) ? u.origin : ''; } catch { return ''; } })();
+function withPublicUrl(html) {
+  return html.replace('content="og-image.png"', `content="${PUBLIC_URL}/og-image.png"`)
+    .replace('</head>', `<link rel="canonical" href="${PUBLIC_URL}/">\n<meta property="og:url" content="${PUBLIC_URL}/">\n</head>`);
+}
+function seoFile(p, req) {
+  const base = PUBLIC_URL || (HOST_RE.test(req.headers.host || '') ? `http://${req.headers.host}` : '');
+  if (p === '/robots.txt') return ['text/plain; charset=utf-8', `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`];
+  if (p === '/sitemap.xml') return ['application/xml; charset=utf-8', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>\n`];
+  return null;
+}
 function staticFile(file, cb) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) return cb(err || new Error('not a file'));
@@ -621,6 +636,7 @@ function staticFile(file, cb) {
     if (hit && hit.mtime === st.mtimeMs && hit.size === st.size) return cb(null, hit);
     fs.readFile(file, (e, data) => {
       if (e) return cb(e);
+      if (PUBLIC_URL && file === PUBLIC_DIR + 'index.html') data = Buffer.from(withPublicUrl(data.toString('utf8')));
       const text = /\.(js|css|html|svg|json)$/.test(file);
       const f = { mtime: st.mtimeMs, size: st.size, data, gz: text && data.length > 1024 ? zlib.gzipSync(data, { level: 9 }) : null, etag: `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"` };
       if (STATIC.size > 200) STATIC.clear();
@@ -942,6 +958,12 @@ function handle(c, m) {
       placeOrder(c, it, !inCafe);
       break;
     }
+    case 'report': { // điện thoại của quản trị viên: báo cáo công việc & doanh thu
+      if (!c.admin || now - (c.lastReport || 0) < 1000) return;
+      c.lastReport = now;
+      send(c.ws, { t: 'report', r: salesReport(now) });
+      break;
+    }
     case 'sms': { // nhắn tin cho trợ lý qua điện thoại trong game
       const text = cleanText(m.text, 220);
       if (!text || now - (c.lastSms || 0) < 700) return;
@@ -1075,6 +1097,64 @@ function enterRoom(c, r) {
   }
 }
 
+// ---------------- Sổ bán hàng & báo cáo cho quản trị viên ----------------
+// Mỗi đơn gọi món được ghi một dòng vào bảng sales (SQLite; không có SQLite thì giữ trong RAM + data/sales.json).
+// Giá ghi theo nghìn đồng như trên menu (price_k), nên báo cáo ra đúng tiền thật của menu, không phải "vàng" trong game.
+// Cột source cho biết đơn từ đâu: 'game' = khách gọi trong game. Sau này nối máy bán hàng thật của quán thì ghi thêm source khác
+// (xem docs/ke-hoach-moc-nhien.md); báo cáo tách riêng từng nguồn để không lẫn số thật với số trong game.
+const REPORT_TZ_MIN = Number.isFinite(Number(process.env.REPORT_TZ_MIN)) ? Number(process.env.REPORT_TZ_MIN) : 420; // giờ Việt Nam (UTC+7)
+const SALES_FILE = path.join(DATA_DIR, 'sales.json');
+let salesMem = [];
+try {
+  if (db) db.exec(`CREATE TABLE IF NOT EXISTS sales (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, source TEXT NOT NULL, item TEXT NOT NULL, cat TEXT,
+    price_k INTEGER NOT NULL, fee_k INTEGER NOT NULL DEFAULT 0, delivery INTEGER NOT NULL DEFAULT 0, buyer TEXT); CREATE INDEX IF NOT EXISTS sales_at ON sales (at);`);
+  else if (fs.existsSync(SALES_FILE)) salesMem = (parseJSON(fs.readFileSync(SALES_FILE, 'utf8')) || []).filter(s => s && Number.isFinite(s.at)).slice(-20000);
+} catch (e) { console.warn('Không mở được sổ bán hàng:', e && e.message); }
+const SALES_INSERT = db && db.prepare('INSERT INTO sales (at, source, item, cat, price_k, fee_k, delivery, buyer) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
+let salesFileT = 0;
+function recordSale(s) {
+  try {
+    if (SALES_INSERT) SALES_INSERT.run(s.at, s.source, s.item, s.cat || null, s.price_k | 0, s.fee_k | 0, s.delivery ? 1 : 0, s.buyer || null);
+    else {
+      salesMem.push(s); if (salesMem.length > 20000) salesMem.shift();
+      clearTimeout(salesFileT); // gom nhiều đơn rồi mới ghi file một lần
+      salesFileT = setTimeout(() => { try { if (fs.renameSync) { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(SALES_FILE + '.tmp', JSON.stringify(salesMem)); fs.renameSync(SALES_FILE + '.tmp', SALES_FILE); } } catch (e) { console.error('Lưu sổ bán hàng thất bại', e); } }, 2000);
+    }
+  } catch (e) { console.error('Ghi đơn thất bại', e); }
+  for (const o of online.values()) if (o.admin && o.ws.readyState === 1) send(o.ws, { t: 'reportTick' }); // điện thoại admin đang mở báo cáo thì tự làm mới
+}
+const dayStart = t => { const off = REPORT_TZ_MIN * 60000; return Math.floor((t + off) / 86400000) * 86400000 - off; }; // 0h theo giờ địa phương
+function salesReport(now = Date.now()) {
+  const today = dayStart(now), from = today - 6 * 86400000;
+  const rows = SALES_INSERT ? db.prepare('SELECT at, source, item, cat, price_k, fee_k, delivery FROM sales WHERE at >= ? ORDER BY at').all(from) : salesMem.filter(s => s.at >= from);
+  const days = Array.from({ length: 7 }, (_, i) => { const t = from + i * 86400000, d = new Date(t + REPORT_TZ_MIN * 60000); return { day: `${d.getUTCDate()}/${d.getUTCMonth() + 1}`, orders: 0, revenue: 0 }; });
+  const tday = { orders: 0, revenue: 0, fees: 0, delivery: 0 }, top = new Map(), cats = new Map(), hours = new Array(24).fill(0), sources = new Map();
+  for (const r of rows) {
+    const k = Math.min(6, Math.max(0, Math.floor((r.at - from) / 86400000))), money = (r.price_k + r.fee_k) * 1000;
+    days[k].orders++; days[k].revenue += money;
+    cats.set(r.cat || 'Khác', (cats.get(r.cat || 'Khác') || 0) + money);
+    sources.set(r.source, (sources.get(r.source) || 0) + 1);
+    if (r.at >= today) {
+      tday.orders++; tday.revenue += money; tday.fees += r.fee_k * 1000; if (r.delivery) tday.delivery++;
+      const t = top.get(r.item) || { item: r.item, qty: 0, revenue: 0 }; t.qty++; t.revenue += r.price_k * 1000; top.set(r.item, t);
+      hours[new Date(r.at + REPORT_TZ_MIN * 60000).getUTCHours()]++;
+    }
+  }
+  const peak = hours.reduce((b, n, h) => (n > hours[b] ? h : b), 0);
+  const acc = [...accounts.values()], seenToday = Object.values(saves).filter(d => (d.lastSeen || 0) >= today).length;
+  return {
+    at: now, tz: REPORT_TZ_MIN, sources: Object.fromEntries(sources), live: SALES_INSERT ? 'sqlite' : 'memory',
+    today: { ...tday, avg: tday.orders ? Math.round(tday.revenue / tday.orders) : 0, peak: tday.orders ? peak : null },
+    yesterday: days[5].revenue, week: days, top: [...top.values()].sort((a, b) => b.qty - a.qty || b.revenue - a.revenue).slice(0, 5),
+    cats: [...cats.entries()].map(([name, revenue]) => ({ name, revenue })).sort((a, b) => b.revenue - a.revenue).slice(0, 6),
+    work: {
+      online: online.size, players: Object.keys(saves).length, accounts: acc.length,
+      newAccounts: acc.filter(a => (a.created || 0) >= today).length, visitorsToday: seenToday, builder: builderStatus(),
+    },
+  };
+}
+function notifyAdmins(text) { for (const o of online.values()) if (o.admin) phonePush(o, 'r', text); }
+
 // ---------------- Cafe 448: gọi món ----------------
 function placeOrder(c, it, delivery) {
   const [name, k] = it, cost = cafeGold(k) + (delivery ? PHONE_FEE : 0);
@@ -1084,6 +1164,8 @@ function placeOrder(c, it, delivery) {
     return false;
   }
   c.d.gold -= cost; c.d.drinks = (c.d.drinks | 0) + 1; dirty = true; sendInv(c);
+  const cat = CAFE.menu.find(m => m.items.includes(it));
+  recordSale({ at: Date.now(), source: 'game', item: name, cat: cat ? cat.title : null, price_k: k, fee_k: delivery ? PHONE_FEE * 10 : 0, delivery, buyer: c.d.name });
   send(c.ws, { t: 'fx', x: Math.floor(c.d.x), y: Math.floor(c.d.y - 0.5), k: 'pop', i: '☕' });
   if (delivery) {
     phonePush(c, 'a', `Đã đặt 1 ${name} (${k}k = ${vnd(cafeGold(k))} + ${vnd(PHONE_FEE)} phí giao). Shipper đang chạy tới chỗ bạn... 🛵`);
@@ -1380,7 +1462,7 @@ function builderStatus() {
   const b = builder, n = b.steps.length, pct = Math.floor(b.done / n * 100);
   const cur = b.done < n ? b.projects[b.steps[b.done].p] : null;
   const left = Math.max(0, b.start + n * b.interval - Date.now()), tm = Math.ceil(left / 60000), hh = Math.floor(tm / 60), mm = tm % 60;
-  return { pct, done: b.done, total: n, project: cur ? cur.name : null, part: cur ? b.projects.indexOf(cur) + 1 : b.projects.length, parts: b.projects.length, left, leftText: hh ? `${hh} giờ ${mm} phút` : `${mm} phút` };
+  return { pct, done: b.done, total: n, project: cur ? cur.name : null, part: cur ? b.projects.indexOf(cur) + 1 : b.projects.length, parts: b.projects.length, left, leftText: hh ? `${hh} giờ${mm ? ` ${mm} phút` : ''}` : `${mm} phút` };
 }
 engineer.talk = () => {
   const s = builderStatus();
@@ -1415,9 +1497,9 @@ function tickBuilder(now, dt) {
   if (b.done >= due) return; // chưa tới giờ
   if (!s.house && SOLID.has(s.v)) for (const o of online.values()) if (Math.floor(o.d.x) === s.x && Math.floor(o.d.y - 0.15) === s.y) return; // có người đứng đó: chờ
   builderApply(s, true); b.done++; builderSave();
-  if (s.house) broadcast({ t: 'chat', k: 'sys', text: `🏠 Khánh thành ${s.house.name}! Cửa đã mở, mời mọi người ghé chơi.` });
+  if (s.house) { broadcast({ t: 'chat', k: 'sys', text: `🏠 Khánh thành ${s.house.name}! Cửa đã mở, mời mọi người ghé chơi.` }); notifyAdmins(`🏗️ Báo cáo công trình: đã khánh thành ${s.house.name} · tiến độ ${builderStatus().pct}%.`); }
   else broadcast({ t: 'fx', x: s.x, y: s.y, k: 'chop' });
-  if (b.done >= n) broadcast({ t: 'chat', k: 'sys', text: '🎉 Kỹ sư Bảo đã hoàn thiện bản đồ: phố mới, đường vành đai và khu dân cư mới!' });
+  if (b.done >= n) { broadcast({ t: 'chat', k: 'sys', text: '🎉 Kỹ sư Bảo đã hoàn thiện bản đồ: phố mới, đường vành đai và khu dân cư mới!' }); notifyAdmins('🏗️ Báo cáo công trình: Kỹ sư Bảo đã hoàn thiện 100% bản đồ.'); }
 }
 
 // ---------------- Vòng lặp server ----------------
