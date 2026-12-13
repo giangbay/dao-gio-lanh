@@ -432,12 +432,14 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     c.shadow.position.y = 0.04 - (z - (o.gz ?? z));
     c.shadow.scale.setScalar(Math.max(0.5, 1 - lift * 0.12));
     c.shadow.material.opacity = Math.max(0.05, 0.14 - lift * 0.02);
-    if (flying && moving) { puffT -= 1; if (puffT <= 0) { puffT = 2; spawnPuff(x - dirV[0] * 0.7, z + lift * 1, y - dirV[1] * 0.7); } }
+    const pw = (o.fly && o.fly.pow) || 0; // đang giữ NHẢY khi bay: ván nghiêng tới, mây cuộn dày và to hơn
+    if (flying && pw) c.surf.rotation.x = (moving ? 0.1 : 0) + pw * 0.22;
+    if (flying && moving) { puffT -= 1; if (puffT <= 0) { puffT = pw > 0.3 ? 1 : 2; spawnPuff(x - dirV[0] * (0.7 + pw * 0.5), z + lift * 1, y - dirV[1] * (0.7 + pw * 0.5), 1 + pw * 0.7); } }
   }
-  function spawnPuff(x, y, z) {
+  function spawnPuff(x, y, z, big = 1) {
     let p = puffs.find(p => p.life <= 0);
     if (!p) { if (puffs.length > 70) return; p = { m: new THREE.Mesh(new THREE.SphereGeometry(0.3, 7, 5), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false })), life: 0 }; scene.add(p.m); puffs.push(p); }
-    p.life = 1; p.m.visible = true; p.m.position.set(x + (Math.random() - 0.5) * 0.4, y, z + (Math.random() - 0.5) * 0.4); p.s = 0.5 + Math.random() * 0.4; p.vy = 0.15 + Math.random() * 0.2;
+    p.life = 1; p.m.visible = true; p.m.position.set(x + (Math.random() - 0.5) * 0.4, y, z + (Math.random() - 0.5) * 0.4); p.s = (0.5 + Math.random() * 0.4) * big; p.vy = 0.15 + Math.random() * 0.2;
   }
 
   // ---------- phòng trong nhà ----------

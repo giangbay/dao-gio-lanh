@@ -226,7 +226,7 @@ function onMessage(m, profile) {
     case 'fx':
       if (m.k === 'dash') { if (m.id !== myId) { fx.push({ k: 'dash', x: m.x, y: m.y, x1: m.x1, y1: m.y1, t: 0, p: +m.p || 0 }); if (m.p > 0.3) fx.push({ k: 'burst', x: m.x, y: m.y, t: 0, p: +m.p }); } }
       else if (m.k === 'fly') {
-        if (m.id === myId) { if (!m.on && me.fly) { me.fly = null; flyLandAt = performance.now(); toast('🛬 Hạ cánh'); } }
+        if (m.id === myId) { if (!m.on && me.fly) { me.fly = null; jumpLbl.textContent = 'NHẢY'; $('btnJump').style.setProperty('--p', 0); $('btnJump').classList.remove('full'); flyLandAt = performance.now(); toast('🛬 Hạ cánh'); } }
         else { const en = ents[m.id]; if (en) { en.fly = !!m.on; if (!m.on) en.flyAlt = 0; } }
       }
       else if (m.k === 'jump') { const en = ents[m.id]; if (en && m.id !== myId) en.jump = { t: 0, dur: JUMP_DUR }; }
@@ -357,7 +357,23 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { const k = e.key.toLowerCase(); keys[k] = false; if (k === ' ') spaceUp(); if (pov.on && (k === 'q' || k === 'x')) setYaw(camera.yawT, true); });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; spaceUp(); });
-chatInput.addEventListener('focus', () => { for (const k in keys) keys[k] = false; });
+chatInput.addEventListener('focus', () => { for (const k in keys) keys[k] = false; setTyping(true); });
+chatInput.addEventListener('blur', () => setTyping(false));
+// Đang gõ chat trên điện thoại: ẩn cần điều khiển và các nút, đặt khung chat ngay trên bàn phím (theo visualViewport),
+// để bàn phím iOS/Android thu nhỏ màn hình cũng không có gì đè lên ô nhập và tin nhắn
+let typing = false;
+function placeChat() {
+  const vv = window.visualViewport, ch = $('chat'); if (!typing || !vv) return;
+  const gap = Math.max(0, innerHeight - (vv.offsetTop + vv.height)); // phần màn hình bàn phím đang che
+  ch.style.bottom = (gap + 8) + 'px';
+  ch.style.setProperty('--log-h', Math.max(60, Math.min(220, vv.height * 0.42)) + 'px');
+}
+function setTyping(on) {
+  typing = on; document.body.classList.toggle('typing', on);
+  if (on) { if (chatCollapsed()) setChat(false); if (stickOn) stickEnd(); placeChat(); setTimeout(placeChat, 350); $('log').scrollTop = $('log').scrollHeight; }
+  else { $('chat').style.bottom = ''; $('chat').style.removeProperty('--log-h'); }
+}
+if (window.visualViewport) { visualViewport.addEventListener('resize', placeChat); visualViewport.addEventListener('scroll', placeChat); }
 
 let cam = { x: 0, y: 0 };           // gốc vẽ cho art.js (pixel thế giới ở góc trên trái màn hình)
 function toggleMini() { showMini = !showMini; mini.classList.toggle('hidden', !showMini); }
@@ -736,6 +752,7 @@ let charge = null, lastDirTap = null, shake = 0;
 const buzz = p => { if (!REDUCED && navigator.vibrate) try { navigator.vibrate(p); } catch { /* bỏ qua */ } }; // rung nhẹ (Android)
 function chargePower() { return charge && DASH ? Math.min(1, (performance.now() - charge.t) / (DASH.chargeMs || 1200)) : 0; }
 let lastJumpTap = 0, lastFlySpace = 0;
+const jumpLbl = $('btnJump').querySelector('small'); // đang bay: nút NHẢY thành TĂNG TỐC
 function spaceDown(ev) {
   if (!myId || me.frozen) return;
   const tt = ev && ev.timeStamp > 0 ? ev.timeStamp : performance.now(); // giờ của chính lần bấm (máy lag vẫn nhận đúng nhịp bấm 2 lần)
@@ -750,7 +767,7 @@ function spaceDown(ev) {
   jump();
 }
 function spaceUp() {
-  if (me.fly) me.fly.boost = false;
+  if (me.fly) { me.fly.boost = false; $('btnJump').classList.remove('full'); }
   if (!charge) return;
   charge = null; net({ t: 'charge', on: 0 });
   $('btnJump').style.setProperty('--p', 0); $('btnJump').classList.remove('full');
@@ -762,9 +779,10 @@ function startFly() {
   me.fly = { alt: 0, boost: false }; net({ t: 'fly', on: 1 });
   fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 0.8 }); fx.push({ k: 'dust', x: me.x, y: me.y, t: 0 });
   shake = Math.max(shake, 4); buzz([12, 30, 12]);
-  toast('☁️ Lên mây! Giữ nhảy: bay cao hơn · bấm nhảy 2 lần: hạ cánh');
+  toast('☁️ Lên mây! Giữ NHẢY: tăng tốc và bay cao dần · bấm nhảy 2 lần: hạ cánh');
 }
 // ---- Khinh công (POV): tụ lực bằng chuột -> vùng đỏ -> vọt lên 5 m rồi lướt xuống chậm; combo W+W, WD+WD... kéo dài và đẩy thêm ----
+const FLY_MUL = 1.8, FLY_MUL_MAX = 3, FLY_ALT = 2.2, FLY_ALT_MAX = 6.5, FLY_RAMP = 1.1; // bay trên mây: tốc độ / độ cao thường và khi giữ NHẢY tối đa
 const QC_MS = 1500, QC_RED = 0.7, QC_TAP = 0.2, GLIDE_UP = 0.55, GLIDE_DOWN = 4.2, GLIDE_H = 5;
 let qcEl = null;
 function qcShow(p) {
@@ -852,7 +870,7 @@ function facingScan() {
   facingEl.classList.add('show');
 }
 let flyLandAt = 0; // server bắt nghỉ ~2,5 s sau mỗi lần hạ cánh
-function stopFly() { if (!me.fly) return; me.fly = null; flyLandAt = performance.now(); net({ t: 'fly', on: 0 }); lastSent = ''; }
+function stopFly() { if (!me.fly) return; me.fly = null; jumpLbl.textContent = 'NHẢY'; $('btnJump').style.setProperty('--p', 0); $('btnJump').classList.remove('full'); flyLandAt = performance.now(); net({ t: 'fly', on: 0 }); lastSent = ''; }
 function toggle3d() {
   if (!R3D.ok) return toast('Máy này không hỗ trợ 3D (WebGL)');
   R3D.setOn(!R3D.on); toast(R3D.on ? '🧊 Chế độ 3D' : '🖼️ Chế độ 2D');
@@ -1159,7 +1177,7 @@ function update(dt, t) {
     if (k >= 1) { me.dash = null; lastSent = ''; }
   } else if (!me.frozen) {
     let vx = 0, vy = 0;
-    const boost = me.fly ? (me.fly.boost || (me.fly.combo && performance.now() < me.fly.combo.until) ? 2.1 : 1.8) : me.jump && me.jump.leap ? JUMP_BOOST : 1;
+    const boost = me.fly ? Math.max(FLY_MUL + (FLY_MUL_MAX - FLY_MUL) * (me.fly.pow || 0), me.fly.combo && performance.now() < me.fly.combo.until ? 2.1 : 0) : me.jump && me.jump.leap ? JUMP_BOOST : 1;
     if (keys['a'] || keys['arrowleft']) vx -= 1;
     if (keys['d'] || keys['arrowright']) vx += 1;
     if (keys['w'] || keys['arrowup']) vy -= 1;
@@ -1204,12 +1222,19 @@ function update(dt, t) {
       if (!$('shop').classList.contains('hidden')) $('shop').classList.add('hidden');
     }
     if (me.fly) { // độ cao khi bay + hiệu ứng tay lái
-      const G = me.fly.glide;
-      if (G) { // khinh công: vọt lên GLIDE_H m (ease-out) rồi lướt xuống chậm tới khi chạm đất
-        G.t += dt;
+      const G = me.fly.glide, F = me.fly;
+      // giữ NHẢY khi đang bay: lực đẩy tăng dần trong ~1 s (nhanh hơn + bay cao hơn), nhả ra thì giảm dần
+      F.pow = Math.max(0, Math.min(1, (F.pow || 0) + (F.boost ? dt / FLY_RAMP : -dt / 0.9)));
+      if (F.boost && F.pow >= 1 && !F.full) { F.full = true; $('btnJump').classList.add('full'); buzz([8, 30, 8]); shake = Math.max(shake, 3); fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 0.6 }); }
+      if (!F.boost) F.full = false;
+      if (jumpLbl.textContent !== 'TĂNG TỐC') jumpLbl.textContent = 'TĂNG TỐC';
+      if (F.pow > 0.35 && me.moving) { F.tr = (F.tr || 0) + dt; if (F.tr > 0.045) { F.tr = 0; me.trail.push({ x: me.x, y: me.y, dir: me.dir, life: 0.35 + 0.5 * F.pow }); } } // vệt gió khi lao nhanh
+      $('btnJump').style.setProperty('--p', F.pow.toFixed(3));
+      if (G) { // khinh công: vọt lên GLIDE_H m (ease-out) rồi lướt xuống chậm tới khi chạm đất; giữ NHẢY thì lướt xuống chậm hơn
+        G.t += G.t < GLIDE_UP ? dt : dt * (1 - 0.6 * F.pow);
         if (G.t < GLIDE_UP) me.fly.alt = GLIDE_H * (1 - Math.pow(1 - G.t / GLIDE_UP, 3));
         else { const k = (G.t - GLIDE_UP) / GLIDE_DOWN; me.fly.alt = GLIDE_H * Math.pow(Math.max(0, 1 - k), 1.15); if (k >= 1) { stopFly(); toast('🛬 Tiếp đất nhẹ nhàng'); fx.push({ k: 'land', x: me.x, y: me.y, t: 0 }); } }
-      } else me.fly.alt += ((me.fly.boost ? 4.2 : 2.2) - me.fly.alt) * e(3);
+      } else F.alt += (FLY_ALT + (FLY_ALT_MAX - FLY_ALT) * F.pow - F.alt) * e(F.boost ? 2.2 : 1.6);
       if (roomAt(me.x)) stopFly();
     } else if (!me.jump) { // va chạm: người chơi và NPC là vật thể rắn (bán kính ~0.28), đẩy nhau ra; nhảy lên thì bay qua đầu được
       for (const id in ents) {
@@ -1589,6 +1614,7 @@ function drawTalkHint() { // gợi ý nói chuyện với NPC ở gần
   let near = null;
   for (const id in ents) if (ents[id].npc && Math.hypot(ents[id].x - me.x, ents[id].y - me.y) < 2.2) near = id;
   if (near && doorH && doorA > 0.5) near = null; // đang đứng trước cửa: ưu tiên gợi ý vào nhà
+  if (typing) near = null; // đang gõ chat: không vẽ gợi ý đè lên khung chat
   if (near) {
     ctx.font = '800 13px "Nunito", system-ui'; ctx.textAlign = 'center';
     const txt = `💬 Nói chuyện với ${info[near].name}`, tw = ctx.measureText(txt).width + 22, yy = VH - 150 - (matchMedia('(pointer: coarse)').matches ? 40 : -30);

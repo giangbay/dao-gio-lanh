@@ -29,7 +29,7 @@ const LIMIT = {
   maxSaves: 50000,           // tổng số nhân vật được lưu
   moveBurst: 2.5,            // quãng đường (ô) tối đa được "dồn" khi mạng giật
   oocCooldownMs: 3000,       // giãn cách chat toàn server
-  flySpeedMul: 2.1, flyMaxMs: 40000, flyCooldownMs: 2500, // bay lướt trên mây: nhân tốc độ, thời gian tối đa mỗi lần, hồi sau khi hạ cánh
+  flySpeedMul: 3.2, flyMaxMs: 40000, flyCooldownMs: 2500, // bay lướt trên mây: nhân tốc độ, thời gian tối đa mỗi lần, hồi sau khi hạ cánh
   buildPerSec: 25,           // admin: số ô được sửa mỗi giây
 };
 // Đặt TRUST_PROXY=1 khi chạy sau reverse proxy (Nginx, Render...) để lấy đúng IP người chơi.
