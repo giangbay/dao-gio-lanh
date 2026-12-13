@@ -149,3 +149,26 @@ body.ingame #toolbar .btn-tool.on:not(#menuBtn) { outline: 2px solid var(--n-yel
 @media (max-height: 460px) and (orientation: landscape) { body.ingame .btn-act { width: 54px; height: 54px; } body.ingame #btnE { width: 58px; height: 58px; } body.ingame #stick { width: 108px; height: 108px; } #joyZone { width: 48vw; height: 80vh; } }
 body.touch #chatToggle { display: none !important; }
 @media (max-width: 700px) { body.ingame #qc { bottom: 270px; } }
+
+/* ================= Gọn gàng (menu dạng lưới, HUD thu gọn thật, tránh chồng nút) ================= */
+/* HUD thu gọn chỉ còn tên · tiền · giờ; chạm để xem toạ độ, túi đồ (Bootstrap .d-flex có !important nên phải ghi đè) */
+body.ingame #hud:not(.expanded) #hudPos, body.ingame #hud:not(.expanded) #hudInv, body.ingame #hud:not(.expanded) #hudIsland { display: none !important; }
+body.ingame #hud { padding: 5px 10px; }
+/* menu ☰: lưới ô vuông icon + nhãn ngắn thay cho cột nút dài */
+body.ingame #toolbar.open { display: grid; grid-template-columns: repeat(3, 76px); gap: 6px; justify-items: stretch; align-items: stretch; padding: 8px; width: max-content; }
+body.ingame #toolbar.open > #menuBtn { grid-column: 1 / -1; justify-self: end; }
+body.ingame #toolbar.open > .btn-tool:not(.hidden), body.ingame #toolbar.open > #musicBtn { flex-direction: column; justify-content: center; align-items: center; gap: 3px; height: 62px; width: 76px; padding: 6px 4px; border-radius: 14px !important; font-size: 20px; }
+body.ingame #toolbar .btn-tool .tl, body.ingame #toolbar #musicBtn .tl { font-size: 11px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+body.ingame #toolbar #musicBtn i { font-size: 20px; }
+body.ingame #toolbar.open > #btnLogout { grid-column: 1 / -1; width: auto; height: 40px; flex-direction: row; gap: 8px; color: #ffd0dc !important; border-color: rgba(255, 90, 120, .45) !important; background: rgba(255, 60, 100, .12) !important; }
+body.ingame #toolbar.open > #btnLogout i { color: #ff6b8a; }
+body.ingame #toolbar .btn-tool.on:not(#menuBtn) { outline: none; }
+/* nút Cam tự động chỉ hiện ở màn hình 3D */
+body.ingame:not(.r3d) #toolbar.open > #btnAuto { display: none !important; }
+@media (min-width: 900px) { body.ingame #toolbar.open { grid-template-columns: repeat(4, 76px); } }
+@media (max-height: 520px) { body.ingame #toolbar.open { grid-template-columns: repeat(5, 70px); } body.ingame #toolbar.open > .btn-tool:not(.hidden), body.ingame #toolbar.open > #musicBtn { height: 54px; width: 70px; } }
+/* điện thoại: thanh "Trước mặt" nằm trên cụm nút hành động, không đè nút BAY */
+@media (max-width: 700px) { #facing { bottom: calc(196px + env(safe-area-inset-bottom)); font-size: 12px; padding: 5px 12px; } }
+/* HUD nằm trên lớp canvas 3D để chạm vào là mở / thu gọn được */
+body.ingame #hud { z-index: 14; }
+@media (max-width: 700px) { body.ingame #hud.expanded { white-space: normal; max-width: calc(100vw - 150px); } }

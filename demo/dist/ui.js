@@ -11,11 +11,11 @@
     // nhãn chữ cho mỗi nút (lấy từ title) để danh sách dễ hiểu
     const label = () => tb.querySelectorAll('.btn-tool, #musicBtn').forEach(b => {
       if (b.querySelector('.tl')) return;
-      const t = (b.getAttribute('title') || b.getAttribute('aria-label') || '').replace(/\s*[·(—].*$/, '').trim(); if (!t) return;
+      const t = b.dataset.label || (b.id === 'musicBtn' ? 'Nhạc' : (b.getAttribute('title') || b.getAttribute('aria-label') || '').replace(/\s*[·(—:].*$/, '').trim()); if (!t) return;
       const s = document.createElement('span'); s.className = 'tl'; s.textContent = t; b.appendChild(s);
     });
     label(); setTimeout(label, 1500); // nút nhạc được thêm muộn
-    const setOpen = o => { tb.classList.toggle('open', o); mb.classList.toggle('open', o); if (o) label(); };
+    const setOpen = o => { tb.classList.toggle('open', o); mb.classList.toggle('open', o); if (o) { label(); const lo = $('btnLogout'); if (lo && lo !== tb.lastElementChild) tb.appendChild(lo); } };
     mb.addEventListener('click', e => { e.stopPropagation(); setOpen(!tb.classList.contains('open')); });
     tb.addEventListener('click', e => { if (e.target.closest('.btn-tool, #musicBtn') && !e.target.closest('#menuBtn')) setTimeout(() => setOpen(false), 120); });
     document.addEventListener('pointerdown', e => { if (tb.classList.contains('open') && !e.target.closest('#toolbar')) setOpen(false); });

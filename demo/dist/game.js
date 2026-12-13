@@ -1623,6 +1623,7 @@ function setAuto(on) { autoMode = on; localStorage.setItem('dgl_auto', JSON.stri
 function cancelAutoRun() { if (!autoRun) return; autoRun = false; runStill = 0; knob.classList.remove('lock'); if (stickId == null) for (const k of 'wasd') keys[k] = false; }
 $('btnAuto').classList.toggle('on', autoMode); $('btnAuto').addEventListener('click', () => setAuto(!autoMode));
 function autoTick(dt) { // gọi mỗi khung hình
+  if (!R3D.on) { if (autoRun) cancelAutoRun(); return; } // nút ✨ chỉ hiện và chỉ có tác dụng ở màn hình 3D
   const m = Math.hypot(...stickVec);
   if (autoMode && stickId != null && !autoRun) { // giữ cần lên hết ~0,8s => khoá chạy tự động, nhấc tay ra vẫn chạy
     if (m > 0.9 && stickVec[1] < -0.45) { stickFull = stickFull || performance.now(); if (performance.now() - stickFull > 800) { autoRun = true; knob.classList.add('lock'); buzz(18); toast('🏃 Tự chạy — chạm cần điều khiển để dừng'); } } else stickFull = 0;
