@@ -484,7 +484,7 @@ function povChars(time, n) {
   }
   list.sort((a, b) => b[0] - a[0]); // xa trước, gần sau
   for (const [t, id, en, s] of list) {
-    const k = sc / t, cx = bw / 2 + s * k, [hop] = hopOf(en), base = zAt(en.x, en.y) * PV.PLV + hop / TS, foot = PV.hor + (PV.eyeH - base) * k;
+    const k = sc / t, cx = bw / 2 + s * k, [hop] = hopFly(en), base = zAt(en.x, en.y) * PV.PLV + hop / TS, foot = PV.hor + (PV.eyeH - base) * k;
     const c0 = Math.max(0, Math.floor(cx - 0.5 * k)), c1 = Math.min(bw - 1, Math.ceil(cx + 0.5 * k)), r0 = Math.max(0, Math.floor(foot - 2.3 * k)), r1 = Math.min(bh - 1, Math.ceil(foot + 0.15 * k));
     if (c0 > c1 || r0 > r1) continue;
     // các đoạn nhìn thấy trên từng cột (không bị đồi, cây, nhà ở gần hơn che)
@@ -536,7 +536,7 @@ function renderPov(time) {
   PV.sc = bw / 2 / Math.tan(fov / 2);
   PV.fx = -YS; PV.fy = -YC; PV.rx = YC; PV.ry = -YS;
   PV.ex = me.x; PV.ey = me.y - 0.16;
-  const [hop] = hopOf(me), bob = me.moving && !me.dash && !me.jump ? Math.abs(Math.sin(me.anim * 12)) * 0.035 : 0;
+  const [hop] = hopFly(me), bob = me.moving && !me.dash && !me.jump ? Math.abs(Math.sin(me.anim * 12)) * 0.035 : 0;
   PV.eyeH = camera.z * PV.PLV + PV.EYE + hop / TS + bob;
   PV.pitchS += (pov.pitch - PV.pitchS) * 0.3;
   PV.hor = bh * (0.5 - PV.pitchS); PV.vq = PV.q / Z;
@@ -580,7 +580,7 @@ function renderPov(time) {
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   } else drawPetals(time, VW, VH);
   // bong bóng chat: người khác trên đầu, của mình ở cuối màn hình
-  for (const [t, id, en] of seen) if (t < 26) up(en.x, en.y, zAt(en.x, en.y) + (1.55 + hopOf(en)[0] / TS) / PV.PLV, () => drawBubble(id, en.x, en.y), en.x, en.y - 62 / TS)();
+  for (const [t, id, en] of seen) if (t < 26) up(en.x, en.y, zAt(en.x, en.y) + (1.55 + hopFly(en)[0] / TS) / PV.PLV, () => drawBubble(id, en.x, en.y), en.x, en.y - 62 / TS)();
   if (bubbles[myId]) { ctx.save(); ctx.translate(VW / 2 - (me.x * TS - cam.x), VH - 96 - (me.y * TS - cam.y) + 69); drawBubble(myId, me.x, me.y); ctx.restore(); }
   // tâm ngắm nhỏ + vòng tích lực
   ctx.globalAlpha = 0.55; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(VW / 2, VH / 2, 5, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;

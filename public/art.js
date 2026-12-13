@@ -683,6 +683,20 @@ function pill(g, cx, cy, text, bg, fg, border) {
   g.lineWidth = 1.6; g.strokeStyle = border; g.stroke();
   g.fillStyle = fg; g.fillText(text, cx, cy + 4);
 }
+// Đám mây + ván lướt dưới chân khi bay (bộ vẽ 2D). front = lớp mây phủ trước chân
+function drawCloudRide(g, anim, moving, front) {
+  const t = performance.now() / 1000, sway = Math.sin(t * 3) * 1.5;
+  if (!front) {
+    g.fillStyle = '#35c9c0'; g.strokeStyle = '#1d7f7a'; g.lineWidth = 1.5;
+    g.beginPath(); g.ellipse(sway, 1, 17, 5, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = '#fff'; g.fillRect(-12 + sway, 0, 24, 2);
+    if (moving) for (let i = 0; i < 3; i++) { const k = ((t * 2 + i / 3) % 1); g.globalAlpha = 0.5 * (1 - k); g.fillStyle = '#fff'; g.beginPath(); g.arc(-18 - k * 16, 4 + i * 2, 4 + k * 5, 0, Math.PI * 2); g.fill(); }
+    g.globalAlpha = 1; return;
+  }
+  g.fillStyle = 'rgba(255,255,255,0.95)'; g.strokeStyle = 'rgba(150,180,220,0.8)'; g.lineWidth = 1.2;
+  for (const [cx, cy, r] of [[-12, 6, 6], [-4, 8, 7], [5, 7, 7], [13, 5, 5.5]]) { g.beginPath(); g.arc(cx + sway, cy, r, 0, Math.PI * 2); g.fill(); g.stroke(); }
+  g.beginPath(); g.ellipse(sway, 8, 18, 4.5, 0, 0, Math.PI * 2); g.fill();
+}
 function drawEntity(id, x, y, dir, anim, moving, hop) {
   const p = info[id]; if (!p) return;
   const px = x * TS - cam.x; let py = y * TS - cam.y;
@@ -691,7 +705,9 @@ function drawEntity(id, x, y, dir, anim, moving, hop) {
     const k = 1 - Math.min(0.55, h / 50);
     oval(ctx, px, py, 9 * k * sx, 3.4 * k, `rgba(90,50,80,${0.22 * k})`);
     ctx.save(); ctx.translate(px, py - h); ctx.scale(sx, sy);
+    if (hop[3]) drawCloudRide(ctx, anim, moving, false);
     CHAR_SHADOW = false; drawChar(ctx, 0, 0, p.look, dir, anim, h > 0.5 ? false : moving); CHAR_SHADOW = true;
+    if (hop[3]) drawCloudRide(ctx, anim, moving, true);
     ctx.restore(); py -= h;
   } else drawChar(ctx, px, py, p.look, dir, anim, moving);
   const top = p.look.hat === 'wizard' ? 70 : p.look.hat === 'bunny' ? 62 : 55;

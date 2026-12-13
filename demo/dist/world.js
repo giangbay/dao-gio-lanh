@@ -893,7 +893,7 @@ function handle(c, m) {
       sendNear(c, 30, { t: 'fx', k: 'dash', id: c.id, x: x0, y: y0, x1: m.x, y1: m.y, p: Math.round(power * 100) / 100 });
       break;
     }
-    case 'fly': { // bay lướt trên mây: bật khi gõ Space 2 nhịp rồi giữ nhịp 3 (client); server chỉ cho bay ngoài trời, có giới hạn thời gian
+    case 'fly': { // bay lướt trên mây: bật khi bấm nhảy 2 lần liền (client); server chỉ cho bay ngoài trời, có giới hạn thời gian
       if (m.on) {
         if (c.fly || c.d.x >= IX || now < (c.flyReady || 0)) return send(c.ws, { t: 'fx', k: 'fly', id: c.id, on: 0 }); // từ chối: báo client hạ cánh
         c.fly = true; c.flyUntil = now + LIMIT.flyMaxMs; c.moveBudget = LIMIT.moveBurst * LIMIT.flySpeedMul; c.lastMove = now;

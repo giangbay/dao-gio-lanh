@@ -179,7 +179,7 @@ function onMessage(m, profile) {
       buildHeight(); buildMinimap();
       try { R3D.init(); } catch (e) { console.warn('3D không khởi tạo được, dùng 2D', e); }
       $('hArea').textContent = `${landArea.toLocaleString('vi-VN')} m² (${(landArea / 10000).toFixed(2)} ha)`; $('hPeak').textContent = peak;
-      addChat({ k: 'sys', text: 'Chào mừng đến Đảo Gió Lành! Bạn đang ở quảng trường, nơi mọi người tụ họp. Space: nhảy · bấm phím hướng 2 lần: flash · giữ Space: tích lực flash xa hơn. Nhấn H để xem hướng dẫn.' });
+      addChat({ k: 'sys', text: 'Chào mừng đến Đảo Gió Lành! Bạn đang ở quảng trường, nơi mọi người tụ họp. Space: nhảy · Space 2 lần: lên mây bay · bấm phím hướng 2 lần: flash · giữ Space: tích lực flash xa hơn. Nhấn H để xem hướng dẫn.' });
       setTimeout(() => toast(`📍 Quảng trường${m.session ? ' · 🍪 phiên #' + m.session : ''}`), 600);
       if (location.hash !== '#play') history.replaceState(null, '', '#play');
       requestAnimationFrame(loop);
@@ -217,7 +217,7 @@ function onMessage(m, profile) {
     case 'fx':
       if (m.k === 'dash') { if (m.id !== myId) { fx.push({ k: 'dash', x: m.x, y: m.y, x1: m.x1, y1: m.y1, t: 0, p: +m.p || 0 }); if (m.p > 0.3) fx.push({ k: 'burst', x: m.x, y: m.y, t: 0, p: +m.p }); } }
       else if (m.k === 'fly') {
-        if (m.id === myId) { if (!m.on && me.fly) { me.fly = null; toast('🛬 Hạ cánh'); } }
+        if (m.id === myId) { if (!m.on && me.fly) { me.fly = null; flyLandAt = performance.now(); toast('🛬 Hạ cánh'); } }
         else { const en = ents[m.id]; if (en) { en.fly = !!m.on; if (!m.on) en.flyAlt = 0; } }
       }
       else if (m.k === 'jump') { const en = ents[m.id]; if (en && m.id !== myId) en.jump = { t: 0, dur: JUMP_DUR }; }
@@ -326,7 +326,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); if (chatCollapsed()) setChat(false); chatInput.focus(); return; }
   if (e.key === 'Escape') { document.querySelectorAll('.panel, #dialog').forEach(p => p.classList.add('hidden')); closePhone(); return; }
   if (k === 'e') { e.preventDefault(); interact(); return; }
-  if (k === ' ') { e.preventDefault(); if (!e.repeat) spaceDown(); return; }
+  if (k === ' ') { e.preventDefault(); if (!e.repeat) spaceDown(e); return; }
   if (DIRKEY[k] && !e.repeat) { e.preventDefault(); dirTap(DIRKEY[k]); keys[k] = true; if (me.fly && me.fly.glide) chordCheck(); }
   if (k === 'p' && !e.repeat) { e.preventDefault(); phoneOpen() ? closePhone() : openPhone(); return; }
   if (k === 'h') { $('help').classList.toggle('hidden'); return; }
@@ -725,36 +725,34 @@ const SCREENV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 let charge = null, lastDirTap = null, shake = 0;
 const buzz = p => { if (!REDUCED && navigator.vibrate) try { navigator.vibrate(p); } catch { /* bỏ qua */ } }; // rung nhẹ (Android)
 function chargePower() { return charge && DASH ? Math.min(1, (performance.now() - charge.t) / (DASH.chargeMs || 1200)) : 0; }
-let tapRun = [], flyArm = 0, lastFlySpace = 0;
-function spaceDown() {
+let lastJumpTap = 0, lastFlySpace = 0;
+function spaceDown(ev) {
   if (!myId || me.frozen) return;
-  const tt = performance.now();
+  const tt = ev && ev.timeStamp > 0 ? ev.timeStamp : performance.now(); // giờ của chính lần bấm (máy lag vẫn nhận đúng nhịp bấm 2 lần)
   if (me.fly) { // đang bay: chạm Space 2 lần liền = hạ cánh; giữ Space = bay cao và nhanh hơn
     if (tt - lastFlySpace < 380) { stopFly(); lastFlySpace = 0; return; }
     lastFlySpace = tt; me.fly.boost = true; return;
   }
-  // Space 2 nhịp rồi giữ nhịp thứ 3 (>= 0.22s) => bay lướt trên mây
-  if (tapRun.length && tt - tapRun[tapRun.length - 1] > 400) tapRun = [];
-  tapRun.push(tt);
-  if (tapRun.length >= 3) { flyArm = tt; tapRun = []; }
+  // bấm nhảy 2 lần liền (Space hoặc nút NHẢY) => lên mây bay lướt ngay, như nhau ở 2D, 3D và góc nhìn thứ nhất
+  if (tt - lastJumpTap < 400 && !roomAt(me.x)) { lastJumpTap = 0; startFly(); return; }
+  lastJumpTap = tt;
   if (!charge) { charge = { t: performance.now(), full: false }; net({ t: 'charge', on: 1 }); }
   jump();
 }
 function spaceUp() {
-  if (flyArm && performance.now() - flyArm >= 220) startFly(); // nhả phím trước khi khung hình kế tiếp kịp kiểm tra: vẫn tính là đã giữ đủ lâu
-  flyArm = 0; if (me.fly) me.fly.boost = false;
+  if (me.fly) me.fly.boost = false;
   if (!charge) return;
   charge = null; net({ t: 'charge', on: 0 });
   $('btnJump').style.setProperty('--p', 0); $('btnJump').classList.remove('full');
 }
 function startFly() {
-  if (!R3D.on) return toast('☁️ Bay lướt cần chế độ 3D (phím G)');
   if (roomAt(me.x) || me.fly || me.frozen) return;
+  if (performance.now() - flyLandAt < 2600) return toast('☁️ Mây đang tụ lại, đợi chút rồi bay tiếp');
   charge = null; net({ t: 'charge', on: 0 }); clearPath(); me.steer = null; me.dash = null;
   me.fly = { alt: 0, boost: false }; net({ t: 'fly', on: 1 });
   fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 0.8 }); fx.push({ k: 'dust', x: me.x, y: me.y, t: 0 });
   shake = Math.max(shake, 4); buzz([12, 30, 12]);
-  toast('☁️ Bay lướt trên mây! Giữ Space: bay cao · chạm Space 2 lần: hạ cánh');
+  toast('☁️ Lên mây! Giữ nhảy: bay cao hơn · bấm nhảy 2 lần: hạ cánh');
 }
 // ---- Khinh công (POV): tụ lực bằng chuột -> vùng đỏ -> vọt lên 5 m rồi lướt xuống chậm; combo W+W, WD+WD... kéo dài và đẩy thêm ----
 const QC_MS = 1500, QC_RED = 0.7, QC_TAP = 0.2, GLIDE_UP = 0.55, GLIDE_DOWN = 4.2, GLIDE_H = 5;
@@ -768,7 +766,6 @@ function qcShow(p) {
 function qcHide() { if (qcEl) qcEl.classList.remove('show'); }
 function startGlide() {
   if (roomAt(me.x) || me.fly || me.frozen) return;
-  if (!R3D.on) return toast('🕊️ Khinh công cần chế độ 3D (phím G)');
   charge = null; net({ t: 'charge', on: 0 }); clearPath(); me.steer = null; me.dash = null;
   me.fly = { alt: 0, boost: false, glide: { t: 0, combos: 0 } }; net({ t: 'fly', on: 1 });
   fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 1 }); fx.push({ k: 'dust', x: me.x, y: me.y, t: 0 });
@@ -829,10 +826,10 @@ function facingScan() {
   facingEl.replaceChildren(Object.assign(document.createElement('b'), { textContent: '👁 ' + res.title }), Object.assign(document.createElement('span'), { textContent: res.hint }));
   facingEl.classList.add('show');
 }
-function stopFly() { if (!me.fly) return; me.fly = null; net({ t: 'fly', on: 0 }); lastSent = ''; }
+let flyLandAt = 0; // server bắt nghỉ ~2,5 s sau mỗi lần hạ cánh
+function stopFly() { if (!me.fly) return; me.fly = null; flyLandAt = performance.now(); net({ t: 'fly', on: 0 }); lastSent = ''; }
 function toggle3d() {
   if (!R3D.ok) return toast('Máy này không hỗ trợ 3D (WebGL)');
-  if (R3D.on && me.fly) stopFly();
   R3D.setOn(!R3D.on); toast(R3D.on ? '🧊 Chế độ 3D' : '🖼️ Chế độ 2D');
 }
 function jump() {
@@ -1133,8 +1130,8 @@ function update(dt, t) {
     me.jump = null; me.land = 0.16; fx.push({ k: 'land', x: me.x, y: me.y, t: 0 }); buzz(8); lastSent = '';
   }
   if (me.land > 0) me.land -= dt;
+  for (const id in ents) { const en = ents[id]; if (en.fly) en.flyAlt = (en.flyAlt || 0) + (2.2 - (en.flyAlt || 0)) * Math.min(1, dt * 4); }
   for (const id in ents) { const en = ents[id]; if (en.jump && (en.jump.t += dt) >= en.jump.dur) { en.jump = null; en.land = 0.16; fx.push({ k: 'land', x: en.x, y: en.y, t: 0 }); } if (en.land > 0) en.land -= dt; }
-  if (flyArm && charge && performance.now() - flyArm >= 220) { flyArm = 0; startFly(); }
   { const t0 = press && press.mc ? press.t : flyHold ? flyHold.t : 0; if (t0) { const p = Math.min(1, (performance.now() - t0) / QC_MS); if (p > QC_TAP) qcShow(p); } else if (qcEl) qcHide(); }
   if ((facingT -= dt) <= 0) { facingT = 0.15; facingScan(); smartAct(); }
   autoTick(dt);
@@ -1191,6 +1188,12 @@ function renderOverlay(time) { // chế độ 3D: three.js vẽ cảnh, canvas 2
 }
 function fxDur(f) { return f.k === 'pop' ? 1 : f.k === 'dash' ? 0.7 + 0.3 * (f.p || 0) : f.k === 'sleep' ? 1.6 : f.k === 'burst' ? 0.55 : f.k === 'speed' ? 0.45 : f.k === 'dust' || f.k === 'land' ? 0.45 : 0.6; }
 // nhảy: độ cao (px) và co giãn (sx, sy) của nhân vật
+const FLY_PX = 28; // 1 đơn vị độ cao bay (3D) = 28 px ở bộ vẽ 2D
+function flyAltOf(o) { return o === me ? (me.fly ? me.fly.alt : 0) : (o.fly ? o.flyAlt || 0 : 0); }
+function hopFly(o) { // như hopOf, cộng thêm độ cao khi đứng trên mây; phần tử thứ 4 = đang bay
+  const h = hopOf(o), a = flyAltOf(o); if (!a) return h;
+  return [h[0] + a * FLY_PX + Math.sin(performance.now() / 320 + o.x) * 2, h[1], h[2], 1];
+}
 function hopOf(o) {
   if (o.jump) { const k = o.jump.t / o.jump.dur, h = Math.sin(Math.PI * k) * JUMP_H, st = k < 0.3 ? 1 - k / 0.3 : 0; return [h, 1 - 0.08 * st, 1 + 0.12 * st]; }
   if (o.land > 0) { const q = o.land / 0.16; return [0, 1 + 0.16 * q, 1 - 0.16 * q]; }
@@ -1389,11 +1392,11 @@ function render(time) {
   ctx.restore();
 
   // ---- các vật đứng, sắp theo chiều sâu ----
-  for (const id in ents) { const en = ents[id]; draws.push([depth(en.x, en.y), up(en.x, en.y, zAt(en.x, en.y), () => drawEntity(id, en.x, en.y, sdir(en.dir), en.anim, en.moving, hopOf(en)))]); }
+  for (const id in ents) { const en = ents[id]; draws.push([depth(en.x, en.y), up(en.x, en.y, zAt(en.x, en.y), () => drawEntity(id, en.x, en.y, sdir(en.dir), en.anim, en.moving, hopFly(en)))]); }
   const myLook = info[myId] && info[myId].look, myDir = me.fv && (YS !== 0 || YC !== 1) ? sdirV(me.fv[0], me.fv[1]) : sdir(me.dir);
   if (myLook) for (const g of me.trail) draws.push([depth(g.x, g.y) - 0.01, up(g.x, g.y, zAt(g.x, g.y), () => { ctx.globalAlpha = g.life * 0.4; drawChar(ctx, g.x * TS - cam.x, g.y * TS - cam.y, myLook, myDir, 0.1, true); ctx.globalAlpha = 1; })]);
   if (charge && chargePower() > 0.08) draws.push([depth(me.x, me.y) - 0.02, up(me.x, me.y, mz, () => drawCharge(me.x * TS - cam.x, me.y * TS - cam.y, chargePower(), time))]);
-  draws.push([depth(me.x, me.y), up(me.x, me.y, mz, () => drawEntity(myId, me.x, me.y, myDir, me.anim, me.moving, hopOf(me)))]);
+  draws.push([depth(me.x, me.y), up(me.x, me.y, mz, () => drawEntity(myId, me.x, me.y, myDir, me.anim, me.moving, hopFly(me)))]);
   draws.sort((a, b) => a[0] - b[0]);
   for (const d of draws) d[1]();
 
@@ -1660,7 +1663,7 @@ joyZone.addEventListener('pointerup', joyUp); joyZone.addEventListener('pointerc
 // Nút nhảy (= Space): chạm để nhảy, giữ để tích lực · Nút ⚡: flash theo hướng cần điều khiển (hoặc hướng đang nhìn).
 // Mỗi nút giữ ngón tay riêng (pointer capture), nên vừa giữ cần điều khiển vừa nhảy / flash được cùng lúc.
 function holdButton(el, down, up) {
-  el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ } el.classList.add('pressed'); down(); });
+  el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ } el.classList.add('pressed'); down(e); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => { if (!el.classList.contains('pressed')) return; el.classList.remove('pressed'); if (up) up(); });
   el.addEventListener('contextmenu', e => e.preventDefault());
 }

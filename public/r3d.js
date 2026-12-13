@@ -619,7 +619,7 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
       if (!isMe && roomAt(o.x) !== room) { c.root.visible = false; return; }
       const dv = isMe ? (me.fv || DIRV[me.dir]) : DIRV[o.dir] || DIRV.down;
       const gz = worldH(o.x, o.y); o.gz = gz;
-      const fly = isMe ? me.fly : (o.fly ? { alt: o.flyAlt = (o.flyAlt || 0) + ((2.2 - (o.flyAlt || 0)) * Math.min(1, dt * 4)) } : null);
+      const fly = isMe ? me.fly : (o.fly ? { alt: o.flyAlt || 0 } : null);
       poseChar(c, o, o.x, o.y, gz, dv, isMe ? me.moving : o.moving, o.anim || 0, hopOf(o), fly ? fly.alt : 0, !!fly, time);
     };
     for (const id in ents) doEnt(id, ents[id], false);

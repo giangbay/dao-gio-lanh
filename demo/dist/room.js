@@ -31,7 +31,7 @@
     const num = v => typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(W || 160, v)) : null;
     const x = num(g.x), y = num(g.y);
     if (x === null || y === null) return null;
-    return { name, look, x, y, dir: DIRS.has(g.d) ? g.d : 'down', moving: g.m === 1,
+    return { name, look, x, y, dir: DIRS.has(g.d) ? g.d : 'down', moving: g.m === 1, fly: g.f === 1,
       status: clip(g.st, 60), bio: typeof g.b === 'string' ? g.b.slice(0, 3000) : '' };
   }
 
@@ -46,7 +46,7 @@
       present.add(id);
       info[id] = { id, name: d.name, look: d.look, bio: d.bio, status: d.status, remote: true };
       const e = ents[id] || (ents[id] = { x: d.x, y: d.y, anim: 0, npc: false });
-      e.tx = d.x; e.ty = d.y; e.dir = d.dir; e.moving = d.moving;
+      e.tx = d.x; e.ty = d.y; e.dir = d.dir; e.moving = d.moving; e.fly = d.fly; if (!d.fly) e.flyAlt = 0;
       const c = p.presence.c;
       if (!known.has(id)) {
         known.add(id);
@@ -81,7 +81,7 @@
     let bio = typeof p.bio === 'string' ? p.bio.replace(UNSAFE, '') : '';
     if (bytes(bio) > 1500) bio = '<p>' + esc(Array.from(new DOMParser().parseFromString(bio, 'text/html').body.textContent || '').slice(0, 400).join('')) + '</p>';
     const g = { v: 1, n: clip(p.name, 16), l: p.look, x: Math.round(me.x * 100) / 100, y: Math.round(me.y * 100) / 100,
-      d: me.dir, m: me.moving ? 1 : 0, st: clip(p.status || '', 60), b: bio };
+      d: me.dir, m: me.moving ? 1 : 0, f: me.fly ? 1 : 0, st: clip(p.status || '', 60), b: bio };
     const json = JSON.stringify(g);
     if (json === lastSent) return;
     lastSent = json;
