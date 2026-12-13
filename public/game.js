@@ -173,7 +173,7 @@ function onMessage(m, profile) {
       $('login').classList.add('leaving'); setTimeout(() => $('login').classList.add('hidden'), 500); // mờ dần màn hình đăng nhập
       for (const id of ['hud', 'chat', 'minimap', 'toolbar']) $(id).classList.remove('hidden');
       setChat(readJSON('dgl_chat_collapsed') ?? (innerWidth < 700 || matchMedia('(pointer: coarse)').matches));
-      if (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0) { $('stick').classList.remove('hidden'); $('padAct').classList.remove('hidden'); $('joyZone').classList.remove('hidden'); document.body.classList.add('touch'); }
+      if (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0) { $('stick').classList.remove('hidden'); $('padAct').classList.remove('hidden'); $('joyZone').classList.remove('hidden'); document.body.classList.add('touch'); showHint1(); }
       $('hudName').textContent = m.name || profile.name;
       isAdmin = !!m.admin; $('btnBuild').classList.toggle('hidden', !isAdmin); setPhoneAdmin();
       buildHeight(); buildMinimap();
@@ -1167,7 +1167,7 @@ function update(dt, t) {
   const e = r => 1 - Math.exp(-dt * r);
   if (press && !press.steer && !press.mc && !press.look && performance.now() - press.t > 220) startSteer(); // giữ chuột/ngón tay: đi theo con trỏ
   // trail (bóng mờ khi lướt) mờ dần
-  for (let i = me.trail.length - 1; i >= 0; i--) if ((me.trail[i].life -= dt * 3.2) <= 0) me.trail.splice(i, 1);
+  for (let i = me.trail.length - 1; i >= 0; i--) if ((me.trail[i].life -= dt * 4.5) <= 0) me.trail.splice(i, 1);
   if (me.dash) { // đang lướt: nội suy mượt (ease-out), không gửi vị trí trung gian
     const D = me.dash; D.t += dt;
     const k = Math.min(1, D.t / D.dur), ee = 1 - Math.pow(1 - k, 3);
@@ -1257,7 +1257,7 @@ function update(dt, t) {
   if ((facingT -= dt) <= 0) { facingT = 0.15; facingScan(); smartAct(); }
   autoTick(dt);
   if (charge) { // thanh tích lực trên nút nhảy + rung khi đầy
-    const p = chargePower(); $('btnJump').style.setProperty('--p', p.toFixed(3));
+    const p = chargePower(); $('btnJump').style.setProperty('--p', p.toFixed(3)); stick.style.setProperty('--p', p.toFixed(3));
     if (p >= 1 && !charge.full) { charge.full = true; $('btnJump').classList.add('full'); buzz([10, 40, 10]); fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 0.5 }); }
   }
   if (pov.on) { // POV: Q/X quay đầu; đứng yên thì nhân vật nhìn theo hướng camera (E tương tác phía trước)
@@ -1304,7 +1304,7 @@ function renderOverlay(time) { // chế độ 3D: three.js vẽ cảnh, canvas 2
   for (const id in ents) { const en = ents[id]; if (roomAt(en.x) === room) up(en.x, en.y, zAt(en.x, en.y) + (en.fly ? (en.flyAlt || 0) / S : 0), () => drawBubble(id, en.x, en.y))(); }
   up(me.x, me.y, mz + (me.fly ? me.fly.alt / S : 0), () => drawBubble(myId, me.x, me.y))();
   if (doorH && doorA > 0) drawDoorPrompt(doorH, time, doorA);
-  drawTalkHint();
+  drawTalkHint(); drawAimGuide();
   hudTail(room, mz);
 }
 function fxDur(f) { return f.k === 'pop' ? 1 : f.k === 'dash' ? 0.7 + 0.3 * (f.p || 0) : f.k === 'sleep' ? 1.6 : f.k === 'burst' ? 0.55 : f.k === 'speed' ? 0.45 : f.k === 'dust' || f.k === 'land' ? 0.45 : 0.6; }
@@ -1520,7 +1520,7 @@ function render(time) {
   // ---- các vật đứng, sắp theo chiều sâu ----
   for (const id in ents) { const en = ents[id]; draws.push([depth(en.x, en.y), up(en.x, en.y, zAt(en.x, en.y), () => drawEntity(id, en.x, en.y, sdir(en.dir), en.anim, en.moving, hopFly(en)))]); }
   const myLook = info[myId] && info[myId].look, myDir = me.fv && (YS !== 0 || YC !== 1) ? sdirV(me.fv[0], me.fv[1]) : sdir(me.dir);
-  if (myLook) for (const g of me.trail) draws.push([depth(g.x, g.y) - 0.01, up(g.x, g.y, zAt(g.x, g.y), () => { ctx.globalAlpha = g.life * 0.4; drawChar(ctx, g.x * TS - cam.x, g.y * TS - cam.y, myLook, myDir, 0.1, true); ctx.globalAlpha = 1; })]);
+  if (myLook) for (const g of me.trail) draws.push([depth(g.x, g.y) - 0.01, up(g.x, g.y, zAt(g.x, g.y), () => { ctx.globalAlpha = g.life * 0.22; drawChar(ctx, g.x * TS - cam.x, g.y * TS - cam.y, myLook, myDir, 0.1, true); ctx.globalAlpha = 1; })]);
   if (charge && chargePower() > 0.08) draws.push([depth(me.x, me.y) - 0.02, up(me.x, me.y, mz, () => drawCharge(me.x * TS - cam.x, me.y * TS - cam.y, chargePower(), time))]);
   draws.push([depth(me.x, me.y), up(me.x, me.y, mz, () => drawEntity(myId, me.x, me.y, myDir, me.anim, me.moving, hopFly(me)))]);
   draws.sort((a, b) => a[0] - b[0]);
@@ -1573,7 +1573,7 @@ function render(time) {
   up(me.x, me.y, mz, () => drawBubble(myId, me.x, me.y))();
   if (doorH && doorA > 0) drawDoorPrompt(doorH, time, doorA);
 
-  drawTalkHint();
+  drawTalkHint(); drawAimGuide();
 
   hudTail(room, mz);
 }
@@ -1614,6 +1614,28 @@ function drawFxAll(time) {
     } else { for (let i = 0; i < 5; i++) { const a = i * 1.3; star(ctx, px + Math.cos(a) * k * 20, py - 10 + Math.sin(a) * k * 18 - k * 8, 3.4, f.k === 'chop' ? '#ffe9a8' : '#e4ddff'); } }
     ctx.globalAlpha = 1;
   }
+}
+function drawAimGuide() { // đang giữ NHẢY tích lực và vuốt chọn hướng: vẽ mũi tên flash ngay dưới chân nhân vật (giữa màn hình)
+  const a = jumpAim; if (!a || !charge || me.fly || !DASH) return;
+  const p = chargePower(), [mx, my] = P(me.x, me.y, zAt(me.x, me.y)), col = p >= 1 ? '#ff3d6e' : p > 0.5 ? '#ffb020' : '#19c3ff';
+  ctx.save(); ctx.lineCap = 'round';
+  ctx.globalAlpha = 0.9; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(mx, my, 26, 0, 7); ctx.stroke();
+  ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(mx, my, 26, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); ctx.stroke(); // vòng lực
+  if (a.v) {
+    let [vx, vy] = toWorld(a.v[0], a.v[1]); const l = Math.hypot(vx, vy) || 1, reach = DASH.max + ((DASH.maxCharged || DASH.max) - DASH.max) * p;
+    vx /= l; vy /= l; const tx = me.x + vx * reach, ty = me.y + vy * reach, [ex, ey] = P(tx, ty, zAt(tx, ty));
+    if (ex > -5000) {
+      const ang = Math.atan2(ey - my, ex - mx);
+      ctx.setLineDash([10, 8]); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.moveTo(mx + Math.cos(ang) * 30, my + Math.sin(ang) * 30); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.lineWidth = 3; ctx.strokeStyle = col; ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(ex + Math.cos(ang) * 12, ey + Math.sin(ang) * 12); ctx.lineTo(ex + Math.cos(ang + 2.5) * 12, ey + Math.sin(ang + 2.5) * 12); ctx.lineTo(ex + Math.cos(ang - 2.5) * 12, ey + Math.sin(ang - 2.5) * 12); ctx.closePath(); ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke();
+    }
+  } else if (matchMedia('(pointer: coarse)').matches) {
+    ctx.font = '800 12px "Nunito", system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(20,10,40,0.7)'; ctx.lineWidth = 3;
+    ctx.strokeText('vuốt để chọn hướng', mx, my + 44); ctx.fillText('vuốt để chọn hướng', mx, my + 44);
+  }
+  ctx.restore();
 }
 function drawTalkHint() { // gợi ý nói chuyện với NPC ở gần
   let near = null;
@@ -1747,6 +1769,16 @@ function stickMove(e) {
   stickOn = on;
 }
 let stickVec = [0, 0], stickOn = false, lastFlick = null;
+// Hướng dẫn cho người mới (3 lần vào đầu tiên trên điện thoại): tắt ngay khi bắt đầu đi
+let hint1 = null;
+function showHint1() {
+  let n = 0; try { n = +localStorage.getItem('dgl_hint1') || 0; localStorage.setItem('dgl_hint1', n + 1); } catch { /* bỏ qua */ }
+  if (n >= 3 || hint1) return;
+  hint1 = document.createElement('div'); hint1.id = 'hint1';
+  hint1.innerHTML = '<span class="hand">👆</span>Đặt <b>một ngón tay</b> ở bất kỳ đâu rồi <b>kéo</b> để đi<br>Chạm một chỗ để tự đi tới đó';
+  document.body.appendChild(hint1); setTimeout(hideHint1, 9000);
+}
+function hideHint1() { const h = hint1; if (!h) return; hint1 = null; h.classList.add('off'); setTimeout(() => h.remove(), 600); }
 function stickEnd() { stickId = null; stickOn = false; stickVec = [0, 0]; stickFull = 0; knob.style.transform = ''; knob.classList.remove('drag'); stick.classList.remove('float'); stick.style.left = stick.style.top = stick.style.bottom = ''; for (const k of 'wasd') keys[k] = false; if (autoRun) keys['w'] = true; }
 // ---- Tự động hoá di chuyển (nút ✨ trong menu): chạy liên tục, camera xoay theo hướng rẽ, nút tương tác thông minh ----
 let autoMode = readJSON('dgl_auto') !== false, autoRun = false, stickFull = 0, runStill = 0;
@@ -1776,8 +1808,8 @@ joyZone.addEventListener('pointermove', e => {
   if (!joyDown || e.pointerId !== joyDown.id) return;
   if (!joyDown.on) {
     if (Math.hypot(e.clientX - joyDown.x, e.clientY - joyDown.y) < 12) return;
-    joyDown.on = true; stickId = e.pointerId; // bắt đầu kéo: dựng cần nổi tại điểm chạm
-    const sw = stick.offsetWidth, cx = Math.max(sw / 2 + 8, Math.min(innerWidth * 0.6, joyDown.x)), cy = Math.max(sw / 2 + 8, Math.min(innerHeight - sw / 2 - 8, joyDown.y));
+    joyDown.on = true; stickId = e.pointerId; hideHint1(); // bắt đầu kéo: dựng cần nổi tại điểm chạm
+    const sw = stick.offsetWidth, cx = Math.max(sw / 2 + 8, Math.min(innerWidth - sw / 2 - 8, joyDown.x)), cy = Math.max(sw / 2 + 8, Math.min(innerHeight - sw / 2 - 8, joyDown.y));
     stick.classList.add('float'); stick.style.bottom = 'auto'; stick.style.left = (cx - sw / 2) + 'px'; stick.style.top = (cy - sw / 2) + 'px'; knob.classList.add('drag');
   }
   stickMove(e);
@@ -1785,7 +1817,7 @@ joyZone.addEventListener('pointermove', e => {
 const joyUp = e => {
   if (!joyDown || e.pointerId !== joyDown.id) return;
   const d = joyDown; joyDown = null;
-  if (d.on) stickEnd(); else if (e.type === 'pointerup' && performance.now() - d.t < 350) handleTap(d.x, d.y);
+  if (d.on) stickEnd(); else if (e.type === 'pointerup' && performance.now() - d.t < 350) { hideHint1(); handleTap(d.x, d.y); }
 };
 joyZone.addEventListener('pointerup', joyUp); joyZone.addEventListener('pointercancel', joyUp);
 // Nút nhảy (= Space): chạm để nhảy, giữ để tích lực · Nút ⚡: flash theo hướng cần điều khiển (hoặc hướng đang nhìn).
@@ -1799,7 +1831,7 @@ function holdButton(el, down, up) {
 let jumpAim = null;
 const jumpBtn = $('btnJump');
 holdButton(jumpBtn, e => { jumpAim = { id: e.pointerId, x: e.clientX, y: e.clientY, v: null }; spaceDown(e); }, () => {
-  const aim = jumpAim; jumpAim = null; jumpBtn.classList.remove('aim');
+  const aim = jumpAim; jumpAim = null; jumpBtn.classList.remove('aim'); stick.classList.remove('aiming'); if (stickId == null) knob.style.transform = '';
   if (aim && aim.v && charge && !me.fly) flashScreen(aim.v[0], aim.v[1]); // flash trước khi bỏ tích lực, để cú flash dùng hết lực đã tụ
   spaceUp();
 });
@@ -1809,6 +1841,7 @@ jumpBtn.addEventListener('pointermove', e => {
   if (d < 22) return; // mỗi đoạn vuốt đủ dài mới đổi hướng, để ngón tay rung nhẹ không làm lệch
   a.v = [dx / d, dy / d]; a.x = e.clientX; a.y = e.clientY;
   jumpBtn.style.setProperty('--aim', Math.atan2(dy, dx).toFixed(3) + 'rad'); jumpBtn.classList.add('aim');
+  if (stickId == null) { const R = stick.offsetWidth / 2 - 20; knob.style.transform = `translate(${(a.v[0] * R).toFixed(1)}px, ${(a.v[1] * R).toFixed(1)}px)`; stick.classList.add('aiming'); } // nút giữa cần điều khiển chỉ theo hướng flash
 });
 // Nút 🕊️ BAY: giữ để tụ lực (xanh → vàng → ĐỎ) rồi nhả => khinh công; đang bay thì chạm để hạ cánh
 let flyHold = null;

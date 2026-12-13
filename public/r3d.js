@@ -55,6 +55,20 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
       tCol[k + j * 3] = Math.min(1, tmpC.r * sh); tCol[k + j * 3 + 1] = Math.min(1, tmpC.g * sh); tCol[k + j * 3 + 2] = Math.min(1, tmpC.b * sh);
     }
   }
+  function groundDetail() { // 256 px phủ 4×4 ô, lặp lại; chỉ làm tối nhẹ nên màu ô vẫn giữ nguyên tông
+    const t = canvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+      let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 2600; i++) { // ngọn cỏ ngắn, xiên
+        const x = r() * w, y = r() * h, l = 3 + r() * 7, a = -1.2 + r() * 0.5, d = r();
+        g.strokeStyle = d < 0.7 ? `rgba(40,60,20,${0.05 + r() * 0.1})` : `rgba(255,255,255,${0.2 + r() * 0.2})`; g.lineWidth = 1 + r() * 0.8;
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+      }
+      for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(70,50,30,${0.05 + r() * 0.08})`; g.beginPath(); g.arc(r() * w, r() * h, 1 + r() * 2.2, 0, 7); g.fill(); } // sạn, đốm đất
+    }, [1, 1]);
+    if (renderer) t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    return t;
+  }
   function buildTerrain() {
     const N = W * H;
     tPos = new Float32Array(N * 12); tCol = new Float32Array(N * 12);
@@ -64,7 +78,11 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(tPos, 3)); g.setAttribute('color', new THREE.BufferAttribute(tCol, 3));
     g.setIndex(new THREE.BufferAttribute(idx, 1)); g.computeVertexNormals();
-    terrain = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true }));
+    // chi tiết mặt đất: toạ độ UV theo thế giới + một texture nhiễu (cỏ, sạn) nhân với màu ô => gần nhìn không còn là ô màu phẳng
+    const uv = new Float32Array(N * 8);
+    for (let i = 0; i < N; i++) for (let j = 0; j < 4; j++) { uv[i * 8 + j * 2] = tPos[i * 12 + j * 3] / 4; uv[i * 8 + j * 2 + 1] = tPos[i * 12 + j * 3 + 2] / 4; }
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    terrain = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, map: groundDetail() }));
     terrain.frustumCulled = false; terrain.receiveShadow = true; outdoor.add(terrain);
     // biển: một mặt phẳng trong, sóng nhẹ bằng cách dập dềnh theo thời gian
     water = new THREE.Mesh(new THREE.PlaneGeometry(W * 3, H * 3), new THREE.MeshPhongMaterial({ color: 0x19b7f0, emissive: 0x04305c, specular: 0xbfe9ff, shininess: 90, transparent: true, opacity: 0.8 }));
@@ -618,6 +636,7 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
   }
 
   // ---------- khởi tạo ----------
+  let PRMIN = 1;
   function init() {
     if (R.ok) return R.on;
     try {
@@ -626,6 +645,7 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
       renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
       renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     } catch (e) { console.warn('Không có WebGL, dùng bộ vẽ 2D', e); return false; }
+    PRMIN = Math.min(window.devicePixelRatio || 1, 1.5); // không bao giờ dựng thấp hơn độ phân giải màn hình (trước đây xuống 0,65 nên vỡ hạt)
     pr = Math.min(window.devicePixelRatio || 1, 2); // máy nét cao: dựng ở độ phân giải gốc cho sắc nét; tự hạ khi chậm
     renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false);
     cv.parentNode.insertBefore(glCanvas, cv);
@@ -713,8 +733,8 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     // thích ứng độ nét: máy yếu thì hạ pixel ratio
     ema += (performance.now() - t0 - ema) * 0.08;
     if (time - lastQ > 2) {
-      if (ema > 22 && shadowsOn && pr <= 0.85) { shadowsOn = false; lastQ = time; }
-      else if (ema > 16 && pr > 0.65) { pr = Math.max(0.65, pr - 0.15); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); lastQ = time; }
+      if (ema > 17 && shadowsOn) { shadowsOn = false; lastQ = time; } // máy chậm: bỏ bóng đổ trước, không làm nhoè hình
+      else if (ema > 16 && pr > PRMIN) { pr = Math.max(PRMIN, pr - 0.15); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); lastQ = time; }
       else if (ema < 6 && pr < Math.min(devicePixelRatio || 1, 2)) { pr = Math.min(Math.min(devicePixelRatio || 1, 2), pr + 0.1); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); lastQ = time; }
     }
   }

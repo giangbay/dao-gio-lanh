@@ -527,7 +527,7 @@ function renderPov(time) {
   if (!PV.tex || PV.map !== map || PV.zm !== ZM) povBuild();
   const room = roomAt(me.x), mz = zAt(me.x, me.y), n = room ? 0 : nightAmount();
   // độ phân giải khung đệm: tự điều chỉnh, giữ 240–760 cột
-  if (!PV.q) PV.q = matchMedia('(pointer: coarse)').matches ? 2.5 : 2;
+  if (!PV.q) PV.q = matchMedia('(pointer: coarse)').matches ? 2 : 2;
   PV.q = Math.max(innerWidth / 760, Math.min(innerWidth / 240, PV.q));
   const bw = Math.ceil(innerWidth / PV.q), bh = Math.ceil(innerHeight / PV.q);
   if (PV.bw !== bw || PV.bh !== bh || !PV.buf) {
@@ -601,7 +601,7 @@ function renderPov(time) {
   const ms = performance.now() - t0;
   PV.ema += (ms - PV.ema) * 0.1;
   if (time - PV.qT > 0.8) {
-    if (PV.ema > 11 && PV.q < 4) { PV.q = Math.min(4, PV.q + 0.25); PV.qT = time; }
+    if (PV.ema > 11 && PV.q < 3) { PV.q = Math.min(3, PV.q + 0.25); PV.qT = time; }
     else if (PV.ema < 5 && PV.q > 1.5) { PV.q = Math.max(1.5, PV.q - 0.25); PV.qT = time; }
   }
 }
