@@ -273,7 +273,17 @@ body.touch #hudHint { display: none; }
 .cm-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; background: #fffaf3; border-bottom: 2px solid #d9c2a7; scrollbar-width: thin; }
 .cm-tab { flex: none; border: 2px solid #d9c2a7; background: #fff; color: #4e392c; border-radius: 999px; padding: 3px 11px; font-weight: 800; font-size: 12.5px; white-space: nowrap; }
 .cm-tab.on { background: #c8874a; border-color: #c8874a; color: #fffaf3; }
-.cm-body { padding: 12px 14px 6px; }
+.cm-body { padding: 12px 14px 6px; touch-action: pan-y; transition: transform .15s ease-out; user-select: none; }
+.cm-in-r { animation: cmInR .22s ease-out; }
+.cm-in-l { animation: cmInL .22s ease-out; }
+@keyframes cmInR { from { opacity: .2; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+@keyframes cmInL { from { opacity: .2; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+.cm-cat-txt { flex: 1; min-width: 0; }
+.cm-count { color: #8a7360; font-weight: 800; font-size: 12px; white-space: nowrap; }
+.cm-nav { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #d9c2a7; background: #fff; color: #4e392c; font-size: 22px; font-weight: 900; line-height: 1; display: grid; place-items: center; padding: 0 0 3px; cursor: pointer; }
+.cm-nav:hover, .cm-nav:focus-visible { background: #c8874a; border-color: #c8874a; color: #fffaf3; }
+.cm-nav[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .cm-in-r, .cm-in-l { animation: none; } .cm-body { transition: none; } }
 .cm-cat { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
 .cm-cat b { display: block; font-family: "Baloo 2", "Nunito", serif; font-size: 1.15rem; color: #3b2a20; line-height: 1.1; }
 .cm-cat small { color: #8a7360; font-weight: 700; }
