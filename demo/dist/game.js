@@ -1072,25 +1072,52 @@ function renderReport() {
   const box = $('phReport'), r = phReportData; if (!box || phTab !== 'report') return;
   box.replaceChildren();
   if (!r) { box.appendChild(phEl('div', 'rp-empty', 'Đang tải báo cáo...')); return; }
-  const card = (title) => { const c = phEl('section', 'rp-card'); c.appendChild(phEl('h6', null, title)); box.appendChild(c); return c; };
+  const card = (title, cls) => { const c = phEl('section', 'rp-card' + (cls ? ' ' + cls : '')); c.appendChild(phEl('h6', null, title)); box.appendChild(c); return c; };
   const kpis = (c, list) => { const g = phEl('div', 'rp-kpis'); for (const [v, l] of list) { const k = phEl('div', 'rp-kpi'); k.appendChild(phEl('b', null, v)); k.appendChild(phEl('small', null, l)); g.appendChild(k); } c.appendChild(g); };
-  const t = r.today, diff = r.yesterday ? Math.round((t.revenue - r.yesterday) / r.yesterday * 100) : null;
-  const c1 = card('☕ Doanh thu hôm nay');
+  const rows = (c, list) => { for (const [a, b] of list) { const row = phEl('div', 'rp-row'); row.appendChild(phEl('span', null, a)); row.appendChild(phEl('b', null, b)); c.appendChild(row); } };
+  const vsYesterday = (rev, y) => (y ? `So với hôm qua: ${rev >= y ? '▲' : '▼'} ${Math.abs(Math.round((rev - y) / y * 100))}%` : 'Hôm qua chưa có đơn.');
+  const weekCard = (title, week) => {
+    const c = card(title), max = Math.max(1, ...week.map(d => d.revenue)), bars = phEl('div', 'rp-bars');
+    for (const d of week) { const col = phEl('div', 'rp-bar'); col.title = `${d.day}: ${vndF(d.revenue)} · ${d.orders} đơn`; const f = phEl('i'); f.style.height = Math.max(2, d.revenue / max * 100) + '%'; col.appendChild(f); col.appendChild(phEl('small', null, d.day)); bars.appendChild(col); }
+    c.appendChild(bars); c.appendChild(phEl('p', 'rp-note', `Tổng 7 ngày: ${vndF(week.reduce((s, d) => s + d.revenue, 0))} · ${week.reduce((s, d) => s + d.orders, 0)} đơn`));
+  };
+  const topCard = (title, top, unit) => { const c = card(title); if (!top.length) c.appendChild(phEl('p', 'rp-note', 'Chưa có đơn nào hôm nay.')); rows(c, top.map((it, i) => [`${i + 1}. ${it.item}`, `${it.qty} ${unit} · ${vndF(it.revenue)}`])); };
+  // ---- Quán Mộc Nhiên: số thật từ MySQL (khi server có POS_MYSQL_URL) ----
+  const P = r.pos;
+  if (P) {
+    box.appendChild(phEl('div', 'rp-head', '🏪 Mộc Nhiên · số liệu thật'));
+    if (!P.data) { const c = card('⚠️ Chưa đọc được dữ liệu quán', 'warn'); c.appendChild(phEl('p', 'rp-note', P.error ? `Lỗi kết nối MySQL (mã ${P.error}). Kiểm tra POS_MYSQL_URL, mạng và quyền của tài khoản.` : 'Đang kết nối...')); }
+    else {
+      const d = P.data, openN = Object.values(d.open).reduce((s, n) => s + n, 0);
+      if (P.error) { const c = card('⚠️ Mất kết nối, đang hiện số lần đọc trước', 'warn'); c.appendChild(phEl('p', 'rp-note', `Mã lỗi ${P.error} · đọc được lần cuối lúc ${hhmm(P.at)}.`)); }
+      const c1 = card('💰 Doanh thu hôm nay (đơn hoàn tất)');
+      kpis(c1, [[vndF(d.today.revenue), 'doanh thu'], [d.today.orders, 'đơn hoàn tất'], [vndF(d.today.avg), 'TB / đơn'], [openN, 'đơn đang xử lý']]);
+      c1.appendChild(phEl('p', 'rp-note', vsYesterday(d.today.revenue, d.yesterday) + (d.today.cancelled ? ` · ${d.today.cancelled} đơn huỷ` : '')));
+      if (d.margin) c1.appendChild(phEl('p', 'rp-note', `Giá vốn ${vndF(d.margin.cost)} trên ${d.margin.orders} đơn có tính giá vốn → lãi gộp ${vndF(d.margin.revenue - d.margin.cost)}`));
+      const SRC = { counter: 'Tại quầy', web: 'Web', ocha: 'Ocha' }, PAY = { cash: 'Tiền mặt', bank_transfer: 'Chuyển khoản', card: 'Thẻ', e_wallet: 'Ví điện tử' };
+      if (d.sources.length || d.payments.length) { const c = card('🧾 Kênh bán & thanh toán hôm nay'); rows(c, d.sources.map(x => [SRC[x.source] || x.source, `${x.orders} đơn · ${vndF(x.revenue)}`])); rows(c, d.payments.map(x => [PAY[x.method] || x.method, vndF(x.amount)])); }
+      if (d.low.length) { const c = card('📦 Nguyên liệu sắp hết', 'warn'); rows(c, d.low.map(l => [l.name, `còn ${l.qty.toLocaleString('vi-VN')} ${l.unit} / mức đặt ${l.lvl.toLocaleString('vi-VN')}`])); }
+      weekCard('📈 Mộc Nhiên · 7 ngày', d.week);
+      topCard('🏆 Mộc Nhiên · món bán chạy hôm nay', d.top, 'ly');
+      if (d.cats.length) rows(card('🗂️ Mộc Nhiên · theo danh mục (7 ngày)'), d.cats.map(ct => [ct.name, vndF(ct.revenue)]));
+      box.appendChild(phEl('p', 'rp-foot', `Đọc từ MySQL của quán lúc ${hhmm(P.at)} · tự làm mới mỗi phút.`));
+    }
+    box.appendChild(phEl('div', 'rp-head', '🎮 Trong game (Cafe 448)'));
+  }
+  // ---- Số trong game ----
+  const t = r.today;
+  const c1 = card(P ? '☕ Đơn gọi trong game hôm nay' : '☕ Doanh thu hôm nay');
   kpis(c1, [[vndF(t.revenue), 'doanh thu'], [t.orders, 'đơn'], [vndF(t.avg), 'TB / đơn'], [t.delivery, 'đơn giao']]);
-  c1.appendChild(phEl('p', 'rp-note', (diff == null ? 'Hôm qua chưa có đơn.' : `So với hôm qua: ${diff >= 0 ? '▲' : '▼'} ${Math.abs(diff)}%`) + (t.peak != null ? ` · Giờ đông nhất: ${t.peak}h` : '')));
-  const c2 = card('📈 7 ngày gần nhất'), max = Math.max(1, ...r.week.map(d => d.revenue)), bars = phEl('div', 'rp-bars');
-  for (const d of r.week) { const col = phEl('div', 'rp-bar'); col.title = `${d.day}: ${vndF(d.revenue)} · ${d.orders} đơn`; const f = phEl('i'); f.style.height = Math.max(2, d.revenue / max * 100) + '%'; col.appendChild(f); col.appendChild(phEl('small', null, d.day)); bars.appendChild(col); }
-  c2.appendChild(bars); c2.appendChild(phEl('p', 'rp-note', `Tổng 7 ngày: ${vndF(r.week.reduce((s, d) => s + d.revenue, 0))} · ${r.week.reduce((s, d) => s + d.orders, 0)} đơn`));
-  const c3 = card('🏆 Món bán chạy hôm nay');
-  if (!r.top.length) c3.appendChild(phEl('p', 'rp-note', 'Chưa có đơn nào hôm nay.'));
-  for (const [i, it] of r.top.entries()) { const row = phEl('div', 'rp-row'); row.appendChild(phEl('span', null, `${i + 1}. ${it.item}`)); row.appendChild(phEl('b', null, `${it.qty} ly · ${vndF(it.revenue)}`)); c3.appendChild(row); }
-  if (r.cats.length) { const c4 = card('🗂️ Theo nhóm món (7 ngày)'); for (const ct of r.cats) { const row = phEl('div', 'rp-row'); row.appendChild(phEl('span', null, ct.name)); row.appendChild(phEl('b', null, vndF(ct.revenue))); c4.appendChild(row); } }
+  c1.appendChild(phEl('p', 'rp-note', vsYesterday(t.revenue, r.yesterday) + (t.peak != null ? ` · Giờ đông nhất: ${t.peak}h` : '')));
+  weekCard('📈 7 ngày gần nhất', r.week);
+  topCard('🏆 Món bán chạy hôm nay', r.top, 'ly');
+  if (r.cats.length) rows(card('🗂️ Theo nhóm món (7 ngày)'), r.cats.map(ct => [ct.name, vndF(ct.revenue)]));
   const w = r.work, b = w.builder, c5 = card('🧰 Công việc');
   kpis(c5, [[w.online, 'đang online'], [w.visitorsToday, 'khách hôm nay'], [w.newAccounts, 'tài khoản mới'], [w.accounts, 'tổng tài khoản']]);
   const prog = phEl('div', 'rp-prog'), pf = phEl('i'); pf.style.width = b.pct + '%'; prog.appendChild(pf); c5.appendChild(prog);
   c5.appendChild(phEl('p', 'rp-note', b.project ? `Kỹ sư Bảo: ${b.project} (${b.part}/${b.parts}) · ${b.pct}% · còn ${b.leftText}` : 'Kỹ sư Bảo: đã hoàn thiện bản đồ 100%'));
   const src = Object.keys(r.sources).length ? Object.entries(r.sources).map(([k, n]) => `${k === 'game' ? 'trong game' : k}: ${n}`).join(', ') : 'chưa có';
-  box.appendChild(phEl('p', 'rp-foot', `Nguồn đơn (7 ngày): ${src}. Chưa nối máy bán hàng thật của quán, nên số trên là đơn gọi trong game theo giá menu. Cập nhật ${hhmm(r.at)}.`));
+  box.appendChild(phEl('p', 'rp-foot', `Đơn trong game (7 ngày): ${src}. ${P ? 'Đây là số trong game, tách riêng với số thật của quán ở trên.' : 'Chưa nối dữ liệu thật của quán (đặt POS_MYSQL_URL trên server), nên số trên là đơn gọi trong game theo giá menu.'} Cập nhật ${hhmm(r.at)}.`));
 }
 $('phTabChat').addEventListener('click', () => setPhoneTab('chat'));
 $('phTabReport').addEventListener('click', () => setPhoneTab('report'));

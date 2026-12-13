@@ -1144,7 +1144,7 @@ function salesReport(now = Date.now()) {
   const peak = hours.reduce((b, n, h) => (n > hours[b] ? h : b), 0);
   const acc = [...accounts.values()], seenToday = Object.values(saves).filter(d => (d.lastSeen || 0) >= today).length;
   return {
-    at: now, tz: REPORT_TZ_MIN, sources: Object.fromEntries(sources), live: SALES_INSERT ? 'sqlite' : 'memory',
+    at: now, tz: REPORT_TZ_MIN, sources: Object.fromEntries(sources), live: SALES_INSERT ? 'sqlite' : 'memory', pos: posReport(),
     today: { ...tday, avg: tday.orders ? Math.round(tday.revenue / tday.orders) : 0, peak: tday.orders ? peak : null },
     yesterday: days[5].revenue, week: days, top: [...top.values()].sort((a, b) => b.qty - a.qty || b.revenue - a.revenue).slice(0, 5),
     cats: [...cats.entries()].map(([name, revenue]) => ({ name, revenue })).sort((a, b) => b.revenue - a.revenue).slice(0, 6),
@@ -1155,6 +1155,73 @@ function salesReport(now = Date.now()) {
   };
 }
 function notifyAdmins(text) { for (const o of online.values()) if (o.admin) phonePush(o, 'r', text); }
+
+// ---------------- Dữ liệu thật của quán Mộc Nhiên: đọc MySQL theo migration 002 (CHỈ ĐỌC) ----------------
+// Bật bằng biến môi trường POS_MYSQL_URL=mysql://user:matkhau@host:3306/tendb (dùng tài khoản chỉ có quyền SELECT).
+// POS_MYSQL_SSL=1 để bắt buộc kết nối mã hoá. Không đặt thì phần này tắt hẳn, báo cáo chỉ có số trong game.
+// Doanh thu tính trên đơn đã hoàn tất (orders.status = 'completed'), theo cột total (VND), mốc ngày theo REPORT_TZ_MIN.
+const POS_URL = process.env.POS_MYSQL_URL || '';
+const pos = { on: !!POS_URL, ok: false, error: null, at: 0, data: null, busy: false, low: null };
+let posPool = null;
+function posConnect() {
+  if (posPool) return posPool;
+  const mysql = require('mysql2/promise');
+  posPool = mysql.createPool({ uri: POS_URL, connectionLimit: 2, dateStrings: true, supportBigNumbers: true, bigNumberStrings: false, connectTimeout: 8000,
+    ssl: process.env.POS_MYSQL_SSL === '1' ? { rejectUnauthorized: true } : undefined });
+  posPool.pool.on('connection', conn => { conn.query("SET time_zone = '+00:00'"); conn.query('SET SESSION TRANSACTION READ ONLY'); }); // giờ UTC như migration, và không thể ghi
+  return posPool;
+}
+const utcStr = t => new Date(t).toISOString().slice(0, 19).replace('T', ' ');
+async function posPoll() {
+  if (!pos.on || pos.busy) return;
+  pos.busy = true;
+  try {
+    const q = async (sql, args) => (await posConnect().query(sql, args))[0];
+    const now = Date.now(), today = dayStart(now), from = today - 6 * 86400000, T = utcStr(today), F = utcStr(from), n = v => Number(v) || 0;
+    const [daily, bySrc, top, cats, open, cancelled, pays, low, cost] = await Promise.all([
+      q("SELECT FLOOR((UNIX_TIMESTAMP(created_at) - ?) / 86400) AS d, COUNT(*) AS n, SUM(total) AS rev FROM orders WHERE status = 'completed' AND created_at >= ? GROUP BY d", [from / 1000, F]),
+      q("SELECT source, COUNT(*) AS n, SUM(total) AS rev FROM orders WHERE status = 'completed' AND created_at >= ? GROUP BY source", [T]),
+      q(`SELECT oi.item_name AS item, SUM(oi.quantity) AS qty, SUM(oi.quantity * (oi.unit_price + oi.options_total)) AS rev FROM orders o JOIN order_items oi ON oi.order_id = o.id
+         WHERE o.status = 'completed' AND o.created_at >= ? GROUP BY oi.menu_item_id, oi.item_name ORDER BY qty DESC, rev DESC LIMIT 5`, [T]),
+      q(`SELECT COALESCE(c.name, mi.category, 'Khác') AS name, SUM(oi.quantity * (oi.unit_price + oi.options_total)) AS rev FROM orders o JOIN order_items oi ON oi.order_id = o.id
+         LEFT JOIN menu_items mi ON mi.id = oi.menu_item_id LEFT JOIN menu_categories c ON c.slug = mi.category
+         WHERE o.status = 'completed' AND o.created_at >= ? GROUP BY name ORDER BY rev DESC LIMIT 6`, [F]),
+      q("SELECT status, COUNT(*) AS n FROM orders WHERE status IN ('awaiting_payment', 'pending', 'preparing', 'ready') AND created_at >= ? GROUP BY status", [utcStr(now - 86400000)]),
+      q("SELECT COUNT(*) AS n FROM orders WHERE status = 'cancelled' AND created_at >= ?", [T]),
+      q("SELECT method, SUM(amount) AS amt FROM payments WHERE status = 'paid' AND paid_at >= ? GROUP BY method", [T]),
+      q('SELECT name, unit, stock_quantity AS qty, reorder_level AS lvl FROM ingredients WHERE is_active = TRUE AND is_low_stock = TRUE ORDER BY stock_quantity / NULLIF(reorder_level, 0) LIMIT 10'),
+      q("SELECT SUM(cost_total) AS cost, COUNT(cost_total) AS n, SUM(total) AS rev FROM orders WHERE status = 'completed' AND created_at >= ?", [T]),
+    ]);
+    const week = Array.from({ length: 7 }, (_, i) => { const d = new Date(from + i * 86400000 + REPORT_TZ_MIN * 60000); return { day: `${d.getUTCDate()}/${d.getUTCMonth() + 1}`, orders: 0, revenue: 0 }; });
+    for (const r of daily) { const i = n(r.d); if (i >= 0 && i < 7) { week[i].orders = n(r.n); week[i].revenue = n(r.rev); } }
+    const t = week[6];
+    pos.data = {
+      today: { orders: t.orders, revenue: t.revenue, avg: t.orders ? Math.round(t.revenue / t.orders) : 0, cancelled: n(cancelled[0] && cancelled[0].n) },
+      yesterday: week[5].revenue, week,
+      top: top.map(r => ({ item: String(r.item), qty: n(r.qty), revenue: n(r.rev) })),
+      cats: cats.map(r => ({ name: String(r.name), revenue: n(r.rev) })),
+      sources: bySrc.map(r => ({ source: String(r.source), orders: n(r.n), revenue: n(r.rev) })),
+      open: Object.fromEntries(open.map(r => [String(r.status), n(r.n)])),
+      payments: pays.map(r => ({ method: String(r.method), amount: n(r.amt) })),
+      low: low.map(r => ({ name: String(r.name), unit: String(r.unit), qty: n(r.qty), lvl: n(r.lvl) })),
+      margin: cost[0] && n(cost[0].n) ? { cost: n(cost[0].cost), revenue: n(cost[0].rev), orders: n(cost[0].n) } : null,
+    };
+    // nguyên liệu vừa xuống dưới mức đặt lại: nhắn vào điện thoại admin (lần đầu đọc thì chỉ ghi nhận, không nhắn)
+    const lowNow = new Set(pos.data.low.map(l => l.name));
+    if (pos.low) { const fresh = [...lowNow].filter(x => !pos.low.has(x)); if (fresh.length) notifyAdmins(`⚠️ Kho Mộc Nhiên sắp hết: ${fresh.join(', ')}. Mở Báo cáo để xem chi tiết.`); }
+    pos.low = lowNow;
+    pos.ok = true; pos.error = null; pos.at = now;
+  } catch (e) {
+    pos.ok = false; pos.error = (e && (e.code || e.errno)) ? String(e.code || e.errno) : 'lỗi kết nối'; // chỉ giữ mã lỗi, không lộ địa chỉ / mật khẩu
+    console.warn('Không đọc được dữ liệu quán (POS_MYSQL_URL):', pos.error);
+  } finally { pos.busy = false; }
+}
+if (pos.on) { setTimeout(posPoll, 1500); setInterval(posPoll, 60000); }
+function posReport() {
+  if (!pos.on) return null;
+  if (Date.now() - pos.at > 30000) posPoll(); // admin vừa mở: làm mới nền, lần sau có số mới
+  return { ok: pos.ok, error: pos.error, at: pos.at, data: pos.data };
+}
 
 // ---------------- Cafe 448: gọi món ----------------
 function placeOrder(c, it, delivery) {
