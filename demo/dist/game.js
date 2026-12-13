@@ -1553,6 +1553,9 @@ const FURN_NAME = {
   bed: '🛏️ Giường', table: '🍽️ Bàn ăn', counter: '🧾 Quầy', shelf: '🗄️ Kệ đồ', books: '📚 Giá sách', potions: '🧪 Kệ thuốc',
   barrel: '🛢️ Thùng gỗ', plant: '🪴 Chậu cây', furnace: '🔥 Lò nung', anvil: '⚒️ Đe rèn', rack: '🗡️ Giá vũ khí', desk: '🖋️ Bàn làm việc',
   wardrobe: '👗 Tủ áo', fireplace: '🔥 Lò sưởi', dummy: '🎯 Hình nộm tập', reception: '🛎️ Quầy lễ tân', coatrack: '🧥 Giá treo áo',
+  cstair: '🪜 Cầu thang chữ L', stool: '🪑 Ghế đẩu quầy bar', bench: '🛋️ Chỗ ngồi tựa', sidetable: '☕ Bàn tròn mặt đá', fridge: '🧊 Tủ mát',
+  backbar: '🍹 Quầy sau', altar: '🙏 Bàn thờ Thần Tài', sqtable: '🪑 Bàn vuông', sqtable1: '🪑 Bàn vuông', ltable: '👥 Bàn dài nhóm', glass: '🪟 Vách kính · cửa lùa',
+  balstools: '🌆 Ghế mây ban công', ledge: '🌿 Bàn bar lan can',
   stairs: '🪜 Cầu thang', tvcab: '📺 Kệ gỗ + TV', wc: '🚻 Nhà vệ sinh', vach: '🪵 Vách ngăn', carton: '📦 Thùng hàng',
   clock: '🕰️ Đồng hồ quả lắc', nightstand: '💡 Tủ đầu giường', screen: '🌸 Bình phong', sofa: '🛋️ Ghế sofa', coffeetable: '☕ Bàn trà', suitcase: '🧳 Va li',
 };
