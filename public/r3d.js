@@ -453,6 +453,21 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     if (flying && pw) c.surf.rotation.x = (moving ? 0.1 : 0) + pw * 0.22;
     if (flying && moving) { puffT -= 1; if (puffT <= 0) { puffT = pw > 0.3 ? 1 : 2; spawnPuff(x - dirV[0] * (0.7 + pw * 0.5), z + lift * 1, y - dirV[1] * (0.7 + pw * 0.5), 1 + pw * 0.7); } }
   }
+  let cloudG = null, cloudPuffT = 0;
+  function chargeCloud(x, y, gz, time) { // mây tụ dưới chân khi giữ nút ở lần chạm thứ 2 (3 nhịp)
+    const p = me.cloud || 0;
+    if (!cloudG) {
+      cloudG = new THREE.Group(); const m = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x8fb8d8, emissiveIntensity: 0.35, transparent: true, opacity: 0.92 });
+      for (let i = 0; i < 9; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), m); const a = i / 9 * Math.PI * 2; b.position.set(Math.cos(a) * 0.42, 0, Math.sin(a) * 0.42); b.userData.a = a; cloudG.add(b); }
+      const core = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), m); core.scale.set(0.5, 0.18, 0.5); cloudG.add(core); scene.add(cloudG);
+    }
+    cloudG.visible = p > 0; if (!p) return;
+    const beat = Math.min(3, 1 + Math.floor(p * 3)), s = 0.55 + p * 0.9;
+    cloudG.position.set(x, gz + 0.08 + p * 0.12, y); cloudG.scale.set(s, s * 0.8, s); cloudG.rotation.y = time * (0.8 + p);
+    cloudG.children.forEach((b, i) => { if (i === 9) return; const r = (i < beat * 3 ? 0.16 + p * 0.12 : 0.001) * (1 + 0.15 * Math.sin(time * 6 + i)); b.scale.setScalar(r); });
+    cloudG.children[0].material.color.setHex(beat === 3 ? 0xfff3c4 : 0xffffff);
+    if ((cloudPuffT -= 1) <= 0) { cloudPuffT = beat === 3 ? 2 : 5; spawnPuff(x + (Math.random() - 0.5) * 0.8, gz + 0.1, y + (Math.random() - 0.5) * 0.8, 0.6 + p * 0.6); }
+  }
   function spawnPuff(x, y, z, big = 1) {
     let p = puffs.find(p => p.life <= 0);
     if (!p) { if (puffs.length > 70) return; p = { m: new THREE.Mesh(new THREE.SphereGeometry(0.3, 7, 5), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8, depthWrite: false })), life: 0 }; scene.add(p.m); puffs.push(p); }
@@ -720,7 +735,8 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
       const gz = worldH(o.x, o.y); o.gz = gz;
       const fly = isMe ? me.fly : (o.fly ? { alt: o.flyAlt || 0 } : null);
       poseChar(c, o, o.x, o.y, gz, dv, isMe ? me.moving : o.moving, o.anim || 0, hopOf(o), fly ? fly.alt : 0, !!fly, time);
-      if (!isMe && nearCam(o.x, o.y)) c.root.visible = false; // sát ống kính: ẩn thay vì phóng to che kín màn hình
+      if (!isMe && nearCam(o.x, o.y)) c.root.visible = false;
+      if (isMe) chargeCloud(o.x, o.y, gz, time); // sát ống kính: ẩn thay vì phóng to che kín màn hình
     };
     for (const id in ents) doEnt(id, ents[id], false);
     doEnt(myId, me, true);
