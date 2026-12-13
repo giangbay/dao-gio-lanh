@@ -122,12 +122,15 @@ Mở [Cloud Shell](https://shell.cloud.google.com) rồi chạy:
 ```bash
 git clone https://github.com/giangbay/dao-gio-lanh.git && cd dao-gio-lanh
 gcloud config set project <PROJECT_ID>
-bash deploy/gce-deploy.sh
+DOMAIN=game.ten-mien.vn ADMIN_USERS=quanly bash deploy/gce-deploy.sh
 ```
 
-- Tạo máy ảo `e2-micro` (Debian 12) ở `us-central1-a`, thuộc gói miễn phí của Google Cloud, kèm IP tĩnh và tường lửa mở cổng 80.
+- **Có tên miền (nên dùng khi chia sẻ công khai)**: đặt `DOMAIN`, rồi trỏ bản ghi DNS `A` của tên miền về IP tĩnh mà script in ra. Máy ảo tự cài Caddy, tự xin chứng chỉ HTTPS (Let's Encrypt) và chuyển tiếp vào game; game chỉ nghe ở `127.0.0.1:8080`. Không có `DOMAIN` thì game chạy HTTP ở cổng 80: mật khẩu đi qua mạng không mã hoá, chỉ nên dùng để thử.
+- Ổ đĩa được chụp snapshot mỗi ngày, giữ 7 ngày (lịch `dao-gio-lanh-daily`).
+- Bí mật (`ADMIN_KEY`, `POS_MYSQL_URL`) để trong `/var/lib/dao-gio-lanh/pos.env` (`chmod 600`), rồi `sudo systemctl restart dao-gio-lanh`. Không đưa vào metadata hay vào repo.
+- Tạo máy ảo `e2-micro` (Debian 12) ở `us-central1-a`, thuộc gói miễn phí của Google Cloud, kèm IP tĩnh và tường lửa mở cổng 80 và 443.
 - Máy ảo tự cài Node.js 22, chạy game bằng systemd (tự bật lại khi lỗi hoặc khởi động lại). Dữ liệu SQLite nằm ở `/var/lib/dao-gio-lanh` trên ổ đĩa của máy, không mất khi khởi động lại.
 - Cập nhật code mới nhất từ GitHub: chạy lại `bash deploy/gce-deploy.sh`.
 - Đổi vùng hoặc tên: `ZONE=asia-southeast1-b NAME=dao-gio-lanh bash deploy/gce-deploy.sh` (ngoài 3 vùng ở Mỹ thì máy ảo sẽ tính phí).
 - Xem log: `gcloud compute ssh dao-gio-lanh --zone us-central1-a --command 'sudo journalctl -u dao-gio-lanh -n 50'`.
-- Trang `/admin` chỉ mở từ chính máy chủ: `gcloud compute ssh dao-gio-lanh --zone us-central1-a -- -L 8080:localhost:80`, rồi mở `http://localhost:8080/admin`.
+- Trang `/admin` chỉ mở từ chính máy chủ: `gcloud compute ssh dao-gio-lanh --zone us-central1-a -- -L 8080:localhost:80`, rồi mở `http://localhost:8080/admin` (khi có `DOMAIN` thì dùng `-L 8080:localhost:8080`).

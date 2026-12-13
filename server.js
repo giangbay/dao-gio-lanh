@@ -574,7 +574,9 @@ function sendJSON(res, req, obj) {
 }
 // Trang xem database: chỉ mở được từ chính máy chạy server (localhost), hoặc kèm ?key=ADMIN_KEY nếu có đặt biến môi trường.
 const ADMIN_KEY = process.env.ADMIN_KEY || '';
-const isLoopback = req => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket && req.socket.remoteAddress);
+// Sau reverse proxy (TRUST_PROXY=1, ví dụ Caddy cấp HTTPS) mọi yêu cầu từ Internet đều tới từ 127.0.0.1,
+// nên lúc đó "máy chạy server" không còn nghĩa là an toàn: bắt buộc dùng ?key=ADMIN_KEY.
+const isLoopback = req => !req.headers['x-forwarded-for'] && !req.headers.forwarded && ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket && req.socket.remoteAddress);
 function adminPage(req, res) {
   let key = '';
   try { key = new URL(req.url, 'http://localhost').searchParams.get('key') || ''; } catch { /* bỏ qua */ }

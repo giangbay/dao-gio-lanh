@@ -20,7 +20,7 @@ function client(origin, cookie) {
     const inbox = [];
     ws.on('message', d => inbox.push(JSON.parse(d)));
     ws.on('open', () => res({ ws, inbox, send: m => ws.send(typeof m === 'string' ? m : JSON.stringify(m)),
-      wait: async (t, ms = 1500) => { const end = Date.now() + ms; while (Date.now() < end) { const i = inbox.findIndex(m => m.t === t); if (i >= 0) return inbox.splice(i, 1)[0]; await sleep(20); } return null; } }));
+      wait: async (t, ms = 1500, f) => { const end = Date.now() + ms; while (Date.now() < end) { const i = inbox.findIndex(m => m.t === t && (!f || f(m))); if (i >= 0) return inbox.splice(i, 1)[0]; await sleep(20); } return null; } }));
     ws.on('error', rej);
     ws.on('unexpected-response', () => rej(new Error('rejected')));
   });
@@ -222,7 +222,7 @@ function get(p) {
     ad.send({ t: 'chat', text: '/admin sai-khoa-sai-khoa' });
     check('Sai khoá quản trị thì không có quyền admin', !(await ad.wait('admin', 400)));
     ad.send({ t: 'fly', on: 1 });
-    const fl = await ad.wait('fx', 600);
+    const fl = await ad.wait('fx', 600, m => m.k === 'fly' && m.id === ad.welcome.id);
     check('Bay lướt được server chấp nhận ngoài trời', !!(fl && fl.k === 'fly' && fl.on === 1));
     const p0 = ad.welcome.me;
     ad.send({ t: 'move', x: p0.x + 2, y: p0.y, dir: 'right', moving: true });
