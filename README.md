@@ -85,7 +85,8 @@ Kỹ sư không xây đè lên người đang đứng. Admin vẫn sửa đè đ
   - doanh thu và số đơn hôm nay, so với hôm qua, biểu đồ 7 ngày;
   - món bán chạy, doanh thu theo nhóm món;
   - người online, khách và tài khoản mới, tiến độ Kỹ sư Bảo.
-- Mỗi đơn gọi món được ghi vào bảng `sales`. Hiện mới có đơn gọi trong game; kế hoạch nối dữ liệu bán hàng thật của quán xem ở [`docs/ke-hoach-moc-nhien.md`](docs/ke-hoach-moc-nhien.md).
+- Mỗi đơn gọi món trong game được ghi vào bảng `sales`.
+- **Số thật của quán Mộc Nhiên**: đặt `POS_MYSQL_URL=mysql://user:pass@host:3306/db` (tài khoản chỉ có quyền `SELECT`; trên Google Cloud để trong `/var/lib/dao-gio-lanh/pos.env`). Server đọc MySQL (cấu trúc migration 002) mỗi phút ở chế độ chỉ đọc, báo cáo có thêm doanh thu thật, kênh bán, thanh toán, món bán chạy và nguyên liệu sắp hết. Chi tiết: [`docs/ke-hoach-moc-nhien.md`](docs/ke-hoach-moc-nhien.md).
 - SEO: đặt `PUBLIC_URL=https://ten-mien` (Google Cloud: `PUBLIC_URL=... bash deploy/gce-deploy.sh`) để trang chủ có `canonical`, `og:url` và ảnh chia sẻ đầy đủ. `robots.txt` và `sitemap.xml` do server tạo.
 
 ## Cấu trúc

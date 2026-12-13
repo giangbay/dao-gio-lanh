@@ -35,6 +35,8 @@ User=game
 WorkingDirectory=$APP
 Environment=NODE_ENV=production PORT=80 DATA_DIR=$DATA ALLOWED_ORIGINS=$ALLOWED
 Environment=ADMIN_USERS=$ADMINS PUBLIC_URL=$PUBURL
+# Số liệu thật của quán: tạo $DATA/pos.env (chmod 600, chủ game) chứa POS_MYSQL_URL=mysql://user:pass@host:3306/db — không để mật khẩu trong metadata
+EnvironmentFile=-$DATA/pos.env
 ExecStart=/usr/bin/node server.js
 Restart=always
 RestartSec=3
