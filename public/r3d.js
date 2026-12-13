@@ -743,7 +743,7 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
 
   // ---------- vòng vẽ ----------
   const tmpDir = [0, 1], skyCols = [null, null, null], lightDir = new THREE.Vector3(), lightPos = new THREE.Vector3(0.5, 0.8, 0.3), roomBg = new THREE.Color(0x2a1d3a); let shadowsOn = true;
-  function worldH(x, y) { return roomAt(x) ? 0 : zAt(x, y) * HS; }
+  function worldH(x, y) { return zAt(x, y) * HS; } // trong nhà: zAt trả về độ cao bậc thang
   function frame(time, dt) {
     if (!R.on) return;
     const t0 = performance.now();

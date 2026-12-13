@@ -222,15 +222,31 @@ const rooms = houses.map((h, r) => {
     ['ltable', 5, 9, 3, 2], ['chair', 5, 8, 1, 1], ['chair', 6, 8, 1, 1], ['chair', 5, 11, 1, 1], ['chair', 6, 11, 1, 1],
     ['glass', 1, 15, 2, 1], ['glass', 5, 15, 3, 1], ['ledge', 1, 17, 7, 1]], 'Tầng 2 · Ban công');
   base.floor = 1; base.stairs = [];
-  const link = (a, f, b, ex, ey) => { // ô cầu thang f = [kind, x, y, w, h] trong a dẫn tới b, xuất hiện ở (ex, ey) trong b
+  // Cầu thang đi bộ được: mỗi đoạn là một dốc (ramp) [trục, p0, p1, cao0, cao1] tính theo ô trong phòng.
+  // Đi tới cuối đoạn có "to" (>= 90% chiều dốc) thì sang tầng kia, xuất hiện ở (ex, ey).
+  const link = (a, f, ramp, b, ex, ey) => {
     const [, ax, ay, w, h] = f;
     for (let y = ay; y < ay + h; y++) for (let x = ax; x < ax + w; x++) a.grid[y * a.w + x] = T.STAIRS;
     if (!a.furn.includes(f)) a.furn = a.furn.concat([f]);
-    a.stairs.push({ x: a.x0 + ax, y: a.y0 + ay, w, h, to: rooms.indexOf(b), ax: b.x0 + ex, ay: b.y0 + ey, up: b.floor > a.floor });
+    const [axis, p0, p1, h0, h1] = ramp, o = axis === 'x' ? a.x0 : a.y0;
+    const st = { x: a.x0 + ax, y: a.y0 + ay, w, h, ramp: [axis, o + p0, o + p1, h0, h1], up: h1 > h0 };
+    if (b) Object.assign(st, { to: rooms.indexOf(b), ax: b.x0 + ex, ay: b.y0 + ey });
+    a.stairs.push(st);
   };
-  for (const f of base.furn.filter(f => f[0] === 'stairs')) link(base, f, f2, 4.5, 3.5); // lên: ra lối đi giữa tầng 2
-  link(f2, ['stairs', 1, 1, 3, 2, 'down'], base, 2.5, 5.5);                              // xuống: chân cầu thang tầng 1
+  const s1 = base.furn.find(f => f[5] === 's1'), s2 = base.furn.find(f => f[5] === 's2');
+  link(base, s1, ['y', 5, 3, 0, 1.4]);                        // vế dưới: từ chân cầu thang (y = 5) đi lên chiếu nghỉ
+  link(base, s2, ['x', 3, 7, 1.4, 3.0], f2, 4.6, 1.7);         // chiếu nghỉ + vế trên đi về phía đông, hết bậc là lên tầng 2
+  link(f2, ['stairs', 1, 1, 3, 2, 'down'], ['x', 4, 1, 0, -1.4], base, 2, 5.75); // tầng 2: đi vào lỗ cầu thang về phía tây là xuống tầng 1
 }
+// Độ cao (m) của mặt bậc thang tại (x, y) - dùng y - 0.15 (chân nhân vật) như mọi phép thử ô khác; ngoài cầu thang = 0
+function stairAt(x, y) {
+  const r = roomAt(x); if (!r || !r.stairs) return null;
+  for (const s of r.stairs) if (x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h) return s;
+  return null;
+}
+const rampT = (s, x, y) => { const [axis, p0, p1] = s.ramp, p = axis === 'x' ? x : y; return Math.max(0, Math.min(1, (p - p0) / (p1 - p0))); };
+const stairH = (x, y) => { const s = stairAt(x, y); return s ? s.ramp[3] + (s.ramp[4] - s.ramp[3]) * rampT(s, x, y) : 0; };
+const STEP_MAX = 0.45; // chênh độ cao tối đa cho một bước nhỏ: không trèo từ sàn lên bậc cao qua lan can
 function roomAt(x) { if (!(x >= IX)) return null; return rooms[Math.floor((x - IX) / RGAP)] || null; }
 
 // ---------------- Cafe 448: menu lấy từ bộ slide "Cafe 448 · Menu Đồ Uống" (Canva) ----------------
@@ -275,16 +291,21 @@ const cafeRoom = () => rooms.find(r => r.theme === 'cafe');
 const cafeHouse = () => houses.find(h => h.theme === 'cafe');
 const lamps = [[CX - 5, CY - 5], [CX + 6, CY - 5], [CX - 5, CY + 6], [CX + 6, CY + 6]].map(([x, y]) => ({ x: x + 0.5, y: y + 0.5 }));
 
-function walkableBox(x, y) {
+function walkableBox(x, y, stairs = false) { // stairs = true: được bước lên bậc thang (người chơi, nhân viên quán)
   const pts = [[x - 0.3, y - 0.3], [x + 0.3, y - 0.3], [x - 0.3, y - 0.02], [x + 0.3, y - 0.02]];
-  for (const [px, py] of pts) if (SOLID.has(tileAt(Math.floor(px), Math.floor(py)))) return false;
+  for (const [px, py] of pts) { const t = tileAt(Math.floor(px), Math.floor(py)); if (SOLID.has(t) && !(stairs && t === T.STAIRS)) return false; }
   return true;
 }
 
 // Kiểm tra cả đoạn đường đi, không chỉ điểm đến (chống đi xuyên tường bằng một bước nhảy dài)
 function pathClear(x0, y0, x1, y1) {
   const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 0.2));
-  for (let i = 1; i <= steps; i++) if (!walkableBox(x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps)) return false;
+  let h = stairH(x0, y0 - 0.15);
+  for (let i = 1; i <= steps; i++) {
+    const x = x0 + (x1 - x0) * i / steps, y = y0 + (y1 - y0) * i / steps;
+    if (!walkableBox(x, y, true)) return false;
+    const nh = stairH(x, y - 0.15); if (Math.abs(nh - h) > STEP_MAX) return false; h = nh; // bậc thang chỉ lên/xuống được theo đúng lối
+  }
   return true;
 }
 
@@ -312,6 +333,9 @@ const ITEMS = {
   seed_rice: { name: 'Hạt lúa giống', icon: '🌱', price: 1 }, seed_carrot: { name: 'Hạt cà rốt', icon: '🌱', price: 1 }, seed_melon: { name: 'Hạt dưa hấu', icon: '🌱', price: 1 },
   rice: { name: 'Bó lúa', icon: '🌾', price: 6 }, carrot: { name: 'Cà rốt', icon: '🥕', price: 9 }, melon: { name: 'Dưa hấu', icon: '🍉', price: 24 },
 };
+// Đồ uống Cafe 448 nằm trong túi đồ sau khi nhân viên mang ra (không bán lại cho Bà Tư); chạm vào để uống
+const drinkKey = (ci, i) => `drink_${CAFE.menu[ci].id}_${i}`;
+CAFE.menu.forEach((cat, ci) => cat.items.forEach((it, i) => { ITEMS[drinkKey(ci, i)] = { name: it[0], icon: cat.icon, price: 0, drink: true }; }));
 // Cây trồng: giá hạt, thời gian từ lúc gieo tới lúc chín (tưới nước mỗi giai đoạn rút ngắn 30% phần còn lại), số nông sản thu được
 const CROPS = {
   rice: { name: 'Lúa', seed: 'seed_rice', cost: 2, ms: 3 * 60000, yield: [2, 3] },
@@ -373,6 +397,13 @@ const npcs = [
       'Hôm nay quán có Cold Brew Cam Vàng mới, bạn thử không? Bấm "Xem menu" để gọi món nha.',
       'Hạt cà phê ở đây rang mộc mỗi tuần đó. Robusta Đắk Lắk với Arabica Cầu Đất!',
       'Đang đi xa mà thèm cà phê thì nhắn em "đặt cà phê sữa đá", em nhờ shipper mang tới tận nơi.'] });
+}
+{ // Tú - nhân viên phục vụ Cafe 448: mang đồ uống từ quầy ra tận chỗ khách ngồi (di chuyển do tickCafe điều khiển)
+  const r = cafeRoom();
+  if (r) npcs.push({ id: 'n10', name: 'Tú', role: 'Phục vụ · Cafe 448', x: r.x0 + 5.5, y: r.y0 + 12.6, home: [r.x0 + 5.5, r.y0 + 12.6], wander: 0, waiter: true,
+    look: { skin: '#f1c9a5', hair: '#1f1a17', shirt: '#2f2f35', pants: '#1d1d22', hat: 'cap' },
+    lines: ['Dạ em là Tú, phục vụ của quán. Bạn gọi món ở quầy, trả tiền xong cứ chọn chỗ ngồi, em mang ra tận bàn ạ!',
+      'Tầng 2 có sofa với ban công mát lắm, ngồi đó em cũng mang lên được nha.', 'Đồ uống em mang ra sẽ nằm trong túi đồ của bạn, chạm vào là uống ạ ☕'] });
 }
 for (const n of npcs) { n.dir = 'down'; n.moving = false; n.target = null; n.wait = 0; }
 
@@ -808,6 +839,8 @@ wss.on('connection', (ws, req) => {
 });
 function leave(c) {
   online.delete(c.id);
+  const o = c.cafeOrder; // đơn cafe đã trả tiền mà chưa kịp nhận: cất luôn vào túi đồ
+  if (o && o.status !== 'done') { for (const x of o.items) c.d.inv[x.key] = (c.d.inv[x.key] || 0) + x.q; o.status = 'done'; const i = cafeQueue.indexOf(c.id); if (i >= 0) cafeQueue.splice(i, 1); }
   dirtyTokens.add(c.d.token);
   c.d.lastSeen = Date.now();
   dirty = true;
@@ -989,6 +1022,13 @@ function handle(c, m) {
       teleport(c, r.door[0] + 0.5, r.door[1] + 1.65);
       break;
     }
+    case 'stairs': { // đi hết bậc thang: sang tầng kia (server tự kiểm tra người chơi đang đứng ở cuối dốc)
+      const st = stairAt(c.d.x, c.d.y - 0.15);
+      if (!st || st.to == null || rampT(st, c.d.x, c.d.y - 0.15) < 0.75 || now - (c.lastStairs || 0) < 600) return;
+      c.lastStairs = now; teleport(c, st.ax, st.ay);
+      sys(c, st.up ? `⬆️ Bạn lên tới ${rooms[st.to].name}.` : `⬇️ Bạn xuống tới ${rooms[st.to].name}.`);
+      break;
+    }
     case 'chat': handleChat(c, cleanText(m.text, 220)); break;
     case 'act':
       if (!Number.isInteger(m.x) || !Number.isInteger(m.y)) return;
@@ -1008,8 +1048,21 @@ function handle(c, m) {
       if (!it || now - (c.lastOrder || 0) < 800) return;
       c.lastOrder = now;
       const r = roomAt(c.d.x), inCafe = !!(r && r.theme === 'cafe');
-      placeOrder(c, it, !inCafe);
+      if (inCafe) cafeCheckout(c, [[m.cat, m.i, 1]]); else placeOrder(c, it, true);
       break;
+    }
+    case 'checkout': { // gọi món tại quán: giỏ hàng [[nhóm, món, số lượng], ...] -> thanh toán -> pha chế -> mang ra bàn
+      const r = roomAt(c.d.x);
+      if (!r || r.theme !== 'cafe' || !Array.isArray(m.cart) || now - (c.lastOrder || 0) < 800) return;
+      c.lastOrder = now; cafeCheckout(c, m.cart);
+      break;
+    }
+    case 'use': { // uống một món trong túi đồ
+      if (typeof m.item !== 'string' || !own(ITEMS, m.item) || !ITEMS[m.item].drink || !((c.d.inv[m.item] | 0) > 0) || now - (c.lastUse || 0) < 1500) return;
+      c.lastUse = now; c.d.inv[m.item] -= 1; dirty = true; sendInv(c);
+      const it = ITEMS[m.item];
+      send(c.ws, { t: 'fx', x: Math.floor(c.d.x), y: Math.floor(c.d.y - 0.5), k: 'pop', i: it.icon });
+      sendNear(c, 10, { t: 'chat', k: 'me', from: c.id, name: c.d.name, text: `${c.d.name} nhâm nhi ly ${it.name}... thơm quá!` });
     }
     case 'report': { // điện thoại của quản trị viên: báo cáo công việc & doanh thu
       if (!c.admin || now - (c.lastReport || 0) < 1000) return;
@@ -1029,7 +1082,7 @@ function handle(c, m) {
       break;
     }
     case 'sell': {
-      if (!nearShop(c) || !own(ITEMS, m.item)) return;
+      if (!nearShop(c) || !own(ITEMS, m.item) || ITEMS[m.item].drink) return;
       const have = own(c.d.inv, m.item) && Number.isSafeInteger(c.d.inv[m.item]) ? c.d.inv[m.item] : 0;
       const q = Math.min(have, Math.max(1, Number.isSafeInteger(m.qty) ? m.qty : 1));
       if (q <= 0) return;
@@ -1067,11 +1120,7 @@ function handleAct(c, x, y, seed) {
   c.lastAct = now;
   const t = tileAt(x, y);
   if (t === T.SOIL) { farmAct(c, x, y, seed); return; }
-  if (t === T.STAIRS) { // cầu thang giữa các tầng của Cafe 448
-    const r = roomAt(x), st = r && r.stairs.find(s => x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h);
-    if (st) { teleport(c, st.ax, st.ay); sys(c, st.up ? '⬆️ Bạn đi lên cầu thang.' : '⬇️ Bạn đi xuống cầu thang.'); }
-    return;
-  }
+  if (t === T.STAIRS) { sys(c, '🪜 Cứ bước lên bậc thang và đi hết các bậc là tới tầng kia.'); return; }
   const gain = (item, n = 1) => {
     c.d.inv[item] = (c.d.inv[item] || 0) + n; dirty = true; sendInv(c);
     send(c.ws, { t: 'fx', x, y, k: 'pop', i: ITEMS[item].icon });
@@ -1117,6 +1166,8 @@ function handleAct(c, x, y, seed) {
     } else if (f && r.theme === 'cafe' && (f[0] === 'bar' || f[0] === 'backbar' || f[0] === 'menuboard')) {
       send(c.ws, { t: 'cafemenu' });
       if (f[0] === 'bar') sys(c, 'Linh: "Bạn uống gì nè? Menu đây ạ ☕"');
+    } else if (f && r.theme === 'cafe' && CAFE_SEATS.has(f[0])) {
+      cafeSit(c, f);
     } else if (f) sys(c, FURN_TEXT[f[0]] || 'Một món đồ nội thất xinh xắn.');
   }
 }
@@ -1296,6 +1347,132 @@ function placeOrder(c, it, delivery) {
     broadcastNear(c, `${c.d.name} gọi 1 ${name} ở Cafe 448.`);
   }
   return true;
+}
+// ---------------- Cafe 448: gọi món tại quán ----------------
+// Quy trình: chọn món vào giỏ -> thanh toán ở quầy -> Linh pha chế -> khách chọn chỗ ngồi -> Tú mang ra tận chỗ -> món nằm trong túi đồ.
+const CAFE_SEATS = new Set(['bench', 'rtable', 'banq', 'stable', 'chair', 'ltable', 'ledge', 'csofa', 'sofa']);
+const CAFE_PREP_MS = 7000, CAFE_PREP_EXTRA_MS = 2500, CAFE_WAIT_SEAT_MS = 25000, CAFE_MAX_QTY = 6;
+let cafeSeq = 0;
+const cafeQueue = []; // khách có đồ uống đã pha xong, chờ Tú mang ra
+const waiter = () => npcs.find(n => n.waiter);
+const orderOut = o => ({ id: o.id, items: o.items.map(x => ({ name: x.name, icon: x.icon, q: x.q })), total: o.total, status: o.status, t0: o.t0, readyAt: o.readyAt, seated: !!o.seat });
+const sendOrder = c => send(c.ws, { t: 'cafeorder', o: c.cafeOrder ? orderOut(c.cafeOrder) : null });
+function cafeCheckout(c, cart) {
+  const linh = msg => sys(c, `Linh: "${msg}"`);
+  const o = c.cafeOrder;
+  if (o && o.status !== 'done') return linh(`Đơn #${o.id} của bạn ${o.status === 'brewing' ? 'em đang pha' : 'Tú đang mang ra'} nè, đợi xíu rồi gọi tiếp nha!`);
+  const items = new Map();
+  for (const e of cart.slice(0, 12)) {
+    if (!Array.isArray(e)) return;
+    const [ci, i, q] = e, cat = CAFE.menu[ci], it = Number.isInteger(i) && cat && cat.items[i];
+    if (!it || !Number.isInteger(q) || q < 1 || q > CAFE_MAX_QTY) return;
+    const key = drinkKey(ci, i), x = items.get(key) || { key, name: it[0], icon: cat.icon, k: it[1], cat: cat.title, q: 0 };
+    x.q += q; items.set(key, x);
+  }
+  const list = [...items.values()], qty = list.reduce((a, x) => a + x.q, 0);
+  if (!qty) return;
+  if (qty > CAFE_MAX_QTY) return linh(`Một lượt em nhận tối đa ${CAFE_MAX_QTY} ly thôi ạ, bạn bớt lại xíu nha.`);
+  const total = list.reduce((a, x) => a + cafeGold(x.k) * x.q, 0);
+  if (c.d.gold < total) return linh(`Đơn này ${vnd(total)} mà bạn chỉ còn ${vnd(c.d.gold)} thôi. Bán bớt đồ cho Bà Tư rồi quay lại nha!`);
+  const now = Date.now();
+  c.d.gold -= total; c.d.drinks = (c.d.drinks | 0) + qty; dirty = true; sendInv(c);
+  for (const x of list) for (let k = 0; k < x.q; k++) recordSale({ at: now, source: 'game', item: x.name, cat: x.cat, price_k: x.k, fee_k: 0, delivery: false, buyer: c.d.name });
+  c.cafeOrder = { id: ++cafeSeq, items: list, total, status: 'brewing', t0: now, readyAt: now + CAFE_PREP_MS + CAFE_PREP_EXTRA_MS * (qty - 1), seat: null, readySince: 0 };
+  sendOrder(c);
+  const linhN = waiterLinh(); if (linhN) send(c.ws, { t: 'fx', x: Math.floor(linhN.x), y: Math.floor(linhN.y - 0.5), k: 'pop', i: '☕' });
+  linh(`Em nhận đơn #${c.cafeOrder.id}: ${list.map(x => `${x.q} ${x.name}`).join(', ')}. Đã thanh toán ${vnd(total)}, cảm ơn bạn! Bạn chọn chỗ ngồi (chạm vào ghế hoặc bàn) nha, pha xong Tú mang ra tận nơi ☕`);
+  broadcastNear(c, `${c.d.name} gọi ${qty} ly ở Cafe 448.`);
+}
+const waiterLinh = () => npcs.find(n => n.cafe);
+function cafeSit(c, f) {
+  const o = c.cafeOrder, txt = FURN_TEXT[f[0]] || 'Bạn ngồi xuống.';
+  if (!o || o.status === 'done') return sys(c, txt + ' (Gọi món ở quầy bar rồi ngồi đây, nhân viên sẽ mang ra tận nơi.)');
+  o.seat = { x: c.d.x, y: c.d.y }; sendOrder(c);
+  send(c.ws, { t: 'fx', x: Math.floor(c.d.x), y: Math.floor(c.d.y - 0.5), k: 'pop', i: '🪑' });
+  sys(c, o.status === 'brewing' ? `🪑 Bạn ngồi xuống đợi. Linh đang pha đơn #${o.id}, xong Tú mang ra liền.` : `🪑 Bạn ngồi xuống. Tú đang mang đơn #${o.id} tới chỗ bạn!`);
+}
+// Đường đi trong phòng (BFS theo ô, được lên xuống bậc thang); trả về các điểm [x, y] (toạ độ chân), có thể gồm {tp: [x, y]} khi đổi tầng
+function roomPath(r, sx, sy, goal) {
+  const W_ = r.w, H_ = r.h, N = W_ * H_, from = new Int32Array(N).fill(-2);
+  const ok = (x, y) => x >= 0 && y >= 0 && x < W_ && y < H_ && (!SOLID.has(r.grid[y * W_ + x]) || r.grid[y * W_ + x] === T.STAIRS);
+  const hAt = (x, y) => stairH(r.x0 + x + 0.5, r.y0 + y + 0.5);
+  const s0 = [Math.floor(sx - r.x0), Math.floor(sy - 0.15 - r.y0)];
+  if (!ok(...s0)) return null;
+  const q = [s0[1] * W_ + s0[0]]; from[q[0]] = -1;
+  for (let qi = 0; qi < q.length; qi++) {
+    const i = q[qi], x = i % W_, y = (i / W_) | 0;
+    if (goal(r.x0 + x, r.y0 + y)) { const out = []; for (let k = i; k !== -1; k = from[k]) out.push([r.x0 + k % W_ + 0.5, r.y0 + ((k / W_) | 0) + 0.6]); out.reverse(); out.shift(); return out; }
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy, j = ny * W_ + nx;
+      if (!ok(nx, ny) || from[j] !== -2 || Math.abs(hAt(nx, ny) - hAt(x, y)) > 0.75) continue;
+      from[j] = i; q.push(j);
+    }
+  }
+  return null;
+}
+function routeTo(x, y, tx, ty, near) { // near: dừng khi cách (tx, ty) không quá 1 ô
+  const ra = roomAt(x), rb = roomAt(tx); if (!ra || !rb) return null;
+  const goalAt = (gx, gy) => near ? (X, Y) => Math.max(Math.abs(X - Math.floor(gx)), Math.abs(Y - Math.floor(gy - 0.15))) === 1 : (X, Y) => X === Math.floor(gx) && Y === Math.floor(gy - 0.15);
+  if (ra === rb) return roomPath(ra, x, y, goalAt(tx, ty));
+  const st = ra.stairs.find(s => s.to === rooms.indexOf(rb)); if (!st) return null;
+  const [axis, p0, p1] = st.ramp, e = p0 + (p1 - p0) * 0.9, ex = axis === 'x' ? e : st.x + st.w / 2, ey = axis === 'x' ? st.y + st.h / 2 : e;
+  const a = roomPath(ra, x, y, (X, Y) => X === Math.floor(ex) && Y === Math.floor(ey)); if (!a) return null;
+  const b = roomPath(rb, st.ax, st.ay, goalAt(tx, ty)); if (!b) return null;
+  return [...a, { tp: [st.ax, st.ay] }, ...b];
+}
+function tickCafe(dt) {
+  const now = Date.now(), n = waiter(), cr = cafeRoom();
+  for (const c of online.values()) {
+    const o = c.cafeOrder; if (!o || o.status === 'done') continue;
+    const r = roomAt(c.d.x), inCafe = !!(r && r.theme === 'cafe');
+    if (o.status === 'brewing' && now >= o.readyAt) {
+      o.status = 'ready'; o.readySince = now; sendOrder(c);
+      if (inCafe) sys(c, o.seat ? `Linh: "Đơn #${o.id} pha xong rồi! Tú đang mang ra cho bạn nè."` : `Linh: "Đơn #${o.id} xong rồi! Bạn chọn chỗ ngồi nha, Tú mang ra liền."`);
+    }
+    if (o.status === 'ready' && !inCafe) cafeDeliver(c, null, '🥡 Bạn đã rời quán nên Linh gói mang đi giúp bạn.');
+    else if (o.status === 'ready' && !cafeQueue.includes(c.id) && (o.seat || now - o.readySince > CAFE_WAIT_SEAT_MS)) cafeQueue.push(c.id);
+  }
+  if (!n) return;
+  // Tú: rảnh thì nhận khách tiếp theo trong hàng đợi
+  if (!n.job && !n.route && cafeQueue.length) {
+    const c = online.get(cafeQueue.shift());
+    if (c && c.cafeOrder && c.cafeOrder.status === 'ready') {
+      const route = routeTo(n.x, n.y, c.d.x, c.d.y, true);
+      if (route) { n.job = { id: c.id, tx: c.d.x, ty: c.d.y }; n.route = route; c.cafeOrder.status = 'serving'; sendOrder(c); }
+      else cafeDeliver(c, n, null); // không tìm được đường: đưa luôn ở quầy
+    }
+  }
+  if (n.job) { // khách đổi chỗ: tính lại đường
+    const c = online.get(n.job.id);
+    if (!c || !c.cafeOrder || c.cafeOrder.status !== 'serving') { n.job = null; n.route = routeTo(n.x, n.y, n.home[0], n.home[1], false) || []; }
+    else if (!roomAt(c.d.x) || roomAt(c.d.x).theme !== 'cafe') { cafeDeliver(c, null, '🥡 Bạn đã rời quán nên Linh gói mang đi giúp bạn.'); n.job = null; n.route = routeTo(n.x, n.y, n.home[0], n.home[1], false) || []; }
+    else if (Math.hypot(c.d.x - n.x, c.d.y - n.y) < 1.5 && roomAt(c.d.x) === roomAt(n.x)) { // tới nơi
+      n.dir = Math.abs(c.d.x - n.x) > Math.abs(c.d.y - n.y) ? (c.d.x > n.x ? 'right' : 'left') : (c.d.y > n.y ? 'down' : 'up');
+      cafeDeliver(c, n, null); n.job = null; n.wait = 1.2; n.route = null;
+    } else if (Math.hypot(c.d.x - n.job.tx, c.d.y - n.job.ty) > 1.5) { n.job.tx = c.d.x; n.job.ty = c.d.y; n.route = routeTo(n.x, n.y, c.d.x, c.d.y, true) || n.route; }
+  }
+  if (n.wait > 0) { n.wait -= dt; n.moving = false; if (n.wait <= 0 && !n.job && !n.route) n.route = routeTo(n.x, n.y, n.home[0], n.home[1], false) || []; return; }
+  if (!n.route) { n.moving = false; return; }
+  let step = 2.4 * dt;
+  while (step > 0 && n.route.length) {
+    const p = n.route[0];
+    if (p.tp) { n.x = p.tp[0]; n.y = p.tp[1]; n.route.shift(); continue; }
+    const dx = p[0] - n.x, dy = p[1] - n.y, d = Math.hypot(dx, dy);
+    if (d <= step) { n.x = p[0]; n.y = p[1]; n.route.shift(); step -= d; } else { n.x += dx / d * step; n.y += dy / d * step; step = 0; }
+    if (d > 1e-3) n.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+  }
+  n.moving = n.route.length > 0;
+  if (!n.route.length) { n.route = null; if (!n.job && roomAt(n.x) === cr) { n.dir = 'down'; } }
+}
+function cafeDeliver(c, n, note) {
+  const o = c.cafeOrder; if (!o || o.status === 'done') return;
+  for (const x of o.items) c.d.inv[x.key] = (c.d.inv[x.key] || 0) + x.q;
+  o.status = 'done'; dirty = true; sendInv(c); sendOrder(c);
+  const i = cafeQueue.indexOf(c.id); if (i >= 0) cafeQueue.splice(i, 1);
+  send(c.ws, { t: 'fx', x: Math.floor(c.d.x), y: Math.floor(c.d.y - 0.5), k: 'pop', i: o.items[0].icon });
+  const what = o.items.map(x => `${x.q} ${x.name}`).join(', ');
+  if (n) { const text = `Đồ uống của bạn đây ạ: ${what}. Chúc bạn ngon miệng! ☕`; sendNear(c, 10, { t: 'chat', k: 'say', from: n.id, name: n.name, text }); }
+  sys(c, `${note ? note + ' ' : ''}🎒 ${what} đã vào túi đồ. Mở Túi đồ (nút menu ☰ hoặc phím I) rồi bấm Uống nhé.`);
 }
 function broadcastNear(c, text) { // báo cho người đứng gần (trừ chính mình)
   const msg = JSON.stringify({ t: 'chat', k: 'sys', text });
@@ -1779,7 +1956,7 @@ let last = Date.now(), lastFarmTick = 0, lastState = '', lastStateAt = 0;
 setInterval(() => {
   const now = Date.now();
   const dt = Math.min(0.5, (now - last) / 1000);
-  tickNpcs((now - last) / 1000); tickBuilder(now, dt); tickPets(dt); last = now;
+  tickNpcs((now - last) / 1000); tickCafe(dt); tickBuilder(now, dt); tickPets(dt); last = now;
   if (now - lastFarmTick >= 1000) { lastFarmTick = now; tickFarm(now); }
   let occ = null; // ô đang có người đứng: chỉ tính khi có cây/đá tới lúc mọc lại
   for (let i = regrow.length - 1; i >= 0; i--) {

@@ -193,6 +193,7 @@
 <canvas id="minimap" class="hidden" width="160" height="160"></canvas>
 <div id="toolbar" class="hidden">
   <button id="btnPhone" data-label="Điện thoại" class="btn btn-tool" title="Điện thoại · nhắn tin trợ lý Linh (P)" aria-label="Điện thoại"><i class="bi bi-phone"></i><span id="phBadge" class="ph-badge hidden">0</span></button>
+  <button id="btnBag" data-label="Túi đồ" class="btn btn-tool" title="Túi đồ (I)" aria-label="Túi đồ"><i class="bi bi-backpack2"></i><span id="bagBadge" class="ph-badge hidden">0</span></button>
   <button id="btnPets" data-label="Trại &amp; thú cưng" class="btn btn-tool" title="Trại Gió Lành: hạt giống, thú cưng" aria-label="Trại và thú cưng"><i class="bi bi-flower1"></i></button>
   <button id="btnHelp" data-label="Hướng dẫn" class="btn btn-tool" title="Hướng dẫn (H)"><i class="bi bi-question-lg"></i></button>
   <button id="btnTilt" data-label="Góc nhìn" class="btn btn-tool" title="Đổi góc nhìn (V) · R/F chỉnh nghiêng · chuột phải kéo lên/xuống"><i class="bi bi-badge-3d"></i></button>
@@ -279,11 +280,26 @@
     <div class="cm-nav"><button id="cmPrev" class="cm-arrow" aria-label="Nhóm trước">‹</button><div id="cmCat" class="cm-cat"></div><span id="cmPage" class="cm-page"></span><button id="cmNext" class="cm-arrow" aria-label="Nhóm sau">›</button></div>
     <div id="cmList" class="cm-list"></div>
   </div>
+  <div id="cmCart" class="cm-cart hidden"><span id="cmCartTxt"></span><button id="cmPay" class="cm-pay">Thanh toán <i class="bi bi-arrow-right"></i></button></div>
+  <div id="cmConfirm" class="cm-confirm hidden" role="group" aria-label="Xác nhận thanh toán">
+    <h6 class="cc-title">🧾 Xác nhận thanh toán</h6>
+    <div id="ccList" class="cc-list"></div>
+    <div id="ccNote" class="cc-note"></div>
+    <div class="cc-act"><button id="ccBack" class="cm-back">‹ Sửa giỏ</button><button id="ccPay" class="cm-pay">💳 Trả tiền</button></div>
+  </div>
   <div class="cm-foot">
     <div id="cmWhere" class="cm-where"></div>
     <div id="cmInfo" class="cm-info"></div>
     <a id="cmCanva" class="cm-canva" target="_blank" rel="noopener noreferrer"><i class="bi bi-easel2 me-1"></i>Xem bộ slide menu gốc trên Canva</a>
   </div>
+</div>
+
+<!-- Theo dõi đơn Cafe 448 (không chặn thao tác, tự ẩn khi đang mở cửa sổ khác) -->
+<div id="cafeTrack" class="hidden" aria-live="polite"></div>
+
+<div id="bag" class="panel hidden card game-card" role="dialog" aria-labelledby="bagTitle">
+  <div class="card-header d-flex align-items-center"><h5 id="bagTitle" class="mb-0 text-gold"><i class="bi bi-backpack2 me-2"></i>Túi đồ</h5><span class="badge rounded-pill gold-badge ms-2" id="bagGold"></span><button class="btn-close ms-auto close" aria-label="Đóng"></button></div>
+  <div class="card-body"><div id="bagList" class="bag-list"></div></div>
 </div>
 
 <!-- Điện thoại trong game: nhắn tin với trợ lý Linh -->
@@ -329,9 +345,9 @@
       <li class="mb-1"><b>Góc nhìn thứ nhất (POV)</b>: nút <i class="bi bi-eye"></i> hoặc nhấn <kbd>V</kbd> tới kiểu cuối. <kbd>W</kbd> đi tới, <kbd>A</kbd>/<kbd>D</kbd> bước ngang, <b>giữ chuột phải kéo</b> để nhìn quanh, giữ <kbd>Q</kbd>/<kbd>X</kbd> quay đầu, <kbd>R</kbd>/<kbd>F</kbd> ngẩng/cúi, cuộn chuột đổi độ mở ống kính. Flash, nhảy, <kbd>E</kbd> đều dùng được; nhấp vào mặt đất để đi tới đó. Trên điện thoại: <b>kéo một ngón trên màn hình</b> để nhìn quanh, cần điều khiển để đi</li>
       <li class="mb-1"><b>Zoom</b> (giới hạn 0.9×–2×): bóp hai ngón / cuộn chuột / <kbd>+</kbd> <kbd>-</kbd> / nút 🔍 · <b>X, Y, Z, T</b> ở góc trái là tọa độ 4 chiều (Z = độ cao, T = giờ trong ngày)</li>
       <li class="mb-1"><b>Đăng ký / Đăng nhập</b> bằng tên + mật khẩu để giữ nhân vật khi đổi máy (nút đăng xuất ở thanh công cụ). Người cùng mạng Wi-Fi vào bằng địa chỉ IP của máy chạy game (xem cửa sổ server)</li>
-      <li class="mb-1"><b>Cafe 448</b> ☕ ở phía tây bắc quảng trường: đứng trước cửa nhấn <kbd>E</kbd> (hoặc nút E trên điện thoại) để vào. Trong quán nhấn <kbd>E</kbd> ở quầy bar / bảng menu để xem menu và gọi món</li>
+      <li class="mb-1"><b>Cafe 448</b> ☕ ở phía tây bắc quảng trường: đứng trước cửa nhấn <kbd>E</kbd> (hoặc nút E trên điện thoại) để vào. Gọi món: nhấn <kbd>E</kbd> ở quầy bar → chọn món vào giỏ → <b>Thanh toán</b> → chạm vào ghế/bàn để ngồi đợi → nhân viên Tú mang ra tận chỗ, món nằm trong <b>Túi đồ</b> (<kbd>I</kbd>), bấm <b>Uống</b> để thưởng thức. Cầu thang: đi bộ từ chân cầu thang lên hết các bậc là tới tầng 2</li>
       <li class="mb-1"><b>Bay lướt trên mây</b> ☁️: bấm nhảy (<kbd>Space</kbd> hoặc nút NHẢY) <b>2 lần liền</b> là lên mây lướt sóng: bay nhanh, băng qua cây, đá, biển. Giữ nhảy khi đang bay để lên cao hơn, bấm nhảy 2 lần để hạ cánh (tự hạ sau ~40 giây). Chơi được ở cả 2D, 3D và góc nhìn thứ nhất, chỉ bay ngoài trời</li>
-      <li class="mb-1"><b>Chế độ 3D</b> 🧊: nút <i class="bi bi-box"></i> hoặc <kbd>G</kbd> để chuyển 3D / 2D. Người và NPC là vật thể rắn, đẩy nhau ra khi chạm; nhảy lên thì vượt qua được. Cafe 448 có 2 tầng dựng đúng bản vẽ (tầng 2 có ban công): chạm cầu thang chữ L trong cùng (hoặc <kbd>E</kbd>) để lên / xuống</li>
+      <li class="mb-1"><b>Chế độ 3D</b> 🧊: nút <i class="bi bi-box"></i> hoặc <kbd>G</kbd> để chuyển 3D / 2D. Người và NPC là vật thể rắn, đẩy nhau ra khi chạm; nhảy lên thì vượt qua được. Cafe 448 có 2 tầng dựng đúng bản vẽ (tầng 2 có ban công): đi bộ lên cầu thang chữ L trong cùng, hết bậc là lên tầng; ở tầng 2 đi vào lỗ cầu thang để xuống</li>
       <li class="mb-1"><b>Quản trị viên</b> 🛠️: nút <i class="bi bi-hammer"></i> hoặc <kbd>B</kbd> mở bảng xây dựng (chọn loại ô, nhấp / kéo trên đảo để đặt). Cần tài khoản có trong <code>ADMIN_USERS</code>, hoặc gõ <code>/admin &lt;ADMIN_KEY&gt;</code> trong chat</li>
       <li class="mb-1"><b>Điện thoại</b> 📱: <kbd>P</kbd> hoặc nút điện thoại để nhắn tin với trợ lý Linh (hỏi đường, gợi ý đồ uống, đặt món giao tận nơi)</li>
       <li class="mb-1"><kbd>M</kbd> bản đồ nhỏ · <kbd>N</kbd> nhạc nền</li>
