@@ -624,6 +624,7 @@ function onTap(sx, sy) {
     const [qx, qy] = P(x, y, zAt(x, y)), d = Math.hypot(qx - vx, qy - 22 - vy);
     if (d < bd) { bd = d; best = id; }
   }
+  facingPick = { until: performance.now() + 3000, id: best && best !== myId && ents[best] ? best : null, x: wx, y: wy }; facingT = 0; // hiện tên thứ vừa chạm
   if (best && best !== myId && ents[best] && ents[best].npc) return goNpc(best); // người chơi: không mở hồ sơ, chỉ đi tới điểm chạm
   goTo(Math.floor(wx), Math.floor(wy));
 }
@@ -796,34 +797,49 @@ function glideCombo(dirs) {
   toast('💨 Combo ' + dirs.map(d => DIRSIG[d]).join('') + '×2 · ' + g.combos + '/4');
 }
 // "Biến ảo" theo dõi sự kiện phía trước: quét vài ô đối diện nhân vật, ghi vào facing và hiện ở thanh nhỏ
-let facing = null, facingT = 0, facingEl = null, facingKey = '';
+let facing = null, facingT = 0, facingEl = null, facingKey = '', facingPick = null;
+// mô tả thứ nằm ở ô (tx, ty); px, py là điểm chính xác (để dò đèn đường), d là khoảng cách tới nhân vật
+function describeTile(tx, ty, px, py, d, room) {
+  if (room) {
+    const f = room.furn.find(([, a, b, w, h]) => tx >= room.x0 + a && tx < room.x0 + a + w && ty >= room.y0 + b && ty < room.y0 + b + h);
+    return f ? { kind: 'furn', title: FURN_NAME[f[0]] || '🪑 Đồ nội thất', hint: f[0] === 'stairs' ? 'nhấn E để lên/xuống tầng' : 'nhấn E khi đứng cạnh', d } : null;
+  }
+  const h = houses.find(h => tx >= h.x && tx < h.x + h.w && ty >= h.y && ty < h.y + h.h);
+  if (h) { const dr = nearDoor(); return { kind: 'house', title: '🏠 ' + h.name, hint: dr && dr.h === h ? 'nhấn E để vào' : 'đi tới cửa để vào', d }; }
+  if (lamps.some(lp => Math.hypot(lp.x - px, lp.y - py) < 0.8)) return { kind: 'lamp', title: '🏮 Đèn đường', hint: 'tự sáng khi trời tối', d };
+  const t = tileAt(tx, ty);
+  if (t === T.WATER) return { kind: 'water', title: '🌊 Biển', hint: me.fly ? 'bay lướt qua được' : 'không đi qua được — bay lướt hoặc đi cầu', d };
+  if (t === T.TREE || t === T.ROCK) return { kind: 'solid', title: t === T.TREE ? '🌳 Cây' : '🪨 Đá', hint: 'vật cản', d };
+  return null;
+}
+function describeEnt(id, d) {
+  const p = info[id]; if (!p) return null;
+  return { kind: p.npc ? 'npc' : 'player', id, title: (p.npc ? '🧑‍🌾 ' : '🙂 ') + p.name, hint: p.npc ? (d < 2.2 ? 'nhấn E để trò chuyện' : 'lại gần để trò chuyện') : 'người chơi', d };
+}
+// "Biến ảo" theo dõi sự kiện phía trước: quét vài ô đối diện nhân vật, ghi vào facing (nút E thông minh dùng biến này).
+// Thanh nhỏ trên màn hình chỉ hiện khi: vừa chạm chọn một thứ (3 giây), hoặc đang đứng thẳng mặt sát ngay nó.
 function facingScan() {
   if (!myId) return;
   const [fx_, fy_] = me.fv || DIRV[me.dir] || [0, 1], l = Math.hypot(fx_, fy_) || 1, dx = fx_ / l, dy = fy_ / l, room = roomAt(me.x);
   let res = null, bd = 3.4;
   for (const id in ents) { // người / NPC phía trước (trong hình nón ~±35°)
-    const en = ents[id], ex = en.x - me.x, ey = en.y - me.y, d = Math.hypot(ex, ey), p = info[id];
-    if (!p || d > bd || d < 0.1 || (ex * dx + ey * dy) / d < 0.82) continue;
-    bd = d; res = { kind: p.npc ? 'npc' : 'player', id, title: (p.npc ? '🧑‍🌾 ' : '🙂 ') + p.name, hint: p.npc ? (d < 2.2 ? 'nhấn E để trò chuyện' : 'lại gần để trò chuyện') : 'người chơi', d };
+    const en = ents[id], ex = en.x - me.x, ey = en.y - me.y, d = Math.hypot(ex, ey), c = (ex * dx + ey * dy) / d;
+    if (!info[id] || d > bd || d < 0.1 || c < 0.82) continue;
+    bd = d; res = describeEnt(id, d); res.cos = c;
   }
-  for (let s = 0.7; s <= 3.2 && !res; s += 0.5) {
-    const tx = Math.floor(me.x + dx * s), ty = Math.floor(me.y + dy * s);
-    if (room) {
-      const f = room.furn.find(([, a, b, w, h]) => tx >= room.x0 + a && tx < room.x0 + a + w && ty >= room.y0 + b && ty < room.y0 + b + h);
-      if (f) res = { kind: 'furn', title: FURN_NAME[f[0]] || '🪑 Đồ nội thất', hint: f[0] === 'stairs' ? 'nhấn E để lên/xuống tầng' : 'nhấn E khi đứng cạnh', d: s };
-    } else {
-      const h = houses.find(h => tx >= h.x && tx < h.x + h.w && ty >= h.y && ty < h.y + h.h);
-      if (h) { const dr = nearDoor(); res = { kind: 'house', title: '🏠 ' + h.name, hint: dr && dr.h === h ? 'nhấn E để vào' : 'đi tới cửa để vào', d: s }; }
-      else if (lamps.some(lp => Math.hypot(lp.x - (me.x + dx * s), lp.y - (me.y + dy * s)) < 0.8)) res = { kind: 'lamp', title: '🏮 Đèn đường', hint: 'tự sáng khi trời tối', d: s };
-      else { const t = tileAt(tx, ty); if (t === T.WATER) res = { kind: 'water', title: '🌊 Biển', hint: me.fly ? 'bay lướt qua được' : 'không đi qua được — bay lướt hoặc đi cầu', d: s }; else if (t === T.TREE || t === T.ROCK) res = { kind: 'solid', title: t === T.TREE ? '🌳 Cây' : '🪨 Đá', hint: 'vật cản', d: s }; }
-    }
-  }
-  facing = res; window.facing = res; // các phần khác của game có thể đọc biến này
-  const key = res ? res.title + res.hint : '';
+  for (let s = 0.7; s <= 3.2 && !res; s += 0.5) res = describeTile(Math.floor(me.x + dx * s), Math.floor(me.y + dy * s), me.x + dx * s, me.y + dy * s, s, room);
+  facing = res; window.facing = res;
+  let show = null;
+  if (facingPick && performance.now() < facingPick.until) { // vừa chạm chọn
+    const pk = facingPick;
+    show = pk.id ? (ents[pk.id] ? describeEnt(pk.id, Math.hypot(ents[pk.id].x - me.x, ents[pk.id].y - me.y)) : null)
+      : describeTile(Math.floor(pk.x), Math.floor(pk.y), pk.x, pk.y, Math.hypot(pk.x - me.x, pk.y - me.y), room);
+  } else if (res && (res.cos ? res.cos > 0.94 && res.d < 2.4 : res.d <= 1.2)) show = res; // thẳng mặt, ngay trước mặt
+  const key = show ? show.title + show.hint : '';
   if (key === facingKey) return; facingKey = key;
   if (!facingEl) { facingEl = document.createElement('div'); facingEl.id = 'facing'; document.body.appendChild(facingEl); }
-  if (!res) { facingEl.classList.remove('show'); return; }
-  facingEl.replaceChildren(Object.assign(document.createElement('b'), { textContent: '👁 ' + res.title }), Object.assign(document.createElement('span'), { textContent: res.hint }));
+  if (!show) { facingEl.classList.remove('show'); return; }
+  facingEl.replaceChildren(Object.assign(document.createElement('b'), { textContent: '👁 ' + show.title }), Object.assign(document.createElement('span'), { textContent: show.hint }));
   facingEl.classList.add('show');
 }
 let flyLandAt = 0; // server bắt nghỉ ~2,5 s sau mỗi lần hạ cánh
@@ -1667,7 +1683,21 @@ function holdButton(el, down, up) {
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => { if (!el.classList.contains('pressed')) return; el.classList.remove('pressed'); if (up) up(); });
   el.addEventListener('contextmenu', e => e.preventDefault());
 }
-holdButton($('btnJump'), spaceDown, spaceUp);
+// Đang giữ nút NHẢY (tụ lực) mà vuốt ngón tay: hướng vuốt cuối cùng là hướng flash khi nhả, không cần cần điều khiển bên trái
+let jumpAim = null;
+const jumpBtn = $('btnJump');
+holdButton(jumpBtn, e => { jumpAim = { id: e.pointerId, x: e.clientX, y: e.clientY, v: null }; spaceDown(e); }, () => {
+  const aim = jumpAim; jumpAim = null; jumpBtn.classList.remove('aim');
+  if (aim && aim.v && charge && !me.fly) flashScreen(aim.v[0], aim.v[1]); // flash trước khi bỏ tích lực, để cú flash dùng hết lực đã tụ
+  spaceUp();
+});
+jumpBtn.addEventListener('pointermove', e => {
+  const a = jumpAim; if (!a || e.pointerId !== a.id || me.fly) return;
+  const dx = e.clientX - a.x, dy = e.clientY - a.y, d = Math.hypot(dx, dy);
+  if (d < 22) return; // mỗi đoạn vuốt đủ dài mới đổi hướng, để ngón tay rung nhẹ không làm lệch
+  a.v = [dx / d, dy / d]; a.x = e.clientX; a.y = e.clientY;
+  jumpBtn.style.setProperty('--aim', Math.atan2(dy, dx).toFixed(3) + 'rad'); jumpBtn.classList.add('aim');
+});
 // Nút 🕊️ BAY: giữ để tụ lực (xanh → vàng → ĐỎ) rồi nhả => khinh công; đang bay thì chạm để hạ cánh
 let flyHold = null;
 holdButton($('btnFly'), () => { if (me.fly) { stopFly(); toast('🛬 Hạ cánh'); return; } if (roomAt(me.x) || me.frozen) return toast('🏠 Ra ngoài trời mới bay được'); flyHold = { t: performance.now() }; }, () => {
