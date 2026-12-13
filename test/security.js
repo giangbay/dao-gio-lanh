@@ -279,10 +279,13 @@ function get(p) {
     for (const bad of [{ cat: 99, i: 0 }, { cat: 0, i: -1 }, { cat: '0', i: 0 }, { cat: 0.5, i: 0 }, { cat: 0, i: 99 }]) cf.send({ t: 'order', ...bad });
     await sleep(300);
     check('Gọi món sai chỉ số / sai kiểu bị bỏ qua', !(await cf.wait('inv', 400)));
+    // giá tính theo nghìn đồng (số dư = vàng × 10 + tiền lẻ); món 52k + phí giao 10k = 62k
+    const balK = m => m.gold * 10 + (m.change | 0);
     await sleep(900); cf.send({ t: 'order', cat: 6, i: 1 }); const oi = await cf.wait('inv', 800);
-    check('Đặt món từ xa trừ đúng giá + phí giao', oi && oi.gold === gold0 - (Math.ceil(52 / 10) + 1), oi ? `còn ${oi.gold}` : 'không phản hồi');
-    await sleep(900); cf.send({ t: 'order', cat: 6, i: 1 }); const oi2 = await cf.wait('inv', 800);
-    check('Không đủ vàng thì không gọi được món', !oi2);
+    check('Đặt món từ xa trừ đúng giá + phí giao', oi && balK(oi) === gold0 * 10 - 62, oi ? `còn ${balK(oi)}k` : 'không phản hồi');
+    await sleep(900); const last = cf.inbox.filter(m => m.t === 'inv').pop() || oi; cf.inbox.length = 0; // bỏ gói thưởng nhiệm vụ (nếu có)
+    cf.send({ t: 'order', cat: 6, i: 1 }); const oi2 = await cf.wait('inv', 800);
+    check('Không đủ vàng thì không gọi được món', balK(last) < 62 && !oi2, `số dư ${balK(last)}k`);
     cf.ws.close();
 
     // 11. Giới hạn tạo nhân vật mới hàng loạt
