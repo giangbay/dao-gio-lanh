@@ -622,6 +622,54 @@ function camStep(dt) {
   if (REDUCED || R3D.on) return;
   if (b !== lastBlur) { cv.style.filter = b ? `blur(${b}px)` : ''; lastBlur = b; }
 }
+// ---- Cầu thang trong nhà ở 2D: mỗi bậc là một khối thật, cao đúng bằng độ cao chân nhân vật (stairH) ----
+// Trước đây cả cầu thang là một hình vẽ phẳng sắp theo hàng cuối cùng, nên người đang đi trên bậc bị hình cầu thang che
+// và trông như lơ lửng. Giờ mỗi bậc được sắp chiều sâu riêng: bậc phía sau vẽ trước, người đứng trên bậc vẽ đè lên.
+const STAIR_STEP = 0.2; // m mỗi bậc
+function stairBlocks(st) { // [x0, y0, x1, y1, h (m)] theo toạ độ thế giới
+  const [axis, p0, p1, h0, h1] = st.ramp, out = [], lo = axis === 'x' ? st.x : st.y, hi = lo + (axis === 'x' ? st.w : st.h);
+  const box = (a, b, h) => { a = Math.max(lo, a); b = Math.min(hi, b); if (b - a > 1e-3 && h > 0.01) out.push(axis === 'x' ? [a, st.y, b, st.y + st.h, h] : [st.x, a, st.x + st.w, b, h]); };
+  const pa = Math.min(p0, p1), pb = Math.max(p0, p1), n = Math.max(1, Math.round(Math.abs(h1 - h0) / STAIR_STEP));
+  box(lo, pa, p0 < p1 ? h0 : h1); box(pb, hi, p0 < p1 ? h1 : h0); // phần phẳng (chiếu nghỉ)
+  for (let i = 0; i < n; i++) { const a = p0 + (p1 - p0) * i / n, b = p0 + (p1 - p0) * (i + 1) / n; box(Math.min(a, b), Math.max(a, b), h0 + (h1 - h0) * (i + 0.5) / n); }
+  return out;
+}
+function drawPrism(x0, y0, x1, y1, z, col) { // khối hộp từ sàn lên độ cao z (bậc): các mặt đứng quay về camera rồi mặt trên
+  const c = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], quad = (A, B, C, D) => { ctx.beginPath(); ctx.moveTo(...A); ctx.lineTo(...B); ctx.lineTo(...C); ctx.lineTo(...D); ctx.closePath(); ctx.fill(); ctx.stroke(); };
+  ctx.lineWidth = 0.8; ctx.strokeStyle = 'rgba(74,51,38,0.55)'; ctx.lineJoin = 'round';
+  for (const [a, b, nx, ny, lum] of [[0, 1, 0, -1, 0.86], [1, 2, 1, 0, 0.8], [2, 3, 0, 1, 0.74], [3, 0, -1, 0, 0.8]]) {
+    if (nx * YS + ny * YC <= 0.02) continue;
+    ctx.fillStyle = shade(col, lum); quad(P(c[a][0], c[a][1], 0), P(c[b][0], c[b][1], 0), P(c[b][0], c[b][1], z), P(c[a][0], c[a][1], z));
+  }
+  ctx.fillStyle = col; quad(P(x0, y0, z), P(x1, y0, z), P(x1, y1, z), P(x0, y1, z));
+}
+function pushStairs(room, ax, ay, draws) {
+  const st = room.stairs && room.stairs.find(s => s.ramp && s.x === ax && s.y === ay);
+  if (!st || Math.max(st.ramp[3], st.ramp[4]) <= 0) return false; // lỗ cầu thang đi xuống: giữ hình vẽ cũ
+  const minD = (x0, y0, x1, y1) => Math.min(depth(x0, y0), depth(x1, y0), depth(x0, y1), depth(x1, y1));
+  stairBlocks(st).forEach(([x0, y0, x1, y1, h], i) => draws.push([minD(x0, y0, x1, y1) - 0.001, () => drawPrism(x0, y0, x1, y1, h / 0.5, i % 2 ? '#c79a62' : '#d6a96f')]));
+  // lan can ở cạnh hở (cạnh kề sàn, không kề tường hay cầu thang khác), cao 1 m trên mặt bậc
+  const [axis, p0, p1, h0, h1] = st.ramp, hAt = p => h0 + (h1 - h0) * Math.max(0, Math.min(1, (p - p0) / (p1 - p0)));
+  const lo = axis === 'x' ? st.x : st.y, hi = lo + (axis === 'x' ? st.w : st.h);
+  const sides = axis === 'x' ? [[st.y, st.y - 1], [st.y + st.h, st.y + st.h]] : [[st.x, st.x - 1], [st.x + st.w, st.x + st.w]];
+  for (const [e, nb] of sides) {
+    const runs = []; // các đoạn liên tiếp có ô bên cạnh là sàn trống (chỗ nối với vế cầu thang khác thì để hở)
+    for (let p = lo; p < hi; p++) { const t = axis === 'x' ? tileAt(p, nb) : tileAt(nb, p), open = t !== T.WALL && t !== T.STAIRS; if (!open) continue; const r = runs[runs.length - 1]; if (r && r[1] === p) r[1] = p + 1; else runs.push([p, p + 1]); }
+    const pt = (p, dz) => axis === 'x' ? P(p, e, hAt(p) / 0.5 + dz) : P(e, p, hAt(p) / 0.5 + dz);
+    for (const [a, b] of runs) {
+      const d = axis === 'x' ? Math.max(depth(a, e), depth(b, e)) : Math.max(depth(e, a), depth(e, b));
+      draws.push([d + 0.001, () => {
+        ctx.strokeStyle = '#3a3a44'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath();
+        for (let k = 0; k <= 8; k++) { const q = pt(a + (b - a) * k / 8, 2); k ? ctx.lineTo(...q) : ctx.moveTo(...q); }
+        ctx.stroke(); ctx.lineWidth = 1.3; ctx.beginPath();
+        const n = Math.max(1, Math.round(b - a)) * 2;
+        for (let k = 0; k <= n; k++) { const p = a + 0.06 + (b - a - 0.12) * k / n; ctx.moveTo(...pt(p, 0)); ctx.lineTo(...pt(p, 2)); }
+        ctx.stroke();
+      }]);
+    }
+  }
+  return true;
+}
 function P(x, y, z) { // thế giới -> màn hình (đơn vị điểm ảnh ảo)
   if (R3D.on) return R3D.project(x, y, z);
   if (pov.on) return povP(x, y, z);
@@ -867,7 +915,7 @@ function spaceUp() {
 function startFly() {
   if (roomAt(me.x) || me.fly || me.frozen) return;
   if (performance.now() - flyLandAt < 2600) return toast('☁️ Mây đang tụ lại, đợi chút rồi bay tiếp');
-  charge = null; net({ t: 'charge', on: 0 }); clearPath(); me.steer = null; me.dash = null;
+  charge = null; net({ t: 'charge', on: 0 }); clearPath(); me.steer = null; me.dash = null; me.trail = [];
   me.fly = { alt: 0, boost: false }; net({ t: 'fly', on: 1 });
   fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 0.8 }); fx.push({ k: 'dust', x: me.x, y: me.y, t: 0 });
   shake = Math.max(shake, 4); buzz([12, 30, 12]);
@@ -886,7 +934,7 @@ function qcShow(p) {
 function qcHide() { if (qcEl) qcEl.classList.remove('show'); }
 function startGlide(soar) {
   if (roomAt(me.x) || me.fly || me.frozen) return;
-  charge = null; net({ t: 'charge', on: 0 }); clearPath(); me.steer = null; me.dash = null;
+  charge = null; net({ t: 'charge', on: 0 }); clearPath(); me.steer = null; me.dash = null; me.trail = [];
   me.fly = { alt: 0, boost: false, glide: { t: 0, combos: 0, soar: !!soar } }; net({ t: 'fly', on: 1 });
   fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 1 }); fx.push({ k: 'dust', x: me.x, y: me.y, t: 0 });
   shake = Math.max(shake, 6); buzz([14, 30, 14]);
@@ -1397,7 +1445,7 @@ function update(dt, t) {
       if (F.boost && F.pow >= 1 && !F.full) { F.full = true; $('btnJump').classList.add('full'); buzz([8, 30, 8]); shake = Math.max(shake, 3); fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 0.6 }); }
       if (!F.boost) F.full = false;
       if (jumpLbl.textContent !== 'TĂNG TỐC') jumpLbl.textContent = 'TĂNG TỐC';
-      if (F.pow > 0.35 && me.moving) { F.tr = (F.tr || 0) + dt; if (F.tr > 0.045) { F.tr = 0; me.trail.push({ x: me.x, y: me.y, dir: me.dir, life: 0.35 + 0.5 * F.pow }); } } // vệt gió khi lao nhanh
+      // (đã bỏ vệt bóng mờ khi bay: nó vẽ ở mặt đất nên trông như bóng mờ dưới chân)
       $('btnJump').style.setProperty('--p', F.pow.toFixed(3));
       if (G && G.soar && G.t >= GLIDE_UP + 0.2) { me.fly.glide = null; } // vọt lên xong thì bay luôn trên trời
       else if (G) { // khinh công: vọt lên GLIDE_H m (ease-out) rồi lướt xuống chậm tới khi chạm đất; giữ NHẢY thì lướt xuống chậm hơn
@@ -1669,6 +1717,7 @@ function render(time) {
         for (let i = 0; i < fh; i++) { const ay = room.y0 + fy_ + i + 1 - 0.02, seg = { i, n: fh, opt }; draws.push([depth(ax + 0.5, ay), up(ax, ay, 0, () => drawFurn(kind, ax * TS - cam.x, (room.y0 + fy_ + i) * TS - cam.y, TS, TS, time, room.theme, seg))]); }
         continue;
       }
+      if (kind === 'stairs' && pushStairs(room, ax, room.y0 + fy_, draws)) continue; // cầu thang đi lên: dựng khối theo đúng độ cao chân nhân vật
       const ay = room.y0 + fy_ + fh - 0.02;
       draws.push([depth(ax + fw / 2, ay), up(ax, ay, 0, () => drawFurn(kind, ax * TS - cam.x, (room.y0 + fy_) * TS - cam.y, fw * TS, fh * TS, time, room.theme, { i: 0, n: 1, opt }))]);
     }
@@ -2060,25 +2109,35 @@ function holdButton(el, down, up) {
 let jumpAim = null;
 const jumpBtn = $('btnJump');
 // MỘT NÚT cho mọi kiểu di chuyển:
-//  chạm 1 lần: lướt theo hướng đang đi · chạm 2 lần: nhảy
+//  chạm: nhảy ngay · giữ: tụ lực (vòng sáng quanh nút), vuốt ngón tay để chọn hướng rồi nhả => flash xa theo hướng đó
+//  (giữ mà không vuốt nhưng đang đẩy cần điều khiển: nhả ra flash theo hướng cần; không có hướng nào: nhả ra không làm gì thêm)
 //  chạm 2 lần và GIỮ: mây tụ dưới chân qua 3 nhịp (nhịp 1 mây nhỏ, nhịp 2 mây dày) — tới nhịp 3: khinh công vọt lên rồi bay luôn trên trời
 //  đang bay: giữ = tăng tốc, chạm 2 lần = hạ cánh
-const ONE = { BEAT: 0.45, first: 0, single: 0, hold: null };
+const ONE = { BEAT: 0.45, last: 0, hold: null };
 function oneReset() { jumpBtn.classList.remove('cloud', 'b1', 'b2', 'b3'); jumpBtn.style.setProperty('--p', 0); if (!me.fly) jumpLbl.textContent = 'NHẢY'; me.cloud = 0; }
+function aimReset() { jumpAim = null; jumpBtn.classList.remove('aim'); stick.classList.remove('aiming'); if (stickId == null) knob.style.transform = ''; }
 holdButton(jumpBtn, e => {
   if (me.fly) return spaceDown(e);
+  if (!myId || me.frozen) return;
   const now = performance.now();
-  if (ONE.single) { // lần chạm thứ 2
-    clearTimeout(ONE.single); ONE.single = 0;
-    if (roomAt(me.x) || me.frozen) return jump();
+  if (now - ONE.last < 350 && !roomAt(me.x)) { // lần chạm thứ 2 (và giữ): tụ mây
+    ONE.last = 0; aimReset(); spaceUp();
     ONE.hold = { t: now, beat: 0 }; jumpBtn.classList.add('cloud'); clearPath(); me.steer = null; return;
   }
-  ONE.first = now;
+  ONE.last = now;
+  // chạm: nhảy ngay, đồng thời bắt đầu tụ lực (giữ càng lâu flash càng xa)
+  if (!charge) { charge = { t: now, full: false }; net({ t: 'charge', on: 1 }); }
+  jumpAim = { id: e.pointerId, x: e.clientX, y: e.clientY, v: null };
+  jump();
 }, () => {
   if (me.fly) { if (ONE.hold) { ONE.hold = null; oneReset(); } return spaceUp(); }
   if (ONE.hold) { const h = ONE.hold; ONE.hold = null; oneReset(); if (!h.done) jump(); return; } // nhả trước nhịp 3: nhảy
-  if (ONE.first && performance.now() - ONE.first < 350) ONE.single = setTimeout(() => { ONE.single = 0; if (Math.hypot(...stickVec) > 0.25) flashScreen(...stickVec); else dashKey(); }, 240);
-  ONE.first = 0;
+  const a = jumpAim, held = charge ? performance.now() - charge.t : 0; aimReset();
+  if (charge && held > 300 && !me.fly) { // đã giữ để tụ lực: nhả ra thì flash
+    if (a && a.v) flashScreen(a.v[0], a.v[1]);
+    else if (Math.hypot(...stickVec) > 0.25) flashScreen(...stickVec);
+  }
+  spaceUp();
 });
 function oneTick() { // gọi mỗi khung hình: mây tụ theo nhịp
   const h = ONE.hold; if (!h || h.done) return;

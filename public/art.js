@@ -714,7 +714,7 @@ function drawEntity(id, x, y, dir, anim, moving, hop) {
   const [h, sx, sy] = hop || [0, 1, 1];
   if (h > 0.5 || sx !== 1) { // đang nhảy / vừa tiếp đất: bóng ở mặt đất co lại theo độ cao, thân nhân vật co giãn
     const k = 1 - Math.min(0.55, h / 50);
-    oval(ctx, px, py, 9 * k * sx, 3.4 * k, `rgba(90,50,80,${0.22 * k})`);
+    if (!hop[3]) oval(ctx, px, py, 9 * k * sx, 3.4 * k, `rgba(90,50,80,${0.22 * k})`); // đứng trên mây: không vẽ bóng mờ dưới chân
     ctx.save(); ctx.translate(px, py - h); ctx.scale(sx, sy);
     if (hop[3]) drawCloudRide(ctx, anim, moving, false);
     CHAR_SHADOW = false; drawChar(ctx, 0, 0, p.look, dir, anim, h > 0.5 ? false : moving); CHAR_SHADOW = true;
