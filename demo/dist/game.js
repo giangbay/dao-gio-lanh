@@ -933,11 +933,9 @@ function renderCafeMenu() {
   const C = CAFE, cat = C.menu[cmTab] || C.menu[0], here = inCafe();
   $('cmEst').textContent = C.est; $('cmTitle').textContent = C.name;
   $('cmTabs').innerHTML = C.menu.map((m, i) => `<button class="cm-tab${i === cmTab ? ' on' : ''}" role="tab" aria-selected="${i === cmTab}" data-tab="${i}">${esc(m.icon)} ${esc(m.title)}</button>`).join('');
-  const n = C.menu.length;
-  $('cmCat').innerHTML = `<button type="button" class="cm-nav" data-step="-1" aria-label="Mục trước"${n < 2 ? ' hidden' : ''}>‹</button>
-    <span class="cm-no">${esc(cat.no)}</span><div class="cm-cat-txt"><b>${esc(cat.title)}</b><small>${esc(cat.sub)}</small></div>
-    <span class="cm-count">${cmTab + 1}/${n}</span><button type="button" class="cm-nav" data-step="1" aria-label="Mục sau"${n < 2 ? ' hidden' : ''}>›</button>`;
-  const on = $('cmTabs').querySelector('.cm-tab.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  $('cmCat').innerHTML = `<span class="cm-no">${esc(cat.no)}</span><div><b>${esc(cat.title)}</b><small>${esc(cat.sub)}</small></div>`;
+  $('cmPage').textContent = `${cmTab + 1}/${C.menu.length}`;
+  const on = $('cmTabs').querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center', behavior: REDUCED ? 'auto' : 'smooth' });
   $('cmList').innerHTML = cat.items.map(([name, k, desc, tag, gold], i) => {
     const cost = gold + (here ? 0 : C.fee);
     return `<div class="cm-item"><div class="cm-txt"><div class="cm-name">${esc(name)}${tag ? ` <span class="cm-tag">${esc(tag)}</span>` : ''}</div><div class="cm-desc">${esc(desc)}</div></div>
@@ -948,27 +946,42 @@ function renderCafeMenu() {
   $('cmInfo').textContent = `🕖 ${C.hours} · ${C.topping} · ${C.note} · Quy đổi trong game: 10k = 10.000₫`;
   $('cmCanva').href = C.canva;
 }
-// Chuyển mục menu: nút ‹ › hoặc vuốt trái/phải trên phần nội dung (có hiệu ứng trượt theo hướng)
+// Chuyển nhóm đồ uống: nút ‹ ›, phím ← →, hoặc vuốt trái / phải trên danh sách (nội dung trượt theo ngón tay)
 function cmGo(step) {
-  const n = CAFE && CAFE.menu.length; if (!n || n < 2) return;
-  cmTab = (cmTab + step + n) % n; renderCafeMenu();
-  const b = $('cafeMenu').querySelector('.cm-body'); b.classList.remove('cm-in-l', 'cm-in-r'); void b.offsetWidth; b.classList.add(step > 0 ? 'cm-in-r' : 'cm-in-l');
+  if (!CAFE) return;
+  const n = CAFE.menu.length; cmTab = (cmTab + step + n) % n;
+  renderCafeMenu();
+  const body = document.querySelector('#cafeMenu .cm-body');
+  body.scrollTop = 0;
+  if (!REDUCED) body.animate([{ transform: `translateX(${step > 0 ? 40 : -40}px)`, opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  buzz(6);
 }
+$('cmPrev').addEventListener('click', () => cmGo(-1));
+$('cmNext').addEventListener('click', () => cmGo(1));
+addEventListener('keydown', e => {
+  if ($('cafeMenu').classList.contains('hidden') || document.activeElement === chatInput || document.activeElement === $('phInput')) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) cmGo(e.key === 'ArrowLeft' ? -1 : 1); }
+}, true);
 {
-  const body = $('cafeMenu').querySelector('.cm-body'); let sw = null;
-  body.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button !== 0) return; sw = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
-  body.addEventListener('pointermove', e => { if (!sw || e.pointerId !== sw.id) return; const dx = e.clientX - sw.x; if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(e.clientY - sw.y)) body.style.transform = `translateX(${Math.max(-60, Math.min(60, dx * 0.35))}px)`; });
+  const body = document.querySelector('#cafeMenu .cm-body'); let sw = null;
+  body.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button) return; sw = { x: e.clientX, y: e.clientY, id: e.pointerId, h: null }; });
+  body.addEventListener('pointermove', e => {
+    if (!sw || e.pointerId !== sw.id) return;
+    const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    if (sw.h === null && Math.hypot(dx, dy) > 10) sw.h = Math.abs(dx) > Math.abs(dy) * 1.2; // vuốt ngang hay cuộn dọc?
+    if (sw.h) { body.style.transition = 'none'; body.style.transform = `translateX(${dx * 0.6}px)`; body.style.opacity = String(1 - Math.min(0.5, Math.abs(dx) / 400)); }
+  });
   const end = e => {
     if (!sw || e.pointerId !== sw.id) return;
-    const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null; body.style.transform = '';
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { body.dataset.swiped = '1'; setTimeout(() => delete body.dataset.swiped, 0); cmGo(dx < 0 ? 1 : -1); }
+    const dx = e.clientX - sw.x, h = sw.h; sw = null;
+    body.style.transition = ''; body.style.transform = ''; body.style.opacity = '';
+    if (h && Math.abs(dx) > 50) cmGo(dx < 0 ? 1 : -1);
   };
-  body.addEventListener('pointerup', end); body.addEventListener('pointercancel', e => { if (sw && e.pointerId === sw.id) { sw = null; body.style.transform = ''; } });
+  body.addEventListener('pointerup', end); body.addEventListener('pointercancel', end);
+  body.style.touchAction = 'pan-y';
 }
 $('cafeMenu').addEventListener('click', e => {
-  if ($('cafeMenu').querySelector('.cm-body').dataset.swiped) return; // vừa vuốt: không tính là bấm nút Gọi/Đặt
-  const st = e.target.closest('[data-step]'); if (st) { cmGo(+st.dataset.step); return; }
-  const t = e.target.closest('[data-tab]'); if (t) { const i = +t.dataset.tab; if (i !== cmTab) cmGo(i - cmTab); return; }
+  const t = e.target.closest('[data-tab]'); if (t) { cmTab = +t.dataset.tab; renderCafeMenu(); return; }
   const o = e.target.closest('.cm-order'); if (o && !o.disabled) { net({ t: 'order', cat: cmTab, i: +o.dataset.i }); o.disabled = true; setTimeout(renderCafeMenu, 900); }
 });
 
