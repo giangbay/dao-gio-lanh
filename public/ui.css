@@ -135,7 +135,7 @@ body.ingame #knob.lock::after { content: '🏃'; position: absolute; inset: 0; d
 body.ingame #padAct { z-index: 12; display: grid; grid-template-columns: repeat(3, auto); grid-template-areas: "chat fly e" ". flash jump"; gap: 10px 12px; right: calc(14px + env(safe-area-inset-right)); bottom: calc(22px + env(safe-area-inset-bottom)); }
 body.ingame #btnFly { grid-area: fly; } body.ingame #btnFlash { grid-area: flash; } body.ingame #btnJump { grid-area: jump; }
 body.ingame .btn-act { width: 66px; height: 66px; font-size: 24px; color: #fff; background: linear-gradient(145deg, rgba(139, 92, 255, .9), rgba(255, 45, 149, .9)); border: 2px solid rgba(255, 255, 255, .9); box-shadow: 0 6px 18px rgba(139, 92, 255, .55); display: grid; place-items: center; line-height: 1; }
-body.ingame .btn-act small { display: block; font-size: 9px; font-weight: 800; letter-spacing: .06em; margin-top: 1px; }
+body.ingame .btn-act small { color: inherit !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); display: block; font-size: 9px; font-weight: 800; letter-spacing: .06em; margin-top: 1px; }
 body.ingame .btn-act .ico { font-size: 24px; line-height: 1; }
 body.ingame .btn-act-sm { width: 46px; height: 46px; background: linear-gradient(145deg, #19e3ff, #3d7bff); box-shadow: 0 6px 16px rgba(25, 227, 255, .45); }
 body.ingame .btn-act-fly { background: linear-gradient(145deg, #19e3ff, #8b5cff); box-shadow: 0 6px 18px rgba(25, 227, 255, .5); }
@@ -186,3 +186,5 @@ body.ingame.typing #chat #log { max-height: var(--log-h, 40vh); font-size: 13.5p
 body.ingame.typing #chat .input-group { background: rgba(18, 13, 36, .92); }
 body.ingame.typing #chat .form-control { font-size: 16px; } /* ≥16px: iOS không tự phóng to trang khi chạm ô nhập */
 @media (pointer: coarse) { #chatInput { font-size: 16px !important; } }
+
+body.ingame #btnJump small { text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }

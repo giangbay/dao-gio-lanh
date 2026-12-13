@@ -700,6 +700,7 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
       const gz = worldH(o.x, o.y); o.gz = gz;
       const fly = isMe ? me.fly : (o.fly ? { alt: o.flyAlt || 0 } : null);
       poseChar(c, o, o.x, o.y, gz, dv, isMe ? me.moving : o.moving, o.anim || 0, hopOf(o), fly ? fly.alt : 0, !!fly, time);
+      if (!isMe && nearCam(o.x, o.y)) c.root.visible = false; // sát ống kính: ẩn thay vì phóng to che kín màn hình
     };
     for (const id in ents) doEnt(id, ents[id], false);
     doEnt(myId, me, true);
@@ -731,6 +732,7 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     cam3.lookAt(tgt); cam3.fov = 42; cam3.updateProjectionMatrix();
     cam3.updateMatrixWorld();
   }
+  function nearCam(x, y) { return Math.hypot(cam3.position.x - x, cam3.position.z - y) < 1.2; }
   function project(x, y, z) { // thế giới (z theo bậc) -> điểm ảnh CSS
     tmpV.set(x, z * HS, y).project(cam3);
     if (tmpV.z > 1) return [-9999, -9999];
@@ -796,6 +798,6 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     toast(R.build ? '🛠️ Chế độ xây dựng: nhấp / kéo để đặt ô' : 'Đã thoát chế độ xây dựng');
   }
 
-  Object.assign(R, { init, setOn, frame, project, pick, tileChanged, housesChanged, toggleBuild, HS });
+  Object.assign(R, { init, setOn, frame, project, nearCam, pick, tileChanged, housesChanged, toggleBuild, HS });
   return R;
 })();

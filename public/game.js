@@ -1291,7 +1291,7 @@ function renderOverlay(time) { // chế độ 3D: three.js vẽ cảnh, canvas 2
   R3D.frame(time, dt);
   const room = roomAt(me.x), mz = zAt(me.x, me.y), S = R3D.HS;
   const tag = (id, x, y, z, alt) => {
-    const p = info[id]; if (!p) return;
+    const p = info[id]; if (!p || (id !== myId && R3D.nearCam(x, y))) return;
     const [hx, hy] = R3D.project(x, y, z + (1.75 + alt) / S); if (hx < -500 || hx > VW + 500 || hy < -100 || hy > VH + 100) return;
     const hat = p.look && p.look.hat, up_ = hat === 'wizard' ? 18 : hat === 'bunny' ? 14 : 0;
     if (p.npc) pill(ctx, hx, hy - 10 - up_, p.name, 'rgba(225,245,255,0.95)', '#2b6f9c', '#7ac4ee');
@@ -1619,7 +1619,7 @@ function drawTalkHint() { // gợi ý nói chuyện với NPC ở gần
   let near = null;
   for (const id in ents) if (ents[id].npc && Math.hypot(ents[id].x - me.x, ents[id].y - me.y) < 2.2) near = id;
   if (near && doorH && doorA > 0.5) near = null; // đang đứng trước cửa: ưu tiên gợi ý vào nhà
-  if (typing) near = null; // đang gõ chat: không vẽ gợi ý đè lên khung chat
+  if (typing || matchMedia('(pointer: coarse)').matches) near = null; // điện thoại đã có dòng gợi ý phía trên và nút E đổi thành 💬; đang gõ chat: không vẽ gợi ý đè lên khung chat
   if (near) {
     ctx.font = '800 13px "Nunito", system-ui'; ctx.textAlign = 'center';
     const txt = `💬 Nói chuyện với ${info[near].name}`, tw = ctx.measureText(txt).width + 22, yy = VH - 150 - (matchMedia('(pointer: coarse)').matches ? 40 : -30);

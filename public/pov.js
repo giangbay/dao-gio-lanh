@@ -482,7 +482,7 @@ function povChars(time, n) {
   PV.hits.length = 0;
   for (const id in ents) {
     const en = ents[id], vx = en.x - PV.ex, vy = en.y - PV.ey, t = vx * PV.fx + vy * PV.fy;
-    if (t < 0.35 || t > PV.far * 0.75 || !info[id]) continue;
+    if (t < 0.8 || t > PV.far * 0.75 || !info[id]) continue;
     list.push([t, id, en, vx * PV.rx + vy * PV.ry]);
   }
   list.sort((a, b) => b[0] - a[0]); // xa trước, gần sau
@@ -505,11 +505,12 @@ function povChars(time, n) {
     ctx.save();
     if (hid) { ctx.beginPath(); for (let j = 0; j < runs.length; j += 3) ctx.rect(runs[j] * vq, runs[j + 1] * vq, vq + 0.5, runs[j + 2] * vq); ctx.clip(); }
     if (n > 0.05) ctx.filter = `brightness(${(1 - 0.42 * n).toFixed(2)}) saturate(${(1 - 0.2 * n).toFixed(2)})`;
+    if (t < 1.6) ctx.globalAlpha = (t - 0.8) / 0.8; // lại gần thì mờ dần thay vì phóng to che kín màn hình
     ctx.translate(sx, sy); ctx.scale(cs, cs);
     CHAR_SHADOW = hop < 1; drawChar(ctx, 0, 0, p.look, sdirV(...(DIRV[en.dir] || DIRV.down)), en.anim, en.moving); CHAR_SHADOW = true;
     ctx.restore();
     const top = (p.look.hat === 'wizard' ? 70 : p.look.hat === 'bunny' ? 62 : 55) * cs;
-    if (t < 18) { ctx.globalAlpha = Math.min(1, (18 - t) / 4); pill(ctx, sx, sy - top - 4, p.name, p.npc ? 'rgba(225,245,255,0.95)' : 'rgba(255,255,255,0.93)', p.npc ? '#2b6f9c' : '#8a3b66', p.npc ? '#7ac4ee' : '#ffb3c9'); ctx.globalAlpha = 1; }
+    if (t < 18 && t > 1.2) { ctx.globalAlpha = Math.min(1, (18 - t) / 4); pill(ctx, sx, sy - top - 4, p.name, p.npc ? 'rgba(225,245,255,0.95)' : 'rgba(255,255,255,0.93)', p.npc ? '#2b6f9c' : '#8a3b66', p.npc ? '#7ac4ee' : '#ffb3c9'); ctx.globalAlpha = 1; }
     PV.hits.push([id, sx - 0.5 * k * vq, sy - top, sx + 0.5 * k * vq, sy + 4, t]);
   }
   return list;
