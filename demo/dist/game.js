@@ -890,7 +890,7 @@ function startGlide(soar) {
   me.fly = { alt: 0, boost: false, glide: { t: 0, combos: 0, soar: !!soar } }; net({ t: 'fly', on: 1 });
   fx.push({ k: 'burst', x: me.x, y: me.y, t: 0, p: 1 }); fx.push({ k: 'dust', x: me.x, y: me.y, t: 0 });
   shake = Math.max(shake, 6); buzz([14, 30, 14]);
-  toast(soar ? '🕊️ Đang bay! Giữ NHẢY để tăng tốc · chạm 🕊️ (hoặc Space 2 lần) để hạ cánh' : '🕊️ Khinh công! Vọt lên 5 m rồi lướt xuống · thêm combo W+W, WD+WD để lướt tiếp');
+  toast(soar ? '🕊️ Khinh công! Giữ nút để tăng tốc · chạm 2 lần để hạ cánh' : '🕊️ Khinh công! Vọt lên 5 m rồi lướt xuống · thêm combo W+W, WD+WD để lướt tiếp');
 }
 // tổ hợp phím hướng (nhấn cùng lúc rồi nhấn lại y như vậy trong 0,4 s)
 let chordT = 0, lastChord = null;
@@ -1439,7 +1439,7 @@ function update(dt, t) {
     if (!me.moving && !me.dash) { me.fv = [-YS, -YC]; me.dir = Math.abs(YS) > Math.abs(YC) ? (YS < 0 ? 'right' : 'left') : (YC < 0 ? 'down' : 'up'); }
   }
   shake = shake > 0.05 ? shake * Math.exp(-dt * 9) : 0;
-  doorWalkIn(dt); oneTick(); { const ind = !!roomAt(me.x); if (ind !== document.body.classList.contains('indoor')) document.body.classList.toggle('indoor', ind); }
+  doorWalkIn(dt); oneTick();
   { const dr = nearDoor(); if (dr) doorH = dr.h; doorA += ((dr ? 1 : 0) - doorA) * e(dr ? 9 : 6); if (doorA < 0.01) { doorA = 0; doorH = null; } $('btnE').classList.toggle('glow', !!dr); }
   const state = `${me.x.toFixed(2)},${me.y.toFixed(2)},${me.dir},${me.moving}`;
   if (!me.dash && !me.frozen && t - lastSend > 66 && state !== lastSent) {
@@ -1980,7 +1980,9 @@ $('btnAuto').addEventListener('click', () => setAuto(!autoMode));
 function autoTick(dt) { // gọi mỗi khung hình
   if (!R3D.on) { if (autoRun) cancelAutoRun(); povTurn(dt); return; } // nút ✨ chỉ hiện và chỉ có tác dụng ở màn hình 3D
   const m = Math.hypot(...stickVec);
-  void m; // (đã bỏ khoá tự chạy: nhấc tay khỏi cần là dừng, như mọi game điện thoại)
+  if (autoMode && stickId != null && !autoRun) { // giữ cần lên hết ~0,8s => khoá chạy tự động, nhấc tay ra vẫn chạy
+    if (m > 0.9 && stickVec[1] < -0.45) { stickFull = stickFull || performance.now(); if (performance.now() - stickFull > 800) { autoRun = true; knob.classList.add('lock'); buzz(18); toast('🏃 Tự chạy — chạm cần điều khiển để dừng'); } } else stickFull = 0;
+  }
   if (autoRun) { if (me.frozen || roomAt(me.x) || me.fly) cancelAutoRun(); else if (!me.moving) { runStill += dt; if (runStill > 0.6) { cancelAutoRun(); toast('🛑 Dừng tự chạy'); } } else runStill = 0; }
   // rẽ: gạt cần lên + sang bên => camera xoay theo hướng rẽ (như game góc nhìn sau lưng)
   if (pov.on) povTurn(dt);
@@ -1992,43 +1994,57 @@ function povTurn(dt) { // POV: gạt cần sang ngang để quay đầu => một
   const sx = stickVec[0], m = Math.abs(sx); if (m > 0.12) camera.yawT -= Math.sign(sx) * (m - 0.12) * dt * 3.2;
 }
 stick.addEventListener('pointerdown', e => { e.preventDefault(); cancelAutoRun(); stickId = e.pointerId; stick.setPointerCapture(stickId); knob.classList.add('drag'); stickMove(e); });
-// ===== Điều khiển cảm ứng kiểu game điện thoại phổ biến (cần nổi kiểu nipplejs "dynamic", nút hành động bên phải kiểu Roblox/Genshin) =====
-// Nửa TRÁI màn hình: đặt ngón tay ở đâu, cần điều khiển hiện ở đó; kéo để đi. Chỉ để đi lại, không gắn cử chỉ nào khác.
-// Nửa PHẢI màn hình: kéo một ngón để xoay camera (3D) · chạm nhanh ở bất kỳ đâu: đi tới / nói chuyện / vào cửa.
-// Nhảy, lướt, bay, tương tác: mỗi việc một nút riêng ở góc phải, không phải nhớ nhịp chạm.
-const joyZone = $('joyZone'); let joyDown = null, camDrag = null;
+// Cần điều khiển nổi: chạm vào nửa trái màn hình là cần xuất hiện ngay dưới ngón tay (không cần nhắm vào nút). Chạm nhanh vẫn là "đi tới điểm đó".
+// ===== Điều khiển bằng cử chỉ (màn hình không cần nút di chuyển) =====
+// kéo: cần nổi hiện dưới ngón tay · chạm: đi tới / nói chuyện / vào cửa · chạm 2 lần: flash tới đó
+// vuốt nhanh rồi nhấc: nhảy (vuốt 2 lần liền: lên mây) · giữ yên ~0,45 s: tích lực, kéo chọn hướng, nhả: flash xa
+// đang kéo mà chạm thêm ngón thứ hai: nhảy
+const joyZone = $('joyZone'); let joyDown = null, joy2 = null;
 function floatStick(x, y) {
   const sw = stick.offsetWidth, cx = Math.max(sw / 2 + 8, Math.min(innerWidth - sw / 2 - 8, x)), cy = Math.max(sw / 2 + 8, Math.min(innerHeight - sw / 2 - 8, y));
   stick.classList.add('float'); stick.style.bottom = 'auto'; stick.style.left = (cx - sw / 2) + 'px'; stick.style.top = (cy - sw / 2) + 'px';
 }
+function gestureJump(e) { spaceDown(e); spaceUp(); }
 joyZone.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' || !myId) return;
-  e.preventDefault(); try { joyZone.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ }
-  if (e.clientX > innerWidth * 0.5) { if (!camDrag) camDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }; return; }
-  if (joyDown || stickId != null) return;
-  cancelAutoRun(); joyDown = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), on: false };
+  e.preventDefault();
+  if (joyDown || stickId != null) { joy2 = { id: e.pointerId, t: performance.now() }; return; } // ngón thứ hai
+  cancelAutoRun(); try { joyZone.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ }
+  const d = joyDown = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), on: false, hold: false };
+  d.timer = setTimeout(() => { // giữ yên: tích lực flash
+    if (joyDown !== d || d.on || me.fly || me.frozen || !DASH) return;
+    d.hold = true; jumpAim = { id: d.id, x: d.x, y: d.y, v: null };
+    if (!charge) { charge = { t: performance.now(), full: false }; net({ t: 'charge', on: 1 }); }
+    floatStick(d.x, d.y); stick.classList.add('aiming'); buzz(12);
+  }, 450);
 });
 joyZone.addEventListener('pointermove', e => {
-  const c = camDrag;
-  if (c && e.pointerId === c.id) { // xoay camera quanh nhân vật
-    const dx = e.clientX - c.x; c.x = e.clientX; c.y = e.clientY;
-    if (Math.hypot(e.clientX - c.x0, e.clientY - c.y0) > 10) { if (pov.on) camera.yawT -= dx * 0.006; else if (R3D.on) camera.yawT -= dx * 0.008; }
+  const d = joyDown; if (!d || e.pointerId !== d.id) return;
+  if (d.hold) { // đang tích lực: kéo để chọn hướng
+    const a = jumpAim, dx = e.clientX - a.x, dy = e.clientY - a.y, l = Math.hypot(dx, dy);
+    if (l < 18) return;
+    a.v = [dx / l, dy / l]; a.x = e.clientX; a.y = e.clientY;
+    const R = stick.offsetWidth / 2 - 20; knob.style.transform = `translate(${(a.v[0] * R).toFixed(1)}px, ${(a.v[1] * R).toFixed(1)}px)`;
     return;
   }
-  const d = joyDown; if (!d || e.pointerId !== d.id) return;
   if (!d.on) {
-    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10) return;
-    d.on = true; stickId = e.pointerId; floatStick(d.x, d.y); knob.classList.add('drag');
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) return;
+    clearTimeout(d.timer); d.on = true; stickId = e.pointerId; floatStick(d.x, d.y); knob.classList.add('drag');
   }
   stickMove(e);
 });
 const joyUp = e => {
-  const c = camDrag;
-  if (c && e.pointerId === c.id) { camDrag = null; if (e.type === 'pointerup' && performance.now() - c.t < 300 && Math.hypot(e.clientX - c.x0, e.clientY - c.y0) < 10) handleTap(c.x0, c.y0); return; }
+  if (joy2 && e.pointerId === joy2.id) { if (e.type === 'pointerup' && performance.now() - joy2.t < 300) gestureJump(e); joy2 = null; return; }
   const d = joyDown; if (!d || e.pointerId !== d.id) return;
-  joyDown = null;
-  if (d.on) { stickEnd(); return; }
-  if (e.type === 'pointerup' && performance.now() - d.t < 350) handleTap(d.x, d.y);
+  joyDown = null; clearTimeout(d.timer);
+  const dt = performance.now() - d.t, dist = Math.hypot(e.clientX - d.x, e.clientY - d.y);
+  if (d.hold) { // nhả sau khi tích lực
+    const a = jumpAim; jumpAim = null; stick.classList.remove('aiming');
+    if (a && a.v && charge && !me.fly) flashScreen(a.v[0], a.v[1]);
+    spaceUp(); stickEnd(); return;
+  }
+  if (d.on) { stickEnd(); if (e.type === 'pointerup' && dt < 320 && dist > 45 && dist / dt > 0.3) gestureJump(e); return; } // vuốt nhanh => nhảy
+  if (e.type === 'pointerup' && dt < 350) handleTap(d.x, d.y);
 };
 joyZone.addEventListener('pointerup', joyUp); joyZone.addEventListener('pointercancel', joyUp);
 
@@ -2043,14 +2059,38 @@ function holdButton(el, down, up) {
 // Đang giữ nút NHẢY (tụ lực) mà vuốt ngón tay: hướng vuốt cuối cùng là hướng flash khi nhả, không cần cần điều khiển bên trái
 let jumpAim = null;
 const jumpBtn = $('btnJump');
-// Nút NHẢY: chạm = nhảy (đang đi thì bật xa) · đang bay: giữ = tăng tốc. Nút ⚡: lướt · nút 🕊️: cất cánh / hạ cánh.
-const ONE = { hold: null };
-function oneTick() { }
-holdButton(jumpBtn, () => {
-  if (me.fly) { me.fly.boost = true; return; }
-  if (!charge) { charge = { t: performance.now(), full: false }; net({ t: 'charge', on: 1 }); }
-  jump();
-}, () => spaceUp());
+// MỘT NÚT cho mọi kiểu di chuyển:
+//  chạm 1 lần: lướt theo hướng đang đi · chạm 2 lần: nhảy
+//  chạm 2 lần và GIỮ: mây tụ dưới chân qua 3 nhịp (nhịp 1 mây nhỏ, nhịp 2 mây dày) — tới nhịp 3: khinh công vọt lên rồi bay luôn trên trời
+//  đang bay: giữ = tăng tốc, chạm 2 lần = hạ cánh
+const ONE = { BEAT: 0.45, first: 0, single: 0, hold: null };
+function oneReset() { jumpBtn.classList.remove('cloud', 'b1', 'b2', 'b3'); jumpBtn.style.setProperty('--p', 0); if (!me.fly) jumpLbl.textContent = 'NHẢY'; me.cloud = 0; }
+holdButton(jumpBtn, e => {
+  if (me.fly) return spaceDown(e);
+  const now = performance.now();
+  if (ONE.single) { // lần chạm thứ 2
+    clearTimeout(ONE.single); ONE.single = 0;
+    if (roomAt(me.x) || me.frozen) return jump();
+    ONE.hold = { t: now, beat: 0 }; jumpBtn.classList.add('cloud'); clearPath(); me.steer = null; return;
+  }
+  ONE.first = now;
+}, () => {
+  if (me.fly) { if (ONE.hold) { ONE.hold = null; oneReset(); } return spaceUp(); }
+  if (ONE.hold) { const h = ONE.hold; ONE.hold = null; oneReset(); if (!h.done) jump(); return; } // nhả trước nhịp 3: nhảy
+  if (ONE.first && performance.now() - ONE.first < 350) ONE.single = setTimeout(() => { ONE.single = 0; if (Math.hypot(...stickVec) > 0.25) flashScreen(...stickVec); else dashKey(); }, 240);
+  ONE.first = 0;
+});
+function oneTick() { // gọi mỗi khung hình: mây tụ theo nhịp
+  const h = ONE.hold; if (!h || h.done) return;
+  const el = (performance.now() - h.t) / 1000, beat = Math.min(3, 1 + Math.floor(el / ONE.BEAT)), p = Math.min(1, el / (ONE.BEAT * 3));
+  me.cloud = p; jumpBtn.style.setProperty('--p', p.toFixed(3));
+  if (beat !== h.beat) {
+    h.beat = beat; jumpBtn.classList.remove('b1', 'b2', 'b3'); jumpBtn.classList.add('b' + beat); buzz(beat === 3 ? [12, 30, 12] : 10);
+    jumpLbl.textContent = beat === 3 ? 'KHINH CÔNG' : 'MÂY ' + beat;
+    fx.push({ k: 'dust', x: me.x, y: me.y, t: 0 });
+  }
+  if (el >= ONE.BEAT * 3) { h.done = true; me.cloud = 0; startGlide(true); }
+}
 jumpBtn.addEventListener('pointermove', e => {
   const a = jumpAim; if (!a || e.pointerId !== a.id || me.fly) return;
   const dx = e.clientX - a.x, dy = e.clientY - a.y, d = Math.hypot(dx, dy);
@@ -2059,12 +2099,11 @@ jumpBtn.addEventListener('pointermove', e => {
   jumpBtn.style.setProperty('--aim', Math.atan2(dy, dx).toFixed(3) + 'rad'); jumpBtn.classList.add('aim');
   if (stickId == null) { const R = stick.offsetWidth / 2 - 20; knob.style.transform = `translate(${(a.v[0] * R).toFixed(1)}px, ${(a.v[1] * R).toFixed(1)}px)`; stick.classList.add('aiming'); } // nút giữa cần điều khiển chỉ theo hướng flash
 });
-// Nút 🕊️ BAY: chạm để cất cánh (ngoài trời), đang bay thì chạm để hạ cánh
-const flyHold = null; // (giữ tên cũ: vòng lặp vẽ thanh tụ lực khi có giá trị)
-holdButton($('btnFly'), () => {
-  if (me.fly) { stopFly(); toast('🛬 Hạ cánh'); return; }
-  if (roomAt(me.x) || me.frozen) return toast('🏠 Ra ngoài trời mới bay được');
-  startGlide(true);
+// Nút 🕊️ BAY: giữ để tụ lực (xanh → vàng → ĐỎ) rồi nhả => khinh công; đang bay thì chạm để hạ cánh
+let flyHold = null;
+holdButton($('btnFly'), () => { if (me.fly) { stopFly(); toast('🛬 Hạ cánh'); return; } if (roomAt(me.x) || me.frozen) return toast('🏠 Ra ngoài trời mới bay được'); flyHold = { t: performance.now() }; }, () => {
+  if (!flyHold) return; const p = Math.min(1, (performance.now() - flyHold.t) / QC_MS); flyHold = null; qcHide();
+  if (p >= QC_RED) startGlide(); else toast('💨 Giữ nút tới vùng ĐỎ rồi nhả để bay');
 });
 // Nút E thông minh: đổi biểu tượng theo thứ đang đối diện / ở gần
 function smartAct() {

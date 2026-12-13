@@ -309,24 +309,6 @@ body.modal-open #cafeTrack, body.modal-open #facing, body.modal-open #tip { disp
 /* đang mở cửa sổ trên màn hình cảm ứng: ẩn cần điều khiển và nút hành động để khỏi bấm nhầm, khỏi che nội dung */
 body.touch.modal-open #stick, body.touch.modal-open #padAct, body.touch.modal-open #joyZone, body.touch.modal-open #qc, body.touch.modal-open #chat { visibility: hidden !important; pointer-events: none !important; }
 
-/* ==== Điều khiển cảm ứng v3: cần bên trái, cụm nút bên phải, mỗi nút một việc ==== */
-body.touch.ingame #stick:not(.float):not(.aiming) { opacity: .45 !important; pointer-events: none; }
-body.touch.ingame #btnFly, body.touch.ingame #btnFlash { display: inline-flex !important; align-items: center; justify-content: center; flex-direction: column; }
-body.touch.ingame #padAct { display: grid; grid-template-columns: 52px 64px 88px; grid-template-rows: auto auto; grid-template-areas: "chat . e" "fly flash jump"; align-items: end; justify-items: center; gap: 12px 10px; }
-body.touch.ingame #btnJump { width: 88px !important; height: 88px !important; }
-body.touch.ingame #btnFlash { width: 62px !important; height: 62px !important; }
-body.touch.ingame #btnFly { width: 54px !important; height: 54px !important; }
-body.touch.ingame #btnE { width: 66px !important; height: 66px !important; }
-body.touch.ingame #btnChat { width: 46px !important; height: 46px !important; align-self: end; }
-body.touch.ingame #btnFlash small, body.touch.ingame #btnFly small { display: block; font-size: 8.5px; }
-@media (max-height: 460px) and (orientation: landscape) {
-  body.touch.ingame #padAct { grid-template-columns: 44px 54px 72px; gap: 8px; }
-  body.touch.ingame #btnJump { width: 72px !important; height: 72px !important; }
-  body.touch.ingame #btnFlash, body.touch.ingame #btnE { width: 54px !important; height: 54px !important; }
-  body.touch.ingame #btnFly { width: 46px !important; height: 46px !important; }
-}
-body.touch.ingame.indoor #btnFly { visibility: hidden; }
-
 .quest-list { display: flex; flex-direction: column; gap: 6px; }
 .quest { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 12px; background: rgba(25, 227, 255, .08); }
 .quest.ok { background: rgba(61, 224, 138, .16); }
