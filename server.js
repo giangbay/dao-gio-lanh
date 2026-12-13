@@ -156,12 +156,15 @@ const ROOM_FURN = [
     ['bed', 9, 1, 1, 2], ['nightstand', 10, 1, 1, 1], ['screen', 11, 1, 1, 2], ['bed', 12, 1, 1, 2], ['nightstand', 13, 1, 1, 1], ['bed', 14, 1, 1, 2],
     ['sofa', 1, 6, 3, 1], ['coffeetable', 1, 8, 3, 1], ['shelf', 12, 5, 3, 1], ['suitcase', 10, 8, 1, 1], ['suitcase', 11, 9, 1, 1],
     ['plant', 14, 9, 1, 1], ['plant', 5, 9, 1, 1]],
-  // Cafe 448 tầng 1 (nhà ống 9×15, cửa ở phía nam): cầu thang góc trong cùng bên trái, TV trên kệ gỗ, WC thụt vào,
-  // quầy bar chữ L, tủ kính, bàn cao; khoảng trống sát cửa để đóng hàng.
-  [['tvcab', 3, 1, 3, 1], ['wc', 6, 1, 2, 2], ['beans', 1, 4, 2, 1], ['bar', 1, 6, 5, 1], ['bar', 5, 7, 1, 3], ['menuboard', 7, 5, 1, 1],
-    ['pastry', 7, 3, 1, 1], ['ctable', 7, 8, 1, 1], ['ctable', 7, 10, 1, 1], ['plant', 1, 13, 1, 1], ['plant', 7, 13, 1, 1]],
+  // Cafe 448 tầng 1, dựng theo bản vẽ "Mặt bằng công năng tầng 1" (KTS. Nguyễn Duy Tưởng): 1 ô = 0,5 m,
+  // lòng nhà 3,5 × 8,5 m = 7 × 17 ô (phòng 9 × 19 kể cả tường), mặt tiền kính xiên ở phía nam.
+  // Cột 1: ghế tựa dọc tường trái · cột 2: 3 bàn tròn · cột 2-3: lối đi 1,06 m · cột 4: quầy bar (6 ghế quầy)
+  // cột 5-6: lối pha chế · cột 7: tủ lạnh + quầy sau · cầu thang chữ L ở trong cùng, vách ngăn, bàn thờ góc trước phải.
+  [['stairs', 1, 3, 2, 2, 's1'], ['stairs', 1, 1, 6, 2, 's2'], ['vach', 4, 4, 4, 1],
+    ['fridge', 7, 5, 1, 3], ['backbar', 7, 8, 1, 7], ['bar', 4, 7, 1, 7], ['bar', 4, 14, 3, 1],
+    ['bench', 1, 7, 1, 10], ['rtable', 2, 8, 1, 1], ['rtable', 2, 12, 1, 1], ['rtable', 2, 16, 1, 1], ['altar', 7, 15, 1, 1]],
 ];
-const ROOM_SIZE = { 7: [16, 11], 8: [9, 15] }; // phòng có kích thước riêng (mặc định RW × RH)
+const ROOM_SIZE = { 7: [16, 11], 8: [9, 19] }; // phòng có kích thước riêng (mặc định RW × RH)
 const ROOM_THEME = { 7: 'motel', 8: 'cafe' };   // phòng có giao diện riêng ở client
 const FURN_TEXT = {
   bed: 'Bạn ngả lưng một chút trên chiếc giường êm ái... 💤', table: 'Trên bàn có một ấm trà còn ấm.', shelf: 'Kệ gỗ xếp đầy đồ lặt vặt dễ thương.',
@@ -175,6 +178,12 @@ const FURN_TEXT = {
   sofa: 'Bạn ngồi phịch xuống sofa êm ái. Dễ chịu quá!',
   beans: 'Những túi hạt Robusta Đắk Lắk và Arabica Cầu Đất, rang mộc mỗi tuần ☕',
   pastry: 'Tủ bánh: croissant bơ, bánh flan, tiramisu... thơm phức 🥐',
+  bench: 'Dãy ghế tựa dọc tường, đệm da nâu: ngồi đây nhìn barista pha chế là vui nhất ☕', rtable: 'Bàn tròn nhỏ sát ghế tựa, có lọ hoa và ổ cắm sạc điện thoại.',
+  fridge: 'Tủ mát inox: sữa tươi, cốt dừa, trái cây cho trà và sinh tố 🥛', backbar: 'Quầy sau: máy pha espresso hai vòi, máy xay hạt, ly tách xếp ngay ngắn.',
+  altar: 'Bàn thờ Thần Tài - Thổ Địa, có đĩa trái cây và nén nhang thơm 🙏', banq: 'Sofa nệm dài dọc tường, êm và ấm, hợp ngồi làm việc cả buổi 💻',
+  stable: 'Bàn vuông nhỏ cạnh sofa, đủ chỗ cho một ly cà phê và chiếc laptop.', chair: 'Ghế tròn bọc nệm, ngồi xoay nhẹ được.',
+  ltable: 'Bàn dài bốn ghế, hợp nhóm bạn tụ tập trò chuyện 🗣️', glass: 'Cửa kính lùa ra ban công, kéo nhẹ là mở.',
+  ledge: 'Quầy tựa ngoài ban công: ngồi ngắm phố, gió thổi mát rượi 🌇',
   ctable: 'Bàn gỗ tròn có ổ cắm và một lọ hoa nhỏ. Wi-Fi: cafe448 / matkhau: chamlaimotchut 😄',
   csofa: 'Bạn lún sâu vào chiếc sofa da nâu, nghe nhạc lo-fi khe khẽ... thư thái quá ☕',  tvcab: 'Chiếc TV treo trên kệ gỗ sát tường đang chiếu bóng đá không tiếng 📺', wc: 'Cửa kính mờ của nhà vệ sinh, thụt vào trong góc.',
   vach: 'Vách ngăn gỗ chia khu ngồi riêng tư.', carton: 'Thùng carton xếp gọn, ghi chữ Nga viết tay: hàng của mẹ gửi 📦',
@@ -191,28 +200,36 @@ const rooms = houses.map((h, r) => {
   h.room = r; h.theme = ROOM_THEME[r] || null;
   return { x0, y0, w, h: hh, name: h.name, desc: h.desc, theme: ROOM_THEME[r] || null, grid, furn, mat: [x0 + mx, y0 + my], door: [h.doorX, h.doorY] };
 });
-// Cafe 448: tầng 2-4 (phòng phụ, không gắn với ngôi nhà nào); cầu thang là các ô T.STAIRS, nối bằng r.stairs
+// Cafe 448: tầng 2 (phòng phụ, không gắn với ngôi nhà nào) theo "Mặt bằng công năng tầng 2"; cầu thang là các ô T.STAIRS, nối bằng r.stairs
 {
-  const base = rooms.find(r => r.theme === 'cafe'), W9 = 9, H15 = 15;
+  const base = rooms.find(r => r.theme === 'cafe'), W9 = base.w, H19 = base.h;
+  // mặt tiền tầng 1 xiên: bên phải nông hơn bên trái (7,5 m so với 8,5 m) => các ô góc trước phải là tường kính
+  for (const [x, y] of [[7, 16], [5, 17], [6, 17], [7, 17]]) base.grid[y * W9 + x] = T.WALL;
   const mk = (floor, furn, name) => {
-    const idx = rooms.length, x0 = IX + idx * RGAP, grid = new Uint8Array(W9 * H15);
-    for (let y = 0; y < H15; y++) for (let x = 0; x < W9; x++) grid[y * W9 + x] = (x === 0 || y === 0 || x === W9 - 1 || y === H15 - 1) ? T.WALL : T.FLOOR;
+    const idx = rooms.length, x0 = IX + idx * RGAP, grid = new Uint8Array(W9 * H19);
+    for (let y = 0; y < H19; y++) for (let x = 0; x < W9; x++) grid[y * W9 + x] = (x === 0 || y === 0 || x === W9 - 1 || y === H19 - 1) ? T.WALL : T.FLOOR;
     for (const [, fx, fy, fw, fh] of furn) for (let y = fy; y < fy + fh; y++) for (let x = fx; x < fx + fw; x++) grid[y * W9 + x] = T.FURN;
-    const r = { x0, y0: 0, w: W9, h: H15, name: 'Cafe 448 · ' + name, desc: 'Cầu thang gỗ dẫn lên xuống các tầng.', theme: 'cafe', grid, furn, mat: [x0 + 1, 1], door: base.door, floor, stairs: [] };
+    const r = { x0, y0: 0, w: W9, h: H19, name: 'Cafe 448 · ' + name, desc: 'Cầu thang gỗ dẫn lên xuống các tầng.', theme: 'cafe', grid, furn, mat: [x0 + 1, 1], door: base.door, floor, stairs: [] };
     rooms.push(r); return r;
   };
-  const f2 = mk(2, [['ctable', 6, 3, 1, 1], ['ctable', 6, 5, 1, 1], ['csofa', 1, 11, 3, 1], ['csofa', 5, 12, 3, 1], ['vach', 3, 9, 1, 3], ['plant', 7, 1, 1, 1]], 'Tầng 2');
-  const f3 = mk(3, [['plant', 7, 1, 1, 1]], 'Tầng 3');
-  const f4 = mk(4, [['carton', 1, 11, 2, 2], ['carton', 6, 11, 2, 2], ['carton', 1, 2, 2, 2], ['carton', 6, 2, 2, 2]], 'Tầng 4 · Kho');
+  // Tầng 2: lỗ cầu thang + vách ngăn trong cùng; sofa dọc tường trái với 4 bàn vuông nhỏ và ghế tròn;
+  // 2 bàn dài 4 ghế bên phải; lối đi giữa (cột 4); cửa kính lùa ra ban công, quầy tựa 5 ghế nhìn ra phố.
+  const f2 = mk(2, [['vach', 4, 2, 3, 1],
+    ['banq', 1, 3, 1, 3], ['banq', 1, 6, 1, 3], ['banq', 1, 9, 1, 3], ['banq', 1, 12, 1, 3],
+    ['stable', 2, 3, 1, 2], ['stable', 2, 6, 1, 2], ['stable', 2, 10, 1, 1], ['stable', 2, 13, 1, 1],
+    ['chair', 3, 3, 1, 1], ['chair', 3, 4, 1, 1], ['chair', 3, 6, 1, 1], ['chair', 3, 7, 1, 1], ['chair', 3, 10, 1, 1], ['chair', 3, 13, 1, 1],
+    ['ltable', 5, 5, 3, 2], ['chair', 5, 4, 1, 1], ['chair', 6, 4, 1, 1], ['chair', 5, 7, 1, 1], ['chair', 6, 7, 1, 1],
+    ['ltable', 5, 9, 3, 2], ['chair', 5, 8, 1, 1], ['chair', 6, 8, 1, 1], ['chair', 5, 11, 1, 1], ['chair', 6, 11, 1, 1],
+    ['glass', 1, 15, 2, 1], ['glass', 5, 15, 3, 1], ['ledge', 1, 17, 7, 1]], 'Tầng 2 · Ban công');
   base.floor = 1; base.stairs = [];
-  const link = (a, ax, ay, b, bx, by, ex, ey) => { // ô cầu thang (w=2,h=2) ở a dẫn tới b, xuất hiện ở (ex, ey) trong b
-    for (let y = ay; y < ay + 2; y++) for (let x = ax; x < ax + 2; x++) a.grid[y * a.w + x] = T.STAIRS;
-    a.furn = a.furn.concat([['stairs', ax, ay, 2, 2]]);
-    a.stairs.push({ x: a.x0 + ax, y: a.y0 + ay, w: 2, h: 2, to: rooms.indexOf(b), ax: b.x0 + ex, ay: b.y0 + ey, up: b.floor > a.floor });
+  const link = (a, f, b, ex, ey) => { // ô cầu thang f = [kind, x, y, w, h] trong a dẫn tới b, xuất hiện ở (ex, ey) trong b
+    const [, ax, ay, w, h] = f;
+    for (let y = ay; y < ay + h; y++) for (let x = ax; x < ax + w; x++) a.grid[y * a.w + x] = T.STAIRS;
+    if (!a.furn.includes(f)) a.furn = a.furn.concat([f]);
+    a.stairs.push({ x: a.x0 + ax, y: a.y0 + ay, w, h, to: rooms.indexOf(b), ax: b.x0 + ex, ay: b.y0 + ey, up: b.floor > a.floor });
   };
-  link(base, 1, 1, f2, 1, 1, 3.5, 2.6); link(f2, 1, 1, base, 1, 1, 3.5, 3.6);
-  link(f2, 4, 5, f3, 4, 5, 3.5, 5.6);   link(f3, 4, 5, f2, 4, 5, 3.5, 5.6);
-  link(f3, 4, 9, f4, 4, 9, 3.5, 9.6);   link(f4, 4, 9, f3, 4, 9, 3.5, 9.6);
+  for (const f of base.furn.filter(f => f[0] === 'stairs')) link(base, f, f2, 4.5, 3.5); // lên: ra lối đi giữa tầng 2
+  link(f2, ['stairs', 1, 1, 3, 2, 'down'], base, 2.5, 5.5);                              // xuống: chân cầu thang tầng 1
 }
 function roomAt(x) { if (!(x >= IX)) return null; return rooms[Math.floor((x - IX) / RGAP)] || null; }
 
@@ -334,7 +351,7 @@ const npcs = [
 }
 { // Linh - trợ lý riêng của người chơi, làm quản lý ở Cafe 448 (đứng sau quầy bar); liên lạc qua điện thoại trong game
   const r = cafeRoom();
-  if (r) npcs.push({ id: 'n9', name: 'Linh', role: 'Trợ lý · Cafe 448', x: r.x0 + 3.5, y: r.y0 + 4.6, home: [r.x0 + 3, r.y0 + 4.6], wander: 0.9, cafe: true,
+  if (r) npcs.push({ id: 'n9', name: 'Linh', role: 'Trợ lý · Cafe 448', x: r.x0 + 6, y: r.y0 + 10.5, home: [r.x0 + 6, r.y0 + 10.5], wander: 0.9, cafe: true,
     look: { skin: '#f6d6b8', hair: '#3b2a20', shirt: '#c8874a', pants: '#4e392c', hat: 'star' },
     lines: ['Chào bạn! Em là Linh, trợ lý của bạn đây. Có gì cứ nhắn em qua điện thoại nhé (phím P hoặc nút 📱).',
       'Hôm nay quán có Cold Brew Cam Vàng mới, bạn thử không? Bấm "Xem menu" để gọi món nha.',
@@ -1060,7 +1077,7 @@ function handleAct(c, x, y) {
       c.d.gold -= INN_PRICE; dirty = true; sendInv(c);
       send(c.ws, { t: 'fx', x, y, k: 'sleep' });
       sys(c, `Bạn trả ${vnd(INN_PRICE)} và ngủ một giấc thật ngon trong chăn ấm... 💤 Tỉnh dậy thấy khoẻ khoắn hẳn! ✨`);
-    } else if (f && r.theme === 'cafe' && (f[0] === 'bar' || f[0] === 'menuboard')) {
+    } else if (f && r.theme === 'cafe' && (f[0] === 'bar' || f[0] === 'backbar' || f[0] === 'menuboard')) {
       send(c.ws, { t: 'cafemenu' });
       if (f[0] === 'bar') sys(c, 'Linh: "Bạn uống gì nè? Menu đây ạ ☕"');
     } else if (f) sys(c, FURN_TEXT[f[0]] || 'Một món đồ nội thất xinh xắn.');
@@ -1305,7 +1322,7 @@ function assistantReply(c, raw) {
   }
   if (has('toi dang o dau', 'minh dang o dau', 'vi tri')) return r ? `Bạn đang ở trong ${r.name}.` : `Bạn đang ở toạ độ X ${c.d.x.toFixed(0)}, Y ${c.d.y.toFixed(0)} — cách Cafe 448 khoảng ${Math.round(Math.hypot(h.doorX - c.d.x, h.doorY - c.d.y))} m về hướng ${compass(h.doorX - c.d.x, h.doorY - c.d.y)}.`;
   if (has('quan', 'cafe', 'ca phe', 'cafe 448', '448', 'duong', 'o dau', 'chi duong', 'di sao')) {
-    if (r && r.theme === 'cafe') return 'Bạn đang ở Cafe 448 rồi đó! Em đứng sau quầy bar bên trái nè 👋';
+    if (r && r.theme === 'cafe') return r.floor === 2 ? 'Bạn đang ở tầng 2 Cafe 448: sofa, bàn nhóm và ban công nhìn ra phố. Em ở quầy bar tầng 1 nha, cầu thang ở trong cùng bên trái 👋' : 'Bạn đang ở Cafe 448 rồi đó! Em đứng sau quầy bar bên phải nè, tầng 2 có sofa và ban công 👋';
     if (r) return `Bạn đang ở trong ${r.name}. Ra ngoài trước (bước lên thảm ở cửa), rồi em chỉ đường tới quán cho!`;
     const dx = h.doorX + 0.5 - c.d.x, dy = h.doorY + 1.5 - c.d.y, d = Math.round(Math.hypot(dx, dy));
     if (d < 3) return 'Bạn đứng ngay trước cửa quán rồi! Nhấn E (hoặc nút E trên điện thoại) để vào nha ☕';

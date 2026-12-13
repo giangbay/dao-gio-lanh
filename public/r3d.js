@@ -284,7 +284,7 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     const VIV = [0xff3d8b, 0x19c6e6, 0xffc83d, 0x8b5cff, 0xff8a3d, 0x3de08a, 0xff5a5a, 0x3d7bff, 0xf050e0];
     houses.forEach((h, n) => {
       const g = new THREE.Group(), cafe = h.theme === 'cafe', col = cafe ? 0x2a1f48 : VIV[n % VIV.length], neon = cafe ? 0xff2d95 : NEON[(n + 1) % 6];
-      const base = tz(h.x, h.y + h.h - 1) * HS, floors = cafe ? 4 : 1, FH = 2.9, tall = floors * FH;
+      const base = tz(h.x, h.y + h.h - 1) * HS, floors = cafe ? 2 : 1, FH = 2.9, tall = floors * FH;
       g.position.set(h.x, base, h.y);
       const body = new THREE.Mesh(new THREE.BoxGeometry(h.w, tall, h.h), mat(col)); body.position.set(h.w / 2, tall / 2, h.h / 2); body.castShadow = body.receiveShadow = true; g.add(body);
       const trim = mat(0x120a22);
@@ -323,7 +323,6 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
           if (f === 1) for (let k = 0; k < 3; k++) { const pot = new THREE.Mesh(new THREE.SphereGeometry(0.2, 7, 6), mat(0x3de08a)); pot.position.set(0.8 + k * 1.6, f * FH + 0.35, h.h + 0.7); g.add(pot); }
           neonBox(g, h.w + 0.2, 0.06, 0.06, f % 2 ? 0xff2d95 : 0x19e3ff, h.w / 2, f * FH + 0.02, h.h + 0.08);
         }
-        addWin(h.w / 2, 3 * FH + 1.45, 3.0, 1.5);
         const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), new THREE.MeshBasicMaterial({ map: signTex(h.name.toUpperCase(), '#120a22', '#ff2d95') })); sign.position.set(h.w / 2, FH - 0.5, zf + 0.04); g.add(sign);
         neonBox(g, 3.7, 0.06, 0.06, 0xff2d95, h.w / 2, FH - 0.02, zf + 0.06); neonBox(g, 3.7, 0.06, 0.06, 0xff2d95, h.w / 2, FH - 1.0, zf + 0.06);
         const rs = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.2), new THREE.MeshBasicMaterial({ map: signTex('448', '#120a22', '#19e3ff') })); rs.position.set(h.w / 2, tall + 0.95, h.h - 0.1); g.add(rs); neonBox(g, 2.5, 0.07, 0.07, 0x19e3ff, h.w / 2, tall + 1.57, h.h - 0.05);
@@ -447,16 +446,79 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
   function box(p, w, h, d, c, x, y, z, basic) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), basic ? new THREE.MeshBasicMaterial({ color: c }) : mat(c)); m.position.set(x, y + h / 2, z); p.add(m); return m; }
   function cyl(p, rt, rb, h, c, x, y, z, seg = 10) { const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat(c)); m.position.set(x, y + h / 2, z); p.add(m); return m; }
   function ball(p, r, c, x, y, z) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 9, 7), mat(c)); m.position.set(x, y, z); p.add(m); return m; }
-  function furn3d(kind, w, h, r, upFlag) {
+  function furn3d(kind, w, h, r, upFlag, opt) {
     const g = new THREE.Group(), cx = w / 2, cz = h / 2, cafe = r.theme === 'cafe';
     const WOOD = 0xb9824f, DWOOD = 0x6b4a36;
+    const glassM = () => new THREE.MeshLambertMaterial({ color: 0xbfe6ff, transparent: true, opacity: 0.35, depthWrite: false });
+    const stool = (x, z, hh = 0.75) => { cyl(g, 0.19, 0.19, 0.07, 0x3a2d26, x, hh, z, 12); cyl(g, 0.03, 0.03, hh, 0x2d2d33, x, 0, z, 6); cyl(g, 0.16, 0.16, 0.03, 0x2d2d33, x, 0.28, z, 10); cyl(g, 0.15, 0.17, 0.03, 0x2d2d33, x, 0, z, 10); };
     switch (kind) {
-      case 'bar': { // quầy bar nan trắng, mặt đá/gỗ
-        box(g, w - 0.06, 1.0, h - 0.1, 0xf6f3ee, cx, 0, cz);
-        const n = Math.round(Math.max(w, h) / 0.2);
-        for (let i = 0; i < n; i++) { const a = (i + 0.5) / n; if (w >= h) box(g, 0.04, 0.95, 0.03, 0xd9d3c8, a * w, 0.02, h - 0.02); else box(g, 0.03, 0.95, 0.04, 0xd9d3c8, w - 0.02, 0.02, a * h); }
-        box(g, w + 0.06, 0.08, h + 0.04, 0x4a3326, cx, 1.0, cz);
-        if (w >= 3) { box(g, 0.6, 0.35, 0.4, 0x8a8f99, 1.2, 1.08, cz); cyl(g, 0.07, 0.07, 0.3, 0xcfd3da, 1.2, 1.43, cz); box(g, 0.25, 0.14, 0.25, 0xffffff, w - 0.8, 1.08, cz); } // máy espresso, ly
+      // ---- Cafe 448 theo bản vẽ (1 ô = 0,5 m) ----
+      case 'bench': { // ghế tựa dọc tường trái: đệm da nâu, lưng tựa sát tường
+        box(g, w - 0.1, 0.42, h - 0.04, 0x5e3c26, cx + 0.05, 0, cz); box(g, w - 0.14, 0.1, h - 0.1, 0x9a6643, cx + 0.07, 0.42, cz);
+        box(g, 0.18, 0.75, h - 0.04, 0x7a4f33, 0.09, 0.42, cz);
+        for (let i = 1; i < h; i++) box(g, w - 0.12, 0.012, 0.02, 0x4e392c, cx + 0.06, 0.53, i);
+        break;
+      }
+      case 'banq': { // sofa nệm dài tầng 2: vải xám xanh, tay vịn mỗi đoạn
+        box(g, w - 0.08, 0.4, h - 0.08, 0x6f8a7c, cx + 0.04, 0, cz); box(g, w - 0.14, 0.12, h - 0.16, 0x9fb8aa, cx + 0.06, 0.4, cz);
+        box(g, 0.2, 0.8, h - 0.08, 0x6f8a7c, 0.1, 0.4, cz); for (const z of [0.07, h - 0.07]) box(g, w - 0.1, 0.62, 0.1, 0x5f7a6c, cx + 0.03, 0, z);
+        ball(g, 0.16, 0xf3e4c8, 0.35, 0.68, cz - 0.4); ball(g, 0.15, 0xc8874a, 0.35, 0.66, cz + 0.45); break;
+      }
+      case 'rtable': { // bàn tròn nhỏ cạnh ghế tựa
+        cyl(g, 0.34, 0.34, 0.05, 0xe9d4b6, cx, 0.7, cz, 16); cyl(g, 0.04, 0.04, 0.7, 0x333338, cx, 0, cz); cyl(g, 0.2, 0.2, 0.03, 0x333338, cx, 0, cz);
+        cyl(g, 0.05, 0.04, 0.16, 0xffffff, cx + 0.1, 0.75, cz - 0.08, 8); ball(g, 0.06, 0xff8fb1, cx + 0.1, 0.95, cz - 0.08); cyl(g, 0.06, 0.05, 0.09, 0xfffaf3, cx - 0.1, 0.75, cz + 0.1, 8); break;
+      }
+      case 'stable': { // bàn vuông nhỏ cạnh sofa
+        box(g, w - 0.2, 0.05, h - 0.2, 0xd9a066, cx, 0.68, cz); box(g, 0.08, 0.68, 0.08, 0x4e392c, cx, 0, cz); box(g, 0.4, 0.03, 0.4, 0x4e392c, cx, 0, cz);
+        cyl(g, 0.06, 0.05, 0.1, 0xfffaf3, cx, 0.73, cz, 8); break;
+      }
+      case 'chair': { // ghế tròn bọc nệm chấm bi (như bản vẽ)
+        cyl(g, 0.3, 0.28, 0.12, 0xe9d4b6, cx, 0.36, cz, 14); cyl(g, 0.27, 0.27, 0.02, 0xc8874a, cx, 0.48, cz, 14);
+        for (const [a, b] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]]) cyl(g, 0.025, 0.025, 0.36, 0x4e392c, cx + a, 0, cz + b, 5);
+        break;
+      }
+      case 'ltable': { // bàn dài 4 ghế
+        box(g, w - 0.5, 0.06, h - 0.8, 0xd9a066, cx, 0.72, cz); for (const [a, b] of [[0.4, 0.5], [w - 0.4, 0.5], [0.4, h - 0.5], [w - 0.4, h - 0.5]]) box(g, 0.07, 0.72, 0.07, 0x4e392c, a, 0, b);
+        for (const x of [cx - 0.5, cx + 0.5]) { cyl(g, 0.06, 0.05, 0.1, 0xfffaf3, x, 0.78, cz - 0.15, 8); cyl(g, 0.06, 0.05, 0.1, 0xfffaf3, x, 0.78, cz + 0.15, 8); }
+        break;
+      }
+      case 'fridge': { // tủ mát inox cửa kính, mặt quay vào lối pha chế (phía tây)
+        box(g, w - 0.08, 1.9, h - 0.08, 0xd9dde3, cx, 0, cz); const gl = box(g, 0.03, 1.5, h - 0.4, 0xbfe6ff, 0.03, 0.25, cz); gl.material = glassM();
+        for (let i = 0; i < 4; i++) { box(g, 0.6, 0.02, h - 0.45, 0xffffff, cx, 0.4 + i * 0.38, cz); for (let k = 0; k < h * 2; k++) cyl(g, 0.05, 0.05, 0.24, [0xfffaf3, 0xffd56b, 0x9fe0c0, 0xff8fb1][(k + i) % 4], 0.3, 0.42 + i * 0.38, 0.3 + k * 0.45, 6); }
+        break;
+      }
+      case 'backbar': { // quầy sau sát tường phải: máy espresso, máy xay, ly; kệ ly treo tường
+        box(g, w - 0.06, 0.95, h - 0.06, 0x4e392c, cx, 0, cz); box(g, w, 0.06, h, 0xe9d4b6, cx, 0.95, cz);
+        box(g, 0.55, 0.42, 0.8, 0x8a8f99, cx, 1.01, 1.6); cyl(g, 0.06, 0.06, 0.3, 0xcfd3da, cx - 0.1, 1.43, 1.4); box(g, 0.1, 0.06, 0.1, 0x333338, 0.2, 1.15, 1.4); box(g, 0.1, 0.06, 0.1, 0x333338, 0.2, 1.15, 1.8); // espresso
+        cyl(g, 0.12, 0.14, 0.4, 0x2d2d33, cx, 1.01, 3.0, 10); cyl(g, 0.14, 0.06, 0.22, 0x8a5e3d, cx, 1.41, 3.0, 10); // máy xay
+        for (let k = 0; k < 6; k++) cyl(g, 0.06, 0.05, 0.14, 0xfffaf3, cx - 0.1, 1.01, 4.1 + k * 0.28, 8);
+        box(g, 0.3, 0.04, h - 0.4, 0x6b4a36, w - 0.15, 1.75, cz); for (let k = 0; k < h * 2; k++) cyl(g, 0.06, 0.05, 0.14, k % 3 ? 0xfffaf3 : 0xc8874a, w - 0.15, 1.79, 0.4 + k * 0.48, 8);
+        break;
+      }
+      case 'altar': { // bàn thờ Thần Tài góc trước phải: tủ đỏ viền vàng, tượng, đĩa quả, nhang
+        box(g, w - 0.1, 0.85, h - 0.2, 0xb0302a, cx, 0, cz); box(g, w - 0.04, 0.05, h - 0.14, 0xe0b040, cx, 0.85, cz); box(g, w - 0.2, 0.06, 0.04, 0xe0b040, cx, 0.4, h - 0.1);
+        ball(g, 0.1, 0xe0b040, cx - 0.15, 1.0, cz - 0.1); ball(g, 0.1, 0xe0b040, cx + 0.15, 1.0, cz - 0.1); cyl(g, 0.14, 0.1, 0.04, 0xfffaf3, cx, 0.9, cz + 0.15, 10); ball(g, 0.06, 0xff7a2a, cx - 0.04, 0.97, cz + 0.15); ball(g, 0.06, 0x7fd18b, cx + 0.05, 0.97, cz + 0.14);
+        cyl(g, 0.05, 0.05, 0.08, 0x8a5e3d, cx, 0.9, cz, 8); for (const a of [-0.03, 0, 0.03]) box(g, 0.01, 0.28, 0.01, 0xc0392b, cx + a, 0.98, cz, true);
+        break;
+      }
+      case 'glass': { // cửa kính lùa ra ban công
+        box(g, w, 0.06, 0.1, 0x3a3a44, cx, 0, cz); box(g, w, 0.06, 0.1, 0x3a3a44, cx, 2.4, cz); for (let i = 0; i <= w; i++) box(g, 0.05, 2.4, 0.08, 0x3a3a44, Math.min(w - 0.03, Math.max(0.03, i)), 0, cz);
+        const gl = box(g, w - 0.06, 2.34, 0.03, 0xbfe6ff, cx, 0.05, cz); gl.material = glassM(); break;
+      }
+      case 'ledge': { // ban công: lan can kính + quầy tựa, 5 ghế cao ngồi nhìn ra phố
+        box(g, w, 0.9, 0.12, 0xb5a090, cx, 0, h - 0.06); const gl = box(g, w, 0.45, 0.03, 0xbfe6ff, cx, 0.9, h - 0.06); gl.material = glassM(); box(g, w, 0.05, 0.08, 0x3a3a44, cx, 1.35, h - 0.06);
+        box(g, w, 0.05, 0.38, 0x7a5a46, cx, 1.0, h - 0.32); for (let i = 0; i < 5; i++) stool(0.75 + i * (w - 1.5) / 4, -0.15, 0.78);
+        for (const x of [0.25, w - 0.25]) { cyl(g, 0.16, 0.12, 0.3, 0xc97a52, x, 0, h - 0.6, 8); ball(g, 0.2, 0x4aa844, x, 0.45, h - 0.6); }
+        break;
+      }
+      case 'bar': if (h > w) { // quầy bar dọc (mặt nan trắng quay ra lối đi phía tây) + 6 ghế quầy như bản vẽ
+        box(g, w - 0.06, 1.0, h - 0.06, 0xf6f3ee, cx, 0, cz); for (let i = 0; i < h * 5; i++) box(g, 0.03, 0.95, 0.04, 0xd9d3c8, 0.02, 0.02, (i + 0.5) / 5);
+        box(g, w + 0.14, 0.08, h + 0.02, 0x4a3326, cx - 0.04, 1.0, cz); box(g, w + 0.1, 0.04, h, 0xe9d4b6, cx - 0.04, 1.08, cz);
+        for (let i = 1; i <= 6; i++) stool(-0.32, i + 0.5);
+        break;
+      } else { // nhánh ngang khép chữ U: máy tính tiền
+        box(g, w - 0.06, 1.0, h - 0.06, 0xf6f3ee, cx, 0, cz); for (let i = 0; i < w * 5; i++) box(g, 0.04, 0.95, 0.03, 0xd9d3c8, (i + 0.5) / 5, 0.02, h - 0.02);
+        box(g, w + 0.04, 0.08, h + 0.14, 0x4a3326, cx, 1.0, cz + 0.04); box(g, 0.45, 0.25, 0.35, 0x2d2d33, w - 0.5, 1.08, cz); box(g, 0.3, 0.14, 0.02, 0x9fe0c0, w - 0.5, 1.2, cz + 0.18, true);
         break;
       }
       case 'tvcab': { // kệ gỗ thấp + TV treo tường
@@ -469,13 +531,25 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
         box(g, 0.9, 2.0, 0.08, 0xcfe8f2, w / 2, 0, h + 0.03); box(g, 1.0, 0.06, 0.1, 0x555a63, w / 2, 2.0, h + 0.03); box(g, 0.05, 0.25, 0.1, 0x555a63, w / 2 + 0.32, 0.9, h + 0.07);
         box(g, 0.35, 0.18, 0.02, 0x2d2d33, w / 2, 2.1, h + 0.1); break;
       }
-      case 'stairs': { // cầu thang gỗ 2×2, bậc cao dần về phía trong cùng
-        const up = upFlag !== false;
+      case 'stairs': { // cầu thang gỗ, bậc cao dần về phía trong cùng
+        const up = upFlag !== false, WD = 0xd6a96f, WD2 = 0xc79a62, RAIL = 0x3a3a44;
+        if (opt === 's1') { // vế dưới cầu thang chữ L (tầng 1): đi từ chân cầu thang lên chiếu nghỉ phía trong
+          for (let i = 0; i < 5; i++) box(g, w - 0.05, 0.27 * (i + 1), h / 5, i % 2 ? WD2 : WD, cx, 0, h - (i + 0.5) * h / 5);
+          box(g, 0.05, 1.0, h, RAIL, w - 0.02, 0.27 * 2.5, cz); break;
+        }
+        if (opt === 's2') { // chiếu nghỉ + vế trên, đi về phía đông lên tầng 2
+          box(g, 2, 1.4, h, WD2, 1, 0, cz);
+          const n = 8, sw = (w - 2) / n; for (let i = 0; i < n; i++) box(g, sw, 1.4 + 0.19 * (i + 1), h, i % 2 ? WD2 : WD, 2 + (i + 0.5) * sw, 0, cz);
+          box(g, w - 2, 0.05, 0.05, RAIL, 1 + w / 2, 2.6, h - 0.03); for (let i = 0; i <= n; i += 2) box(g, 0.04, 1.0, 0.04, RAIL, 2 + i * sw, 1.6 + 0.19 * i, h - 0.03);
+          break;
+        }
+        if (opt === 'down') { box(g, w - 0.05, 0.03, h - 0.05, 0x2a2420, cx, 0.01, cz); for (let i = 0; i < 5; i++) box(g, 0.14, 0.04, h - 0.3, 0x6b4a36, 0.3 + i * (w - 0.5) / 4, 0.03, cz); box(g, w, 0.9, 0.06, RAIL, cx, 0, h - 0.03); box(g, 0.06, 0.9, h, RAIL, w - 0.03, 0, cz); break; }
         if (up) { for (let i = 0; i < 9; i++) box(g, w - 0.05, (i + 1) * 0.28, h / 9, i % 2 ? 0xc79a62 : 0xd6a96f, cx, 0, h - (i + 0.5) * h / 9); box(g, 0.06, 1.0, h, 0x3a3a44, 0.02, (up ? 0 : 0), cz); box(g, 0.06, 1.0, h, 0x3a3a44, w - 0.02, 0, cz); }
         else { box(g, w - 0.05, 0.03, h - 0.05, 0x2a2420, cx, 0.01, cz); for (let i = 0; i < 4; i++) box(g, w - 0.3, 0.04, 0.12, 0x6b4a36, cx, 0.03, 0.25 + i * 0.4); box(g, w, 0.9, 0.06, 0x3a3a44, cx, 0, h - 0.03); }
         break;
       }
-      case 'vach': { // vách ngăn gỗ nan
+      case 'vach': { // vách ngăn gỗ nan (dọc hoặc ngang theo hình dạng)
+        if (w > h) { box(g, w, 2.3, 0.12, DWOOD, cx, 0, cz); for (let i = 0; i < w * 4; i++) box(g, 0.06, 2.2, 0.18, 0xc59360, 0.1 + i * 0.25, 0.05, cz); break; }
         box(g, 0.12, 2.3, h, DWOOD, cx, 0, cz); for (let i = 0; i < h * 4; i++) box(g, 0.18, 2.2, 0.06, 0xc59360, cx, 0.05, 0.1 + i * 0.25); break;
       }
       case 'carton': { // thùng carton xếp chồng
@@ -524,17 +598,19 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) {
       const t = r.grid[y * r.w + x];
       if (t === T.WALL) {
-        const front = y === r.h - 1, back = y === 0, hh = front ? 0.3 : 3.2;
+        const glassFront = cafe && r.floor === 1 && y >= r.h - 3 && x > 0 && x < r.w - 1; // mặt tiền kính xiên của tầng 1
+        const front = y === r.h - 1 || glassFront, back = y === 0, hh = front ? 0.3 : 3.2;
+        if (cafe && front) { box(g, 1, 0.3, 1, 0x9cc7d8, r.x0 + x + 0.5, 0, r.y0 + y + 0.5); continue; }
         const c = cafe && back ? 0x4a3a34 : cafe && (x === 0 || x === r.w - 1) ? 0xeee3d3 : wallC;
         box(g, 1, hh, 1, front ? 0xb59a82 : c, r.x0 + x + 0.5, 0, r.y0 + y + 0.5);
       } else if (t === T.MAT) { box(g, 1.1, 0.05, 0.9, 0xff9fbf, r.x0 + x + 0.5, 0.01, r.y0 + y + 0.5); const gl = box(g, 0.7, 0.02, 0.5, 0xffffff, r.x0 + x + 0.5, 0.06, r.y0 + y + 0.5, true); gl.material.transparent = true; gl.material.opacity = 0.6; }
     }
     if (cafe && r.floor === 1) { // biển hiệu trên tường sau + đèn thả
-      const s = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.55), new THREE.MeshBasicMaterial({ map: signTex('CAFE 448', '#2a1f1a', '#ffd9a0') })); s.position.set(r.x0 + 4.5, 2.55, r.y0 + 0.52); g.add(s);
+      const s = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.55), new THREE.MeshBasicMaterial({ map: signTex('CAFE 448', '#2a1f1a', '#ffd9a0') })); s.position.set(r.x0 + 6.2, 2.55, r.y0 + 0.52); g.add(s);
     }
-    for (const [kind, fx_, fy_, fw, fh] of r.furn) {
+    for (const [kind, fx_, fy_, fw, fh, opt] of r.furn) {
       const up = kind === 'stairs' ? (r.stairs.find(s => s.x === r.x0 + fx_ && s.y === r.y0 + fy_) || {}).up : undefined;
-      const f = furn3d(kind, fw, fh, r, up); f.position.set(r.x0 + fx_, 0, r.y0 + fy_); g.add(f);
+      const f = furn3d(kind, fw, fh, r, up, opt); f.position.set(r.x0 + fx_, 0, r.y0 + fy_); g.add(f);
     }
     // đèn thả
     for (let i = 0; i < Math.max(1, Math.floor(r.h / 4)); i++) { const lx = r.x0 + r.w / 2, lz = r.y0 + 2 + i * 4; cyl(g, 0.02, 0.02, 0.9, 0x222222, lx, 2.3, lz, 4); const sh = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.3, 10, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe2a8, side: THREE.DoubleSide })); sh.position.set(lx, 2.3, lz); g.add(sh); }

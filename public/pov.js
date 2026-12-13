@@ -180,6 +180,9 @@ const FURN_POV = { // [mặt trên, mặt bên, chiều cao (ô)]
   sofa: ['#7fcfc0', '#5aa89a', 0.75], coffeetable: ['#d9a066', '#a97c55', 0.45], suitcase: ['#c97a4a', '#8a5a34', 0.5],
   beans: ['#6b4a36', '#4e392c', 1.8], bar: ['#4e392c', '#3b2a20', 1.1], menuboard: ['#3b2a20', '#2f3a33', 2.0], pastry: ['#fffaf3', '#d9c2a7', 1.2],
   ctable: ['#c8874a', '#8a6248', 0.75], csofa: ['#8a6248', '#6b4a36', 0.75],
+  bench: ['#9a6643', '#5e3c26', 0.55], banq: ['#9fb8aa', '#6f8a7c', 0.55], rtable: ['#e9d4b6', '#4e392c', 0.72], stable: ['#d9a066', '#4e392c', 0.7],
+  chair: ['#e9d4b6', '#8a6248', 0.48], ltable: ['#d9a066', '#a97c55', 0.75], fridge: ['#d9dde3', '#aab0b9', 1.9], backbar: ['#e9d4b6', '#4e392c', 1.0],
+  altar: ['#e0b040', '#b0302a', 0.9], glass: ['#cfe8f2', '#9cc7d8', 2.3], ledge: ['#7a5a46', '#b5a090', 1.0], vach: ['#c59360', '#6b4a36', 2.3],
 };
 const SHELF_KINDS = new Set(['shelf', 'books', 'potions', 'beans', 'pastry']);
 const SHELF_ITEMS = ['#ff8fb1', '#6fb7f2', '#ffd23f', '#7fd18b', '#b79cf2', '#ff9f5a'].map(h => pc(h));

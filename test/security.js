@@ -213,7 +213,7 @@ function get(p) {
     fz.send({ t: 'jump' }); fz.send({ t: 'jump' }); await sleep(100);
     check('Server thông báo cú nhảy cho người xung quanh (có giãn cách)', fz.inbox.filter(m => m.t === 'fx' && m.k === 'jump').length === 1);
     fz.ws.close();
-    check('Server gửi bản đồ nội thất cho từng nhà (+ các tầng trên của Cafe 448)', Array.isArray(hw.rooms) && hw.rooms.length >= hw.houses.length && hw.rooms.slice(0, hw.houses.length).every(r => r.grid.length === r.w * r.h) && hw.rooms.filter(r => r.stairs && r.stairs.length).length >= 4);
+    check('Server gửi bản đồ nội thất cho từng nhà (+ tầng 2 của Cafe 448)', Array.isArray(hw.rooms) && hw.rooms.length >= hw.houses.length && hw.rooms.slice(0, hw.houses.length).every(r => r.grid.length === r.w * r.h) && hw.rooms.filter(r => r.stairs && r.stairs.length).length >= 2);
 
     // Quyền admin, xây dựng và bay lướt
     const ad = await join(); await sleep(100);

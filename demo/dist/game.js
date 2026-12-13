@@ -1468,9 +1468,14 @@ function render(time) {
     drawMatHint(room, time);
     lift(-off);
     draws.push([depth(room.x0, room.y0 + 0.5), up(room.x0, room.y0 + 1, 0, () => drawBackWall(room, time, nightAmount()))]);
-    for (const [kind, fx_, fy_, fw, fh] of room.furn) {
-      const ax = room.x0 + fx_, ay = room.y0 + fy_ + fh - 0.02;
-      draws.push([depth(ax + fw / 2, ay), up(ax, ay, 0, () => drawFurn(kind, ax * TS - cam.x, (room.y0 + fy_) * TS - cam.y, fw * TS, fh * TS, time, room.theme))]);
+    for (const [kind, fx_, fy_, fw, fh, opt] of room.furn) {
+      const ax = room.x0 + fx_;
+      if (fw === 1 && fh > 1 && SEG_FURN.has(kind)) { // đồ dài theo chiều dọc phòng: vẽ từng ô để người đứng xen giữa được che đúng
+        for (let i = 0; i < fh; i++) { const ay = room.y0 + fy_ + i + 1 - 0.02, seg = { i, n: fh, opt }; draws.push([depth(ax + 0.5, ay), up(ax, ay, 0, () => drawFurn(kind, ax * TS - cam.x, (room.y0 + fy_ + i) * TS - cam.y, TS, TS, time, room.theme, seg))]); }
+        continue;
+      }
+      const ay = room.y0 + fy_ + fh - 0.02;
+      draws.push([depth(ax + fw / 2, ay), up(ax, ay, 0, () => drawFurn(kind, ax * TS - cam.x, (room.y0 + fy_) * TS - cam.y, fw * TS, fh * TS, time, room.theme, { i: 0, n: 1, opt }))]);
     }
   } else {
     // chỉ lấy các ô thật sự nằm trong màn hình (khung nhìn đã xoay), kèm khoá chiều sâu để vẽ từ xa tới gần
@@ -1647,8 +1652,9 @@ const TILE_TIP = () => ({
   [T.PLAZA]: ['⛲ Quảng trường', 'Nơi mọi người tụ họp, trò chuyện.'], [T.GRASS]: ['🌿 Bãi cỏ', ''],
   [T.FLOOR]: ['🪵 Sàn gỗ', ''], [T.MAT]: ['🚪 Thảm cửa', 'Bước lên đây để ra ngoài.'],
 });
+const SEG_FURN = new Set(['bench', 'banq', 'bar', 'backbar', 'fridge', 'stable']);
 const FURN_NAME = {
-  beans: '🫘 Kệ hạt cà phê', bar: '☕ Quầy bar Cafe 448', menuboard: '📋 Bảng menu', pastry: '🥐 Tủ bánh', ctable: '🪑 Bàn cà phê', csofa: '🛋️ Sofa da',
+  beans: '🫘 Kệ hạt cà phê', bar: '☕ Quầy bar Cafe 448', menuboard: '📋 Bảng menu', pastry: '🥐 Tủ bánh', ctable: '🪑 Bàn cà phê', csofa: '🛋️ Sofa da', bench: '🛋️ Ghế tựa dọc tường', rtable: '☕ Bàn tròn nhỏ', fridge: '🧊 Tủ mát', backbar: '☕ Quầy pha chế', altar: '🙏 Bàn thờ Thần Tài', banq: '🛋️ Sofa nệm', stable: '🪑 Bàn vuông nhỏ', chair: '🪑 Ghế tròn', ltable: '🍽️ Bàn dài 4 ghế', glass: '🚪 Cửa kính ban công', ledge: '🌇 Quầy tựa ban công',
   bed: '🛏️ Giường', table: '🍽️ Bàn ăn', counter: '🧾 Quầy', shelf: '🗄️ Kệ đồ', books: '📚 Giá sách', potions: '🧪 Kệ thuốc',
   barrel: '🛢️ Thùng gỗ', plant: '🪴 Chậu cây', furnace: '🔥 Lò nung', anvil: '⚒️ Đe rèn', rack: '🗡️ Giá vũ khí', desk: '🖋️ Bàn làm việc',
   wardrobe: '👗 Tủ áo', fireplace: '🔥 Lò sưởi', dummy: '🎯 Hình nộm tập', reception: '🛎️ Quầy lễ tân', coatrack: '🧥 Giá treo áo',
@@ -1675,7 +1681,7 @@ function showTip(cx, cy) {
   const room = roomAt(me.x);
   if (!title && room) {
     const f = room.furn.find(([, fx_, fy_, fw, fh]) => tx >= room.x0 + fx_ && tx < room.x0 + fx_ + fw && ty >= room.y0 + fy_ && ty < room.y0 + fy_ + fh);
-    if (f) { title = FURN_NAME[f[0]] || '🪑 Đồ nội thất'; body = f[0] === 'stairs' ? 'Chạm hoặc nhấn E khi đứng cạnh để lên / xuống tầng.' : f[0] === 'bed' && room.theme === 'motel' ? 'Ngủ một giấc: 20.000₫ (nhấn E bên cạnh)' : room.theme === 'cafe' && (f[0] === 'bar' || f[0] === 'menuboard') ? 'Nhấn E khi đứng cạnh để xem menu và gọi món.' : 'Nhấn E khi đứng cạnh để xem.'; }
+    if (f) { title = FURN_NAME[f[0]] || '🪑 Đồ nội thất'; body = f[0] === 'stairs' ? 'Chạm hoặc nhấn E khi đứng cạnh để lên / xuống tầng.' : f[0] === 'bed' && room.theme === 'motel' ? 'Ngủ một giấc: 20.000₫ (nhấn E bên cạnh)' : room.theme === 'cafe' && (f[0] === 'bar' || f[0] === 'backbar' || f[0] === 'menuboard') ? 'Nhấn E khi đứng cạnh để xem menu và gọi món.' : 'Nhấn E khi đứng cạnh để xem.'; }
   }
   if (!title && !room) {
     const h = houses.find(h => tx >= h.x && tx < h.x + h.w && ty >= h.y && ty < h.y + h.h);
