@@ -379,6 +379,7 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     for (const s of [-1, 1]) { head.add(part(new THREE.SphereGeometry(0.036, 6, 5), dark, s * 0.1, 0.0, 0.265)); head.add(part(new THREE.SphereGeometry(0.04, 6, 4), new THREE.MeshBasicMaterial({ color: 0xff9ab5, transparent: true, opacity: 0.55 }), s * 0.17, -0.08, 0.235)); }
     const hat = look.hat;
     if (hat === 'wizard') { head.add(part(new THREE.ConeGeometry(0.28, 0.6, 8), mat(0x6b4fd8), 0, 0.5, 0)); head.add(part(new THREE.CylinderGeometry(0.4, 0.4, 0.04, 12), mat(0x6b4fd8), 0, 0.2, 0)); }
+    else if (hat === 'helmet') { head.add(part(new THREE.SphereGeometry(0.33, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.5), mat(0xffc81e), 0, 0.12, 0)); head.add(part(new THREE.CylinderGeometry(0.4, 0.4, 0.03, 16), mat(0xffc81e), 0, 0.13, 0.04)); }
     else if (hat === 'cap') { head.add(part(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 12), mat(0x3a7bd5), 0, 0.22, 0)); head.add(part(new THREE.BoxGeometry(0.3, 0.03, 0.2), mat(0x3a7bd5), 0, 0.17, 0.3)); }
     else if (hat === 'straw') head.add(part(new THREE.ConeGeometry(0.46, 0.25, 12), mat(0xe9cf8a), 0, 0.3, 0));
     else if (hat === 'crown') head.add(part(new THREE.CylinderGeometry(0.2, 0.25, 0.2, 6), new THREE.MeshBasicMaterial({ color: 0xffd23f }), 0, 0.34, 0));
@@ -668,6 +669,11 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     }
     return [wx, wy];
   }
+  function housesChanged() { // có nhà mới: dựng lại cả cụm nhà (hiếm khi xảy ra nên không cần tối ưu)
+    if (!R.ok || !houseRoot) return;
+    outdoor.remove(houseRoot); houseRoot.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    winMats.length = 0; buildHouses();
+  }
   function tileChanged(x, y) {
     if (!R.ok) return;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) writeTile(x + dx, y + dy);
@@ -712,6 +718,6 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     toast(R.build ? '🛠️ Chế độ xây dựng: nhấp / kéo để đặt ô' : 'Đã thoát chế độ xây dựng');
   }
 
-  Object.assign(R, { init, setOn, frame, project, pick, tileChanged, toggleBuild, HS });
+  Object.assign(R, { init, setOn, frame, project, pick, tileChanged, housesChanged, toggleBuild, HS });
   return R;
 })();

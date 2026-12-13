@@ -60,6 +60,22 @@ Mở http://localhost:3000 (mở thêm tab khác để thử nhiều người ch
 - **Va chạm**: người chơi và NPC đẩy nhau ra (bán kính ~0,28 ô), NPC không đi xuyên người chơi, nhảy lên thì vượt qua được; tường, đồ nội thất, cây, đá, nước vẫn chặn như cũ.
 - **Bay lướt sóng đạp mây**: bấm `Space` 2 lần rồi giữ nhịp 3 (≥ 0,22 giây). Bay nhanh gấp ~2, băng qua mọi vật cản nhưng vẫn trong đảo, ván lướt + vệt mây, người khác cũng thấy. Giữ `Space` để lên cao, chạm `Space` 2 lần để hạ cánh. Server giới hạn 40 giây mỗi lần, hồi 2,5 giây, không bay trong nhà, vẫn kiểm tra tốc độ; hạ cánh trên nước/cây thì được dời tới ô đi được gần nhất.
 
+## Kỹ sư xây dựng (NPC luôn chạy trong server)
+
+**Kỹ sư Bảo** (mũ bảo hộ vàng) tự hoàn thiện bản đồ trong **8 tiếng** kể từ lần đầu server chạy:
+1. Phố bắc và phố nam trước cửa hai dãy nhà;
+2. Đường vành đai quanh thị trấn (bắc cầu khi gặp nước);
+3. Đường nối cửa mọi ngôi nhà vào mạng đường;
+4. Khu dân cư mới, 4 ngôi nhà: phát quang, đổ móng, xây tường từng hàng, lắp cửa, làm đường vào, rồi khánh thành. Nhà khánh thành có mái, tên và phòng bên trong như nhà sẵn có.
+
+Kỹ sư đi tới từng ô, gõ búa rồi mới đặt ô, nên mọi người thấy công trình mọc lên dần. Kế hoạch lập từ bản đồ gốc nên lần nào cũng giống nhau. Các bước chia đều trong 8 tiếng, khoảng 1 phút một ô.
+
+Tiến độ lưu trong SQLite (bảng `kv`, hoặc `data/builder.json`). Server tắt giữa chừng thì lúc bật lại kỹ sư làm bù phần đã quá hạn rồi làm tiếp.
+
+Nói chuyện với kỹ sư (E) để xem đang làm hạng mục nào và còn bao lâu. `/api/stats` cũng trả về `builder`. Muốn đổi thời lượng thì đặt `BUILDER_HOURS`, ví dụ `BUILDER_HOURS=0.02` để thử nhanh.
+
+Kỹ sư không xây đè lên người đang đứng. Admin vẫn sửa đè được các ô đường kỹ sư đã lát.
+
 ## Cấu trúc
 - `server.js` — server HTTP + WebSocket, sinh bản đồ, NPC, kinh tế, lưu dữ liệu vào `data/players.json`.
 - `public/` — client (`r3d.js` + `three.min.js` là bộ vẽ 3D): giao diện Bootstrap 5 + CKEditor 5 (tải từ CDN, cần internet), đồ họa chibi/pastel vẽ bằng Canvas trong `art.js`, nhạc nền tự sinh trong `music.js`. Có cần điều khiển ảo cho điện thoại và manifest để thêm vào màn hình chính.

@@ -388,6 +388,7 @@ const parseJSON = s => { try { return JSON.parse(s); } catch { return null; } };
 // Admin được đặt/xoá ô trên đảo (xây tường, trồng cây, lát đường...). Các chỉnh sửa lưu trong SQLite (bảng edits) và phát cho mọi người.
 const ADMIN_USERS = new Set(String(process.env.ADMIN_USERS || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean));
 const BUILD_TILES = new Set([T.WATER, T.SAND, T.GRASS, T.TREE, T.ROCK, T.ROAD, T.PLAZA, T.WALL, T.FLOWER, T.BRIDGE, T.BUSH, T.FLOOR, T.MUSHROOM]);
+const BASE_MAP = map.slice(); // bản đồ gốc trước mọi chỉnh sửa: kỹ sư lập kế hoạch thi công từ đây
 const EDITS_FILE = path.join(DATA_DIR, 'edits.json');
 const edits = new Map(); // chỉ số ô -> loại ô do admin đặt
 function houseTile(x, y) { return houses.some(h => x >= h.x - 1 && x < h.x + h.w + 1 && y >= h.y - 1 && y < h.y + h.h + 2); } // nền nhà + 1 ô viền: không được sửa
@@ -584,7 +585,7 @@ const server = http.createServer((req, res) => {
   let p;
   try { p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); } catch { return fail(400, 'Bad request'); }
   if (p.includes('\0') || p.length > 200) return fail(400, 'Bad request');
-  if (p === '/api/stats') return sendJSON(res, req, { online: online.size, players: Object.keys(saves).length, accounts: accounts.size, storage: db ? 'sqlite' : 'json' });
+  if (p === '/api/stats') return sendJSON(res, req, { online: online.size, players: Object.keys(saves).length, accounts: accounts.size, storage: db ? 'sqlite' : 'json', builder: builderStatus() });
   if (p === '/admin') return adminPage(req, res);
   if (p === '/api/session') { // trình duyệt hỏi: phiên này đang giữ nhân vật nào? (để điền sẵn màn hình vào game)
     const sid = cookieSid(req), s = sid && sessions.get(sid), d = s && s.token && saves[s.token];
@@ -832,7 +833,7 @@ function handleJoin(ws, m, ip, opts = {}) {
     map: Array.from(map, v => String.fromCharCode(65 + v)).join(''),
     houses, lamps, items: ITEMS, hats: HATS, speed: SPEED,
     cafe: { ...CAFE, menu: CAFE.menu.map(m => ({ ...m, items: m.items.map(it => [it[0], it[1], it[2], it[3] || '', cafeGold(it[1])]) })), fee: PHONE_FEE },
-    rooms: rooms.map(r => ({ x0: r.x0, y0: r.y0, w: r.w, h: r.h, name: r.name, theme: r.theme, grid: Array.from(r.grid, v => String.fromCharCode(65 + v)).join(''), furn: r.furn, mat: r.mat, door: r.door, floor: r.floor || 0, stairs: r.stairs || [] })),
+    rooms: rooms.map(roomOut),
     ix: IX, rgap: RGAP, dash: { max: LIMIT.dashMax, maxCharged: LIMIT.dashMaxCharged, chargeMs: LIMIT.chargeMs, cd: LIMIT.dashCooldownMs, jumpCd: LIMIT.jumpCooldownMs },
     session: sess ? opts.sid.slice(0, 6) : null, admin: !!c.admin,
     dayMs: DAY_MS, serverTime: Date.now(), start: START,
@@ -930,7 +931,7 @@ function handle(c, m) {
       if (!n || Math.hypot(n.x - c.d.x, n.y - c.d.y) > 2.8) return;
       n.dir = Math.abs(c.d.x - n.x) > Math.abs(c.d.y - n.y) ? (c.d.x > n.x ? 'right' : 'left') : (c.d.y > n.y ? 'down' : 'up');
       n.wait = 4;
-      send(c.ws, { t: 'dialog', id: n.id, name: `${n.name} · ${n.role}`, text: n.lines[Math.floor(Math.random() * n.lines.length)], shop: !!n.shop, cafe: !!n.cafe });
+      send(c.ws, { t: 'dialog', id: n.id, name: `${n.name} · ${n.role}`, text: n.talk ? n.talk() : n.lines[Math.floor(Math.random() * n.lines.length)], shop: !!n.shop, cafe: !!n.cafe });
       break;
     }
     case 'order': { // gọi món Cafe 448: tại quán, hoặc qua điện thoại (có phí giao)
@@ -1002,7 +1003,7 @@ function handleAct(c, x, y) {
   };
   const setTile = (v, back, after) => {
     map[idx(x, y)] = v; broadcast({ t: 'tile', x, y, v });
-    if (back !== undefined) regrow.push({ x, y, v: back, at: now + after });
+    if (back !== undefined) regrow.push({ x, y, v: back, set: v, at: now + after });
   };
   if (t === T.TREE) {
     gain('wood'); send(c.ws, { t: 'fx', x, y, k: 'chop' });
@@ -1241,15 +1242,195 @@ function handleChat(c, text) {
   }
 }
 
+// ---------------- Kỹ sư xây dựng: NPC sống trong server, hoàn thiện bản đồ trong 8 tiếng ----------------
+// Kế hoạch thi công được lập một lần từ bản đồ gốc (BASE_MAP), nên lần nào khởi động cũng ra đúng danh sách đó:
+//   1. Phố bắc, phố nam chạy trước cửa các dãy nhà   2. Đường vành đai quanh thị trấn (bắc cầu qua nước)
+//   3. Đường nối mọi cửa nhà vào mạng đường          4. Khu dân cư mới: phát quang, đổ móng, xây tường, lắp cửa, làm đường vào, khánh thành
+// Các bước chia đều trong BUILD_HOURS (mặc định 8) giờ tính từ lúc kỹ sư bắt đầu. Tiến độ lưu trong database (hoặc file),
+// server tắt giữa chừng thì lúc bật lại kỹ sư làm bù phần đã quá hạn rồi làm tiếp. Admin vẫn sửa đè được các ô đường.
+const BUILD_HOURS = Math.max(0.005, Number(process.env.BUILDER_HOURS) || 8);
+const BUILDER_FILE = path.join(DATA_DIR, 'builder.json');
+const NEW_HOUSES = [
+  ['Nhà gỗ Hoa Sứ', 'Ngôi nhà gỗ mới tinh, còn thơm mùi sơn.', 4],
+  ['Tiệm bánh Mây Hồng', 'Lò bánh mới nhóm lửa, mùi bơ sữa thơm phức.', 0],
+  ['Xưởng mộc Bảo An', 'Mùn cưa vương đầy sàn, tiếng bào gỗ xoèn xoẹt.', 1],
+  ['Nhà sách Gió Mới', 'Kệ sách mới đóng, sách vừa được xếp lên.', 3],
+];
+const builder = (() => {
+  const M = BASE_MAP.slice(), steps = [], projects = [], planned = new Set(), footprints = [];
+  const inMap = (x, y) => x > 1 && y > 1 && x < W - 2 && y < H - 2;
+  const inAnyHouse = (x, y, pad = 0) => houses.some(h => x >= h.x - pad && x < h.x + h.w + pad && y >= h.y - pad && y < h.y + h.h + pad)
+    || footprints.some(f => x >= f.x - pad && x < f.x + f.w + pad && y >= f.y - pad && y < f.y + f.h + pad);
+  const project = name => { projects.push({ name, from: steps.length, to: steps.length }); };
+  const put = (x, y, v) => {
+    if (!inMap(x, y)) return; const i = idx(x, y);
+    if (M[i] === v) return;
+    M[i] = v; planned.add(i); steps.push({ x, y, v, p: projects.length - 1 }); projects[projects.length - 1].to = steps.length;
+  };
+  const pave = (x, y) => { // lát đường; gặp nước thì bắc cầu; không đè nhà, cửa, quảng trường
+    if (!inMap(x, y) || inAnyHouse(x, y)) return; const t = M[idx(x, y)];
+    if (t === T.ROAD || t === T.PLAZA || t === T.BRIDGE || t === T.WALL || t === T.DOOR) return;
+    put(x, y, t === T.WATER ? T.BRIDGE : T.ROAD);
+  };
+  const ROADS = new Set([T.ROAD, T.PLAZA, T.BRIDGE]);
+  function pathToNetwork(sx, sy, avoid) { // BFS từ (sx, sy) tới ô đường gần nhất; trả về các ô cần lát
+    const seen = new Map([[sx + ',' + sy, null]]), q = [[sx, sy, 0]];
+    while (q.length) {
+      const [x, y, d] = q.shift();
+      if (d > 0 && ROADS.has(M[idx(x, y)]) && !(avoid && avoid(x, y))) { const out = []; let k = seen.get(x + ',' + y); while (k) { out.push(k); k = seen.get(k[0] + ',' + k[1]); } return out.reverse(); }
+      if (d >= 45) continue;
+      for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+        const nx = x + dx, ny = y + dy, key = nx + ',' + ny;
+        if (seen.has(key) || !inMap(nx, ny) || inAnyHouse(nx, ny)) continue;
+        const t = M[idx(nx, ny)]; if (t === T.WALL || t === T.DOOR) continue;
+        seen.set(key, [x, y]); q.push([nx, ny, d + 1]);
+      }
+    }
+    return null;
+  }
+  // 1. Hai dãy phố trước cửa nhà
+  project('Phố bắc'); for (let x = CX - 16; x <= CX + 17; x++) pave(x, CY - 10);
+  project('Phố nam'); for (let x = CX - 16; x <= CX + 17; x++) pave(x, CY + 15);
+  // 2. Đường vành đai
+  project('Đường vành đai');
+  for (let x = CX - 19; x <= CX + 20; x++) pave(x, CY - 19);
+  for (let y = CY - 18; y <= CY + 20; y++) pave(CX + 20, y);
+  for (let x = CX + 19; x >= CX - 19; x--) pave(x, CY + 20);
+  for (let y = CY + 19; y >= CY - 18; y--) pave(CX - 19, y);
+  // 3. Nối cửa từng nhà vào mạng đường
+  project('Đường vào các nhà');
+  for (const h of houses) { const p = pathToNetwork(h.doorX, h.doorY + 1, (x, y) => x === h.doorX && y === h.doorY + 1); if (p) for (const [x, y] of p) pave(x, y); }
+  // 4. Khu dân cư mới: tìm chỗ đất trống gần vành đai
+  const LAND = new Set([T.GRASS, T.FLOWER, T.TREE, T.BUSH, T.MUSHROOM, T.STUMP]);
+  const cands = [];
+  for (let y = CY - 34; y <= CY + 30; y++) for (let x = CX - 34; x <= CX + 30; x++) {
+    const d = Math.hypot(x + 3 - CX, y + 2 - CY); if (d < 14) continue;
+    if (Math.max(...[[x - 1, y - 1], [x + 7, y - 1], [x - 1, y + 6], [x + 7, y + 6]].map(([a, b]) => Math.hypot(a - CX, b - CY))) > 25.5) continue; // chỉ đất phẳng (ngoài ~26 ô là đồi dốc)
+    if (lamps.some(l => l.x > x - 2 && l.x < x + 8 && l.y > y - 2 && l.y < y + 7)) continue;
+    cands.push([Math.abs(d - 21) + hash(x, y, SEED + 77) * 3, x, y]);
+  }
+  cands.sort((a, b) => a[0] - b[0]);
+  const picked = [];
+  for (const [, x0, y0] of cands) {
+    if (picked.length >= NEW_HOUSES.length) break;
+    if (picked.some(([px, py]) => Math.abs(px - x0) < 12 && Math.abs(py - y0) < 9)) continue;
+    let ok = true;
+    for (let y = y0 - 1; y <= y0 + 5 && ok; y++) for (let x = x0 - 1; x <= x0 + 6 && ok; x++) {
+      if (!inMap(x, y) || inAnyHouse(x, y, 1)) { ok = false; break; }
+      const t = M[idx(x, y)], inside = x >= x0 && x < x0 + 6 && y >= y0 && y < y0 + 4;
+      if (inside ? !LAND.has(t) : (t === T.WATER || t === T.WALL || t === T.DOOR || t === T.ROCK)) ok = false;
+    }
+    if (!ok || npcs.some(n => n.home[0] >= x0 - 1 && n.home[0] < x0 + 7 && n.home[1] >= y0 - 1 && n.home[1] < y0 + 6)) continue;
+    const dx0 = x0 + 2, path = pathToNetwork(dx0, y0 + 4, null);
+    if (!path || path.length > 30) continue;
+    picked.push([x0, y0, path]);
+  }
+  picked.forEach(([x0, y0], n) => {
+    const [name, desc, furn] = NEW_HOUSES[n], f = { x: x0, y: y0, w: 6, h: 4 };
+    project('Xây ' + name);
+    for (let y = y0 - 1; y <= y0 + 4; y++) for (let x = x0 - 1; x <= x0 + 6; x++) { const t = M[idx(x, y)]; if (t === T.TREE || t === T.BUSH || t === T.MUSHROOM || t === T.STUMP || t === T.ROCK) put(x, y, T.GRASS); } // phát quang
+    for (let y = y0; y < y0 + 4; y++) for (let x = x0; x < x0 + 6; x++) put(x, y, T.PLAZA);          // đổ móng
+    for (let y = y0; y < y0 + 4; y++) for (let x = x0; x < x0 + 6; x++) if (!(x === x0 + 2 && y === y0 + 3)) put(x, y, T.WALL); // xây tường từng hàng
+    put(x0 + 2, y0 + 3, T.DOOR);
+    footprints.push(f);
+    put(x0 + 2, y0 + 4, T.ROAD);
+    const p = pathToNetwork(x0 + 2, y0 + 4, null) || []; for (const [x, y] of p) pave(x, y);
+    steps.push({ house: { x: x0, y: y0, name, desc, furn }, p: projects.length - 1 }); projects[projects.length - 1].to = steps.length;
+  });
+  return { steps, projects, planned, interval: BUILD_HOURS * 3600000 / steps.length, start: 0, done: 0 };
+})();
+function builderSave() {
+  const s = JSON.stringify({ start: builder.start, done: builder.done });
+  try {
+    if (db) { db.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)'); db.prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').run('builder', s); }
+    else if (fs.renameSync) { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(BUILDER_FILE + '.tmp', s); fs.renameSync(BUILDER_FILE + '.tmp', BUILDER_FILE); }
+  } catch (e) { console.warn('Không lưu được tiến độ kỹ sư:', e && e.message); }
+}
+function roomOut(r) { return { x0: r.x0, y0: r.y0, w: r.w, h: r.h, name: r.name, theme: r.theme, grid: Array.from(r.grid, v => String.fromCharCode(65 + v)).join(''), furn: r.furn, mat: r.mat, door: r.door, floor: r.floor || 0, stairs: r.stairs || [] }; }
+function registerHouse(def) { // khánh thành: thành nhà thật (có mái, tên, phòng bên trong) như các nhà sẵn có
+  const h = { x: def.x, y: def.y, w: 6, h: 4, name: def.name, desc: def.desc, doorX: def.x + 2, doorY: def.y + 3, theme: null };
+  const ri = rooms.length, x0 = IX + ri * RGAP, grid = new Uint8Array(RW * RH), furn = ROOM_FURN[def.furn];
+  for (let y = 0; y < RH; y++) for (let x = 0; x < RW; x++) grid[y * RW + x] = (x === 0 || y === 0 || x === RW - 1 || y === RH - 1) ? T.WALL : T.FLOOR;
+  for (const [, fx, fy, fw, fh] of furn) for (let y = fy; y < fy + fh; y++) for (let x = fx; x < fx + fw; x++) grid[y * RW + x] = T.FURN;
+  const mx = Math.floor(RW / 2), my = RH - 1; grid[my * RW + mx] = T.MAT;
+  const r = { x0, y0: 0, w: RW, h: RH, name: h.name, desc: h.desc, theme: null, grid, furn, mat: [x0 + mx, my], door: [h.doorX, h.doorY] };
+  h.room = ri; houses.push(h); rooms.push(r);
+  return { h, ri, r };
+}
+function builderApply(s, live) {
+  if (s.house) { const { h, ri, r } = registerHouse(s.house); if (live) broadcast({ t: 'house', house: h, ri, room: roomOut(r) }); return; }
+  const i = idx(s.x, s.y);
+  if (live && edits.has(i)) return; // admin đã sửa ô này: tôn trọng ý admin
+  map[i] = s.v; if (live) broadcast({ t: 'tile', x: s.x, y: s.y, v: s.v });
+}
+{ // khôi phục tiến độ cũ
+  let st = null;
+  try { st = db ? (db.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT)'), parseJSON((db.prepare('SELECT v FROM kv WHERE k = ?').get('builder') || {}).v)) : (fs.existsSync(BUILDER_FILE) ? parseJSON(fs.readFileSync(BUILDER_FILE, 'utf8')) : null); } catch { st = null; }
+  builder.start = st && Number.isFinite(st.start) ? st.start : Date.now();
+  const done = st && Number.isInteger(st.done) ? Math.min(Math.max(0, st.done), builder.steps.length) : 0;
+  for (let k = 0; k < done; k++) builderApply(builder.steps[k], false);
+  builder.done = done;
+  for (const [i, v] of edits) if (!houseTile(i % W, (i / W) | 0)) map[i] = v; // chỉnh sửa của admin vẫn được ưu tiên
+  if (!st) builderSave();
+}
+const engineer = { id: 'n10', name: 'Kỹ sư Bảo', role: 'Kỹ sư xây dựng', x: CX + 2.5, y: CY + 3.5, home: [CX + 2.5, CY + 3.5], wander: 0,
+  dir: 'down', moving: false, target: null, wait: 0, hammer: 0,
+  look: { skin: '#e0ad84', hair: '#2b1d14', shirt: '#ff9f1c', pants: '#34495e', hat: 'helmet' }, lines: [] };
+npcs.push(engineer);
+function builderStatus() {
+  const b = builder, n = b.steps.length, pct = Math.floor(b.done / n * 100);
+  const cur = b.done < n ? b.projects[b.steps[b.done].p] : null;
+  const left = Math.max(0, b.start + n * b.interval - Date.now()), tm = Math.ceil(left / 60000), hh = Math.floor(tm / 60), mm = tm % 60;
+  return { pct, done: b.done, total: n, project: cur ? cur.name : null, part: cur ? b.projects.indexOf(cur) + 1 : b.projects.length, parts: b.projects.length, left, leftText: hh ? `${hh} giờ ${mm} phút` : `${mm} phút` };
+}
+engineer.talk = () => {
+  const s = builderStatus();
+  if (!s.project) return `Xong cả rồi! 🎉 Phố mới, đường vành đai và ${NEW_HOUSES.length} ngôi nhà mới đã hoàn thiện. Bạn đi một vòng ngắm thử đi!`;
+  const tips = ['Đứng xa công trường một chút nhé, gạch rơi là u đầu đấy!', 'Tôi xây theo bản vẽ, mỗi viên gạch đều đúng chỗ của nó.', 'Đường đi qua nước thì tôi bắc cầu gỗ, cứ yên tâm mà đi.', 'Nhà xây xong là vào ở được ngay, có cả đồ đạc bên trong.'];
+  return `Đang thi công: ${s.project} (hạng mục ${s.part}/${s.parts}). Tiến độ ${s.pct}% · còn khoảng ${s.leftText} nữa là hoàn thiện bản đồ. ${tips[Math.floor(Math.random() * tips.length)]}`;
+};
+let lastBuildProject = -1;
+function tickBuilder(now, dt) {
+  const b = builder, n = b.steps.length, e = engineer;
+  if (b.done >= n) { // xong việc: đi dạo quanh quảng trường
+    if (!e.wander) { e.wander = 6; e.home = [CX + 2.5, CY + 3.5]; e.target = null; }
+    return;
+  }
+  const due = Math.min(n, Math.floor((now - b.start) / b.interval) + 1); // số bước lẽ ra đã xong tới giờ này
+  let s = b.steps[b.done];
+  if (due - b.done > 3) { // server vừa nghỉ lâu: làm bù ngay phần quá hạn, chỉ để lại bước đang làm
+    while (b.done < due - 1) { builderApply(b.steps[b.done], true); b.done++; }
+    builderSave(); s = b.steps[b.done];
+  }
+  if (s.p !== lastBuildProject) { lastBuildProject = s.p; broadcast({ t: 'chat', k: 'sys', text: `🏗️ Kỹ sư Bảo bắt đầu thi công: ${b.projects[s.p].name} (hạng mục ${s.p + 1}/${b.projects.length}).` }); }
+  const tx = (s.house ? s.house.x + 2.5 : s.x + 0.5), ty = (s.house ? s.house.y + 5.3 : s.y + 1.3); // đứng ngay phía nam ô đang làm
+  const dx = tx - e.x, dy = ty - e.y, d = Math.hypot(dx, dy);
+  if (d > 0.15) {
+    const sp = d > 10 ? 7 : 2.4, step = Math.min(d, sp * dt);
+    e.x += dx / d * step; e.y += dy / d * step; e.moving = true;
+    e.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+    return;
+  }
+  e.moving = false; e.dir = 'up';
+  if ((e.hammer -= dt) <= 0 && !s.house) { e.hammer = 4 + Math.random() * 3; broadcast({ t: 'fx', x: s.x, y: s.y, k: 'chop' }); } // gõ búa
+  if (b.done >= due) return; // chưa tới giờ
+  if (!s.house && SOLID.has(s.v)) for (const o of online.values()) if (Math.floor(o.d.x) === s.x && Math.floor(o.d.y - 0.15) === s.y) return; // có người đứng đó: chờ
+  builderApply(s, true); b.done++; builderSave();
+  if (s.house) broadcast({ t: 'chat', k: 'sys', text: `🏠 Khánh thành ${s.house.name}! Cửa đã mở, mời mọi người ghé chơi.` });
+  else broadcast({ t: 'fx', x: s.x, y: s.y, k: 'chop' });
+  if (b.done >= n) broadcast({ t: 'chat', k: 'sys', text: '🎉 Kỹ sư Bảo đã hoàn thiện bản đồ: phố mới, đường vành đai và khu dân cư mới!' });
+}
+
 // ---------------- Vòng lặp server ----------------
 let last = Date.now();
 setInterval(() => {
   const now = Date.now();
-  tickNpcs((now - last) / 1000); last = now;
+  tickNpcs((now - last) / 1000); tickBuilder(now, Math.min(0.5, (now - last) / 1000)); last = now;
   for (let i = regrow.length - 1; i >= 0; i--) {
     const r = regrow[i];
     if (now < r.at) continue;
     regrow.splice(i, 1);
+    if (r.set !== undefined && map[idx(r.x, r.y)] !== r.set) continue; // ô đã bị đổi (kỹ sư lát đường, admin sửa): không mọc lại đè lên
     const occupied = [...online.values()].some(c => Math.floor(c.d.x) === r.x && Math.floor(c.d.y - 0.1) === r.y);
     if (occupied) { r.at = now + 5000; regrow.push(r); continue; }
     map[idx(r.x, r.y)] = r.v; broadcast({ t: 'tile', x: r.x, y: r.y, v: r.v });
@@ -1272,6 +1453,7 @@ server.listen(...listenArgs, () => {
   if (migrated) { persist(true); console.log('📦 Đã chuyển dữ liệu nhân vật từ players.json sang database data/game.db'); }
   console.log(`🗄️  Dữ liệu lưu tại: ${db ? DB_FILE + ' (SQLite)' : SAVE_FILE + ' (JSON)'} · xem tại http://localhost:${PORT}/admin`);
   console.log(`🌍 Thế giới đang chạy tại http://localhost:${PORT}`);
+  { const b = builderStatus(); console.log(`🏗️  Kỹ sư Bảo: ${b.done}/${b.total} bước (${b.pct}%), ${builder.projects.length} hạng mục, xong sau khoảng ${b.leftText}`); }
   for (const list of Object.values(os.networkInterfaces())) for (const a of list || []) {
     if (a.family === 'IPv4' && !a.internal) console.log(`📡 Người cùng mạng Wi-Fi/LAN vào bằng: http://${a.address}:${PORT}`);
   }

@@ -133,6 +133,11 @@ function drawHat(g, hat, dir, look) {
       if (dir !== 'up') { const vx = dir === 'left' ? -8 : dir === 'right' ? 8 : 0; oval(g, vx, -28, dir === 'down' ? 11 : 6.5, 2.6, '#e8506a', OUT); }
       disc(g, 0, -39.5, 1.8, '#fff', OUT, 1); break;
     }
+    case 'helmet': { // mũ bảo hộ vàng của kỹ sư
+      g.beginPath(); g.arc(0, -29, 12.6, Math.PI, TAU); g.closePath(); g.fillStyle = '#ffc81e'; g.fill(); g.lineWidth = 1.4; g.strokeStyle = OUT; g.stroke();
+      g.fillStyle = '#ffe27a'; g.fillRect(-1.6, -41, 3.2, 11);
+      oval(g, 0, -29, 15, 2.8, '#f0a800', OUT); break;
+    }
     case 'wizard': {
       oval(g, 0, -34, 16, 4.5, '#6b4fd1', OUT);
       g.beginPath(); g.moveTo(-10.5, -35); g.quadraticCurveTo(-2, -47, 6, -62); g.quadraticCurveTo(8, -48, 10.5, -35); g.closePath(); g.fillStyle = '#7c5ce0'; g.fill(); g.lineWidth = 1.4; g.strokeStyle = OUT; g.stroke();

@@ -206,6 +206,13 @@ function onMessage(m, profile) {
       camera.init = false; lastSent = '';
       const r = roomAt(m.x); toast(r ? '🏠 ' + r.name : '🌤️ Ra ngoài đảo');
     }); break;
+    case 'house': { // kỹ sư vừa khánh thành một ngôi nhà mới: thêm mái, tên và phòng bên trong
+      if (!m.house || !m.room || houses.some(h => h.x === m.house.x && h.y === m.house.y)) break;
+      houses.push(m.house); rooms[m.ri] = { ...m.room, grid: Uint8Array.from(m.room.grid, ch => ch.charCodeAt(0) - 65) };
+      if (R3D.ok && R3D.housesChanged) R3D.housesChanged();
+      if (typeof PV !== 'undefined') PV.map = null; // góc nhìn thứ nhất: dựng lại nhà ở khung hình sau
+      break;
+    }
     case 'tile': map[m.y * W + m.x] = m.v; paintMiniTile(m.x, m.y); povTileChanged(m.x, m.y); if (R3D.ok) R3D.tileChanged(m.x, m.y); break;
     case 'admin': isAdmin = !!m.on; $('btnBuild').classList.toggle('hidden', !isAdmin); break;
     case 'inv': inv = m; updateHud(); if (!$('shop').classList.contains('hidden')) renderShop(); if (!$('cafeMenu').classList.contains('hidden')) renderCafeMenu(); break;
