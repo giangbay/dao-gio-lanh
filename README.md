@@ -55,7 +55,7 @@ Mở http://localhost:3000 (mở thêm tab khác để thử nhiều người ch
 ## 3D, tầng lầu, quản trị và bay lướt
 
 - **Chế độ 3D** (mặc định, phím `G` để về 2D): `public/r3d.js` dựng cả đảo bằng three.js (đã chép sẵn `public/three.min.js` r128, không cần CDN): địa hình bậc thang, biển, cây/đá/bụi/hoa vẽ bằng instancing, nhà có mái, đèn đường sáng ban đêm, mây trôi, trời đổi màu theo giờ, nhân vật 3D lấy màu từ `look`. Canvas 2D cũ trở thành lớp phủ trong suốt (tên, bong bóng chat, hiệu ứng). Máy không có WebGL tự dùng bộ vẽ 2D như trước; độ nét 3D tự giảm khi máy chậm.
-- **Cafe 448 hai tầng, dựng đúng bản vẽ** "Mặt bằng công năng tầng 1, 2", tỉ lệ 1 ô = 0,5 m: lòng nhà 3,5 × 8,5 m = 7 × 17 ô (phòng 9 × 19 kể cả tường).
+- **Cafe 448 hai tầng, dựng đúng bản vẽ** "Mặt bằng công năng tầng 1, 2" (KTS. Nguyễn Duy Tưởng), tỉ lệ 1 ô = 0,5 m: lòng nhà 3,5 × 8,5 m = 7 × 17 ô (phòng 9 × 19 kể cả tường).
   - Tầng 1: cầu thang chữ L trong cùng, vách ngăn, ghế tựa dọc tường trái với 3 bàn tròn, lối đi 1 m, quầy bar chữ U có 6 ghế quầy, tủ mát và quầy pha chế sát tường phải, bàn thờ góc trước phải, mặt tiền kính xiên.
   - Tầng 2: sofa dọc tường trái với 4 bàn vuông và ghế tròn, 2 bàn dài 4 ghế, cửa kính lùa ra ban công có quầy tựa 5 ghế.
   - Cầu thang là ô `T.STAIRS`; chạm hoặc nhấn `E` để lên/xuống (xem `link(...)` trong `server.js`).

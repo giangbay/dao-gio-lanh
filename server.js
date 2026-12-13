@@ -156,7 +156,7 @@ const ROOM_FURN = [
     ['bed', 9, 1, 1, 2], ['nightstand', 10, 1, 1, 1], ['screen', 11, 1, 1, 2], ['bed', 12, 1, 1, 2], ['nightstand', 13, 1, 1, 1], ['bed', 14, 1, 1, 2],
     ['sofa', 1, 6, 3, 1], ['coffeetable', 1, 8, 3, 1], ['shelf', 12, 5, 3, 1], ['suitcase', 10, 8, 1, 1], ['suitcase', 11, 9, 1, 1],
     ['plant', 14, 9, 1, 1], ['plant', 5, 9, 1, 1]],
-  // Cafe 448 tầng 1, dựng theo bản vẽ "Mặt bằng công năng tầng 1": 1 ô = 0,5 m,
+  // Cafe 448 tầng 1, dựng theo bản vẽ "Mặt bằng công năng tầng 1" (KTS. Nguyễn Duy Tưởng): 1 ô = 0,5 m,
   // lòng nhà 3,5 × 8,5 m = 7 × 17 ô (phòng 9 × 19 kể cả tường), mặt tiền kính xiên ở phía nam.
   // Cột 1: ghế tựa dọc tường trái · cột 2: 3 bàn tròn · cột 2-3: lối đi 1,06 m · cột 4: quầy bar (6 ghế quầy)
   // cột 5-6: lối pha chế · cột 7: tủ lạnh + quầy sau · cầu thang chữ L ở trong cùng, vách ngăn, bàn thờ góc trước phải.
@@ -179,7 +179,7 @@ const FURN_TEXT = {
   beans: 'Những túi hạt Robusta Đắk Lắk và Arabica Cầu Đất, rang mộc mỗi tuần ☕',
   pastry: 'Tủ bánh: croissant bơ, bánh flan, tiramisu... thơm phức 🥐',
   bench: 'Dãy ghế tựa dọc tường, đệm da nâu: ngồi đây nhìn barista pha chế là vui nhất ☕', rtable: 'Bàn tròn nhỏ sát ghế tựa, có lọ hoa và ổ cắm sạc điện thoại.',
-  fridge: 'Tủ mát inox: sữa tươi, cốt dừa, trái cây cho trà và sinh tố 🥛', backbar: 'Quầy sau: máy pha espresso hai vòi, máy xay hạt, ly tách xếp ngay ngắn.',
+  fridge: 'Tủ mát inox: sữa tươi, cốt dừa, trái cây cho trà và sinh tố 🥛', backbar: 'Quầy sau: máy pha espresso hai vòi, máy xay hạt, ly tách xếp ngay ngắn. Quán dựng theo bản vẽ của KTS. Nguyễn Duy Tưởng 📐',
   altar: 'Bàn thờ Thần Tài - Thổ Địa, có đĩa trái cây và nén nhang thơm 🙏', banq: 'Sofa nệm dài dọc tường, êm và ấm, hợp ngồi làm việc cả buổi 💻',
   stable: 'Bàn vuông nhỏ cạnh sofa, đủ chỗ cho một ly cà phê và chiếc laptop.', chair: 'Ghế tròn bọc nệm, ngồi xoay nhẹ được.',
   ltable: 'Bàn dài bốn ghế, hợp nhóm bạn tụ tập trò chuyện 🗣️', glass: 'Cửa kính lùa ra ban công, kéo nhẹ là mở.',
