@@ -398,3 +398,6 @@ body.r3d #game { position: fixed; inset: 0; z-index: 1; background: transparent;
 .rp-foot, .rp-empty { font-size: 10.5px; color: #8a7360; text-align: center; margin: 4px 4px 8px; }
 .rp-head { font-size: 12px; font-weight: 900; color: #8a4a12; margin: 4px 2px 6px; letter-spacing: .3px; }
 .rp-card.warn { border-color: #f0a35e; background: #fff4e6; }
+/* Trại Gió Lành: độ thân thiết của thú cưng */
+.pet-love { color: #ff5c8a; font-size: .8rem; letter-spacing: 1px; white-space: nowrap; }
+#farmShop .list-group-item { flex-wrap: wrap; }

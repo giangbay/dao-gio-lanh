@@ -27,8 +27,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" integrity="sha384-XGjxtQfXaH2tnPFa9x+ruJTuLE3Aa6LhHSWRr1XeTyhezb4abCG4ccI5AkVDxqC+" crossorigin="anonymous">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="ui.css">
 <style>#authTabs { display: none; }</style>
@@ -196,6 +196,7 @@
 <canvas id="minimap" class="hidden" width="160" height="160"></canvas>
 <div id="toolbar" class="hidden">
   <button id="btnPhone" data-label="Điện thoại" class="btn btn-tool" title="Điện thoại · nhắn tin trợ lý Linh (P)" aria-label="Điện thoại"><i class="bi bi-phone"></i><span id="phBadge" class="ph-badge hidden">0</span></button>
+  <button id="btnPets" data-label="Trại &amp; thú cưng" class="btn btn-tool" title="Trại Gió Lành: hạt giống, thú cưng" aria-label="Trại và thú cưng"><i class="bi bi-flower1"></i></button>
   <button id="btnHelp" data-label="Hướng dẫn" class="btn btn-tool" title="Hướng dẫn (H)"><i class="bi bi-question-lg"></i></button>
   <button id="btnTilt" data-label="Góc nhìn" class="btn btn-tool" title="Đổi góc nhìn (V) · R/F chỉnh nghiêng · chuột phải kéo lên/xuống"><i class="bi bi-badge-3d"></i></button>
   <button id="btnPov" data-label="Mắt nhìn" class="btn btn-tool" title="Góc nhìn thứ nhất (POV) — nhìn qua mắt nhân vật · V cũng chuyển tới"><i class="bi bi-eye"></i></button>
@@ -237,9 +238,10 @@
   <div class="card-body">
     <h6 id="dlgName" class="card-title text-gold fw-bold"></h6>
     <p id="dlgText" class="card-text mb-3"></p>
-    <div class="d-flex gap-2 justify-content-end">
+    <div class="d-flex flex-wrap gap-2 justify-content-end">
       <button id="dlgCafe" class="btn btn-cafe btn-sm hidden"><i class="bi bi-cup-hot-fill me-1"></i>Xem menu</button>
       <button id="dlgPhone" class="btn btn-soft btn-sm hidden"><i class="bi bi-phone me-1"></i>Nhắn tin</button>
+      <button id="dlgFarm" class="btn btn-gold btn-sm hidden"><i class="bi bi-flower1 me-1"></i>Trại &amp; thú cưng</button>
       <button id="dlgShop" class="btn btn-gold btn-sm hidden"><i class="bi bi-basket2-fill me-1"></i>Mua bán</button>
       <button id="dlgClose" class="btn btn-soft btn-sm">Đóng</button>
     </div>
@@ -251,6 +253,19 @@
   <div class="card-body">
     <h6 class="section-h">Bán nguyên liệu</h6><div id="shopSell" class="list-group mb-3"></div>
     <h6 class="section-h">Mũ nón &amp; phụ kiện</h6><div id="shopHats" class="list-group"></div>
+  </div>
+</div>
+
+<div id="farmShop" class="panel hidden card game-card" role="dialog" aria-labelledby="farmTitle">
+  <div class="card-header d-flex align-items-center"><h5 id="farmTitle" class="mb-0 text-gold"><i class="bi bi-flower1 me-2"></i>Trại Gió Lành · Bác Nông</h5><button class="btn-close ms-auto close" aria-label="Đóng"></button></div>
+  <div class="card-body">
+    <p id="farmNote" class="small text-body-secondary mb-2"></p>
+    <h6 class="section-h">Hạt giống</h6><div id="farmSeeds" class="list-group mb-3"></div>
+    <h6 class="section-h">Thú cưng</h6><div id="farmPets" class="list-group mb-2"></div>
+    <div id="farmPetAct" class="d-flex gap-2 justify-content-end hidden">
+      <button id="petPat" class="btn btn-soft btn-sm"><i class="bi bi-heart-fill me-1"></i>Vuốt ve</button>
+      <button id="petFeed" class="btn btn-gold btn-sm"><i class="bi bi-basket2-fill me-1"></i>Cho ăn</button>
+    </div>
   </div>
 </div>
 

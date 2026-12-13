@@ -51,6 +51,8 @@ Mở http://localhost:3000 (mở thêm tab khác để thử nhiều người ch
 - Góc nhìn thứ nhất (POV): nút 👁️ hoặc `V` tới kiểu cuối. Nhìn đảo qua mắt nhân vật: đồi bậc thang có vách đất, biển lấp lánh, nhà có cửa sổ (sáng đèn ban đêm), cây/đá/đèn dựng đứng, trời đổi màu theo giờ với mặt trời, mây, sao. Giữ chuột phải kéo (điện thoại: kéo một ngón) để nhìn quanh, giữ `Q`/`X` quay đầu, `R`/`F` ngẩng/cúi, cuộn chuột đổi độ mở ống kính. Flash có hiệu ứng loé viền và giãn ống kính. Vào nhà vẫn dùng được: tường giấy dán, đồ đạc thành khối, cửa mở ra ngoài. Ảnh được dựng bằng kỹ thuật "voxel space" (`public/pov.js`) ở độ phân giải thấp rồi phóng lên; độ phân giải tự chỉnh theo tốc độ máy.
 - Tự tối ưu: khi máy vẽ chậm, độ nét canvas (chế độ nhìn từ trên) và độ phân giải POV tự hạ rồi nâng lại khi nhanh trở lại.
 - Đến trước cửa nhà, phím `E` sáng lên kèm tên nhà; nhấn `E` để vào. Rê chuột lên cây, đá, nhà, NPC, đồ nội thất để xem chú thích.
+- **Trại Gió Lành – ruộng đồng** 🌾: thửa ruộng 7×4 ô gần thị trấn (vị trí in ra khi server khởi động). Nói chuyện với **Bác Nông** để mua hạt lúa, cà rốt, dưa hấu. Đứng cạnh ô đất nhấn `E` để gieo (mỗi người tối đa 6 ô), nhấn tiếp để tưới (mỗi giai đoạn tưới một lần, cây lớn nhanh hơn 30%), chín thì thu hoạch đem bán cho Bà Tư. Cây chín quá 10 phút mà chủ chưa hái thì ai cũng hái được. Ruộng được lưu lại, hiển thị ở cả 2D, 3D, góc nhìn thứ nhất và bản đồ nhỏ.
+- **Thú cưng** 🐾: mua mèo, cún, gà con hoặc thỏ ở chỗ Bác Nông (nút 🐾 trên thanh công cụ mở danh sách). Thú cưng đi theo chủ, người khác cũng thấy. Đứng gần nhấn `E` để vuốt ve, cho ăn đúng món nó thích (cá, cà rốt, lúa, quả mọng...) để tăng độ thân thiết; có thể đổi con dắt theo hoặc để ở nhà.
 
 ## 3D, tầng lầu, quản trị và bay lướt
 
@@ -104,6 +106,9 @@ Mọi dữ liệu người chơi gửi lên đều được server kiểm tra l�
 - **Chống gian lận**: kiểm tra quãng đường và đường đi (không dịch chuyển, không đi xuyên tường, không hack tốc độ); vật phẩm/mũ/số vàng đều được kiểm tra kiểu dữ liệu.
 - **Chống spam / DoS**: gói tin tối đa 8 KB, giới hạn tốc độ gửi mỗi kết nối, giới hạn kết nối mỗi IP, giới hạn tạo nhân vật mới mỗi IP, giãn cách chat toàn server.
 - **HTTP**: header CSP, `nosniff`, chống nhúng iframe; chặn đọc file ngoài `public/`; URL lỗi không làm sập server; WebSocket từ trang web lạ bị từ chối.
+- **Tài khoản**: token của nhân vật thuộc tài khoản chỉ dùng được khi đăng nhập bằng mật khẩu; vào kiểu khách bằng token đó sẽ nhận nhân vật mới. Sau khi đăng ký, trình duyệt xoá token khách cũ.
+- **Dò khoá quản trị**: sai mật khẩu, sai `/admin <khoá>` hay sai `/admin?key=` đều tính chung giới hạn theo IP (10 lần / 10 phút).
+- **Thư viện CDN**: Bootstrap và Bootstrap Icons có kiểm tra toàn vẹn (SRI). CKEditor chưa có SRI; nên đặt `ADMIN_KEY` dài và tránh để link `/admin?key=` lọt vào lịch sử, log của proxy.
 
 Biến môi trường liên quan:
 - `TRUST_PROXY=1` — bật khi chạy sau reverse proxy (Nginx, Render, Railway...) để giới hạn theo đúng IP người chơi.

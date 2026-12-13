@@ -158,6 +158,22 @@ function get(p) {
     const lp = (lw && lw.players || []).find(p => p.id === lw.id);
     check('Đăng nhập lại không làm hỏng tiểu sử đã lọc', lp && lp.bio === '<p>hi</p>' || (lp && /^<(p|strong|b)>/.test(lp.bio) && !/&amp;lt;/.test(lp.bio)), lp && lp.bio);
     li.ws.close(); await sleep(150);
+    // Khách mang token của tài khoản (lấy trộm / còn sót trong localStorage) không được nhận nhân vật của tài khoản
+    const thief = await client(); thief.send({ t: 'join', name: 'KeTrom', token: rw.token });
+    const tw = await thief.wait('welcome', 3000);
+    check('Vào kiểu khách bằng token của tài khoản không chiếm được nhân vật', tw && tw.token !== rw.token && tw.name !== 'LanTest' && !tw.account, tw && `${tw.name}`);
+    thief.ws.close(); await sleep(150);
+    // Ruộng & thú cưng: không mua/trồng từ xa, không dùng khóa đặc biệt của Object
+    const frm = await join(); await sleep(150);
+    for (const kind of ['cat', 'constructor', '__proto__']) frm.send({ t: 'buypet', kind });
+    for (const crop of ['rice', 'toString', '__proto__']) frm.send({ t: 'buyseed', crop, qty: 5 });
+    frm.send({ t: 'petout', kind: 'constructor' });
+    const fm = frm.welcome.farm;
+    if (fm) frm.send({ t: 'act', x: fm.x, y: fm.y, seed: 'seed_rice' });
+    await sleep(500);
+    const fInv = frm.inbox.filter(m => m.t === 'inv').pop() || frm.inv, fPets = frm.inbox.filter(m => m.t === 'pets').pop();
+    check('Không mua hạt/thú cưng từ xa hay bằng tên lạ, không trồng ruộng từ xa', !crashed && !!fm && fInv.gold === 10 && !frm.inbox.some(m => m.t === 'plot') && (!fPets || !Object.keys(fPets.own || {}).length), `vàng ${fInv.gold}, ruộng ${fm ? fm.x + ',' + fm.y : 'không có'}`);
+    frm.ws.close();
     const wp = await client(); wp.send({ t: 'join', mode: 'login', user: 'Lan_01', pass: 'saimatkhau' });
     const wr = await wp.wait('err', 3000);
     check('Sai mật khẩu bị từ chối', wr && /Sai/.test(wr.text), wr && wr.text); wp.ws.close();
@@ -180,6 +196,8 @@ function get(p) {
     const ok2 = await client(); ok2.send({ t: 'join', mode: 'login', user: 'Lan_01', pass: 'matkhau123' });
     const ok2r = await Promise.race([ok2.wait('welcome', 3000), ok2.wait('err', 3000)]); ok2.ws.close();
     check('Khi đang bị khoá, ngay cả mật khẩu đúng cũng phải chờ', ok2r && ok2r.t === 'err', ok2r && ok2r.t);
+    const ak = await get('/admin?key=doankhoa123456');
+    check('Dò khoá trang quản trị cũng bị khoá theo IP', ak.status === 429, `mã ${ak.status}`);
 
     // 10c. Vào nhà, ra nhà, lướt nhanh
     const hz = await join(); const hw = hz.welcome; await sleep(150);

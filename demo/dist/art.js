@@ -188,7 +188,7 @@ function drawHat(g, hat, dir, look) {
 // T và hash nằm trong game.js (nạp sau), nên khởi tạo trễ ở lần vẽ đầu tiên
 let GROUND = null, GRASSY = null;
 function initArt() {
-  GROUND = { [T.SAND]: ['#fbebb8', '#f6e3a6'], [T.GRASS]: ['#a6e07f', '#9cd876'], [T.ROAD]: ['#f3d9b1', '#eed0a5'], [T.PLAZA]: ['#f6e7e3', '#efdcd9'] };
+  GROUND = { [T.SAND]: ['#fbebb8', '#f6e3a6'], [T.GRASS]: ['#a6e07f', '#9cd876'], [T.ROAD]: ['#f3d9b1', '#eed0a5'], [T.PLAZA]: ['#f6e7e3', '#efdcd9'], [T.SOIL]: ['#b98a5e', '#b3845a'] };
   GRASSY = new Set([T.GRASS, T.TREE, T.STUMP, T.FLOWER, T.ROCK, T.WALL, T.DOOR, T.MUSHROOM, T.BUSH]);
 }
 function drawGround(x, y, t, time) {
@@ -253,6 +253,12 @@ function drawGround(x, y, t, time) {
     oval(ctx, px + 16, py + 21, 8, 5.5, '#b57a4a', OUT, 1.4);
     oval(ctx, px + 16, py + 18.5, 7, 4, '#f0cf9b', OUT, 1.2);
     ctx.strokeStyle = '#d4a86e'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(px + 16, py + 18.5, 3.5, 2, 0, 0, TAU); ctx.stroke();
+  }
+  if (t === T.SOIL) { // luống đất: rãnh cày ngang, đất ẩm sẫm màu khi vừa tưới
+    const p = plots.get(y * W + x);
+    if (p && p[3]) { ctx.fillStyle = 'rgba(90,55,30,0.28)'; ctx.fillRect(px, py, TS + 0.75, TS + 0.75); }
+    ctx.fillStyle = '#9a6c44'; for (let i = 0; i < 3; i++) ctx.fillRect(px + 2, py + 6 + i * 10, TS - 4, 3);
+    ctx.fillStyle = 'rgba(255,235,200,0.35)'; for (let i = 0; i < 3; i++) ctx.fillRect(px + 2, py + 5 + i * 10, TS - 4, 1);
   }
   if (t === T.MUSHROOM) { drawMushroom(px + 12, py + 24, 1); drawMushroom(px + 22, py + 20, 0.7); }
   if (t === T.SHELL) { drawShell(px + 16, py + 20 + Math.sin(time * 2 + x) * 0.6); }
@@ -719,6 +725,73 @@ function drawEntity(id, x, y, dir, anim, moving, hop) {
   if (p.npc) pill(ctx, px, py - top, `${p.name}`, 'rgba(225,245,255,0.95)', '#2b6f9c', '#7ac4ee');
   else if (id === myId) pill(ctx, px, py - top, p.name, 'rgba(255,240,200,0.97)', '#a55a00', '#ffb454');
   else pill(ctx, px, py - top, p.name, 'rgba(255,255,255,0.93)', '#8a3b66', '#ffb3c9');
+}
+// ---------------- Ruộng đồng: cây trồng theo giai đoạn (0 mầm, 1 non, 2 lớn, 3 chín) ----------------
+function drawCrop(x, y, crop, st, time) {
+  ctx.save(); ctx.translate(x * TS - cam.x + 16, y * TS - cam.y + 26);
+  cropArt(ctx, crop, st, Math.sin(time * 2 + x * 1.3 + y) * (st + 1) * 0.5, st === 3 && Math.sin(time * 3 + x + y * 2) > 0.7);
+  ctx.restore();
+}
+function cropArt(ctx, crop, st, sway, sparkle) { // vẽ quanh gốc (0, 0) = chân luống; dùng chung cho 2D và POV
+  if (st === 0) { // mầm hai lá
+    for (const [dx, dy] of [[-7, -6], [6, -2], [-1, 2]]) { leaf(ctx, dx - 2, dy, 3, '#7fd36a', -0.6); leaf(ctx, dx + 2, dy, 3, '#8fe07a', 0.6); }
+    return;
+  }
+  if (crop === 'rice') {
+    const h = st === 1 ? 10 : st === 2 ? 17 : 19, col = st === 3 ? '#e8c24a' : '#6cc55a';
+    ctx.lineCap = 'round';
+    for (let i = -2; i <= 2; i++) {
+      const bx = i * 5, tip = bx + sway + i;
+      ctx.strokeStyle = st === 3 ? '#c9a23a' : '#5aae4a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx, 2); ctx.quadraticCurveTo(bx, -h * 0.6, tip, -h); ctx.stroke();
+      if (st >= 2) { ctx.strokeStyle = col; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(tip, -h); ctx.quadraticCurveTo(tip + 4, -h + 3, tip + 5, -h + 8); ctx.stroke(); } // bông lúa trĩu xuống
+    }
+  } else if (crop === 'carrot') {
+    for (let i = -1; i <= 1; i++) {
+      const bx = i * 8;
+      if (st === 3) { ctx.fillStyle = '#ff8c2a'; ctx.beginPath(); ctx.moveTo(bx - 3.5, -1); ctx.lineTo(bx + 3.5, -1); ctx.lineTo(bx, 6); ctx.closePath(); ctx.fill(); ctx.strokeStyle = OUT; ctx.lineWidth = 1; ctx.stroke(); }
+      const n = st + 1; for (let k = 0; k < n; k++) leaf(ctx, bx + (k - (n - 1) / 2) * 2.5 + sway * 0.4, -3 - st * 2, 2.6 + st, k % 2 ? '#5fc24f' : '#7ad864', (k - (n - 1) / 2) * 0.5);
+    }
+  } else { // dưa hấu: dây bò, quả lớn dần
+    ctx.strokeStyle = '#4fa641'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-12, 0); ctx.quadraticCurveTo(-4, -6, 2, -1); ctx.quadraticCurveTo(8, 4, 12, -3); ctx.stroke();
+    for (const [dx, dy] of [[-9, -3], [0, -4], [10, -5]]) leaf(ctx, dx, dy, 3.4, '#62bf52', dx * 0.05);
+    if (st >= 2) {
+      const r = st === 3 ? 8 : 5;
+      oval(ctx, 3, -r + 3, r * 1.25, r, '#3f9a3a', OUT, 1.3);
+      ctx.strokeStyle = '#2b6e2a'; ctx.lineWidth = 1.4; for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.ellipse(3 + k * r * 0.45, -r + 3, r * 0.2, r * 0.9, 0, 0, TAU); ctx.stroke(); }
+      if (st === 3) oval(ctx, 0, -r, 2, 1.2, 'rgba(255,255,255,0.6)');
+    }
+  }
+  if (sparkle) star(ctx, 10, -18, 2.6, '#fff6a8'); // lấp lánh: chín rồi, gặt được
+}
+
+// ---------------- Thú cưng: nhỏ, đi theo chủ, nhún nhảy khi chạy ----------------
+const PET_LOOK = { cat: ['#ffb347', '#fff1dc'], dog: ['#d9a46a', '#fff3e0'], chick: ['#ffe14d', '#fff7b0'], bunny: ['#ffffff', '#ffd6e4'] };
+function drawPetArt(g, kind, dir, anim, moving) {
+  const [c1, c2] = PET_LOOK[kind] || PET_LOOK.cat, hop = moving ? Math.abs(Math.sin(anim * 12)) * 3 : 0, side = dir === 'left' ? -1 : 1;
+  oval(g, 0, 0, 8, 2.8, 'rgba(90,50,80,0.22)');
+  g.save(); g.translate(0, -hop);
+  if (kind === 'chick') {
+    disc(g, 0, -8, 7, c1); disc(g, side * 2, -14, 5, c1);
+    g.fillStyle = '#ff9f1c'; g.beginPath(); g.moveTo(side * 6.5, -14.5); g.lineTo(side * 9.5, -13); g.lineTo(side * 6.5, -12); g.fill();
+    disc(g, side * 3.5, -15, 1, OUT, null); oval(g, -side * 3, -8, 3.5, 2.5, c2, null);
+  } else {
+    oval(g, 0, -6, 8.5, 5.5, c1, OUT, 1.3); // thân
+    if (kind === 'cat' || kind === 'dog') { g.strokeStyle = OUT; g.lineWidth = 2.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(-side * 7, -7); g.quadraticCurveTo(-side * 12, -10 + Math.sin(anim * 9) * 2, -side * 10, -15); g.stroke(); g.strokeStyle = c1; g.lineWidth = 1.4; g.stroke(); }
+    else disc(g, -side * 8, -7, 2.6, c2); // đuôi thỏ bông
+    const hx = side * 5, hy = -13;
+    if (kind === 'bunny') for (const e of [-1, 1]) { oval(g, hx + e * 2.5, hy - 9, 1.9, 5.5, c1, OUT, 1.2); oval(g, hx + e * 2.5, hy - 9, 0.9, 3.8, c2, null); }
+    disc(g, hx, hy, 6, c1);
+    if (kind === 'cat') for (const e of [-1, 1]) { g.beginPath(); g.moveTo(hx + e * 1.5, hy - 5); g.lineTo(hx + e * 5.5, hy - 9.5); g.lineTo(hx + e * 5.5, hy - 3.5); g.closePath(); g.fillStyle = c1; g.fill(); g.lineWidth = 1.2; g.strokeStyle = OUT; g.stroke(); }
+    if (kind === 'dog') for (const e of [-1, 1]) oval(g, hx + e * 5, hy + 1, 2.2, 4, '#a8743f', OUT, 1.1, e * 0.3);
+    oval(g, hx + side * 1.5, hy + 2, 3, 2, c2, null);
+    if (dir !== 'up') { disc(g, hx - 2 + side, hy - 1, 1.1, OUT, null); disc(g, hx + 2 + side, hy - 1, 1.1, OUT, null); disc(g, hx + side * 2, hy + 1.6, 0.9, '#ff7aa2', null); }
+  }
+  g.restore();
+}
+function drawPet(ownerId, x, y, dir, anim, moving) {
+  const p = info[ownerId], pet = p && p.pet; if (!pet) return;
+  const px = x * TS - cam.x, py = y * TS - cam.y;
+  ctx.save(); ctx.translate(px, py); drawPetArt(ctx, pet.kind, dir, anim, moving); ctx.restore();
 }
 function drawBubble(id, x, y) {
   const b = bubbles[id];

@@ -5,7 +5,7 @@
 //  - Canvas 2D (#game) trở thành lớp phủ trong suốt: tên, bong bóng chat, hiệu ứng, HUD.
 //  - Không có WebGL (hoặc bấm nút 2D) => game dùng bộ vẽ 2D cũ như trước.
 // =============================================================
-const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { return false; }, setOn() {}, tileChanged() {}, toggleBuild() {}, frame() {}, HS: 0.5 } : (() => {
+const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { return false; }, setOn() {}, tileChanged() {}, plotsChanged() {}, toggleBuild() {}, frame() {}, HS: 0.5 } : (() => {
   const HS = 0.5;                 // chiều cao thế giới của mỗi "bậc" độ cao (ZM)
   const R = { on: false, ok: false, build: null };
   let renderer, scene, cam3, gl, hemi, sun, glCanvas;
@@ -31,6 +31,7 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
       case T.BRIDGE: return n < 0.5 ? 0xc98f56 : 0xb97f48;
       case T.FLOOR: return n < 0.5 ? 0xe0ac6e : 0xd6a262;
       case T.WALL: case T.DOOR: return 0xcfc4b6;
+      case T.SOIL: return n < 0.5 ? 0x9a6a40 : 0x8f6038;
       default: return GRASS[Math.floor(n * 4)];
     }
   }
@@ -114,6 +115,11 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     mk('stump', new THREE.CylinderGeometry(0.2, 0.24, 0.3, 7).translate(0, 0.15, 0), 0xa0703a, 3000);
     mk('shell', new THREE.SphereGeometry(0.1, 6, 5).translate(0, 0.05, 0), 0xffc9dc, 2000);
     mk('block', new THREE.BoxGeometry(1, 2.4, 1).translate(0, 1.2, 0), 0xd8c7b2, 6000);
+    // ruộng: luống đất, thân cây non, bông lúa / lá, quả (cà rốt, dưa hấu)
+    mk('furrow', new THREE.BoxGeometry(0.9, 0.06, 0.16).translate(0, 0.03, 0), 0x7a4e2c, 400);
+    mk('stalk', new THREE.CylinderGeometry(0.025, 0.035, 1, 5).translate(0, 0.5, 0), 0x5aae4a, 2000);
+    mk('sprout', new THREE.ConeGeometry(0.09, 0.3, 5).translate(0, 0.15, 0), 0x6cc55a, 2000);
+    mk('fruit', new THREE.SphereGeometry(0.16, 10, 8).translate(0, 0.12, 0), 0xffffff, 400);
     mk('shadow', new THREE.CircleGeometry(0.55, 10).rotateX(-Math.PI / 2).translate(0, 0.03, 0), 0x000000, 6000);
     for (const k of ['trunk', 'leaf1', 'leaf2', 'rock', 'bush', 'block', 'stump']) INST[k].castShadow = true;
     INST.shadow.material = new THREE.MeshBasicMaterial({ color: 0x20402a, transparent: true, opacity: 0.22, depthWrite: false });
@@ -139,6 +145,16 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
         case T.MUSHROOM: put('mcap', cx, hgt + 0.2, cz, 1, 1, 1, 0); put('mstem', cx, hgt, cz); break;
         case T.STUMP: put('stump', cx, hgt, cz, 1, 1, 1, a * 6); break;
         case T.SHELL: put('shell', cx, hgt, cz, 1, 1, 1, a * 6); break;
+        case T.SOIL: {
+          for (let k = 0; k < 3; k++) put('furrow', x + 0.5, hgt, y + 0.2 + k * 0.3);
+          const pl = plots.get(i); if (!pl) break;
+          const st = pl[2], kind = pl[1];
+          if (st === 0) { for (let k = 0; k < 3; k++) put('sprout', x + 0.25 + k * 0.25, hgt, y + 0.3 + (k % 2) * 0.4, 0.6, 0.6, 0.6, k); break; }
+          if (kind === 'rice') for (let k = 0; k < 6; k++) { const h = st === 1 ? 0.35 : st === 2 ? 0.6 : 0.7; put('stalk', x + 0.2 + (k % 3) * 0.3, hgt, y + 0.3 + Math.floor(k / 3) * 0.4, 1, h, 1, 0, st === 3 ? 0xe2b93f : 0x5aae4a); }
+          else if (kind === 'carrot') for (let k = 0; k < 3; k++) { put('sprout', x + 0.25 + k * 0.25, hgt, y + 0.5, 0.8 + st * 0.3, 0.8 + st * 0.4, 0.8 + st * 0.3, k, 0x5fc24f); if (st === 3) put('fruit', x + 0.25 + k * 0.25, hgt - 0.08, y + 0.5, 0.45, 0.6, 0.45, 0, 0xff8c2a); }
+          else { put('sprout', x + 0.3, hgt, y + 0.4, 1.2, 0.5, 1.2, 0, 0x4fa641); put('sprout', x + 0.7, hgt, y + 0.6, 1.2, 0.5, 1.2, 1, 0x4fa641); if (st >= 2) { const r = st === 3 ? 1.6 : 1; put('fruit', x + 0.5, hgt, y + 0.5, r * 1.2, r, r, 0, 0x3f9a3a); } }
+          break;
+        }
         case T.WALL: if (!inHouse(x, y)) put('block', x + 0.5, hgt, y + 0.5, 1, 1, 1, 0, 0xd8c7b2 - (((x + y) % 2) * 0x0c0c0c)); break;
       }
     }
@@ -376,6 +392,43 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
       const c = cloudMesh(1.6 + rnd(i, 1) * 1.8); c.position.set(rnd(i, 2) * W, 15 + rnd(i, 3) * 7, rnd(i, 4) * H); c.userData.v = 0.35 + rnd(i, 5) * 0.5; outdoor.add(c); clouds.push(c);
     }
   }
+
+  // ---------- thú cưng ----------
+  const PET3D = { cat: [0xffb347, 0xfff1dc], dog: [0xd9a46a, 0xfff3e0], chick: [0xffe14d, 0xfff7b0], bunny: [0xffffff, 0xffd6e4] };
+  const petObjs = new Map(); // id chủ -> { root, g, kind }
+  function makePet(kind) {
+    const [c1, c2] = PET3D[kind] || PET3D.cat, g = new THREE.Group(), m1 = mat(c1), m2 = mat(c2), dark = new THREE.MeshBasicMaterial({ color: 0x2a1a22 });
+    const part = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+    if (kind === 'chick') { part(new THREE.SphereGeometry(0.16, 10, 8), m1, 0, 0.16, 0); part(new THREE.SphereGeometry(0.11, 10, 8), m1, 0, 0.33, 0.06); part(new THREE.ConeGeometry(0.035, 0.08, 5).rotateX(Math.PI / 2), mat(0xff9f1c), 0, 0.33, 0.18); }
+    else {
+      part(new THREE.SphereGeometry(0.17, 10, 8).scale(1, 0.8, 1.35), m1, 0, 0.2, 0);
+      part(new THREE.SphereGeometry(0.13, 10, 8), m1, 0, 0.36, 0.2); part(new THREE.SphereGeometry(0.06, 8, 6), m2, 0, 0.33, 0.31);
+      if (kind === 'bunny') for (const s of [-1, 1]) part(new THREE.CylinderGeometry(0.03, 0.04, 0.22, 6), m1, s * 0.06, 0.55, 0.17);
+      else if (kind === 'cat') for (const s of [-1, 1]) part(new THREE.ConeGeometry(0.05, 0.1, 4), m1, s * 0.07, 0.5, 0.2);
+      else for (const s of [-1, 1]) part(new THREE.SphereGeometry(0.05, 6, 5).scale(0.7, 1.4, 0.7), mat(0xa8743f), s * 0.12, 0.33, 0.18);
+      part(kind === 'bunny' ? new THREE.SphereGeometry(0.06, 6, 5) : new THREE.CylinderGeometry(0.025, 0.02, 0.22, 5).rotateX(-0.7), kind === 'bunny' ? m2 : m1, 0, 0.28, -0.25);
+    }
+    for (const s of [-1, 1]) part(new THREE.SphereGeometry(0.022, 6, 5), dark, s * 0.05, kind === 'chick' ? 0.36 : 0.39, kind === 'chick' ? 0.15 : 0.31);
+    const root = new THREE.Group(); root.add(g); scene.add(root);
+    return { root, g, kind };
+  }
+  function posePets(room, time) {
+    const seen = new Set();
+    for (const id in pets) {
+      const pe = pets[id], p = info[id], kind = p && p.pet && p.pet.kind; if (!kind) continue;
+      let o = petObjs.get(id);
+      if (o && o.kind !== kind) { scene.remove(o.root); petObjs.delete(id); o = null; }
+      if (!o) { o = makePet(kind); petObjs.set(id, o); }
+      seen.add(id);
+      o.root.visible = roomAt(pe.x) === room && !nearCam(pe.x, pe.y);
+      o.root.position.set(pe.x, worldH(pe.x, pe.y), pe.y);
+      const dv = DIRV[pe.dir] || DIRV.down, rot = Math.atan2(dv[0], dv[1]);
+      o.g.rotation.y += ((((rot - o.g.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI)) * 0.3;
+      o.g.position.y = pe.moving ? Math.abs(Math.sin((pe.anim || 0) * 12)) * 0.08 : Math.sin(time * 2 + pe.x) * 0.01;
+    }
+    for (const [id, o] of petObjs) if (!seen.has(id)) { scene.remove(o.root); petObjs.delete(id); }
+  }
+  function plotsChanged() { if (!R.ok) return; clearTimeout(rebuildT); rebuildT = setTimeout(rebuildInstances, 60); }
 
   // ---------- nhân vật ----------
   function makeChar(look) {
@@ -741,6 +794,7 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     for (const id in ents) doEnt(id, ents[id], false);
     doEnt(myId, me, true);
     for (const [id, c] of chars) if (!seen.has(id)) { scene.remove(c.root); chars.delete(id); }
+    posePets(room, time);
     for (const p of puffs) if (p.life > 0) { p.life -= dt * 0.9; const k = 1 - p.life; p.m.scale.setScalar(p.s * (0.6 + k * 1.6)); p.m.position.y += p.vy * dt; p.m.material.opacity = Math.max(0, p.life * 0.75); if (p.life <= 0) p.m.visible = false; }
     // ---- camera ----
     cameraUpdate(room);
@@ -834,6 +888,6 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     toast(R.build ? '🛠️ Chế độ xây dựng: nhấp / kéo để đặt ô' : 'Đã thoát chế độ xây dựng');
   }
 
-  Object.assign(R, { init, setOn, frame, project, nearCam, pick, tileChanged, housesChanged, toggleBuild, HS });
+  Object.assign(R, { init, setOn, frame, project, nearCam, pick, tileChanged, plotsChanged, housesChanged, toggleBuild, HS });
   return R;
 })();

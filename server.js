@@ -42,7 +42,7 @@ const SPEED = 5;            // ô / giây
 const DAY_MS = 10 * 60000;  // 1 ngày trong game = 10 phút
 const START = Date.now();
 
-const T = { WATER: 0, SAND: 1, GRASS: 2, TREE: 3, STUMP: 4, ROCK: 5, ROAD: 6, PLAZA: 7, WALL: 8, DOOR: 9, FLOWER: 10, BRIDGE: 11, MUSHROOM: 12, BUSH: 13, SHELL: 14, FLOOR: 15, FURN: 16, MAT: 17, STAIRS: 18 };
+const T = { WATER: 0, SAND: 1, GRASS: 2, TREE: 3, STUMP: 4, ROCK: 5, ROAD: 6, PLAZA: 7, WALL: 8, DOOR: 9, FLOWER: 10, BRIDGE: 11, MUSHROOM: 12, BUSH: 13, SHELL: 14, FLOOR: 15, FURN: 16, MAT: 17, STAIRS: 18, SOIL: 19 };
 const SOLID = new Set([T.WATER, T.TREE, T.ROCK, T.WALL, T.DOOR, T.BUSH, T.FURN, T.STAIRS]);
 
 // ---------------- Sinh bản đồ ----------------
@@ -308,6 +308,22 @@ const ITEMS = {
   apple: { name: 'Táo', icon: '🍎', price: 3 }, berry: { name: 'Dâu rừng', icon: '🍓', price: 2 },
   mushroom: { name: 'Nấm', icon: '🍄', price: 4 }, shell: { name: 'Vỏ sò', icon: '🐚', price: 6 },
   gem: { name: 'Ngọc', icon: '💎', price: 25 }, goldfish: { name: 'Cá vàng', icon: '🐠', price: 40 },
+  // Ruộng đồng: hạt giống mua ở Bác Nông (bán lại chỉ được 1 vàng), nông sản thu hoạch bán cho Bà Tư
+  seed_rice: { name: 'Hạt lúa giống', icon: '🌱', price: 1 }, seed_carrot: { name: 'Hạt cà rốt', icon: '🌱', price: 1 }, seed_melon: { name: 'Hạt dưa hấu', icon: '🌱', price: 1 },
+  rice: { name: 'Bó lúa', icon: '🌾', price: 6 }, carrot: { name: 'Cà rốt', icon: '🥕', price: 9 }, melon: { name: 'Dưa hấu', icon: '🍉', price: 24 },
+};
+// Cây trồng: giá hạt, thời gian từ lúc gieo tới lúc chín (tưới nước mỗi giai đoạn rút ngắn 30% phần còn lại), số nông sản thu được
+const CROPS = {
+  rice: { name: 'Lúa', seed: 'seed_rice', cost: 2, ms: 3 * 60000, yield: [2, 3] },
+  carrot: { name: 'Cà rốt', seed: 'seed_carrot', cost: 4, ms: 5 * 60000, yield: [1, 3] },
+  melon: { name: 'Dưa hấu', seed: 'seed_melon', cost: 10, ms: 9 * 60000, yield: [1, 2] },
+};
+// Thú cưng: mua ở Bác Nông, đi theo chủ, vuốt ve hoặc cho ăn để tăng độ thân thiết (0-100)
+const PETS = {
+  cat: { name: 'Mèo con', icon: '🐱', price: 40, food: ['fish', 'goldfish'] },
+  dog: { name: 'Cún con', icon: '🐶', price: 50, food: ['fish', 'carrot', 'apple'] },
+  chick: { name: 'Gà con', icon: '🐥', price: 20, food: ['rice', 'berry'] },
+  bunny: { name: 'Thỏ trắng', icon: '🐰', price: 35, food: ['carrot', 'berry', 'flower'] },
 };
 const HATS = {
   none: { name: 'Không đội', price: 0 }, cap: { name: 'Mũ lưỡi trai', price: 15 },
@@ -474,15 +490,20 @@ setInterval(persist, 15000);
 const ACC_FILE = path.join(DATA_DIR, 'accounts.json');
 const USER_RE = /^[A-Za-z0-9_]{3,20}$/;
 const accounts = new Map(); // tên đăng nhập (viết thường) -> { user, salt, hash, token }
+// Token nhân vật đang thuộc một tài khoản: chỉ vào được bằng mật khẩu, không vào được bằng token kiểu khách.
+const accountTokens = new Set();
+const isAccountToken = t => typeof t === 'string' && accountTokens.has(t);
 {
   const valid = a => a && USER_RE.test(a.user) && /^[0-9a-f]{32}$/.test(a.salt) && /^[0-9a-f]{64}$/.test(a.hash);
   let list = db ? db.prepare('SELECT user, salt, hash, token, created FROM accounts').all() : [];
   let fromFile = false;
   if (!list.length && fs.existsSync(ACC_FILE)) { list = parseJSON(fs.readFileSync(ACC_FILE, 'utf8')) || []; fromFile = !!db; }
   for (const a of list) if (valid(a)) accounts.set(a.user.toLowerCase(), { user: a.user, salt: a.salt, hash: a.hash, token: a.token || null, created: a.created || Date.now() });
+  for (const a of accounts.values()) if (a.token) accountTokens.add(a.token);
   if (fromFile) for (const a of accounts.values()) saveAccount(a);
 }
 function saveAccount(a) {
+  if (a.token) accountTokens.add(a.token);
   try {
     if (db) {
       db.prepare(`INSERT INTO accounts (user_key, user, salt, hash, token, created) VALUES (?, ?, ?, ?, ?, ?)
@@ -580,7 +601,10 @@ const isLoopback = req => !req.headers['x-forwarded-for'] && !req.headers.forwar
 function adminPage(req, res) {
   let key = '';
   try { key = new URL(req.url, 'http://localhost').searchParams.get('key') || ''; } catch { /* bỏ qua */ }
+  const aip = ipOf(req);
+  if (key && authBlocked(aip)) { res.writeHead(429, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Thử sai quá nhiều lần, hãy đợi vài phút.'); }
   const keyOk = ADMIN_KEY.length >= 12 && key.length === ADMIN_KEY.length && crypto.timingSafeEqual(Buffer.from(key), Buffer.from(ADMIN_KEY));
+  if (key && !keyOk) authFail(aip);
   if (!isLoopback(req) && !keyOk) { res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Chỉ xem được từ máy chạy server.'); }
   const e = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const accOf = new Map([...accounts.values()].map(a => [a.token, a.user]));
@@ -671,6 +695,12 @@ const ipOf = req => {
 };
 const connPerIp = new Map();
 const newCharLog = new Map(); // ip -> [thời điểm tạo nhân vật]
+// Dọn định kỳ các bảng đếm theo IP để bộ nhớ không phình mãi khi có nhiều IP lạ ghé qua
+setInterval(() => {
+  const now = Date.now();
+  for (const [ip, l] of newCharLog) { const k = l.filter(t => now - t < 3600000); if (k.length) newCharLog.set(ip, k); else newCharLog.delete(ip); }
+  for (const ip of [...authFails.keys()]) authRecent(ip);
+}, 300000).unref?.();
 function originAllowed(origin, host) {
   if (!origin) return true; // công cụ không phải trình duyệt không gửi Origin; vẫn bị giới hạn tốc độ như mọi người
   if (ALLOWED_ORIGINS.has(origin)) return true;
@@ -732,7 +762,7 @@ function cleanBio(s) {
 const isColor = c => /^#[0-9a-fA-F]{6}$/.test(c);
 const send = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
 const broadcast = (m, except) => { const s = JSON.stringify(m); for (const c of online.values()) if (c !== except && c.ws.readyState === 1) c.ws.send(s); };
-const publicInfo = c => ({ id: c.id, name: c.d.name, look: c.d.look, bio: c.d.bio, status: c.d.status });
+const publicInfo = c => ({ id: c.id, name: c.d.name, look: c.d.look, bio: c.d.bio, status: c.d.status, pet: petOut(c) });
 const sendInv = c => send(c.ws, { t: 'inv', gold: c.d.gold, inv: c.d.inv, hats: c.d.hats, hat: c.d.look.hat });
 const sys = (c, text) => send(c.ws, { t: 'chat', k: 'sys', text });
 
@@ -799,7 +829,7 @@ async function handleAccountJoin(ws, m, ip) {
     const hash = (await scrypt(pass, salt)).toString('hex');
     if (accounts.has(key)) return fail('Tên đăng nhập này đã có người dùng.'); // có người đăng ký trùng trong lúc đang băm
     // Gắn nhân vật khách đang chơi trên máy này vào tài khoản (nếu có và chưa thuộc tài khoản nào)
-    const linked = typeof m.token === 'string' && TOKEN_RE.test(m.token) && own(saves, m.token) && ![...accounts.values()].some(a => a.token === m.token);
+    const linked = typeof m.token === 'string' && TOKEN_RE.test(m.token) && own(saves, m.token) && !isAccountToken(m.token);
     const acc = { user, salt, hash, token: null, created: Date.now() };
     accounts.set(key, acc); // giữ chỗ tên trước, hoàn tác nếu tạo nhân vật thất bại
     const c = handleJoin(ws, { ...m, token: linked ? m.token : null }, ip, { account: user });
@@ -813,7 +843,7 @@ async function handleAccountJoin(ws, m, ip) {
   if (!ok) { authFail(ip); return fail('Sai tên đăng nhập hoặc mật khẩu.'); }
   if (acc.token && own(saves, acc.token)) {
     const d = saves[acc.token];
-    return handleJoin(ws, { token: acc.token, name: d.name, bio: d.bio, look: d.look }, ip, { account: acc.user, keep: true });
+    return handleJoin(ws, { token: acc.token, name: d.name, bio: d.bio, look: d.look }, ip, { account: acc.user, accountToken: acc.token, keep: true });
   }
   // Nhân vật cũ đã bị dọn (bỏ hoang lâu ngày): tạo lại với tên đăng nhập làm tên nhân vật
   const c = handleJoin(ws, { name: typeof m.name === 'string' && m.name ? m.name : user, bio: '', look: m.look }, ip, { account: acc.user });
@@ -827,10 +857,12 @@ function handleJoin(ws, m, ip, opts = {}) {
   if (v.error) { send(ws, { t: 'err', text: v.error }); return null; }
   const name = v.name;
   let token = typeof m.token === 'string' && TOKEN_RE.test(m.token) && own(saves, m.token) ? m.token : null;
+  // Nhân vật của tài khoản chỉ mở bằng đúng tài khoản đó (đã kiểm tra mật khẩu), không mở bằng token gửi kiểu khách
+  if (token && isAccountToken(token) && !(opts.account && opts.accountToken === token)) token = null;
   // Khách không gửi token (VD đã xoá dữ liệu trình duyệt): lấy lại nhân vật mà cookie phiên đang giữ.
   // fresh = người chơi bấm "Tạo nhân vật mới" nên bỏ qua nhân vật cũ của phiên.
   const sess = opts.sid && sessions.get(opts.sid);
-  const sessTok = sess && sess.token && own(saves, sess.token) && ![...accounts.values()].some(a => a.token === sess.token) ? sess.token : null;
+  const sessTok = sess && sess.token && own(saves, sess.token) && !isAccountToken(sess.token) ? sess.token : null;
   if (!token && !opts.account && !m.fresh && sessTok) token = sessTok;
   // Tên là duy nhất: không trùng người đang online, cũng không trùng nhân vật đã lưu của người khác
   const key = nameKey(name);
@@ -860,7 +892,7 @@ function handleJoin(ws, m, ip, opts = {}) {
   if (sess && !opts.account) { sess.token = token; }
   if (sess) { sess.seen = Date.now(); saveSession(opts.sid); }
   dirty = true;
-  const c = { id: 'p' + (nextId++), ws, d, admin: !!(opts.account && ADMIN_USERS.has(opts.account.toLowerCase())), fly: false, dir: 'down', moving: false, lastMove: Date.now(), moveBudget: LIMIT.moveBurst, lastChat: 0, lastOoc: 0, lastAct: 0 };
+  const c = { id: 'p' + (nextId++), ws, d, ip, admin: !!(opts.account && ADMIN_USERS.has(opts.account.toLowerCase())), fly: false, dir: 'down', moving: false, lastMove: Date.now(), moveBudget: LIMIT.moveBurst, lastChat: 0, lastOoc: 0, lastAct: 0 };
   online.set(c.id, c);
   send(ws, {
     t: 'welcome', id: c.id, token, name: d.name, account: opts.account || null, w: W, h: H,
@@ -868,6 +900,7 @@ function handleJoin(ws, m, ip, opts = {}) {
     houses, lamps, items: ITEMS, hats: HATS, speed: SPEED,
     cafe: { ...CAFE, menu: CAFE.menu.map(m => ({ ...m, items: m.items.map(it => [it[0], it[1], it[2], it[3] || '', cafeGold(it[1])]) })), fee: PHONE_FEE },
     rooms: rooms.map(roomOut),
+    farm: farm ? { x: farm.x, y: farm.y, w: farm.w, h: farm.h, plots: [...plots].map(([i, p]) => plotOut(i, p)) } : null, crops: CROPS, pets: PETS,
     ix: IX, rgap: RGAP, dash: { max: LIMIT.dashMax, maxCharged: LIMIT.dashMaxCharged, chargeMs: LIMIT.chargeMs, cd: LIMIT.dashCooldownMs, jumpCd: LIMIT.jumpCooldownMs },
     session: sess ? opts.sid.slice(0, 6) : null, admin: !!c.admin,
     dayMs: DAY_MS, serverTime: Date.now(), start: START,
@@ -875,7 +908,7 @@ function handleJoin(ws, m, ip, opts = {}) {
     players: [...online.values()].map(publicInfo),
     npcs: npcs.map(n => ({ id: n.id, name: n.name, role: n.role, look: n.look })),
   });
-  sendInv(c);
+  sendInv(c); sendPets(c);
   if (!Array.isArray(d.phone) || !d.phone.length) {
     d.phone = [{ f: 'a', t: `Chào ${d.name}! Em là Linh, trợ lý bạn vừa tuyển nè 🥰 Em làm ở Cafe 448 (phía tây bắc quảng trường). Cần gì cứ nhắn em: chỉ đường, gợi ý đồ uống, đặt món giao tận nơi... Gõ "giúp" để xem hết nha!`, at: Date.now() }];
   }
@@ -941,7 +974,7 @@ function handle(c, m) {
       c.buildTok = Math.min(LIMIT.buildPerSec * 2, (c.buildTok ?? LIMIT.buildPerSec) + LIMIT.buildPerSec * (now - (c.buildAt || now)) / 1000); c.buildAt = now;
       if (c.buildTok < 1) return;
       if (!Number.isInteger(m.x) || !Number.isInteger(m.y) || !BUILD_TILES.has(m.v)) return;
-      if (m.x < 2 || m.y < 2 || m.x >= W - 2 || m.y >= H - 2 || houseTile(m.x, m.y)) return send(c.ws, { t: 'tile', x: m.x, y: m.y, v: tileAt(m.x, m.y) });
+      if (m.x < 2 || m.y < 2 || m.x >= W - 2 || m.y >= H - 2 || houseTile(m.x, m.y) || (farm && farm.tiles.has(idx(m.x, m.y)))) return send(c.ws, { t: 'tile', x: m.x, y: m.y, v: tileAt(m.x, m.y) });
       c.buildTok -= 1;
       const i = idx(m.x, m.y);
       if (map[i] === m.v) return;
@@ -959,13 +992,14 @@ function handle(c, m) {
     case 'chat': handleChat(c, cleanText(m.text, 220)); break;
     case 'act':
       if (!Number.isInteger(m.x) || !Number.isInteger(m.y)) return;
-      handleAct(c, m.x, m.y); break;
+      handleAct(c, m.x, m.y, m.seed); break;
+    case 'buypet': case 'buyseed': case 'petout': case 'petpat': case 'petfeed': handlePet(c, m, now); break;
     case 'talk': {
       const n = npcs.find(n => n.id === m.id);
       if (!n || Math.hypot(n.x - c.d.x, n.y - c.d.y) > 2.8) return;
       n.dir = Math.abs(c.d.x - n.x) > Math.abs(c.d.y - n.y) ? (c.d.x > n.x ? 'right' : 'left') : (c.d.y > n.y ? 'down' : 'up');
       n.wait = 4;
-      send(c.ws, { t: 'dialog', id: n.id, name: `${n.name} · ${n.role}`, text: n.talk ? n.talk() : n.lines[Math.floor(Math.random() * n.lines.length)], shop: !!n.shop, cafe: !!n.cafe });
+      send(c.ws, { t: 'dialog', id: n.id, name: `${n.name} · ${n.role}`, text: n.talk ? n.talk() : n.lines[Math.floor(Math.random() * n.lines.length)], shop: !!n.shop, cafe: !!n.cafe, farm: !!n.farm });
       break;
     }
     case 'order': { // gọi món Cafe 448: tại quán, hoặc qua điện thoại (có phí giao)
@@ -1026,12 +1060,13 @@ function nearShop(c) {
   return Math.hypot(n.x - c.d.x, n.y - c.d.y) < 3.5;
 }
 
-function handleAct(c, x, y) {
+function handleAct(c, x, y, seed) {
   const now = Date.now();
   if (now - c.lastAct < 550) return;
   if (Math.hypot(x + 0.5 - c.d.x, y + 0.5 - c.d.y) > 2.2) return;
   c.lastAct = now;
   const t = tileAt(x, y);
+  if (t === T.SOIL) { farmAct(c, x, y, seed); return; }
   if (t === T.STAIRS) { // cầu thang giữa các tầng của Cafe 448
     const r = roomAt(x), st = r && r.stairs.find(s => x >= s.x && x < s.x + s.w && y >= s.y && y < s.y + s.h);
     if (st) { teleport(c, st.ax, st.ay); sys(c, st.up ? '⬆️ Bạn đi lên cầu thang.' : '⬇️ Bạn đi xuống cầu thang.'); }
@@ -1387,8 +1422,9 @@ function handleChat(c, text) {
       break;
     }
     case '/admin': { // gõ /admin <ADMIN_KEY> để mở quyền xây dựng (cần đặt biến môi trường ADMIN_KEY dài từ 12 ký tự)
+      if (authBlocked(c.ip)) return sys(c, 'Thử sai quá nhiều lần, hãy đợi vài phút rồi thử lại.');
       const kb = Buffer.from(rest), ab = Buffer.from(ADMIN_KEY), ok = ab.length >= 12 && kb.length === ab.length && crypto.timingSafeEqual(kb, ab);
-      if (!ok) { c.adminFails = (c.adminFails || 0) + 1; if (c.adminFails >= 5) c.ws.close(); return sys(c, 'Sai khoá quản trị.'); }
+      if (!ok) { authFail(c.ip); c.adminFails = (c.adminFails || 0) + 1; if (c.adminFails >= 5) c.ws.close(); return sys(c, 'Sai khoá quản trị.'); }
       c.admin = true; send(c.ws, { t: 'admin', on: 1 }); sys(c, '🛠️ Bạn đã là Quản trị viên: bấm B để mở bảng xây dựng.');
       break;
     }
@@ -1504,7 +1540,7 @@ const builder = (() => {
     const p = pathToNetwork(x0 + 2, y0 + 4, null) || []; for (const [x, y] of p) pave(x, y);
     steps.push({ house: { x: x0, y: y0, name, desc, furn }, p: projects.length - 1 }); projects[projects.length - 1].to = steps.length;
   });
-  return { steps, projects, planned, interval: BUILD_HOURS * 3600000 / steps.length, start: 0, done: 0 };
+  return { steps, projects, planned, footprints, interval: BUILD_HOURS * 3600000 / steps.length, start: 0, done: 0 };
 })();
 function builderSave() {
   const s = JSON.stringify({ start: builder.start, done: builder.done });
@@ -1588,27 +1624,187 @@ function tickBuilder(now, dt) {
   if (b.done >= n) { broadcast({ t: 'chat', k: 'sys', text: '🎉 Kỹ sư Bảo đã hoàn thiện bản đồ: phố mới, đường vành đai và khu dân cư mới!' }); notifyAdmins('🏗️ Báo cáo công trình: Kỹ sư Bảo đã hoàn thiện 100% bản đồ.'); }
 }
 
+// ---------------- Ruộng đồng & thú cưng ----------------
+// Khu ruộng được chọn từ bản đồ gốc sau khi kỹ sư lập kế hoạch: đất phẳng trong thị trấn, không đụng đường/nhà kỹ sư
+// sẽ xây, nhà sẵn có, đèn, chỗ đứng của NPC hay ô admin đã sửa. Cùng bản đồ thì lần khởi động nào cũng ra đúng chỗ đó.
+const FARM_W = 7, FARM_H = 4, PLOTS_PER_PLAYER = 6, RIPE_GRACE_MS = 10 * 60000;
+const FARM_FILE = path.join(DATA_DIR, 'farm.json');
+const farm = (() => {
+  const OK = new Set([T.GRASS, T.FLOWER, T.MUSHROOM, T.STUMP]);
+  const near = (x, y, pad) => houses.some(h => x >= h.x - pad && x < h.x + h.w + pad && y >= h.y - pad && y < h.y + h.h + pad + 1)
+    || builder.footprints.some(f => x >= f.x - pad && x < f.x + f.w + pad && y >= f.y - pad && y < f.y + f.h + pad + 1);
+  let best = null;
+  for (let y0 = CY - 22; y0 <= CY + 18; y0++) for (let x0 = CX - 22; x0 <= CX + 16; x0++) {
+    const corners = [[x0 - 1, y0 - 1], [x0 + FARM_W + 1, y0 - 1], [x0 - 1, y0 + FARM_H + 2], [x0 + FARM_W + 1, y0 + FARM_H + 2]];
+    if (corners.some(([a, b]) => Math.hypot(a - CX, b - CY) > 25.5) || Math.hypot(x0 + FARM_W / 2 - CX, y0 + FARM_H / 2 - CY) < 9) continue; // ngoài ~26 ô là đồi dốc
+    let ok = true;
+    for (let y = y0 - 1; y <= y0 + FARM_H + 1 && ok; y++) for (let x = x0 - 1; x <= x0 + FARM_W && ok; x++) {
+      const i = idx(x, y), inside = x >= x0 && x < x0 + FARM_W && y >= y0 && y < y0 + FARM_H;
+      if ((inside && (builder.planned.has(i) || edits.has(i))) || near(x, y, 1)) ok = false; // viền ruộng trùng đường kỹ sư sắp lát thì vẫn được
+      else if (inside ? !OK.has(BASE_MAP[i]) : (SOLID.has(BASE_MAP[i]) && BASE_MAP[i] !== T.TREE && BASE_MAP[i] !== T.BUSH)) ok = false;
+    }
+    if (!ok || lamps.some(l => l.x > x0 - 2 && l.x < x0 + FARM_W + 2 && l.y > y0 - 2 && l.y < y0 + FARM_H + 3)) continue;
+    if (npcs.some(n => n.home[0] > x0 - 1 && n.home[0] < x0 + FARM_W + 1 && n.home[1] > y0 - 1 && n.home[1] < y0 + FARM_H + 2)) continue;
+    const score = Math.abs(Math.hypot(x0 + FARM_W / 2 - CX, y0 + FARM_H / 2 - CY) - 16) + hash(x0, y0, SEED + 91) * 2;
+    if (!best || score < best.score) best = { x: x0, y: y0, score };
+  }
+  if (!best) return null;
+  const tiles = new Set();
+  for (let y = best.y; y < best.y + FARM_H; y++) for (let x = best.x; x < best.x + FARM_W; x++) { const i = idx(x, y); tiles.add(i); map[i] = T.SOIL; }
+  return { x: best.x, y: best.y, w: FARM_W, h: FARM_H, tiles };
+})();
+const plots = new Map(); // chỉ số ô -> { c: loại cây, t0: lúc gieo, at: lúc chín, wet: giai đoạn đã tưới, o: token chủ, n: tên chủ, st: giai đoạn đã báo }
+const plotStage = (p, now = Date.now()) => now >= p.at ? 3 : Math.min(2, Math.floor((now - p.t0) / Math.max(1, p.at - p.t0) * 3));
+const plotOut = (i, p) => [i, p.c, p.st, p.wet === p.st ? 1 : 0, p.n];
+function farmSave() {
+  const s = JSON.stringify([...plots].map(([i, p]) => ({ i, ...p })));
+  try {
+    if (db) db.prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v').run('farm', s);
+    else if (fs.renameSync) { fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(FARM_FILE + '.tmp', s); fs.renameSync(FARM_FILE + '.tmp', FARM_FILE); }
+  } catch (e) { console.warn('Không lưu được ruộng:', e && e.message); }
+}
+if (farm) { // khôi phục cây đang trồng
+  let list = null;
+  try { list = db ? parseJSON((db.prepare('SELECT v FROM kv WHERE k = ?').get('farm') || {}).v) : (fs.existsSync(FARM_FILE) ? parseJSON(fs.readFileSync(FARM_FILE, 'utf8')) : null); } catch { list = null; }
+  for (const p of Array.isArray(list) ? list : []) {
+    if (!p || !farm.tiles.has(p.i) || !own(CROPS, p.c) || !Number.isFinite(p.t0) || !Number.isFinite(p.at) || typeof p.o !== 'string') continue;
+    plots.set(p.i, { c: p.c, t0: p.t0, at: p.at, wet: Number.isInteger(p.wet) ? p.wet : -1, o: p.o, n: typeof p.n === 'string' ? p.n.slice(0, 16) : '', st: 0 });
+  }
+  for (const p of plots.values()) p.st = plotStage(p);
+}
+const farmer = farm && { id: 'n11', name: 'Bác Nông', role: 'Nông dân · Trại Gió Lành', x: farm.x - 0.6, y: farm.y + FARM_H + 0.9,
+  home: [farm.x + FARM_W / 2, farm.y + FARM_H + 0.9], wander: 2.5, farm: true, dir: 'down', moving: false, target: null, wait: 0,
+  look: { skin: '#c98d5e', hair: '#4a3a2a', shirt: '#6a9a3a', pants: '#5a4a32', hat: 'straw' },
+  lines: ['Gieo hạt xuống ô đất nâu, tưới nước mỗi khi đất khô là cây lớn nhanh lắm.', 'Lúa chín vàng là gặt được rồi, mang cho Bà Tư bán lấy vàng nhé.', 'Con mèo con nhà bác mê cá lắm, còn thỏ thì chỉ thích cà rốt thôi.', 'Muốn nuôi thú cưng thì ghé bác, đứa nào cũng ngoan.'] };
+if (farmer) npcs.push(farmer);
+const nearFarmer = c => !!farmer && Math.hypot(farmer.x - c.d.x, farmer.y - c.d.y) < 3.5;
+function farmAct(c, x, y, seed) {
+  const i = idx(x, y), now = Date.now();
+  if (!farm || !farm.tiles.has(i) || map[i] !== T.SOIL) return false;
+  const p = plots.get(i), put = () => broadcast({ t: 'plot', p: plots.has(i) ? plotOut(i, plots.get(i)) : [i] });
+  if (!p) { // gieo hạt: hạt được chọn, hoặc hạt đầu tiên có trong túi
+    const kinds = Object.keys(CROPS), has = k => (c.d.inv[CROPS[k].seed] | 0) > 0;
+    const k = own(CROPS, seed) && has(seed) ? seed : kinds.find(has);
+    if (!k) { sys(c, '🌱 Ô đất này trống. Mua hạt giống ở Bác Nông rồi quay lại gieo nhé.'); return true; }
+    let mine = 0; for (const q of plots.values()) if (q.o === c.d.token) mine++;
+    if (mine >= PLOTS_PER_PLAYER) { sys(c, `Bạn đang trồng ${PLOTS_PER_PLAYER} ô rồi, thu hoạch bớt rồi gieo tiếp nhé (để ô cho người khác nữa).`); return true; }
+    c.d.inv[CROPS[k].seed] -= 1; dirty = true; sendInv(c);
+    plots.set(i, { c: k, t0: now, at: now + CROPS[k].ms, wet: -1, o: c.d.token, n: c.d.name, st: 0 });
+    farmSave(); put(); sendNear(c, 12, { t: 'fx', x, y, k: 'seed' });
+    sys(c, `🌱 Bạn đã gieo ${CROPS[k].name}. Tưới nước để cây lớn nhanh hơn!`);
+    return true;
+  }
+  const st = plotStage(p, now);
+  if (st < 3) { // tưới nước: ai cũng tưới giúp được, mỗi giai đoạn một lần
+    if (p.wet === st) { sys(c, '💧 Đất còn ẩm, đợi cây lớn thêm chút rồi tưới tiếp nhé.'); return true; }
+    p.wet = st; p.at = Math.max(now + 1000, p.at - Math.round((p.at - now) * 0.3));
+    farmSave(); put(); sendNear(c, 12, { t: 'fx', x, y, k: 'splash' });
+    sys(c, p.o === c.d.token ? `💧 Đã tưới ${CROPS[p.c].name}.` : `💧 Bạn tưới giúp ruộng ${CROPS[p.c].name} của ${p.n}. Tốt bụng quá!`);
+    return true;
+  }
+  if (p.o !== c.d.token && now - p.at < RIPE_GRACE_MS) { sys(c, `Ruộng ${CROPS[p.c].name} này của ${p.n}, để bạn ấy tự gặt nhé.`); return true; }
+  const [a, b] = CROPS[p.c].yield, n = a + Math.floor(Math.random() * (b - a + 1)), item = p.c;
+  c.d.inv[item] = (c.d.inv[item] || 0) + n;
+  if (Math.random() < 0.25) c.d.inv[CROPS[p.c].seed] = (c.d.inv[CROPS[p.c].seed] || 0) + 1;
+  dirty = true; sendInv(c); plots.delete(i); farmSave(); put();
+  send(c.ws, { t: 'fx', x, y, k: 'pop', i: ITEMS[item].icon });
+  sys(c, `🧺 Thu hoạch được ${n} ${ITEMS[item].name}!`);
+  return true;
+}
+function tickFarm(now) {
+  for (const [i, p] of plots) { const st = plotStage(p, now); if (st !== p.st) { p.st = st; broadcast({ t: 'plot', p: plotOut(i, p) }); } }
+}
+// Thú cưng: d.pets = { loại: độ thân thiết }, d.pet = loại đang dắt theo. Vị trí chỉ sống trong bộ nhớ (c.petPos).
+const petList = d => (d.pets && typeof d.pets === 'object' && !Array.isArray(d.pets) ? d.pets : (d.pets = Object.create(null)));
+const petOut = c => (c.d.pet && own(PETS, c.d.pet) && own(petList(c.d), c.d.pet) ? { kind: c.d.pet, love: petList(c.d)[c.d.pet] | 0 } : null);
+const sendPets = c => send(c.ws, { t: 'pets', own: { ...petList(c.d) }, out: c.d.pet || null });
+function tickPets(dt) {
+  for (const c of online.values()) {
+    if (!petOut(c)) { c.petPos = null; continue; }
+    const back = { up: [0, 1], down: [0, -1], left: [1, 0], right: [-1, 0] }[c.dir] || [0, -1];
+    const tx = c.d.x + back[0] * 1.1 + 0.35, ty = c.d.y + back[1] * 1.1;
+    const p = c.petPos || (c.petPos = { x: tx, y: ty, dir: 'down', moving: false });
+    const dx = tx - p.x, dy = ty - p.y, d = Math.hypot(dx, dy);
+    if (d > 7 || roomAt(p.x) !== roomAt(c.d.x)) { p.x = tx; p.y = ty; p.moving = false; continue; } // chủ bay xa, vào nhà: chạy theo ngay
+    if (d < 0.35) { p.moving = false; continue; }
+    const step = Math.min(d, (d > 2.5 ? 8 : 4.2) * dt), nx = p.x + dx / d * step, ny = p.y + dy / d * step;
+    if (!walkableBox(nx, ny) && !c.fly) { p.moving = false; if (d > 3) { p.x = tx; p.y = ty; } continue; }
+    p.x = nx; p.y = ny; p.moving = true;
+    p.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+  }
+}
+function handlePet(c, m, now) {
+  if (m.t === 'buypet') {
+    if (!own(PETS, m.kind) || !nearFarmer(c)) return;
+    const pets = petList(c.d);
+    if (own(pets, m.kind)) return sys(c, `Bạn đã có ${PETS[m.kind].name} rồi.`);
+    if (c.d.gold < PETS[m.kind].price) return sys(c, 'Không đủ vàng.');
+    c.d.gold -= PETS[m.kind].price; pets[m.kind] = 10; c.d.pet = m.kind; dirty = true;
+    sendInv(c); sendPets(c); broadcast({ t: 'pinfo', p: publicInfo(c) });
+    return sys(c, `${PETS[m.kind].icon} ${PETS[m.kind].name} đã về với bạn và sẽ đi theo bạn khắp nơi!`);
+  }
+  if (m.t === 'buyseed') {
+    if (!own(CROPS, m.crop) || !nearFarmer(c)) return;
+    const q = Math.min(20, Math.max(1, Number.isSafeInteger(m.qty) ? m.qty : 1)), cost = q * CROPS[m.crop].cost;
+    if (c.d.gold < cost) return sys(c, 'Không đủ vàng.');
+    const k = CROPS[m.crop].seed;
+    c.d.gold -= cost; c.d.inv[k] = (c.d.inv[k] || 0) + q; dirty = true; sendInv(c);
+    return sys(c, `Đã mua ${q} ${ITEMS[k].name}.`);
+  }
+  if (m.t === 'petout') { // dắt một con đi theo, hoặc để ở nhà (kind = null)
+    if (m.kind !== null && !(own(PETS, m.kind) && own(petList(c.d), m.kind))) return;
+    c.d.pet = m.kind; c.petPos = null; dirty = true; sendPets(c); broadcast({ t: 'pinfo', p: publicInfo(c) });
+    return;
+  }
+  // vuốt ve / cho ăn: phải đứng gần thú cưng của mình
+  const pet = petOut(c), pos = c.petPos;
+  if (!pet || !pos || Math.hypot(pos.x - c.d.x, pos.y - c.d.y) > 2.6 || now - (c.lastPet || 0) < 1500) return;
+  c.lastPet = now;
+  const pets = petList(c.d), P = PETS[pet.kind];
+  if (m.t === 'petpat') {
+    pets[pet.kind] = Math.min(100, (pets[pet.kind] | 0) + 2);
+    sendNear(c, 12, { t: 'fx', x: Math.floor(pos.x), y: Math.floor(pos.y), k: 'love' });
+  } else if (m.t === 'petfeed') {
+    const food = P.food.find(f => (c.d.inv[f] | 0) > 0);
+    if (!food) return sys(c, `${P.name} thích ăn: ${P.food.map(f => ITEMS[f].icon + ' ' + ITEMS[f].name).join(', ')}. Túi bạn chưa có món nào.`);
+    c.d.inv[food] -= 1; pets[pet.kind] = Math.min(100, (pets[pet.kind] | 0) + 8); sendInv(c);
+    sendNear(c, 12, { t: 'fx', x: Math.floor(pos.x), y: Math.floor(pos.y), k: 'pop', i: ITEMS[food].icon });
+    sys(c, `${P.icon} ${P.name} ăn ${ITEMS[food].name} ngon lành!`);
+  } else return;
+  dirty = true; sendPets(c); broadcast({ t: 'pinfo', p: publicInfo(c) });
+}
+
 // ---------------- Vòng lặp server ----------------
-let last = Date.now();
+let last = Date.now(), lastFarmTick = 0, lastState = '', lastStateAt = 0;
 setInterval(() => {
   const now = Date.now();
-  tickNpcs((now - last) / 1000); tickBuilder(now, Math.min(0.5, (now - last) / 1000)); last = now;
+  const dt = Math.min(0.5, (now - last) / 1000);
+  tickNpcs((now - last) / 1000); tickBuilder(now, dt); tickPets(dt); last = now;
+  if (now - lastFarmTick >= 1000) { lastFarmTick = now; tickFarm(now); }
+  let occ = null; // ô đang có người đứng: chỉ tính khi có cây/đá tới lúc mọc lại
   for (let i = regrow.length - 1; i >= 0; i--) {
     const r = regrow[i];
     if (now < r.at) continue;
     regrow.splice(i, 1);
     if (r.set !== undefined && map[idx(r.x, r.y)] !== r.set) continue; // ô đã bị đổi (kỹ sư lát đường, admin sửa): không mọc lại đè lên
-    const occupied = [...online.values()].some(c => Math.floor(c.d.x) === r.x && Math.floor(c.d.y - 0.1) === r.y);
-    if (occupied) { r.at = now + 5000; regrow.push(r); continue; }
+    if (!occ) { occ = new Set(); for (const c of online.values()) occ.add(idx(Math.floor(c.d.x), Math.floor(c.d.y - 0.1))); }
+    if (occ.has(idx(r.x, r.y))) { r.at = now + 5000; regrow.push(r); continue; }
     map[idx(r.x, r.y)] = r.v; broadcast({ t: 'tile', x: r.x, y: r.y, v: r.v });
   }
   if (!online.size) return;
   const r2 = v => Math.round(v * 100) / 100;
-  broadcast({
+  const a = [];
+  for (const c of online.values()) if (c.petPos) a.push([c.id, r2(c.petPos.x), r2(c.petPos.y), c.petPos.dir, c.petPos.moving ? 1 : 0]);
+  const s = JSON.stringify({
     t: 's',
     p: [...online.values()].map(c => [c.id, r2(c.d.x), r2(c.d.y), c.dir, c.moving ? 1 : 0, c.fly ? 1 : 0]),
     n: npcs.map(n => [n.id, r2(n.x), r2(n.y), n.dir, n.moving ? 1 : 0]),
+    a,
   });
+  // Không ai nhúc nhích thì không gửi lại y nguyên gói cũ (vẫn gửi 1 lần/giây để máy mới vào hay vừa rớt gói bắt kịp)
+  if (s === lastState && now - lastStateAt < 1000) return;
+  lastState = s; lastStateAt = now;
+  for (const c of online.values()) if (c.ws.readyState === 1) c.ws.send(s);
 }, 100);
 
 process.on('SIGINT', () => { persist(true); setTimeout(() => process.exit(0), 300); });
@@ -1621,6 +1817,7 @@ server.listen(...listenArgs, () => {
   console.log(`🗄️  Dữ liệu lưu tại: ${db ? DB_FILE + ' (SQLite)' : SAVE_FILE + ' (JSON)'} · xem tại http://localhost:${PORT}/admin`);
   console.log(`🌍 Thế giới đang chạy tại http://localhost:${PORT}`);
   { const b = builderStatus(); console.log(`🏗️  Kỹ sư Bảo: ${b.done}/${b.total} bước (${b.pct}%), ${builder.projects.length} hạng mục, xong sau khoảng ${b.leftText}`); }
+  console.log(farm ? `🌾 Trại Gió Lành: ruộng ${farm.w}×${farm.h} ô tại (${farm.x - CX}, ${farm.y - CY}) so với quảng trường, ${plots.size} ô đang trồng` : '🌾 Không tìm được chỗ làm ruộng trên bản đồ này');
   for (const list of Object.values(os.networkInterfaces())) for (const a of list || []) {
     if (a.family === 'IPv4' && !a.internal) console.log(`📡 Người cùng mạng Wi-Fi/LAN vào bằng: http://${a.address}:${PORT}`);
   }

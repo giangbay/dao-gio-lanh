@@ -3,9 +3,9 @@
 //  Đảo Gió Lành - client
 // =============================================================
 const TS = 32;
-const T = { WATER: 0, SAND: 1, GRASS: 2, TREE: 3, STUMP: 4, ROCK: 5, ROAD: 6, PLAZA: 7, WALL: 8, DOOR: 9, FLOWER: 10, BRIDGE: 11, MUSHROOM: 12, BUSH: 13, SHELL: 14, FLOOR: 15, FURN: 16, MAT: 17, STAIRS: 18 };
+const T = { WATER: 0, SAND: 1, GRASS: 2, TREE: 3, STUMP: 4, ROCK: 5, ROAD: 6, PLAZA: 7, WALL: 8, DOOR: 9, FLOWER: 10, BRIDGE: 11, MUSHROOM: 12, BUSH: 13, SHELL: 14, FLOOR: 15, FURN: 16, MAT: 17, STAIRS: 18, SOIL: 19 };
 const SOLID = new Set([T.WATER, T.TREE, T.ROCK, T.WALL, T.DOOR, T.BUSH, T.FURN, T.STAIRS]);
-const HARVEST = new Set([T.TREE, T.ROCK, T.BUSH, T.WATER, T.FLOWER, T.MUSHROOM, T.SHELL, T.DOOR, T.FURN, T.STAIRS]); // chạm vào sẽ tự đi tới rồi thao tác
+const HARVEST = new Set([T.TREE, T.ROCK, T.BUSH, T.WATER, T.FLOWER, T.MUSHROOM, T.SHELL, T.DOOR, T.FURN, T.STAIRS, T.SOIL]); // chạm vào sẽ tự đi tới rồi thao tác
 const LVL = 11;          // số pixel mỗi bậc độ cao (trục Z)
 const DIRV = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
@@ -28,6 +28,9 @@ let isAdmin = false; // quản trị viên: được xây dựng công trình (p
 let CAFE = null; // menu Cafe 448 (từ server)
 let phoneLog = [], phoneUnread = 0, phTyping = 0;
 let miniBase = null;
+// Ruộng đồng & thú cưng (từ server): plots: chỉ số ô -> [i, cây, giai đoạn 0-3, vừa tưới, tên chủ]; pets: id chủ -> vị trí thú cưng
+let CROPS = {}, PETS = {}, FARM = null, myPets = { own: {}, out: null };
+const plots = new Map(), pets = {};
 
 // ---------------- Tiện ích ----------------
 function hash(x, y) {
@@ -164,10 +167,16 @@ function onMessage(m, profile) {
       for (let i = 0; i < W * H; i++) map[i] = m.map.charCodeAt(i) - 65;
       me.x = m.me.x; me.y = m.me.y;
       CAFE = m.cafe || null;
+      CROPS = m.crops || {}; PETS = m.pets || {}; FARM = m.farm || null; plots.clear();
+      if (FARM) for (const pl of FARM.plots || []) plots.set(pl[0], pl);
       rooms = (m.rooms || []).map(r => ({ ...r, grid: Uint8Array.from(r.grid, ch => ch.charCodeAt(0) - 65) })); IXc = m.ix || Infinity; RGAPc = m.rgap || 60; DASH = m.dash || null;
       for (const p of m.players) info[p.id] = p;
       for (const n of m.npcs) { info[n.id] = { ...n, npc: true, bio: n.role }; }
-      if (m.account) localStorage.setItem('dgl_user', m.account); // chỉ nhớ tên đăng nhập, không bao giờ lưu mật khẩu
+      if (m.account) { // chỉ nhớ tên đăng nhập, không bao giờ lưu mật khẩu
+        localStorage.setItem('dgl_user', m.account);
+        // Nhân vật khách vừa được gắn vào tài khoản: bỏ token khách để máy này không còn mở nhân vật đó mà không cần mật khẩu
+        if (localStorage.getItem('rpg_token') === m.token) { localStorage.removeItem('rpg_token'); localStorage.removeItem('rpg_profile'); }
+      }
       else { localStorage.setItem('rpg_token', m.token); localStorage.setItem('rpg_profile', JSON.stringify(profile)); localStorage.removeItem('dgl_fresh'); }
       $('pass').value = '';
       $('login').classList.add('leaving'); setTimeout(() => $('login').classList.add('hidden'), 500); // mờ dần màn hình đăng nhập
@@ -196,8 +205,17 @@ function onMessage(m, profile) {
       }
       // "r_..." là người chơi từ nơi khác (VD: phòng chung của bản chơi thử), không do server này quản lý
       for (const id in ents) if (!seen.has(id) && !id.startsWith('r_')) delete ents[id];
+      const seenPet = new Set();
+      for (const [id, x, y, dir, mv] of m.a || []) {
+        seenPet.add(id);
+        const pe = pets[id] || (pets[id] = { x, y, anim: 0 });
+        pe.tx = x; pe.ty = y; pe.dir = dir; pe.moving = !!mv;
+      }
+      for (const id in pets) if (!seenPet.has(id)) delete pets[id];
       break;
     }
+    case 'plot': if (m.p.length > 1) plots.set(m.p[0], m.p); else plots.delete(m.p[0]); if (R3D.ok) R3D.plotsChanged(); povTileChanged(m.p[0] % W, (m.p[0] / W) | 0); break;
+    case 'pets': myPets = m; if (!$('farmShop').classList.contains('hidden')) renderFarmShop(); break;
     case 'pjoin': case 'pinfo': info[m.p.id] = m.p; break;
     case 'pleave': delete ents[m.id]; delete info[m.id]; break;
     case 'correct': me.x = m.x; me.y = m.y; me.dash = null; me.vx = me.vy = 0; break;
@@ -215,7 +233,7 @@ function onMessage(m, profile) {
     }
     case 'tile': map[m.y * W + m.x] = m.v; paintMiniTile(m.x, m.y); povTileChanged(m.x, m.y); if (R3D.ok) R3D.tileChanged(m.x, m.y); break;
     case 'admin': isAdmin = !!m.on; $('btnBuild').classList.toggle('hidden', !isAdmin); setPhoneAdmin(); break;
-    case 'inv': inv = m; updateHud(); if (!$('shop').classList.contains('hidden')) renderShop(); if (!$('cafeMenu').classList.contains('hidden')) renderCafeMenu(); break;
+    case 'inv': inv = m; updateHud(); if (!$('shop').classList.contains('hidden')) renderShop(); if (!$('cafeMenu').classList.contains('hidden')) renderCafeMenu(); if (!$('farmShop').classList.contains('hidden')) renderFarmShop(); break;
     case 'chat': addChat(m); break;
     case 'dialog': openDialog(m); break;
     case 'cafemenu': openCafeMenu(); break;
@@ -230,6 +248,7 @@ function onMessage(m, profile) {
         else { const en = ents[m.id]; if (en) { en.fly = !!m.on; if (!m.on) en.flyAlt = 0; } }
       }
       else if (m.k === 'jump') { const en = ents[m.id]; if (en && m.id !== myId) en.jump = { t: 0, dur: JUMP_DUR }; }
+      else if (m.k === 'love') { for (let i = 0; i < 3; i++) fx.push({ x: m.x + 0.5 + (i - 1) * 0.3, y: m.y + 0.5, k: 'love', t: -i * 0.12 }); }
       else fx.push({ x: m.x + 0.5, y: m.y + 0.5, k: m.k, t: 0, i: m.i });
       break;
   }
@@ -275,11 +294,12 @@ function updateHud() {
 function openDialog(m) {
   $('dlgName').textContent = m.name; $('dlgText').textContent = m.text;
   $('dlgShop').classList.toggle('hidden', !m.shop);
-  $('dlgCafe').classList.toggle('hidden', !m.cafe); $('dlgPhone').classList.toggle('hidden', !m.cafe);
+  $('dlgCafe').classList.toggle('hidden', !m.cafe); $('dlgPhone').classList.toggle('hidden', !m.cafe); $('dlgFarm').classList.toggle('hidden', !m.farm);
   $('dialog').classList.remove('hidden');
 }
 $('dlgClose').onclick = () => $('dialog').classList.add('hidden');
 $('dlgShop').onclick = () => { $('dialog').classList.add('hidden'); renderShop(); $('shop').classList.remove('hidden'); };
+$('dlgFarm').onclick = () => { $('dialog').classList.add('hidden'); openFarmShop(); };
 $('dlgCafe').onclick = () => { $('dialog').classList.add('hidden'); openCafeMenu(); };
 $('dlgPhone').onclick = () => { $('dialog').classList.add('hidden'); openPhone(); };
 document.querySelectorAll('.panel .close').forEach(b => b.onclick = () => b.closest('.panel').classList.add('hidden'));
@@ -302,6 +322,37 @@ $('shop').onclick = e => {
   if (b.dataset.sell) net({ t: 'sell', item: b.dataset.sell, qty: Math.max(1, parseInt(b.dataset.q, 10) || 1) });
   if (b.dataset.hat) net({ t: 'buyhat', hat: b.dataset.hat });
 };
+
+// ---------------- Trại Gió Lành: hạt giống, thú cưng ----------------
+const loveTxt = n => '❤'.repeat(Math.round((n | 0) / 20)) + '♡'.repeat(5 - Math.round((n | 0) / 20));
+function openFarmShop() { renderFarmShop(); $('farmShop').classList.remove('hidden'); }
+function renderFarmShop() {
+  const nearFarmer = Object.keys(ents).some(id => info[id] && info[id].npc && info[id].id === 'n11' && Math.hypot(ents[id].x - me.x, ents[id].y - me.y) < 3.5);
+  $('farmSeeds').innerHTML = Object.entries(CROPS).map(([k, c]) => {
+    const it = ITEMS[c.seed] || {}, have = inv.inv[c.seed] || 0, mins = Math.round(c.ms / 60000);
+    return `<div class="list-group-item d-flex align-items-center gap-2"><span class="flex-grow-1">${esc(it.icon || '🌱')} ${esc(c.name)} <span class="badge text-bg-secondary">${esc(have)}</span> <small class="text-body-secondary">${vnd(c.cost)}/hạt · chín sau ~${esc(mins)} phút</small></span>
+      <button class="btn btn-sm btn-outline-warning" data-seed="${esc(k)}" data-q="1" ${nearFarmer && inv.gold >= c.cost ? '' : 'disabled'}>Mua 1</button>
+      <button class="btn btn-sm btn-gold" data-seed="${esc(k)}" data-q="5" ${nearFarmer && inv.gold >= c.cost * 5 ? '' : 'disabled'}>Mua 5</button></div>`;
+  }).join('');
+  $('farmPets').innerHTML = Object.entries(PETS).map(([k, p]) => {
+    const owned = Object.prototype.hasOwnProperty.call(myPets.own, k), out = myPets.out === k;
+    const btn = !owned ? `<button class="btn btn-sm btn-gold" data-buypet="${esc(k)}" ${nearFarmer && inv.gold >= p.price ? '' : 'disabled'}>Nhận nuôi ${vnd(p.price)}</button>`
+      : out ? '<button class="btn btn-sm btn-outline-light" data-petout="">Để ở nhà</button>' : `<button class="btn btn-sm btn-success" data-petout="${esc(k)}">Dắt theo</button>`;
+    const food = p.food.map(f => (ITEMS[f] || {}).icon || '').join(' ');
+    return `<div class="list-group-item d-flex align-items-center gap-2"><span class="flex-grow-1">${esc(p.icon)} ${esc(p.name)} ${owned ? `<span class="pet-love" title="Độ thân thiết">${esc(loveTxt(myPets.own[k]))}</span>` : ''} <small class="text-body-secondary">thích ăn ${esc(food)}</small></span>${btn}</div>`;
+  }).join('');
+  $('farmPetAct').classList.toggle('hidden', !myPets.out);
+  $('farmNote').textContent = nearFarmer ? 'Gieo hạt: đứng cạnh ô đất nâu ở ruộng và nhấn E (hoặc chạm vào ô). Tưới nước: nhấn E lần nữa khi cây đang lớn.' : 'Mua hạt và nhận nuôi thú cưng khi đứng gần Bác Nông. Dắt thú cưng, vuốt ve, cho ăn thì ở đâu cũng được.';
+}
+$('farmShop').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.seed) net({ t: 'buyseed', crop: b.dataset.seed, qty: Math.max(1, parseInt(b.dataset.q, 10) || 1) });
+  if (b.dataset.buypet) net({ t: 'buypet', kind: b.dataset.buypet });
+  if ('petout' in b.dataset) net({ t: 'petout', kind: b.dataset.petout || null });
+  if (b.id === 'petPat') net({ t: 'petpat' });
+  if (b.id === 'petFeed') net({ t: 'petfeed' });
+};
+$('btnPets').onclick = () => openFarmShop();
 
 function openProfile(id) {
   const p = info[id]; if (!p) return;
@@ -838,6 +889,12 @@ function describeTile(tx, ty, px, py, d, room) {
   if (lamps.some(lp => Math.hypot(lp.x - px, lp.y - py) < 0.8)) return { kind: 'lamp', title: '🏮 Đèn đường', hint: 'tự sáng khi trời tối', d };
   const t = tileAt(tx, ty);
   if (t === T.WATER) return { kind: 'water', title: '🌊 Biển', hint: me.fly ? 'bay lướt qua được' : 'không đi qua được — bay lướt hoặc đi cầu', d };
+  if (t === T.SOIL) {
+    const pl = plots.get(ty * W + tx), c = pl && CROPS[pl[1]], mine = pl && info[myId] && pl[4] === info[myId].name;
+    if (!pl) return { kind: 'soil', title: '🟫 Ô ruộng trống', hint: (Object.keys(CROPS).some(k => (inv.inv[CROPS[k].seed] || 0) > 0) ? 'nhấn E để gieo hạt' : 'mua hạt ở Bác Nông'), d };
+    const st = ['mầm non', 'đang lớn', 'sắp chín', 'chín rồi'][pl[2]] || '';
+    return { kind: 'soil', title: `${pl[2] === 3 ? '🌾' : '🌱'} ${c ? c.name : 'Cây'} của ${mine ? 'bạn' : pl[4]} · ${st}`, hint: pl[2] === 3 ? (mine ? 'nhấn E để gặt' : 'chờ chủ ruộng gặt') : pl[3] ? 'đất còn ẩm' : 'nhấn E để tưới nước', d };
+  }
   if (t === T.TREE || t === T.ROCK) return { kind: 'solid', title: t === T.TREE ? '🌳 Cây' : '🪨 Đá', hint: 'vật cản', d };
   return null;
 }
@@ -971,6 +1028,8 @@ function interact() {
     if (d < bd) { bd = d; best = id; }
   }
   if (best) return net({ t: 'talk', id: best });
+  const mp = pets[myId];
+  if (mp && Math.hypot(mp.x - me.x, mp.y - me.y) < 1.6 && !dr) return net({ t: 'petpat' }); // thú cưng ngay cạnh: vuốt ve
   if (dr) return enterDoor(dr);
   const [dx, dy] = DIRV[me.dir];
   const fx_ = Math.floor(me.x + dx * 0.8), fy_ = Math.floor(me.y - 0.15 + dy * 0.75);
@@ -1298,6 +1357,12 @@ function update(dt, t) {
     const k = e(12); en.x += (en.tx - en.x) * k; en.y += (en.ty - en.y) * k;
     if (en.moving) en.anim += dt;
   }
+  for (const id in pets) {
+    const pe = pets[id];
+    if (Math.hypot(pe.tx - pe.x, pe.ty - pe.y) > 4) { pe.x = pe.tx; pe.y = pe.ty; }
+    const k = e(12); pe.x += (pe.tx - pe.x) * k; pe.y += (pe.ty - pe.y) * k;
+    if (pe.moving) pe.anim += dt;
+  }
   for (let i = fx.length - 1; i >= 0; i--) if ((fx[i].t += dt) > fxDur(fx[i])) fx.splice(i, 1);
 }
 
@@ -1327,7 +1392,7 @@ function renderOverlay(time) { // chế độ 3D: three.js vẽ cảnh, canvas 2
   drawTalkHint(); drawAimGuide();
   hudTail(room, mz);
 }
-function fxDur(f) { return f.k === 'pop' ? 1 : f.k === 'dash' ? 0.7 + 0.3 * (f.p || 0) : f.k === 'sleep' ? 1.6 : f.k === 'burst' ? 0.55 : f.k === 'speed' ? 0.45 : f.k === 'dust' || f.k === 'land' ? 0.45 : 0.6; }
+function fxDur(f) { return f.k === 'pop' || f.k === 'love' ? 1 : f.k === 'dash' ? 0.7 + 0.3 * (f.p || 0) : f.k === 'sleep' ? 1.6 : f.k === 'burst' ? 0.55 : f.k === 'speed' ? 0.45 : f.k === 'dust' || f.k === 'land' ? 0.45 : 0.6; }
 // nhảy: độ cao (px) và co giãn (sx, sy) của nhân vật
 const FLY_PX = 28; // 1 đơn vị độ cao bay (3D) = 28 px ở bộ vẽ 2D
 function flyAltOf(o) { return o === me ? (me.fly ? me.fly.alt : 0) : (o.fly ? o.flyAlt || 0 : 0); }
@@ -1539,6 +1604,7 @@ function render(time) {
       if (t === T.TREE) draws.push([depth(x + 0.5, y + 0.9), up(x + 0.5, y + 0.9, z, () => drawTree(x, y, time))]);
       else if (t === T.ROCK) draws.push([depth(x + 0.5, y + 0.85), up(x + 0.5, y + 0.85, z, () => drawRock(x, y))]);
       else if (t === T.BUSH) draws.push([depth(x + 0.5, y + 0.85), up(x + 0.5, y + 0.85, z, () => drawBush(x, y, time))]);
+      else if (t === T.SOIL) { const pl = plots.get(i); if (pl) draws.push([depth(x + 0.5, y + 0.8), up(x + 0.5, y + 0.8, z, () => drawCrop(x, y, pl[1], pl[2], time))]); }
     }
     for (const h of houses) if (h.x + h.w >= x0 - 4 && h.x <= x1 + 4 && h.y + h.h >= y0 - 4 && h.y <= y1 + 4) {
       // nhà là khối 3D thật (tường + mái chóp), sắp theo tâm nền nhà; bóng đổ nằm trên mặt đất
@@ -1554,6 +1620,7 @@ function render(time) {
 
   // ---- các vật đứng, sắp theo chiều sâu ----
   for (const id in ents) { const en = ents[id]; draws.push([depth(en.x, en.y), up(en.x, en.y, zAt(en.x, en.y), () => drawEntity(id, en.x, en.y, sdir(en.dir), en.anim, en.moving, hopFly(en)))]); }
+  for (const id in pets) { const pe = pets[id]; if (!room || roomAt(pe.x) === room) draws.push([depth(pe.x, pe.y), up(pe.x, pe.y, zAt(pe.x, pe.y), () => drawPet(id, pe.x, pe.y, sdir(pe.dir), pe.anim, pe.moving))]); }
   const myLook = info[myId] && info[myId].look, myDir = me.fv && (YS !== 0 || YC !== 1) ? sdirV(me.fv[0], me.fv[1]) : sdir(me.dir);
   if (myLook) for (const g of me.trail) draws.push([depth(g.x, g.y) - 0.01, up(g.x, g.y, zAt(g.x, g.y), () => { ctx.globalAlpha = g.life * 0.22; drawChar(ctx, g.x * TS - cam.x, g.y * TS - cam.y, myLook, myDir, 0.1, true); ctx.globalAlpha = 1; })]);
   if (me.cloud > 0) draws.push([depth(me.x, me.y) - 0.025, up(me.x, me.y, mz, () => drawChargeCloud(me.x * TS - cam.x, me.y * TS - cam.y, me.cloud, time))]);
@@ -1625,7 +1692,8 @@ function drawFxAll(time) {
       ctx.font = '800 17px "Nunito", system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#fff'; ctx.lineJoin = 'round';
       const txt = '+1 ' + (f.i || '✨'), yy = py - 18 - k * 34;
       ctx.strokeText(txt, px, yy); ctx.fillStyle = '#ff5c8a'; ctx.fillText(txt, px, yy);
-    } else if (f.k === 'splash') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(px, py, 4 + k * 14, 0, Math.PI * 2); ctx.stroke(); }
+    } else if (f.k === 'love') { if (k >= 0) heart(ctx, px + Math.sin(f.t * 7) * 5, py - 22 - k * 30, 5, '#ff5c8a'); }
+    else if (f.k === 'splash') { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(px, py, 4 + k * 14, 0, Math.PI * 2); ctx.stroke(); }
     else if (f.k === 'sleep') { ctx.font = '800 16px "Nunito", system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#7a6cff'; for (let i = 0; i < 3; i++) ctx.fillText('z', px + 6 + i * 8 + Math.sin(f.t * 6 + i) * 3, py - 18 - i * 10 - k * 26); }
     else if (f.k === 'bad') { ctx.strokeStyle = '#ff4d6d'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(px - 7, py - 7); ctx.lineTo(px + 7, py + 7); ctx.moveTo(px + 7, py - 7); ctx.lineTo(px - 7, py + 7); ctx.stroke(); }
     else if (f.k === 'dash') { // vệt sáng + sao lấp lánh dọc đường lướt, vòng toả ở điểm đến
@@ -1708,6 +1776,7 @@ const TILE_TIP = () => ({
   [T.BRIDGE]: ['🌉 Cầu gỗ', 'Ván gỗ kêu cót két dưới chân.'],
   [T.SAND]: ['🏖️ Bãi cát', 'Cát mịn, ấm nắng.'], [T.ROAD]: ['🛤️ Đường đất', 'Dẫn về quảng trường trung tâm.'],
   [T.PLAZA]: ['⛲ Quảng trường', 'Nơi mọi người tụ họp, trò chuyện.'], [T.GRASS]: ['🌿 Bãi cỏ', ''],
+  [T.SOIL]: ['🌾 Ruộng Trại Gió Lành', 'Gieo hạt, tưới nước, chờ chín rồi gặt (E). Hạt giống mua ở Bác Nông.'],
   [T.FLOOR]: ['🪵 Sàn gỗ', ''], [T.MAT]: ['🚪 Thảm cửa', 'Bước lên đây để ra ngoài.'],
 });
 const SEG_FURN = new Set(['bench', 'banq', 'bar', 'backbar', 'fridge', 'stable']);
@@ -1757,6 +1826,7 @@ function showTip(cx, cy) {
 
 // ---------------- Bản đồ nhỏ ----------------
 const MINI_COL = ['#6bc0ee', '#fbebb8', '#a6e07f', '#4fb36a', '#b57a4a', '#b5aedc', '#f0d3a8', '#f0dcd9', '#ff8fb1', '#c58a5a', '#ffb3c9', '#d9a066', '#ff6b81', '#2f9e5a', '#ffc9dc'];
+MINI_COL[T.SOIL] = '#a8743f';
 function buildMinimap() {
   miniBase = document.createElement('canvas'); miniBase.width = W; miniBase.height = H;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) paintMiniTile(x, y);

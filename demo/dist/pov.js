@@ -41,6 +41,7 @@ const PAL = {
   grass: [pc('#a6e07f'), pc('#9cd876')], grass2: pc('#93cf6d'), blade: pc('#7cbf5c'), bladeHi: pc('#c6f0a2'),
   sand: [pc('#fbebb8'), pc('#f6e3a6')], sandDot: pc('#e2c98b'),
   road: [pc('#f3d9b1'), pc('#eed0a5')], pebble: pc('#d8bd96'),
+  soil: [pc('#b98a5e'), pc('#b3845a')], furrow: pc('#9a6c44'),
   plaza: [pc('#f6e7e3'), pc('#efdcd9')], grout: pc('#dcc6c1'),
   water: [pc('#6bc0ee'), pc('#74c8f2')], deep: [pc('#58b0e6'), pc('#5db4e9')], foam: pc('#f2fbff'), shore: pc('#a5def8'),
   plank: [pc('#d9a066'), pc('#cf9658')], plankGap: pc('#9c6a40'),
@@ -87,6 +88,7 @@ function povPaintTile(x, y) {
     else if (t === T.ROAD) c = n < 0.07 ? PAL.pebble : PAL.road[n < 0.6 ? ck : 1 - ck];
     else if (t === T.PLAZA) c = u === 0 || v === 0 ? PAL.grout : PAL.plaza[ck];
     else if (t === T.BRIDGE) c = (horiz ? u % 3 : v % 3) === 2 ? PAL.plankGap : PAL.plank[n < 0.5 ? 0 : 1];
+    else if (t === T.SOIL) c = v % 3 === 1 ? PAL.furrow : PAL.soil[n < 0.5 ? ck : 1 - ck]; // luống cày
     else { // cỏ và mọi thứ mọc trên cỏ
       c = n < 0.07 ? PAL.blade : n > 0.965 ? PAL.bladeHi : n < 0.3 ? PAL.grass2 : PAL.grass[ck];
       const cx = u - 3.5, cy = v - 4;
@@ -156,6 +158,7 @@ function povObjs() {
   const out = [], PL = PV.PLV;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = y * W + x, t = map[i];
+    if (t === T.SOIL) { const pl = plots.get(i); if (pl) out.push({ x: x + 0.5, y: y + 0.6, z: ZM[i] * PL, s: 1, sp: povSprite(`c${pl[1]}${pl[2]}`, 32, 30, 16, 26, g => cropArt(g, pl[1], pl[2], 0, false)) }); continue; }
     if (t !== T.TREE && t !== T.ROCK && t !== T.BUSH) continue;
     const r = hash(x, y), z = ZM[i] * PL;
     if (t === T.TREE) {
@@ -194,7 +197,7 @@ function povRoomData(r) {
     : r.theme === 'cafe' ? { paper: CAFE_C.cream, stripe: CAFE_C.latte, floor: '#a8785a', floor2: '#9a6c50', wood: CAFE_C.dark2, wood2: CAFE_C.dark, mat: CAFE_C.caramel }
       : (([a, b, f]) => ({ paper: a, stripe: b, floor: f, floor2: shade(f, 0.92), wood: '#c9a27a', wood2: '#a97c55', mat: '#e8577a' }))(roomStyle(r));
   for (const [k, fx_, fy_, fw, fh] of r.furn) for (let y = fy_; y < fy_ + fh; y++) for (let x = fx_; x < fx_ + fw; x++) kind[y * w + x] = k;
-  const fl = [pc(pal.floor), pc(pal.floor2)], seam = pc(pal.floor, 0.8), mat = pc(pal.mat), matB = pc('#ffd23f');
+  const fl = [pc(pal.floor), pc(pal.floor2)], seam = pc(pal.floor, 0.8); // ô thảm cửa là khung cửa cao như tường nên mặt trên mang màu tường
   for (let ly = 0; ly < hh; ly++) for (let lx = 0; lx < w; lx++) {
     const i = ly * w + lx, t = r.grid[i], k = kind[i], F = k && FURN_POV[k];
     hgt[i] = t === T.WALL || t === T.MAT ? 2.9 : t === T.FURN ? (F ? F[2] : 0.9) : 0;
@@ -204,7 +207,6 @@ function povRoomData(r) {
       let c;
       if (t === T.WALL || t === T.MAT) c = pc('#8a6a78');
       else if (t === T.FURN) { const edge = u === 0 || v === 0 || u === R - 1 || v === R - 1; c = pc(F ? F[0] : '#c9a27a', edge ? 0.86 : n < 0.15 ? 0.95 : 1); }
-      else if (t === T.MAT) c = u === 0 || u === R - 1 || v === 0 || v === R - 1 ? matB : mat;
       else { const row = gy >> 1; c = ((gx + row * 3) % 9 === 0 || (gy % 2 === 0 && n < 0.04)) ? seam : fl[row & 1]; } // ván sàn so le
       tex[gy * TW + gx] = c;
     }
@@ -485,9 +487,14 @@ function povChars(time, n) {
     if (t < 0.8 || t > PV.far * 0.75 || !info[id]) continue;
     list.push([t, id, en, vx * PV.rx + vy * PV.ry]);
   }
+  for (const id in pets) { // thú cưng: đi cùng danh sách để che khuất đúng thứ tự
+    const pe = pets[id], vx = pe.x - PV.ex, vy = pe.y - PV.ey, t = vx * PV.fx + vy * PV.fy;
+    if (t < 0.8 || t > PV.far * 0.5 || !info[id] || !info[id].pet) continue;
+    list.push([t, id, pe, vx * PV.rx + vy * PV.ry, true]);
+  }
   list.sort((a, b) => b[0] - a[0]); // xa trước, gần sau
-  for (const [t, id, en, s] of list) {
-    const k = sc / t, cx = bw / 2 + s * k, [hop] = hopFly(en), base = zAt(en.x, en.y) * PV.PLV + hop / TS, foot = PV.hor + (PV.eyeH - base) * k;
+  for (const [t, id, en, s, isPet] of list) {
+    const k = sc / t, cx = bw / 2 + s * k, [hop] = isPet ? [0] : hopFly(en), base = zAt(en.x, en.y) * PV.PLV + hop / TS, foot = PV.hor + (PV.eyeH - base) * k;
     const c0 = Math.max(0, Math.floor(cx - 0.5 * k)), c1 = Math.min(bw - 1, Math.ceil(cx + 0.5 * k)), r0 = Math.max(0, Math.floor(foot - 2.3 * k)), r1 = Math.min(bh - 1, Math.ceil(foot + 0.15 * k));
     if (c0 > c1 || r0 > r1) continue;
     // các đoạn nhìn thấy trên từng cột (không bị đồi, cây, nhà ở gần hơn che)
@@ -507,6 +514,7 @@ function povChars(time, n) {
     if (n > 0.05) ctx.filter = `brightness(${(1 - 0.42 * n).toFixed(2)}) saturate(${(1 - 0.2 * n).toFixed(2)})`;
     if (t < 1.6) ctx.globalAlpha = (t - 0.8) / 0.8; // lại gần thì mờ dần thay vì phóng to che kín màn hình
     ctx.translate(sx, sy); ctx.scale(cs, cs);
+    if (isPet) { drawPetArt(ctx, p.pet.kind, sdirV(...(DIRV[en.dir] || DIRV.down)), en.anim || 0, en.moving); ctx.restore(); continue; }
     CHAR_SHADOW = hop < 1; drawChar(ctx, 0, 0, p.look, sdirV(...(DIRV[en.dir] || DIRV.down)), en.anim, en.moving); CHAR_SHADOW = true;
     ctx.restore();
     const top = (p.look.hat === 'wizard' ? 70 : p.look.hat === 'bunny' ? 62 : 55) * cs;
@@ -584,7 +592,7 @@ function renderPov(time) {
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   } else drawPetals(time, VW, VH);
   // bong bóng chat: người khác trên đầu, của mình ở cuối màn hình
-  for (const [t, id, en] of seen) if (t < 26) up(en.x, en.y, zAt(en.x, en.y) + (1.55 + hopFly(en)[0] / TS) / PV.PLV, () => drawBubble(id, en.x, en.y), en.x, en.y - 62 / TS)();
+  for (const [t, id, en, , isPet] of seen) if (t < 26 && !isPet) up(en.x, en.y, zAt(en.x, en.y) + (1.55 + hopFly(en)[0] / TS) / PV.PLV, () => drawBubble(id, en.x, en.y), en.x, en.y - 62 / TS)();
   if (bubbles[myId]) { ctx.save(); ctx.translate(VW / 2 - (me.x * TS - cam.x), VH - 96 - (me.y * TS - cam.y) + 69); drawBubble(myId, me.x, me.y); ctx.restore(); }
   // tâm ngắm nhỏ + vòng tích lực
   ctx.globalAlpha = 0.55; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(VW / 2, VH / 2, 5, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1;
