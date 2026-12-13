@@ -326,3 +326,9 @@ body.touch.ingame #btnFlash small, body.touch.ingame #btnFly small { display: bl
   body.touch.ingame #btnFly { width: 46px !important; height: 46px !important; }
 }
 body.touch.ingame.indoor #btnFly { visibility: hidden; }
+
+.quest-list { display: flex; flex-direction: column; gap: 6px; }
+.quest { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 12px; background: rgba(25, 227, 255, .08); }
+.quest.ok { background: rgba(61, 224, 138, .16); }
+.q-bar { display: block; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .12); margin-top: 4px; overflow: hidden; }
+.q-bar b { display: block; height: 100%; background: linear-gradient(90deg, #19e3ff, #3de08a); }

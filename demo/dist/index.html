@@ -196,7 +196,7 @@
 <canvas id="minimap" class="hidden" width="160" height="160"></canvas>
 <div id="toolbar" class="hidden">
   <button id="btnPhone" data-label="Điện thoại" class="btn btn-tool" title="Điện thoại · nhắn tin trợ lý Linh (P)" aria-label="Điện thoại"><i class="bi bi-phone"></i><span id="phBadge" class="ph-badge hidden">0</span></button>
-  <button id="btnBag" data-label="Túi đồ" class="btn btn-tool" title="Túi đồ (I)" aria-label="Túi đồ"><i class="bi bi-backpack2"></i><span id="bagBadge" class="ph-badge hidden">0</span></button>
+  <button id="btnBag" data-label="Túi đồ · Nhiệm vụ" class="btn btn-tool" title="Túi đồ và nhiệm vụ hằng ngày (I)" aria-label="Túi đồ và nhiệm vụ"><i class="bi bi-backpack2"></i><span id="bagBadge" class="ph-badge hidden">0</span></button>
   <button id="btnPets" data-label="Trại &amp; thú cưng" class="btn btn-tool" title="Trại Gió Lành: hạt giống, thú cưng" aria-label="Trại và thú cưng"><i class="bi bi-flower1"></i></button>
   <button id="btnHelp" data-label="Hướng dẫn" class="btn btn-tool" title="Hướng dẫn (H)"><i class="bi bi-question-lg"></i></button>
   <button id="btnTilt" data-label="Góc nhìn" class="btn btn-tool" title="Đổi góc nhìn (V) · R/F chỉnh nghiêng · chuột phải kéo lên/xuống"><i class="bi bi-badge-3d"></i></button>
@@ -301,7 +301,7 @@
 <div id="cafeTrack" class="hidden" aria-live="polite"></div>
 
 <div id="bag" class="panel hidden card game-card" role="dialog" aria-labelledby="bagTitle">
-  <div class="card-header d-flex align-items-center"><h5 id="bagTitle" class="mb-0 text-gold"><i class="bi bi-backpack2 me-2"></i>Túi đồ</h5><span class="badge rounded-pill gold-badge ms-2" id="bagGold"></span><button class="btn-close ms-auto close" aria-label="Đóng"></button></div>
+  <div class="card-header d-flex align-items-center"><h5 id="bagTitle" class="mb-0 text-gold"><i class="bi bi-backpack2 me-2"></i>Túi đồ · Nhiệm vụ</h5><span class="badge rounded-pill gold-badge ms-2" id="bagGold"></span><button class="btn-close ms-auto close" aria-label="Đóng"></button></div>
   <div class="card-body"><div id="bagList" class="bag-list"></div></div>
 </div>
 
@@ -353,6 +353,7 @@
       <li class="mb-1"><b>Chế độ 3D</b> 🧊: nút <i class="bi bi-box"></i> hoặc <kbd>G</kbd> để chuyển 3D / 2D. Người và NPC là vật thể rắn, đẩy nhau ra khi chạm; nhảy lên thì vượt qua được. Cafe 448 có 2 tầng dựng đúng bản vẽ (tầng 2 có ban công): đi bộ lên cầu thang chữ L trong cùng, hết bậc là lên tầng; ở tầng 2 đi vào lỗ cầu thang để xuống</li>
       <li class="mb-1"><b>Quản trị viên</b> 🛠️: nút <i class="bi bi-hammer"></i> hoặc <kbd>B</kbd> mở bảng xây dựng (chọn loại ô, nhấp / kéo trên đảo để đặt). Cần tài khoản có trong <code>ADMIN_USERS</code>, hoặc gõ <code>/admin &lt;ADMIN_KEY&gt;</code> trong chat</li>
       <li class="mb-1"><b>Điện thoại</b> 📱: <kbd>P</kbd> hoặc nút điện thoại để nhắn tin với trợ lý Linh (hỏi đường, gợi ý đồ uống, đặt món giao tận nơi)</li>
+      <li class="mb-1"><b>Nhiệm vụ hằng ngày</b> 📋: mở <b>Túi đồ · Nhiệm vụ</b> (<kbd>I</kbd>) để xem 3 việc mỗi ngày, xong mỗi việc +20.000₫, xong cả 3 thưởng thêm 30.000₫</li>
       <li class="mb-1"><kbd>M</kbd> bản đồ nhỏ · <kbd>N</kbd> nhạc nền</li>
     </ul>
     <h6 class="section-h">Lệnh chat nhập vai</h6>

@@ -67,6 +67,8 @@ function shade(hex, f) {
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const now = () => Date.now() + clockSkew;
 const vnd = g => (Math.round(+g || 0) * 10000).toLocaleString('vi-VN') + '₫'; // 1 vàng trong game = 10.000₫
+const vndK = k => (Math.round(+k || 0) * 1000).toLocaleString('vi-VN') + '₫'; // giá tính bằng nghìn đồng (menu Cafe 448)
+const balK = () => (inv.gold | 0) * 10 + (inv.change | 0); // số dư (nghìn đồng), gồm tiền lẻ
 // Hiển thị tiểu sử an toàn: dựng lại DOM chỉ với các thẻ định dạng cho phép, bỏ mọi thuộc tính.
 // Server đã lọc sẵn; đây là lớp bảo vệ thứ hai phòng khi dữ liệu lưu cũ hoặc server bị sửa sai.
 const BIO_ALLOWED = new Set(['P', 'STRONG', 'EM', 'B', 'I', 'U', 'UL', 'OL', 'LI', 'BLOCKQUOTE', 'BR']);
@@ -208,11 +210,11 @@ function onMessage(m, profile) {
     }
     case 's': {
       const seen = new Set();
-      for (const [id, x, y, dir, mv, fl] of m.p.concat(m.n)) {
+      for (const [id, x, y, dir, mv, fl, sit] of m.p.concat(m.n)) {
         seen.add(id);
         if (id === myId) continue;
         const e = ents[id] || (ents[id] = { x, y, anim: 0, npc: id[0] === 'n' });
-        e.tx = x; e.ty = y; e.dir = dir; e.moving = !!mv; e.fly = !!fl; if (!fl) e.flyAlt = 0;
+        e.tx = x; e.ty = y; e.dir = dir; e.moving = !!mv; e.fly = !!fl; e.sit = !!sit; if (!fl) e.flyAlt = 0;
       }
       // "r_..." là người chơi từ nơi khác (VD: phòng chung của bản chơi thử), không do server này quản lý
       for (const id in ents) if (!seen.has(id) && !id.startsWith('r_')) delete ents[id];
@@ -249,6 +251,8 @@ function onMessage(m, profile) {
     case 'dialog': openDialog(m); break;
     case 'cafemenu': openCafeMenu(); break;
     case 'cafeorder': onCafeOrder(m.o); break;
+    case 'quests': quests = m; if (!$('bag').classList.contains('hidden')) renderBag(); break;
+    case 'sit': me.sit = !!m.on; break; // ngồi đợi đồ uống: đứng dậy khi đi tiếp
     case 'phone': phoneLog = Array.isArray(m.list) ? m.list : []; phoneUnread = !phoneOpen() && phoneLog.length === 1 && phoneLog[0].f === 'a' ? 1 : 0; renderPhone(); break;
     case 'sms': onSms(m.m); break;
     case 'report': phReportData = m.r; renderReport(); break;
@@ -296,7 +300,7 @@ function addChat(m) {
 }
 
 function updateHud() {
-  $('hudGold').textContent = vnd(inv.gold);
+  $('hudGold').textContent = vndK(balK());
   const it = k => Object.prototype.hasOwnProperty.call(ITEMS, k) ? ITEMS[k] : null;
   const chips = Object.entries(inv.inv).filter(([, v]) => v > 0).map(([k, v]) => `<span class="chip" title="${esc(it(k) ? it(k).name : k)}">${esc(it(k) ? it(k).icon : '📦')} ${esc(v)}</span>`).join('');
   $('hudInv').innerHTML = chips || '<span class="text-body-secondary">Túi trống</span>';
@@ -305,12 +309,18 @@ function updateHud() {
   if (!$('bag').classList.contains('hidden')) renderBag();
 }
 // ---------------- Túi đồ: xem đồ đang có, uống đồ uống mua ở Cafe 448 ----------------
+let quests = null; // nhiệm vụ hằng ngày từ server
+function renderQuests() {
+  const q = quests; if (!q) return '';
+  const all = q.list.every(x => x.n >= x.goal);
+  return `<h6 class="section-h mb-1">📋 Nhiệm vụ hôm nay <small class="text-body-secondary">mỗi việc +${vnd(q.reward)}, xong cả 3 +${vnd(q.bonus)}</small></h6><div class="quest-list mb-3">${q.list.map(x => `<div class="quest${x.n >= x.goal ? ' ok' : ''}"><span class="bag-ico">${x.n >= x.goal ? '✅' : esc(x.icon)}</span><span class="bag-name">${esc(x.title)}<i class="q-bar"><b style="width:${(x.n / x.goal * 100).toFixed(0)}%"></b></i></span><b class="bag-q">${esc(x.n)}/${esc(x.goal)}</b></div>`).join('')}${all ? `<div class="small text-center mt-1">${q.got ? '🎉 Đã nhận thưởng hôm nay · mai có nhiệm vụ mới' : ''}</div>` : ''}</div>`;
+}
 function renderBag() {
   const it = k => Object.prototype.hasOwnProperty.call(ITEMS, k) ? ITEMS[k] : null;
   const rows = Object.entries(inv.inv).filter(([k, v]) => v > 0 && it(k)).sort(([a], [b]) => (it(b).drink ? 1 : 0) - (it(a).drink ? 1 : 0));
-  $('bagList').innerHTML = rows.length ? rows.map(([k, v]) => `<div class="bag-item${it(k).drink ? ' drink' : ''}"><span class="bag-ico">${esc(it(k).icon)}</span><span class="bag-name">${esc(it(k).name)}${it(k).drink ? '<small>Đồ uống Cafe 448</small>' : ''}</span><b class="bag-q">×${esc(v)}</b>${it(k).drink ? `<button class="btn btn-gold btn-sm" data-use="${esc(k)}">Uống</button>` : ''}</div>`).join('')
-    : '<div class="text-body-secondary small py-2 text-center">Túi trống. Thu thập gỗ, đá, cá... hoặc gọi đồ uống ở Cafe 448.</div>';
-  $('bagGold').textContent = vnd(inv.gold);
+  $('bagList').innerHTML = renderQuests() + '<h6 class="section-h mb-1">🎒 Đồ trong túi</h6>' + (rows.length ? rows.map(([k, v]) => `<div class="bag-item${it(k).drink ? ' drink' : ''}"><span class="bag-ico">${esc(it(k).icon)}</span><span class="bag-name">${esc(it(k).name)}${it(k).drink ? '<small>Đồ uống Cafe 448</small>' : ''}</span><b class="bag-q">×${esc(v)}</b>${it(k).drink ? `<button class="btn btn-gold btn-sm" data-use="${esc(k)}">Uống</button>` : ''}</div>`).join('')
+    : '<div class="text-body-secondary small py-2 text-center">Túi trống. Thu thập gỗ, đá, cá... hoặc gọi đồ uống ở Cafe 448.</div>');
+  $('bagGold').textContent = vndK(balK());
 }
 function openBag() { renderBag(); $('bag').classList.remove('hidden'); }
 $('btnBag').addEventListener('click', openBag);
@@ -504,7 +514,7 @@ function buildHeight() {
   for (let i = 0; i < N; i++) if (ZM[i] > peak) peak = ZM[i];
 }
 function zAt(x, y) { // nội suy độ cao tại vị trí bất kỳ (đơn vị: bậc, 1 bậc = 1 m); trong nhà: độ cao bậc thang (0 ở sàn)
-  if (x >= IXc) return stairH(x, y - 0.15) / 0.5; // R3D.HS = 0.5 m mỗi bậc
+  if (x >= IXc) return Math.max(0, stairH(x, y - 0.15)) / 0.5; // R3D.HS = 0.5 m mỗi bậc; lỗ cầu thang đi xuống: vẽ ở mặt sàn, không chìm qua sàn
   if (!ZM) return 0;
   const u = x - 0.5, v = y - 0.5, i = Math.floor(u), j = Math.floor(v), fx = u - i, fy = v - j;
   const g = (a, b) => (a < 0 || b < 0 || a >= W || b >= H) ? 0 : ZM[b * W + a];
@@ -1072,7 +1082,7 @@ const CAFE_SEATS = new Set(['bench', 'rtable', 'banq', 'stable', 'chair', 'ltabl
 const cart = new Map(); // "nhóm:món" -> số lượng (chỉ dùng khi đang ở trong quán)
 const CART_MAX = 6;
 const cartQty = () => [...cart.values()].reduce((a, q) => a + q, 0);
-const cartTotal = () => [...cart].reduce((a, [k, q]) => { const [ci, i] = k.split(':').map(Number), it = CAFE.menu[ci] && CAFE.menu[ci].items[i]; return a + (it ? it[4] * q : 0); }, 0);
+const cartTotal = () => [...cart].reduce((a, [k, q]) => { const [ci, i] = k.split(':').map(Number), it = CAFE.menu[ci] && CAFE.menu[ci].items[i]; return a + (it ? it[1] * q : 0); }, 0); // nghìn đồng
 const inCafe = () => { const r = roomAt(me.x); return !!(r && r.theme === 'cafe'); };
 function openCafeMenu(tab) {
   if (!CAFE) return;
@@ -1090,26 +1100,26 @@ function renderCafeMenu() {
   if (!here) cart.clear();
   const busy = cafeOrder && cafeOrder.status !== 'done';
   $('cmList').innerHTML = cat.items.map(([name, k, desc, tag, gold], i) => {
-    const cost = gold + (here ? 0 : C.fee), q = cart.get(cmTab + ':' + i) || 0;
+    const cost = k + (here ? 0 : C.fee * 10), q = cart.get(cmTab + ':' + i) || 0;
     const btn = here
       ? `<div class="cm-qty">${q ? `<button class="cm-minus" data-i="${i}" aria-label="Bớt 1 ${esc(name)}">−</button><b>${q}</b>` : ''}<button class="cm-order" data-i="${i}" ${busy || cartQty() >= CART_MAX ? 'disabled' : ''} aria-label="Thêm ${esc(name)}">${q ? '+' : '+ Thêm'}</button></div>`
-      : `<button class="cm-order" data-i="${i}" ${inv.gold < cost ? 'disabled' : ''} title="Đặt qua Linh, shipper giao tận nơi">🛵 Đặt · ${vnd(esc(cost))}</button>`;
+      : `<button class="cm-order" data-i="${i}" ${balK() < cost ? 'disabled' : ''} title="Đặt qua Linh, shipper giao tận nơi">🛵 Đặt · ${vndK(esc(cost))}</button>`;
     return `<div class="cm-item${q ? ' in-cart' : ''}"><div class="cm-txt"><div class="cm-name">${esc(name)}${tag ? ` <span class="cm-tag">${esc(tag)}</span>` : ''}</div><div class="cm-desc">${esc(desc)}</div></div>
-      <div class="cm-price">${vnd(esc(gold))}</div>${btn}</div>`;
+      <div class="cm-price">${vndK(esc(k))}</div>${btn}</div>`;
   }).join('');
   $('cmWhere').textContent = here ? (busy ? `⏳ Đơn #${cafeOrder.id} đang được làm, nhận xong rồi gọi tiếp nha.` : '☕ Chọn món vào giỏ, rồi bấm Thanh toán. Trả tiền xong bạn chọn chỗ ngồi, nhân viên mang ra tận nơi.') : `🛵 Bạn đang ở xa: đặt món qua Linh, phí giao +${vnd(C.fee)}.`;
   const n = cartQty(), tot = n ? cartTotal() : 0;
   $('cmCart').classList.toggle('hidden', !here || !n);
-  $('cmCartTxt').innerHTML = `🧺 <b>${n}</b> món · <b>${vnd(tot)}</b>`;
+  $('cmCartTxt').innerHTML = `🧺 <b>${n}</b> món · <b>${vndK(tot)}</b>`;
   $('cmPay').disabled = !n || busy;
   $('cmConfirm').classList.toggle('hidden', !cmConfirm || !n);
   if (cmConfirm && n) {
-    const lines = [...cart].map(([k, q]) => { const [ci, i] = k.split(':').map(Number), it = C.menu[ci].items[i]; return `<div class="cc-row"><span>${esc(C.menu[ci].icon)} ${esc(it[0])} × ${q}</span><b>${vnd(it[4] * q)}</b></div>`; }).join('');
-    const left = inv.gold - tot;
-    $('ccList').innerHTML = lines + `<div class="cc-row cc-tot"><span>Tổng cộng</span><b>${vnd(tot)}</b></div><div class="cc-row cc-bal"><span>Số dư sau khi trả</span><b class="${left < 0 ? 'text-danger' : ''}">${vnd(Math.max(0, left))}</b></div>`;
+    const lines = [...cart].map(([k, q]) => { const [ci, i] = k.split(':').map(Number), it = C.menu[ci].items[i]; return `<div class="cc-row"><span>${esc(C.menu[ci].icon)} ${esc(it[0])} × ${q}</span><b>${vndK(it[1] * q)}</b></div>`; }).join('');
+    const left = balK() - tot;
+    $('ccList').innerHTML = lines + `<div class="cc-row cc-tot"><span>Tổng cộng</span><b>${vndK(tot)}</b></div><div class="cc-row cc-bal"><span>Số dư sau khi trả</span><b class="${left < 0 ? 'text-danger' : ''}">${vndK(Math.max(0, left))}</b></div>`;
     $('ccPay').disabled = left < 0; $('ccNote').textContent = left < 0 ? 'Bạn chưa đủ tiền. Bớt món hoặc bán đồ cho Bà Tư nhé.' : 'Trả tiền tại quầy, Linh sẽ pha ngay.';
   }
-  $('cmInfo').textContent = `🕖 ${C.hours} · ${C.topping} · ${C.note} · Quy đổi trong game: 10k = 10.000₫`;
+  $('cmInfo').textContent = `🕖 ${C.hours} · ${C.topping} · ${C.note}`;
   $('cmCanva').href = C.canva;
 }
 // Chuyển nhóm đồ uống: nút ‹ ›, phím ← →, hoặc vuốt trái / phải trên danh sách (nội dung trượt theo ngón tay)
@@ -1163,7 +1173,7 @@ $('cafeMenu').addEventListener('click', e => {
 // Theo dõi đơn: Đặt món → Thanh toán → Pha chế → Mang ra bàn → Trong túi đồ
 function onCafeOrder(o) {
   const prev = cafeOrder; cafeOrder = o;
-  if (o && (!prev || prev.id !== o.id)) { cart.clear(); cmConfirm = false; $('cafeMenu').classList.add('hidden'); toast(`✅ Đã thanh toán đơn #${o.id}: ${vnd(o.total)}`); }
+  if (o && (!prev || prev.id !== o.id)) { cart.clear(); cmConfirm = false; $('cafeMenu').classList.add('hidden'); toast(`✅ Đã thanh toán đơn #${o.id}: ${vndK(o.total)}`); }
   if (o && o.status === 'done' && prev && prev.status !== 'done') { toast('🎒 Đồ uống đã vào túi đồ'); buzz(20); }
   if (!$('cafeMenu').classList.contains('hidden')) renderCafeMenu();
   renderTrack();

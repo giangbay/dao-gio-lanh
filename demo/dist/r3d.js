@@ -481,7 +481,7 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     if (!c) { c = makeChar(p.look); c.key = key; c.root.visible = false; scene.add(c.root); chars.set(id, c); }
     return c;
   }
-  function poseChar(c, o, x, y, z, dirV, moving, anim, hop, alt, flying, time) {
+  function poseChar(c, o, x, y, z, dirV, moving, anim, hop, alt, flying, time, sit) {
     const [h, sx, sy] = hop || [0, 1, 1];
     c.root.visible = true;
     c.root.position.set(x, z, y);
@@ -497,6 +497,7 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
     if (flying) { c.P.arms[0].rotation.z = 0.7; c.P.arms[1].rotation.z = -0.7; c.g.rotation.x = moving ? 0.22 : 0; c.g.rotation.z = Math.sin(time * 2 + x) * 0.04; }
     else { c.P.arms[0].rotation.z = 0.05; c.P.arms[1].rotation.z = -0.05; c.g.rotation.x = 0; c.g.rotation.z = 0; }
     c.P.head.rotation.z = Math.sin(time * 1.3 + x * 3) * 0.04;
+    if (sit) { c.P.legs[0].rotation.x = c.P.legs[1].rotation.x = -1.45; c.P.arms[0].rotation.x = c.P.arms[1].rotation.x = -0.5; c.g.position.y -= 0.22; } // ngồi trên ghế
     c.surf.visible = !!flying;
     if (flying) { c.surf.position.y = lift - 0.02 + 0.04; c.surf.rotation.y = c.g.rotation.y; c.surf.rotation.x = moving ? 0.1 : 0; c.surf.rotation.z = Math.sin(time * 2.2 + x) * 0.06; c.surf.children[4].position.y = -0.2 + Math.sin(time * 4) * 0.03; }
     c.shadow.position.y = 0.04 - (z - (o.gz ?? z));
@@ -787,7 +788,7 @@ const R3D = typeof THREE === 'undefined' ? { on: false, ok: false, init() { retu
       const dv = isMe ? (me.fv || DIRV[me.dir]) : DIRV[o.dir] || DIRV.down;
       const gz = worldH(o.x, o.y); o.gz = gz;
       const fly = isMe ? me.fly : (o.fly ? { alt: o.flyAlt || 0 } : null);
-      poseChar(c, o, o.x, o.y, gz, dv, isMe ? me.moving : o.moving, o.anim || 0, hopOf(o), fly ? fly.alt : 0, !!fly, time);
+      poseChar(c, o, o.x, o.y, gz, dv, isMe ? me.moving : o.moving, o.anim || 0, hopOf(o), fly ? fly.alt : 0, !!fly, time, isMe ? me.sit && !me.moving : o.sit);
       if (!isMe && nearCam(o.x, o.y)) c.root.visible = false;
       if (isMe) chargeCloud(o.x, o.y, gz, time); // sát ống kính: ẩn thay vì phóng to che kín màn hình
     };
