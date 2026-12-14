@@ -901,7 +901,7 @@ function spaceDown(ev) {
     lastFlySpace = tt; me.fly.boost = true; return;
   }
   // bấm nhảy 2 lần liền (Space hoặc nút NHẢY) => lên mây bay lướt ngay, như nhau ở 2D, 3D và góc nhìn thứ nhất
-  if (tt - lastJumpTap < 400 && !roomAt(me.x)) { lastJumpTap = 0; startFly(); return; }
+  if (tt - lastJumpTap < 450 && !roomAt(me.x)) { lastJumpTap = 0; startFly(); return; }
   lastJumpTap = tt;
   if (!charge) { charge = { t: performance.now(), full: false }; net({ t: 'charge', on: 1 }); }
   jump();
@@ -2008,7 +2008,7 @@ function stickMove(e) {
   let dx = e.clientX - cx, dy = e.clientY - cy; const max = r.width / 2 - 20, d = Math.hypot(dx, dy);
   if (d > max) { dx *= max / d; dy *= max / d; }
   knob.style.transform = `translate(${dx}px, ${dy}px)`;
-  const th = 14, turn = pov.on && !me.fly; keys['a'] = !turn && dx < -th; keys['d'] = !turn && dx > th; keys['w'] = dy < -th; keys['s'] = dy > th; // POV: gạt ngang để quay đầu thay vì đi ngang
+  const th = 14; keys['a'] = dx < -th; keys['d'] = dx > th; // POV: gạt ngang là đi ngang; nhìn quanh bằng ngón kia (kéo nửa phải màn hình) keys['w'] = dy < -th; keys['s'] = dy > th; // POV: gạt ngang để quay đầu thay vì đi ngang
   stickVec = [dx / max, dy / max];
   // gạt cần 2 lần liên tiếp cùng hướng (thả về giữa rồi gạt lại trong ~0.35 giây) => flash
   const on = Math.hypot(dx, dy) > max * 0.6, t = performance.now(), a = Math.atan2(dy, dx);
@@ -2038,8 +2038,8 @@ function autoTick(dt) { // gọi mỗi khung hình
   else if (autoMode && stickId != null && !roomAt(me.x) && stickVec[1] < -0.3 && Math.abs(stickVec[0]) > 0.28) camera.yawT -= stickVec[0] * dt * 1.1 * AUTOTURN;
 }
 const AUTOTURN = 1;
-function povTurn(dt) { // POV: gạt cần sang ngang để quay đầu => một ngón vừa đi vừa nhìn quanh
-  if (!pov.on || stickId == null || me.fly) return;
+function povTurn(dt) { // POV: nhìn quanh tách khỏi cần đi (kéo nửa phải màn hình), chỉ còn quay theo cần khi đang bay
+  if (!pov.on || stickId == null || !me.fly) return;
   const sx = stickVec[0], m = Math.abs(sx); if (m > 0.12) camera.yawT -= Math.sign(sx) * (m - 0.12) * dt * 3.2;
 }
 stick.addEventListener('pointerdown', e => { e.preventDefault(); cancelAutoRun(); stickId = e.pointerId; stick.setPointerCapture(stickId); knob.classList.add('drag'); stickMove(e); });
@@ -2054,9 +2054,15 @@ function floatStick(x, y) {
   stick.classList.add('float'); stick.style.bottom = 'auto'; stick.style.left = (cx - sw / 2) + 'px'; stick.style.top = (cy - sw / 2) + 'px';
 }
 function gestureJump(e) { spaceDown(e); spaceUp(); }
+// POV trên điện thoại: ngón chạm nửa phải màn hình (hoặc ngón thứ hai khi đang đi) = kéo để nhìn quanh 360°, ngẩng / cúi; không phụ thuộc cần đi
+let povLook = null;
 joyZone.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' || !myId) return;
   e.preventDefault();
+  if (pov.on && !povLook && (joyDown || stickId != null || e.clientX > innerWidth * 0.45)) {
+    try { joyZone.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ }
+    povLook = { id: e.pointerId, x: e.clientX, y: e.clientY, a: camera.yawT, p: pov.pitch, t: performance.now(), moved: false, solo: !joyDown && stickId == null }; return;
+  }
   if (joyDown || stickId != null) { joy2 = { id: e.pointerId, t: performance.now() }; return; } // ngón thứ hai
   cancelAutoRun(); try { joyZone.setPointerCapture(e.pointerId); } catch { /* bỏ qua */ }
   const d = joyDown = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), on: false, hold: false };
@@ -2068,6 +2074,10 @@ joyZone.addEventListener('pointerdown', e => {
   }, 450);
 });
 joyZone.addEventListener('pointermove', e => {
+  const L = povLook; if (L && e.pointerId === L.id) {
+    if (!L.moved && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 8) return;
+    L.moved = true; camera.yawT = L.a - (e.clientX - L.x) / 200; setPitch(L.p + (e.clientY - L.y) / 340); return;
+  }
   const d = joyDown; if (!d || e.pointerId !== d.id) return;
   if (d.hold) { // đang tích lực: kéo để chọn hướng
     const a = jumpAim, dx = e.clientX - a.x, dy = e.clientY - a.y, l = Math.hypot(dx, dy);
@@ -2083,6 +2093,7 @@ joyZone.addEventListener('pointermove', e => {
   stickMove(e);
 });
 const joyUp = e => {
+  const L = povLook; if (L && e.pointerId === L.id) { povLook = null; if (e.type === 'pointerup' && L.solo && !L.moved && performance.now() - L.t < 350) handleTap(L.x, L.y); return; }
   if (joy2 && e.pointerId === joy2.id) { if (e.type === 'pointerup' && performance.now() - joy2.t < 300) gestureJump(e); joy2 = null; return; }
   const d = joyDown; if (!d || e.pointerId !== d.id) return;
   joyDown = null; clearTimeout(d.timer);
@@ -2111,7 +2122,7 @@ const jumpBtn = $('btnJump');
 // MỘT NÚT cho mọi kiểu di chuyển:
 //  chạm: nhảy ngay · giữ: tụ lực (vòng sáng quanh nút), vuốt ngón tay để chọn hướng rồi nhả => flash xa theo hướng đó
 //  (giữ mà không vuốt nhưng đang đẩy cần điều khiển: nhả ra flash theo hướng cần; không có hướng nào: nhả ra không làm gì thêm)
-//  chạm 2 lần và GIỮ: mây tụ dưới chân qua 3 nhịp (nhịp 1 mây nhỏ, nhịp 2 mây dày) — tới nhịp 3: khinh công vọt lên rồi bay luôn trên trời
+//  chạm 2 lần: cưỡi mây bay ngay · chạm 2 lần và GIỮ: mây tụ dưới chân qua 3 nhịp (nhịp 1 mây nhỏ, nhịp 2 mây dày) — tới nhịp 3: khinh công vọt lên rồi bay luôn trên trời
 //  đang bay: giữ = tăng tốc, chạm 2 lần = hạ cánh
 const ONE = { BEAT: 0.45, last: 0, hold: null };
 function oneReset() { jumpBtn.classList.remove('cloud', 'b1', 'b2', 'b3'); jumpBtn.style.setProperty('--p', 0); if (!me.fly) jumpLbl.textContent = 'NHẢY'; me.cloud = 0; }
@@ -2120,7 +2131,7 @@ holdButton(jumpBtn, e => {
   if (me.fly) return spaceDown(e);
   if (!myId || me.frozen) return;
   const now = performance.now();
-  if (now - ONE.last < 350 && !roomAt(me.x)) { // lần chạm thứ 2 (và giữ): tụ mây
+  if (now - ONE.last < 400 && !roomAt(me.x)) { // lần chạm thứ 2 (và giữ): tụ mây
     ONE.last = 0; aimReset(); spaceUp();
     ONE.hold = { t: now, beat: 0 }; jumpBtn.classList.add('cloud'); clearPath(); me.steer = null; return;
   }
@@ -2131,7 +2142,7 @@ holdButton(jumpBtn, e => {
   jump();
 }, () => {
   if (me.fly) { if (ONE.hold) { ONE.hold = null; oneReset(); } return spaceUp(); }
-  if (ONE.hold) { const h = ONE.hold; ONE.hold = null; oneReset(); if (!h.done) jump(); return; } // nhả trước nhịp 3: nhảy
+  if (ONE.hold) { const h = ONE.hold; ONE.hold = null; oneReset(); if (!h.done) startFly(); return; } // nhả trước nhịp 3 (chạm 2 lần): cưỡi mây
   const a = jumpAim, held = charge ? performance.now() - charge.t : 0; aimReset();
   if (charge && held > 300 && !me.fly) { // đã giữ để tụ lực: nhả ra thì flash
     if (a && a.v) flashScreen(a.v[0], a.v[1]);
