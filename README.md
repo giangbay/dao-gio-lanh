@@ -127,6 +127,8 @@ Biến môi trường liên quan:
 - `TRUST_PROXY=1` — bật khi chạy sau reverse proxy (Nginx, Render, Railway...) để giới hạn theo đúng IP người chơi.
 - `ALLOWED_ORIGINS=https://a.com,https://b.com` — cho phép thêm trang web khác kết nối WebSocket.
 - `DATA_DIR` — thư mục lưu dữ liệu (mặc định `data/`).
+- `MAX_CONNECTIONS` (mặc định 800), `MAX_CONN_PER_IP` (mặc định 40, đủ cho khách dùng chung Wi-Fi quán), `NEW_CHARS_PER_IP_HOUR` (mặc định 8) — giới hạn kết nối và tạo nhân vật.
+- `VIEW_R` (mặc định 24 ô), `VIEW_NEAR_R` (12 ô), `VIEW_NEAR` (25 người) — tầm nhìn khi gửi vị trí: người trong `VIEW_NEAR_R` ô được cập nhật 10 lần/giây, xa hơn tới `VIEW_R` ô 1 lần/giây, ngoài đó không gửi.
 
 Chạy bộ kiểm thử tấn công: `npm run test:security`
 

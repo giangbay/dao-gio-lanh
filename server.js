@@ -20,8 +20,8 @@ const LIMIT = {
   dashMaxCharged: 11, chargeMs: 1200, // giữ Space để tích lực: tích đầy sau chargeMs thì flash xa tối đa dashMaxCharged ô
   jumpCooldownMs: 380,       // nhảy (Space): giãn cách tối thiểu giữa hai lần nhảy
   maxPayload: 8 * 1024,      // byte tối đa mỗi gói tin WebSocket
-  maxConnections: 300,       // tổng số kết nối cùng lúc
-  maxConnPerIp: 6,           // số kết nối cùng lúc từ một IP
+  maxConnections: Number(process.env.MAX_CONNECTIONS) || 800, // tổng số kết nối cùng lúc
+  maxConnPerIp: Number(process.env.MAX_CONN_PER_IP) || 40, // số kết nối cùng lúc từ một IP (khách dùng chung Wi-Fi quán chung một IP)
   msgPerSec: 30, msgBurst: 60, // tốc độ gửi gói tin (token bucket)
   maxStrikes: 40,            // số gói bị bỏ trước khi ngắt kết nối
   newCharsPerIpPerHour: Number(process.env.NEW_CHARS_PER_IP_HOUR) || 8, // số nhân vật mới mỗi IP mỗi giờ
@@ -2059,7 +2059,77 @@ function handlePet(c, m, now) {
 }
 
 // ---------------- Vòng lặp server ----------------
-let last = Date.now(), lastFarmTick = 0, lastState = '', lastStateAt = 0;
+// Gói vị trí theo tầm nhìn: mỗi người chỉ nhận người chơi quanh mình, và chỉ nhận ai vừa đổi trạng thái.
+// Gói 'v': p = người chơi [số id, x*100, y*100, cờ], n = NPC [id, x*100, y*100, cờ], a = thú cưng [số id chủ, x*100, y*100, cờ],
+// g = người ra khỏi tầm nhìn (client xoá), ga = thú cưng đã cất. Cờ: hướng (0 lên, 1 xuống, 2 trái, 3 phải) | 4 đang đi | 8 đang bay | 16 đang ngồi.
+// Gần (nearR ô, tối đa near người): 10 lần/giây. Xa hơn tới farR ô: 1 lần/giây. Ngoài farR: không gửi. Cứ 2 giây gửi lại đủ một lần để bắt kịp nếu rớt gói.
+const VIEW = {
+  near: Number(process.env.VIEW_NEAR) || 25, nearR: Number(process.env.VIEW_NEAR_R) || 12, farR: Number(process.env.VIEW_R) || 24,
+  farEvery: 10, keyEvery: 20, cell: 8,
+};
+const DIRN = { up: 0, down: 1, left: 2, right: 3 };
+let viewTick = 0;
+function sendViews() {
+  viewTick++;
+  const q = v => Math.round(v * 100), G = VIEW.cell, grid = new Map(), list = [...online.values()];
+  const R2 = VIEW.farR * VIEW.farR, N2 = VIEW.nearR * VIEW.nearR, RC = Math.ceil(VIEW.farR / G);
+  for (const c of list) {
+    c.vKey = q(c.d.x) + ',' + q(c.d.y) + ',' + ((DIRN[c.dir] ?? 1) | (c.moving ? 4 : 0) | (c.fly ? 8 : 0) | (c.sit ? 16 : 0));
+    c.vNum = c.id.slice(1); c.vEnt = '[' + c.vNum + ',' + c.vKey + ']';
+    const pp = c.petPos;
+    c.pKey = pp ? q(pp.x) + ',' + q(pp.y) + ',' + ((DIRN[pp.dir] ?? 1) | (pp.moving ? 4 : 0)) : '';
+    c.pEnt = pp ? '[' + c.vNum + ',' + c.pKey + ']' : '';
+    const k = Math.floor(c.d.x / G) * 4096 + Math.floor(c.d.y / G);
+    let b = grid.get(k); if (!b) grid.set(k, b = []); b.push(c);
+  }
+  const npcRows = npcs.map(n => [n.id, q(n.x) + ',' + q(n.y) + ',' + ((DIRN[n.dir] ?? 1) | (n.moving ? 4 : 0)), n.x, n.y]);
+  const far = viewTick % VIEW.farEvery === 0;
+  for (const c of list) {
+    if (c.ws.readyState !== 1) continue;
+    if (!c.vSeen) { c.vSeen = new Map(); c.vStamp = new Map(); c.vPh = viewTick % VIEW.keyEvery; }
+    const seen = c.vSeen, stamp = c.vStamp, key = (viewTick + c.vPh) % VIEW.keyEvery === 0;
+    const P = [], A = [], N = [], g = [], ga = [];
+    const pet = (o, send) => {
+      const sk = 'a' + o.id, old = seen.get(sk);
+      if (o.pKey) { if (old === undefined || key || (send && old !== o.pKey)) { seen.set(sk, o.pKey); A.push(o.pEnt); } }
+      else if (old !== undefined) { seen.delete(sk); ga.push(o.vNum); }
+    };
+    pet(c, true);
+    const gx = Math.floor(c.d.x / G), gy = Math.floor(c.d.y / G);
+    let nearN = 0;
+    for (let ix = gx - RC; ix <= gx + RC; ix++) for (let iy = gy - RC; iy <= gy + RC; iy++) {
+      const b = grid.get(ix * 4096 + iy); if (!b) continue;
+      for (const o of b) {
+        if (o === c) continue;
+        const dx = o.d.x - c.d.x, dy = o.d.y - c.d.y, dd = dx * dx + dy * dy;
+        if (dd > R2) continue;
+        if (far) stamp.set(o.id, viewTick); // ai ra khỏi tầm nhìn: xét mỗi giây một lần cho nhẹ CPU
+        const near = dd <= N2 && nearN < VIEW.near; if (near) nearN++;
+        const old = seen.get(o.id), go = key || old === undefined || (old !== o.vKey && (near || far));
+        if (go) { seen.set(o.id, o.vKey); P.push(o.vEnt); }
+        pet(o, go);
+      }
+    }
+    if (far) for (const id of seen.keys()) if (id[0] === 'p' && stamp.get(id) !== viewTick) {
+      stamp.delete(id); seen.delete(id); g.push(id.slice(1));
+      seen.delete('a' + id);
+    }
+    for (const [id, nk, nx, ny] of npcRows) { // NPC luôn gửi (ít), gần thì nhanh, xa thì chậm
+      const dx = nx - c.d.x, dy = ny - c.d.y, old = seen.get(id);
+      if (key || old === undefined || (old !== nk && (far || dx * dx + dy * dy <= N2))) { seen.set(id, nk); N.push('["' + id + '",' + nk + ']'); }
+    }
+    if (!P.length && !N.length && !A.length && !g.length && !ga.length) continue;
+    let s = '{"t":"v"';
+    if (P.length) s += ',"p":[' + P.join(',') + ']';
+    if (N.length) s += ',"n":[' + N.join(',') + ']';
+    if (A.length) s += ',"a":[' + A.join(',') + ']';
+    if (g.length) s += ',"g":[' + g.join(',') + ']';
+    if (ga.length) s += ',"ga":[' + ga.join(',') + ']';
+    c.ws.send(s + '}');
+  }
+}
+
+let last = Date.now(), lastFarmTick = 0;
 setInterval(() => {
   const now = Date.now();
   const dt = Math.min(0.5, (now - last) / 1000);
@@ -2076,19 +2146,7 @@ setInterval(() => {
     map[idx(r.x, r.y)] = r.v; broadcast({ t: 'tile', x: r.x, y: r.y, v: r.v });
   }
   if (!online.size) return;
-  const r2 = v => Math.round(v * 100) / 100;
-  const a = [];
-  for (const c of online.values()) if (c.petPos) a.push([c.id, r2(c.petPos.x), r2(c.petPos.y), c.petPos.dir, c.petPos.moving ? 1 : 0]);
-  const s = JSON.stringify({
-    t: 's',
-    p: [...online.values()].map(c => [c.id, r2(c.d.x), r2(c.d.y), c.dir, c.moving ? 1 : 0, c.fly ? 1 : 0, c.sit ? 1 : 0]),
-    n: npcs.map(n => [n.id, r2(n.x), r2(n.y), n.dir, n.moving ? 1 : 0]),
-    a,
-  });
-  // Không ai nhúc nhích thì không gửi lại y nguyên gói cũ (vẫn gửi 1 lần/giây để máy mới vào hay vừa rớt gói bắt kịp)
-  if (s === lastState && now - lastStateAt < 1000) return;
-  lastState = s; lastStateAt = now;
-  for (const c of online.values()) if (c.ws.readyState === 1) c.ws.send(s);
+  sendViews();
 }, 100);
 
 process.on('SIGINT', () => { persist(true); setTimeout(() => process.exit(0), 300); });

@@ -73,9 +73,9 @@ function get(p) {
     const allowed = 2.5 + 5 * 1.2 * (Date.now() - t0) / 1000 + 0.3; // dồn tối đa + tốc độ thật có dung sai
     await sleep(300);
     const e = await join();
-    await e.wait('s'); const st = await e.wait('s');
-    const row = st && st.p.find(r => r[0] === d.welcome.id);
-    const moved = row ? row[1] - x0 : 0;
+    const dn = +String(d.welcome.id).slice(1); // gói 'v': [số id, x*100, y*100, cờ]
+    let row = null; for (let k = 0; k < 30 && !row; k++) { const st = await e.wait('v'); if (!st) break; row = (st.p || []).find(r => r[0] === dn); }
+    const moved = row ? row[1] / 100 - x0 : 0;
     check('Không đi nhanh hơn tốc độ cho phép (chống speed hack)', moved <= allowed, `cố đi 20,4 ô, server cho ${moved.toFixed(2)} ô (giới hạn ${allowed.toFixed(2)})`);
     d.ws.close(); e.ws.close();
 

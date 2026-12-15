@@ -227,6 +227,25 @@ function onMessage(m, profile) {
       for (const id in pets) if (!seenPet.has(id)) delete pets[id];
       break;
     }
+    case 'v': { // gói theo tầm nhìn: chỉ người quanh mình, chỉ ai vừa đổi; g = ra khỏi tầm nhìn
+      const D = ['up', 'down', 'left', 'right'];
+      for (const [n, x100, y100, f] of m.p || []) {
+        const id = 'p' + n; if (id === myId) continue;
+        const x = x100 / 100, y = y100 / 100, e = ents[id] || (ents[id] = { x, y, anim: 0, npc: false });
+        e.tx = x; e.ty = y; e.dir = D[f & 3]; e.moving = !!(f & 4); e.fly = !!(f & 8); e.sit = !!(f & 16); if (!e.fly) e.flyAlt = 0;
+      }
+      for (const [id, x100, y100, f] of m.n || []) {
+        const x = x100 / 100, y = y100 / 100, e = ents[id] || (ents[id] = { x, y, anim: 0, npc: true });
+        e.tx = x; e.ty = y; e.dir = D[f & 3]; e.moving = !!(f & 4);
+      }
+      for (const [n, x100, y100, f] of m.a || []) {
+        const id = 'p' + n, x = x100 / 100, y = y100 / 100, pe = pets[id] || (pets[id] = { x, y, anim: 0 });
+        pe.tx = x; pe.ty = y; pe.dir = D[f & 3]; pe.moving = !!(f & 4);
+      }
+      for (const n of m.g || []) { delete ents['p' + n]; delete pets['p' + n]; }
+      for (const n of m.ga || []) delete pets['p' + n];
+      break;
+    }
     case 'plot': if (m.p.length > 1) plots.set(m.p[0], m.p); else plots.delete(m.p[0]); if (R3D.ok) R3D.plotsChanged(); povTileChanged(m.p[0] % W, (m.p[0] / W) | 0); break;
     case 'pets': myPets = m; if (!$('farmShop').classList.contains('hidden')) renderFarmShop(); break;
     case 'pjoin': case 'pinfo': info[m.p.id] = m.p; break;
