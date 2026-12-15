@@ -656,12 +656,15 @@ function adminPage(req, res) {
 <table><tr><th></th><th>Nhân vật</th><th>Tài khoản</th><th>Vàng</th><th>Đồ</th><th>Mũ</th><th>Vị trí</th><th>Lần cuối</th></tr>${rows || '<tr><td colspan="8">Chưa có ai.</td></tr>'}</table>
 <p style="font-size:12px;opacity:.7">Trang tự làm mới mỗi 10 giây. Mật khẩu chỉ lưu dạng băm nên không hiển thị.</p></body></html>`);
 }
+let cms = null; // trang quản trị Cafe 448 (cms.js), khởi tạo ở cuối file khi mọi thứ đã sẵn sàng
 const server = http.createServer((req, res) => {
   const fail = (code, text) => { res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }); res.end(text); };
-  if (req.method !== 'GET' && req.method !== 'HEAD') return fail(405, 'Method not allowed');
   let p;
   try { p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); } catch { return fail(400, 'Bad request'); }
   if (p.includes('\0') || p.length > 200) return fail(400, 'Bad request');
+  if (cms && cms.matches(p)) return void cms.handle(req, res, p).catch(e => { console.error('Lỗi trang quản trị', e); if (!res.headersSent) fail(500, 'Server error'); });
+  if (req.method !== 'GET' && req.method !== 'HEAD') return fail(405, 'Method not allowed');
+  if (p === '/quan-tri' || p === '/quan-tri/') p = '/quan-tri.html';
   if (p === '/api/stats') return sendJSON(res, req, { online: online.size, players: Object.keys(saves).length, accounts: accounts.size, storage: db ? 'sqlite' : 'json', builder: builderStatus() });
   if (p === '/admin') return adminPage(req, res);
   const seo = seoFile(p, req);
@@ -703,7 +706,7 @@ function withPublicUrl(html) {
 }
 function seoFile(p, req) {
   const base = PUBLIC_URL || (HOST_RE.test(req.headers.host || '') ? `http://${req.headers.host}` : '');
-  if (p === '/robots.txt') return ['text/plain; charset=utf-8', `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`];
+  if (p === '/robots.txt') return ['text/plain; charset=utf-8', `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /quan-tri\nDisallow: /api/\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`];
   if (p === '/sitemap.xml') return ['application/xml; charset=utf-8', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>\n`];
   return null;
 }
@@ -797,7 +800,7 @@ function cleanBio(s) {
 const isColor = c => /^#[0-9a-fA-F]{6}$/.test(c);
 const send = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
 const broadcast = (m, except) => { const s = JSON.stringify(m); for (const c of online.values()) if (c !== except && c.ws.readyState === 1) c.ws.send(s); };
-const publicInfo = c => ({ id: c.id, name: c.d.name, look: c.d.look, bio: c.d.bio, status: c.d.status, pet: petOut(c) });
+const publicInfo = c => ({ id: c.id, name: c.d.name, look: c.d.look, bio: c.d.bio, status: c.d.status, title: c.d.title || '', role: c.d.role || 'player', pet: petOut(c) });
 const sendInv = c => send(c.ws, { t: 'inv', gold: c.d.gold, change: c.d.change | 0, inv: c.d.inv, hats: c.d.hats, hat: c.d.look.hat });
 const sys = (c, text) => send(c.ws, { t: 'chat', k: 'sys', text });
 
@@ -916,6 +919,7 @@ function handleJoin(ws, m, ip, opts = {}) {
     saves[token] = { token, x: CX + 3.5, y: CY + 3.5, gold: 10, inv: { wood: 0, stone: 0, fish: 0, flower: 0 }, hats: ['none'], status: 'Vừa đặt chân đến đảo' };
   }
   const d = saves[token];
+  if (d.banned) { send(ws, { t: 'err', text: 'Nhân vật này đã bị khoá. Liên hệ Cafe 448 nếu bạn nghĩ đây là nhầm lẫn.' }); return null; }
   d.lastSeen = Date.now();
   const look = m.look || {};
   d.name = name;
@@ -1662,6 +1666,26 @@ function handleChat(c, text) {
       sendNear(c, 14, { t: 'chat', k: 'me', ...base, text: `đưa cho ${o.d.name} ${n} vàng.` });
       break;
     }
+    case '/hoso': case '/profile': { // xem hồ sơ người chơi (admin chỉnh danh hiệu, vai trò trong trang /quan-tri)
+      const key = (rest || c.d.name).toLowerCase();
+      const d = Object.values(saves).find(x => x && x.name && x.name.toLowerCase() === key && !x.banned);
+      if (!d) return sys(c, 'Không tìm thấy người chơi này. Cú pháp: /hoso <tên>');
+      const role = { vip: '⭐ Khách VIP', staff: '☕ Nhân viên Cafe 448', dj: '🎧 DJ' }[d.role] || '🙂 Người chơi';
+      const bio = String(d.bio || '').replace(/<[^>]*>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().slice(0, 160);
+      sys(c, `🪪 ${d.name}${d.title ? ` · ${d.title}` : ''} · ${role} · ❤️ ${(d.likes || []).length}${d.status ? ` · "${d.status}"` : ''}${bio ? ` · ${bio}` : ''}`);
+      break;
+    }
+    case '/thich': case '/like': { // thả tim hồ sơ người khác, mỗi người một lần
+      const o = Object.values(saves).find(x => x && x.name && x.name.toLowerCase() === rest.toLowerCase() && !x.banned);
+      if (!o || o === c.d) return sys(c, 'Cú pháp: /thich <tên người chơi khác>');
+      o.likes = Array.isArray(o.likes) ? o.likes : [];
+      if (o.likes.includes(c.d.token)) return sys(c, `Bạn đã thả tim cho ${o.name} rồi.`);
+      if (o.likes.length < 100000) o.likes.push(c.d.token);
+      dirty = true;
+      sys(c, `❤️ Bạn đã thả tim cho ${o.name}.`);
+      for (const x of online.values()) if (x.d === o) sys(x, `❤️ ${c.d.name} vừa thả tim hồ sơ của bạn.`);
+      break;
+    }
     default: sys(c, 'Lệnh không tồn tại. Gõ /help để xem danh sách lệnh.');
   }
 }
@@ -2031,11 +2055,31 @@ setInterval(() => {
 process.on('SIGINT', () => { persist(true); setTimeout(() => process.exit(0), 300); });
 process.on('SIGTERM', () => { persist(true); setTimeout(() => process.exit(0), 300); });
 
+// Trang quản trị Cafe 448: bài viết, sản phẩm, người dùng, số liệu (xem cms.js). Bản chơi thử trong trình duyệt không có file này.
+{
+  let createCms = null;
+  try { createCms = require('./cms.js'); } catch { createCms = null; }
+  if (typeof createCms === 'function') {
+    cms = createCms({
+      db, dataDir: DATA_DIR, accounts, saves, online, adminUsers: ADMIN_USERS, adminKey: ADMIN_KEY, scrypt, dummySalt: DUMMY_SALT,
+      authBlocked, authFail, ipOf, securityHeaders, isHttps, cleanBio, salesReport,
+      markDirty: () => { dirty = true; },
+      onProfileChange: d => {
+        for (const c of online.values()) if (c.d === d) {
+          if (d.banned) { sys(c, 'Nhân vật này đã bị quản trị viên khoá.'); setTimeout(() => c.ws.close(), 300); }
+          else { sendInv(c); sys(c, `🪪 Hồ sơ của bạn vừa được cập nhật${d.title ? `: danh hiệu "${d.title}"` : ''}. Gõ /hoso để xem.`); }
+        }
+      },
+    });
+  }
+}
+
 // HOST=0.0.0.0 chỉ nghe IPv4; để trống sẽ nghe mọi địa chỉ của máy (gồm cả IP trong mạng LAN).
 const listenArgs = process.env.HOST ? [PORT, process.env.HOST] : [PORT];
 server.listen(...listenArgs, () => {
   if (migrated) { persist(true); console.log('📦 Đã chuyển dữ liệu nhân vật từ players.json sang database data/game.db'); }
   console.log(`🗄️  Dữ liệu lưu tại: ${db ? DB_FILE + ' (SQLite)' : SAVE_FILE + ' (JSON)'} · xem tại http://localhost:${PORT}/admin`);
+  if (cms) console.log(`🧭 Trang quản trị Cafe 448: http://localhost:${PORT}/quan-tri (đăng nhập bằng tài khoản trong ADMIN_USERS hoặc ADMIN_KEY)`);
   console.log(`🌍 Thế giới đang chạy tại http://localhost:${PORT}`);
   { const b = builderStatus(); console.log(`🏗️  Kỹ sư Bảo: ${b.done}/${b.total} bước (${b.pct}%), ${builder.projects.length} hạng mục, xong sau khoảng ${b.leftText}`); }
   console.log(farm ? `🌾 Trại Gió Lành: ruộng ${farm.w}×${farm.h} ô tại (${farm.x - CX}, ${farm.y - CY}) so với quảng trường, ${plots.size} ô đang trồng` : '🌾 Không tìm được chỗ làm ruộng trên bản đồ này');
