@@ -94,7 +94,20 @@ Kỹ sư không xây đè lên người đang đứng. Admin vẫn sửa đè đ
 - **Số thật của quán Mộc Nhiên**: đặt `POS_MYSQL_URL=mysql://user:pass@host:3306/db` (tài khoản chỉ có quyền `SELECT`; trên Google Cloud để trong `/var/lib/dao-gio-lanh/pos.env`). Server đọc MySQL (cấu trúc migration 002) mỗi phút ở chế độ chỉ đọc, báo cáo có thêm doanh thu thật, kênh bán, thanh toán, món bán chạy và nguyên liệu sắp hết. Chi tiết: [`docs/ke-hoach-moc-nhien.md`](docs/ke-hoach-moc-nhien.md).
 - SEO: đặt `PUBLIC_URL=https://ten-mien` (Google Cloud: `PUBLIC_URL=... bash deploy/gce-deploy.sh`) để trang chủ có `canonical`, `og:url` và ảnh chia sẻ đầy đủ. `robots.txt` và `sitemap.xml` do server tạo.
 
+## Trang quản trị Cafe 448 (`/quan-tri`)
+
+Mở `http://<địa chỉ server>/quan-tri` trên máy tính hoặc điện thoại. Đăng nhập bằng tài khoản game có tên trong `ADMIN_USERS`, hoặc bằng `ADMIN_KEY`.
+
+- **Tổng quan:** lượt xem và lượt bấm về web theo tuần, bài sắp đăng, sản phẩm, người chơi, đơn cafe hôm nay.
+- **Bài viết:** lịch nội dung cho Web/Blog, Facebook, TikTok, YouTube, X. Mỗi bài có trạng thái (ý tưởng → nháp → chờ duyệt → đã hẹn → đã đăng), chủ đề, ngôn ngữ, ngày đăng và phần SEO (tiêu đề, mô tả, từ khoá, đường dẫn).
+- **Sản phẩm:** tên, danh mục, giá VND, tồn kho, ảnh, trạng thái; có ô giá bằng vàng để sau này bán trong game.
+- **Người dùng:** tìm nhân vật/tài khoản, đặt vai trò (Người chơi, Khách VIP, Nhân viên, DJ), danh hiệu, vàng, tiểu sử, khoá nhân vật. Người chơi trong game gõ `/hoso tên` để xem hồ sơ và `/thich tên` để thả tim.
+- **Số liệu:** nhập số liệu mỗi tuần cho từng nền tảng (bài đã đăng, lượt xem, người theo dõi, lượt bấm về web, đơn), có biểu đồ.
+- API công khai cho trang web sau này: `/api/public/posts` (bài Web/Blog đã đăng), `/api/public/products`, `/api/public/profile?name=...`.
+- Dữ liệu nằm trong bảng `cms` của `data/game.db`. Phiên quản trị hết hạn sau 12 giờ, mọi thao tác ghi phải cùng nguồn và có header `X-CMS`. Kiểm thử: `npm run test:cms`.
+
 ## Cấu trúc
+- `cms.js` + `public/quan-tri.*` — trang quản trị Cafe 448.
 - `server.js` — server HTTP + WebSocket, sinh bản đồ, NPC, kinh tế, lưu dữ liệu vào `data/players.json`.
 - `public/` — client (`r3d.js` + `three.min.js` là bộ vẽ 3D): giao diện Bootstrap 5 + CKEditor 5 (tải từ CDN, cần internet), đồ họa chibi/pastel vẽ bằng Canvas trong `art.js`, nhạc nền tự sinh trong `music.js`. Có cần điều khiển ảo cho điện thoại và manifest để thêm vào màn hình chính.
 
