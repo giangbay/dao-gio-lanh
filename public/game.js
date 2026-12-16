@@ -1167,7 +1167,7 @@ function renderCafeMenu() {
     $('ccList').innerHTML = lines + `<div class="cc-row cc-tot"><span>Tổng cộng</span><b>${vndK(tot)}</b></div><div class="cc-row cc-bal"><span>Số dư sau khi trả</span><b class="${left < 0 ? 'text-danger' : ''}">${vndK(Math.max(0, left))}</b></div>`;
     $('ccPay').disabled = left < 0; $('ccNote').textContent = left < 0 ? 'Bạn chưa đủ tiền. Bớt món hoặc bán đồ cho Bà Tư nhé.' : 'Trả tiền tại quầy, Linh sẽ pha ngay.';
   }
-  $('cmInfo').textContent = `🕖 ${C.hours} · ${C.topping} · ${C.note}`;
+  $('cmInfo').textContent = `${C.hours} · ${C.topping} · ${C.note}`;
   $('cmCanva').href = C.canva;
 }
 // Chuyển nhóm đồ uống: nút ‹ ›, phím ← →, hoặc vuốt trái / phải trên danh sách (nội dung trượt theo ngón tay)
@@ -1244,7 +1244,7 @@ setInterval(() => { if (cafeOrder) renderTrack(); }, 500);
 
 // ---------------- Điện thoại: nhắn tin với trợ lý Linh ----------------
 const LINH_LOOK = { skin: '#f6d6b8', hair: '#3b2a20', shirt: '#c8874a', pants: '#4e392c', hat: 'star' };
-const QUICK = ['Quán ở đâu?', 'Gợi ý đồ uống', 'Đặt cà phê sữa đá', 'Mấy giờ rồi?', 'Tiền của tôi', 'Giúp'];
+const QUICK = ['Quán ở đâu?', 'Gợi ý đồ uống', 'Đặt cà phê nâu', 'Mấy giờ rồi?', 'Tiền của tôi', 'Giúp'];
 const phoneOpen = () => !$('phone').classList.contains('hidden');
 function openPhone() {
   $('phone').classList.remove('hidden'); phoneUnread = 0; $('phClock').textContent = hhmm(Date.now()); renderPhone();

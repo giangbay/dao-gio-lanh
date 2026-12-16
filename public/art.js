@@ -1241,7 +1241,7 @@ function cafeWallArt(g, r, night) { // toạ độ cục bộ: x tính từ mép
   blob(g, nx - mw / 2 - 4, my - 3, mw + 8, mh + 6, 4, C.dark2, OUT, 1.6);
   g.fillStyle = C.chalk; g.fillRect(nx - mw / 2, my, mw, mh);
   g.font = '800 6.4px "Nunito", system-ui';
-  [['Cà phê sữa đá', '29k'], ['Bạc xỉu', '32k'], ['Trà đào cam sả', '42k'], ['448 Coconut Coffee', '49k']].forEach(([n, p], i) => {
+  [['Cà phê muối', '35k'], ['Bạc xỉu', '30k'], ['Trà đào cam sả', '40k'], ['Sinh tố bơ', '40k']].forEach(([n, p], i) => {
     g.fillStyle = i === 3 ? '#ffcf94' : '#f5ede3';
     g.textAlign = 'left'; g.fillText(n, nx - mw / 2 + 5, my + 9 + i * 8.2); g.textAlign = 'right'; g.fillText(p, nx + mw / 2 - 5, my + 9 + i * 8.2);
   });

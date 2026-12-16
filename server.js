@@ -249,39 +249,29 @@ const stairH = (x, y) => { const s = stairAt(x, y); return s ? s.ramp[3] + (s.ra
 const STEP_MAX = 0.45; // chênh độ cao tối đa cho một bước nhỏ: không trèo từ sàn lên bậc cao qua lan can
 function roomAt(x) { if (!(x >= IX)) return null; return rooms[Math.floor((x - IX) / RGAP)] || null; }
 
-// ---------------- Cafe 448: menu lấy từ bộ slide "Cafe 448 · Menu Đồ Uống" (Canva) ----------------
-// Giá trong slide tính bằng nghìn đồng (k); trong game quy ra vàng: 10k = 10.000₫ (làm tròn lên).
+// ---------------- Cafe 448: menu thật của quán 448 Tây Sơn, Đống Đa, Hà Nội (menu giấy Giang gửi 16/12/2026) ----------------
+// Giá tính bằng nghìn đồng (k), đúng như menu ở quán; trong game quy ra vàng: 10k = 10.000₫ (làm tròn lên).
+// Mã nhóm (id) và thứ tự món tạo nên mã đồ uống trong túi đồ (drink_<id>_<số>): thêm món mới thì thêm vào cuối nhóm.
 const CAFE = {
-  name: 'Cafe 448', tagline: 'Mỗi ly là một câu chuyện — pha bằng hạt cà phê Việt rang mộc mỗi tuần.', est: 'EST. 2026 · SÀI GÒN',
+  name: 'Cafe 448', tagline: 'Cà phê, nước ép, sinh tố và trà ở 448 Tây Sơn.', est: '448 TÂY SƠN · ĐỐNG ĐA · HÀ NỘI',
   canva: 'https://www.canva.com/d/MkEqaKWfZOF2cfM',
-  hours: '7:00 – 22:30 · Tất cả các ngày', topping: 'Topping +10k: trân châu · kem muối · thạch · kem cheese', note: 'Giá đã bao gồm VAT · Size L +5k',
+  hours: '📞 Hotline 0348 211 711', topping: 'Topping +5k', note: 'Giá theo menu tại quán',
   menu: [
-    { id: 'phin', no: '02', title: 'Cà phê phin', sub: 'Pha phin chậm rãi, đậm vị Việt.', icon: '☕', items: [
-      ['Cà phê đen (đá / nóng)', 25, 'Robusta nguyên chất, đắng sâu, hậu ngọt'], ['Cà phê sữa đá', 29, 'Phin đậm hòa sữa đặc, đúng vị Sài Gòn'],
-      ['Bạc xỉu', 32, 'Nhiều sữa, ít cà phê, béo nhẹ'], ['Cà phê muối', 35, 'Lớp kem muối mằn mặn trên nền cà phê đậm'],
-      ['Cà phê trứng', 39, 'Kem trứng đánh bông kiểu Hà Nội']] },
-    { id: 'espresso', no: '03', title: 'Espresso bar', sub: 'Espresso chiết xuất từ blend Arabica nhà rang.', icon: '🫖', items: [
-      ['Espresso', 35, 'Shot đơn đậm đặc, crema dày'], ['Americano', 39, 'Espresso pha loãng, thanh nhẹ'],
-      ['Cappuccino', 45, 'Espresso, sữa nóng và bọt sữa mịn'], ['Latte', 45, 'Êm, béo, có thể chọn latte art'],
-      ['Caramel Macchiato', 52, 'Vani, sữa, espresso và sốt caramel']] },
-    { id: 'tea', no: '04', title: 'Trà & trà trái cây', sub: 'Trà ủ lạnh mỗi sáng, trái cây tươi mỗi ngày.', icon: '🍑', items: [
-      ['Trà đào cam sả', 42, 'Best-seller giải nhiệt, thơm sả'], ['Trà vải hoa hồng', 42, 'Vải thiều ngọt dịu, hương hồng nhẹ'],
-      ['Trà chanh dây', 39, 'Chua ngọt sảng khoái'], ['Trà ổi hồng', 42, 'Ổi hồng ép tươi, thanh mát'],
-      ['Trà sen vàng', 45, 'Trà ô long, hạt sen, kem cheese']] },
-    { id: 'milktea', no: '05', title: 'Trà sữa & Matcha', sub: 'Matcha Uji nguyên chất, trân châu nấu mỗi 2 giờ.', icon: '🧋', items: [
-      ['Trà sữa trân châu đường đen', 39, 'Trà đen đậm, trân châu dai mềm'], ['Trà sữa ô long nướng', 45, 'Hương ô long rang, béo thơm'],
-      ['Matcha latte', 49, 'Matcha Nhật và sữa tươi'], ['Matcha kem muối', 52, 'Matcha đậm, lớp kem muối béo mặn']] },
-    { id: 'frappe', no: '06', title: 'Đá xay (Frappé)', sub: 'Mát lạnh, béo mịn — món ruột của các bạn trẻ.', icon: '🥤', items: [
-      ['Cà phê đá xay', 49, 'Cà phê phin xay cùng đá và sữa'], ['Cookies & Cream', 55, 'Bánh Oreo, kem tươi, sữa'],
-      ['Matcha đá xay', 55, 'Matcha Nhật, kem tươi phủ trên'], ['Chocolate đá xay', 52, 'Cacao đậm, sốt chocolate'],
-      ['Sữa chua dâu đá xay', 52, 'Sữa chua nhà làm, dâu Đà Lạt']] },
-    { id: 'juice', no: '07', title: 'Nước ép & Sinh tố', sub: 'Không đường hóa học, ép tại chỗ.', icon: '🥭', items: [
-      ['Nước ép cam', 39, 'Cam sành tươi, giàu vitamin C'], ['Nước ép dưa hấu', 35, 'Ngọt mát tự nhiên'],
-      ['Sinh tố bơ', 45, 'Bơ sáp Đắk Lắk, béo ngậy'], ['Sinh tố xoài', 42, 'Xoài cát chín cây'],
-      ['Sữa chua đánh đá', 32, 'Sữa chua nhà làm, chua ngọt vừa']] },
-    { id: 'signature', no: '08', title: 'Signature của 448', sub: 'Ba công thức riêng do barista nhà 448 sáng tạo.', icon: '⭐', items: [
-      ['448 Coconut Coffee', 49, 'Cà phê phin, cốt dừa xay mịn, dừa khô rang', 'BEST-SELLER'], ['Cold Brew Cam Vàng', 52, 'Cold brew ủ 18 giờ, cam vàng, mật ong', 'MỚI'],
-      ['Muối Phô Mai', 45, 'Cà phê muối phủ kem phô mai béo mặn', 'MỚI']] },
+    { id: 'coffee', no: '01', title: 'Cà phê', sub: 'Coffee', icon: '☕', items: [
+      ['Cà phê đen', 22, 'Black coffee'], ['Cà phê nâu', 25, 'Milk coffee'], ['Bạc xỉu', 30, 'White coffee'],
+      ['Cà phê muối', 35, 'Salt coffee'], ['Coldbrew', 25, 'Cold brew']] },
+    { id: 'juice', no: '02', title: 'Nước ép trái cây', sub: 'Fruits juice', icon: '🍉', items: [
+      ['Nước ép dưa hấu', 30, 'Watermelon'], ['Nước dừa', 40, 'Coconut'], ['Nước chanh', 20, 'Lemon'], ['Nước ép mix', 40, 'Mix'],
+      ['Nước ép táo', 35, 'Apple'], ['Nước ép ổi', 35, 'Guava'], ['Nước ép cam', 35, 'Orange'], ['Nước ép bưởi', 35, 'Pomelo'],
+      ['Nước ép lê', 35, 'Pear'], ['Nước ép chanh leo', 35, 'Passion fruit'], ['Nước ép dứa', 35, 'Pineapple'], ['Nước ép lựu', 35, 'Pomegranate']] },
+    { id: 'smoothie', no: '03', title: 'Sinh tố', sub: 'Smoothie', icon: '🥭', items: [
+      ['Sinh tố bơ', 40, 'Avocado'], ['Sinh tố chuối', 40, 'Banana'], ['Sinh tố dâu', 40, 'Strawberry'],
+      ['Sinh tố xoài', 40, 'Mango'], ['Sinh tố việt quất', 40, 'Blueberries'], ['Chanh tuyết', 40, 'Lemon iced']] },
+    { id: 'tea', no: '04', title: 'Trà', sub: 'Tea', icon: '🍑', items: [
+      ['Trà chanh', 25, 'Lemon tea'], ['Trà hoa cúc', 25, 'Chamomile tea'], ['Trà dâu', 25, 'Strawberry tea'], ['Trà gừng', 25, 'Ginger tea'],
+      ['Trà Thái xanh', 35, 'Thai green tea'], ['Trà Thái đỏ', 35, 'Thai red tea'], ['Trà đào cam sả', 40, 'Orange peach tea']] },
+    { id: 'yogurt', no: '05', title: 'Sữa chua & nhâm nhi', sub: 'Yogurt & snack', icon: '🥣', items: [
+      ['Sữa chua', 35, 'Yogurt'], ['Hướng dương', 20, 'Sunflower seed']] },
   ],
 };
 const cafeGold = k => Math.ceil(k / 10);
@@ -400,7 +390,7 @@ const npcs = [
     lines: ['Chào bạn! Em là Linh, trợ lý của bạn đây. Có gì cứ nhắn em qua điện thoại nhé (phím P hoặc nút 📱).',
       'Hôm nay quán có Cold Brew Cam Vàng mới, bạn thử không? Bấm "Xem menu" để gọi món nha.',
       'Hạt cà phê ở đây rang mộc mỗi tuần đó. Robusta Đắk Lắk với Arabica Cầu Đất!',
-      'Đang đi xa mà thèm cà phê thì nhắn em "đặt cà phê sữa đá", em nhờ shipper mang tới tận nơi.'] });
+      'Đang đi xa mà thèm cà phê thì nhắn em "đặt cà phê nâu", em nhờ shipper mang tới tận nơi.'] });
 }
 { // Tú - nhân viên phục vụ Cafe 448: mang đồ uống từ quầy ra tận chỗ khách ngồi (di chuyển do tickCafe điều khiển)
   const r = cafeRoom();
@@ -492,6 +482,10 @@ let migrated = false;
     saves[k] = v;
   }
   if (db && removed.length && !migrated) { const del = db.prepare('DELETE FROM players WHERE token = ?'); for (const k of removed) del.run(k); }
+  // Đồ uống mua theo menu cũ (trước khi đổi sang menu thật) vẫn nằm trong túi đồ: giữ lại để người chơi vẫn uống được
+  for (const v of Object.values(saves)) for (const k of Object.keys(v.inv || {})) {
+    if (/^drink_[a-z]+_\d+$/.test(k) && !Object.prototype.hasOwnProperty.call(ITEMS, k)) ITEMS[k] = { name: 'Đồ uống Cafe 448 (menu cũ)', icon: '🥤', price: 0, drink: true };
+  }
 }
 let dirty = false;
 const dirtyTokens = new Set(); // nhân vật đã rời game nhưng còn thay đổi chưa ghi
@@ -1207,7 +1201,7 @@ function enterRoom(c, r) {
   sys(c, `Bạn bước vào ${r.name}. (Bước lên thảm ở cửa để ra.)`);
   if (r.theme === 'cafe') {
     sys(c, '☕ Gọi món: nhấn E ở quầy bar.');
-    if (!c.d.cafeVisited) { c.d.cafeVisited = true; dirty = true; setTimeout(() => { if (online.get(c.id) === c) phonePush(c, 'a', 'Em thấy bạn tới quán rồi nè! 🥰 Em đứng sau quầy bar, ghé chào em một tiếng nha. Lần đầu tới thì thử 448 Coconut Coffee nhé, best-seller đó.'); }, 1500); }
+    if (!c.d.cafeVisited) { c.d.cafeVisited = true; dirty = true; setTimeout(() => { if (online.get(c.id) === c) phonePush(c, 'a', 'Em thấy bạn tới quán rồi nè! 🥰 Em đứng sau quầy bar, ghé chào em một tiếng nha. Lần đầu tới thì thử cà phê muối nhé, món ruột của quán đó.'); }, 1500); }
   }
 }
 
@@ -1580,7 +1574,7 @@ function assistantReply(c, raw) {
   if (has('troi', 'thoi tiet', 'mua roi', 'nang')) { const hr = gameHour(); return hr >= 6 && hr < 18 ? 'Trời đang nắng đẹp, gió biển mát rượi. Hợp làm ly trà đào cam sả lắm đó 🍑' : 'Trời tối rồi, đèn đường đã bật. Đi đêm nhớ đừng ra quá xa thị trấn nha 🌙'; }
   if (has('menu', 'thuc don', 'uong gi', 'mon gi', 'goi y', 'ngon', 'khat', 'best', 'signature')) {
     const cat = pick(CAFE.menu), it = pick(cat.items);
-    return `Menu có 7 nhóm: ${CAFE.menu.map(m => m.title).join(', ')}. Hôm nay em gợi ý ${it[0]} (${it[1]}k): ${it[2]}. Ở quán thì nhấn E vào bảng menu, còn ở xa thì nhắn "đặt ${it[0].toLowerCase()}" nha!`;
+    return `Menu có ${CAFE.menu.length} nhóm: ${CAFE.menu.map(m => m.title).join(', ')}. Hôm nay em gợi ý ${it[0]} (${it[1]}k): ${it[2]}. Ở quán thì nhấn E vào bảng menu, còn ở xa thì nhắn "đặt ${it[0].toLowerCase()}" nha!`;
   }
   if (has('toi dang o dau', 'minh dang o dau', 'vi tri')) return r ? `Bạn đang ở trong ${r.name}.` : `Bạn đang ở toạ độ X ${c.d.x.toFixed(0)}, Y ${c.d.y.toFixed(0)} — cách Cafe 448 khoảng ${Math.round(Math.hypot(h.doorX - c.d.x, h.doorY - c.d.y))} m về hướng ${compass(h.doorX - c.d.x, h.doorY - c.d.y)}.`;
   if (has('quan', 'cafe', 'ca phe', 'cafe 448', '448', 'duong', 'o dau', 'chi duong', 'di sao')) {
@@ -1603,7 +1597,7 @@ function assistantReply(c, raw) {
   if (has('ten gi', 'la ai', 'em la', 'ban la')) return 'Em là Linh, trợ lý riêng của bạn kiêm quản lý Cafe 448. Bạn tuyển em hôm nay đó, nhớ chưa 😄';
   if (has('giup', 'help', 'lam duoc gi', 'huong dan')) return 'Em có thể: chỉ đường tới quán ("quán ở đâu"), gợi ý đồ uống ("menu"), đặt món giao tận nơi ("đặt bạc xỉu"), xem giờ ("mấy giờ"), kiểm tra túi đồ ("tiền của tôi") và mách mẹo kiếm vàng (câu cá, chặt gỗ, đập đá) 💁‍♀️';
   return pick([
-    'Em chưa hiểu lắm 😅 Bạn thử hỏi "menu", "quán ở đâu", "mấy giờ rồi" hoặc "đặt cà phê sữa đá" nha!',
+    'Em chưa hiểu lắm 😅 Bạn thử hỏi "menu", "quán ở đâu", "mấy giờ rồi" hoặc "đặt cà phê nâu" nha!',
     'Hihi, để em ghi lại đã. Còn gì cần em làm không? Gõ "giúp" để xem em làm được những gì nhé.',
     'Dạ em nghe nè! Nếu bạn muốn uống gì thì nhắn tên món, em đặt liền 🛵',
   ]);
