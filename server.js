@@ -1066,6 +1066,7 @@ function handle(c, m) {
       const it = ITEMS[m.item];
       send(c.ws, { t: 'fx', x: Math.floor(c.d.x), y: Math.floor(c.d.y - 0.5), k: 'pop', i: it.icon });
       sendNear(c, 10, { t: 'chat', k: 'me', from: c.id, name: c.d.name, text: `${c.d.name} nhâm nhi ly ${it.name}... thơm quá!` });
+      break;
     }
     case 'report': { // điện thoại của quản trị viên: báo cáo công việc & doanh thu
       if (!c.admin || now - (c.lastReport || 0) < 1000) return;
