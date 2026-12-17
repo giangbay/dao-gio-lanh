@@ -96,18 +96,44 @@ Kỹ sư không xây đè lên người đang đứng. Admin vẫn sửa đè đ
 
 ## Trang quản trị Cafe 448 (`/quan-tri`)
 
-Mở `http://<địa chỉ server>/quan-tri` trên máy tính hoặc điện thoại. Đăng nhập bằng tài khoản game có tên trong `ADMIN_USERS`, hoặc bằng `ADMIN_KEY`.
+Mở `http://<địa chỉ server>/quan-tri` trên máy tính hoặc điện thoại. Đăng nhập bằng tài khoản game có tên trong `ADMIN_USERS`, hoặc bằng `ADMIN_KEY`. Giao diện Bootstrap 5, biểu đồ Chart.js có hiệu ứng (tải từ CDN, có kiểm tra toàn vẹn SRI), chế độ sáng/tối.
 
-- **Tổng quan:** lượt xem và lượt bấm về web theo tuần, bài sắp đăng, sản phẩm, người chơi, đơn cafe hôm nay.
-- **Bài viết:** lịch nội dung cho Web/Blog, Facebook, TikTok, YouTube, X. Mỗi bài có trạng thái (ý tưởng → nháp → chờ duyệt → đã hẹn → đã đăng), chủ đề, ngôn ngữ, ngày đăng và phần SEO (tiêu đề, mô tả, từ khoá, đường dẫn).
-- **Sản phẩm:** tên, danh mục, giá VND, tồn kho, ảnh, trạng thái; có ô giá bằng vàng để sau này bán trong game.
-- **Người dùng:** tìm nhân vật/tài khoản, đặt vai trò (Người chơi, Khách VIP, Nhân viên, DJ), danh hiệu, vàng, tiểu sử, khoá nhân vật. Người chơi trong game gõ `/hoso tên` để xem hồ sơ và `/thich tên` để thả tim.
-- **Số liệu:** nhập số liệu mỗi tuần cho từng nền tảng (bài đã đăng, lượt xem, người theo dõi, lượt bấm về web, đơn), có biểu đồ.
-- API công khai cho trang web sau này: `/api/public/posts` (bài Web/Blog đã đăng), `/api/public/products`, `/api/public/profile?name=...`.
-- Dữ liệu nằm trong bảng `cms` của `data/game.db`. Phiên quản trị hết hạn sau 12 giờ, mọi thao tác ghi phải cùng nguồn và có header `X-CMS`. Kiểm thử: `npm run test:cms`.
+- **Tổng quan:** 4 thẻ số liệu đếm lên kèm biểu đồ nhỏ, vòng tiến độ mục tiêu tuần (bài viết, video, lượt xem), biểu đồ lượt xem và lượt nhấp 12 tuần, phễu bài viết theo trạng thái, doanh thu Cafe 448 trong game 7 ngày, số bài theo nền tảng, lịch đăng 12 tuần dạng ô màu, bài sắp đăng, hoạt động gần đây, chủ đề và hàng sắp hết.
+- **Bài viết:** xem dạng bảng (sắp xếp theo cột, đổi trạng thái ngay trên dòng) hoặc kanban (kéo thẻ sang cột khác để đổi trạng thái). Lọc theo trạng thái, nền tảng, định dạng (bài viết, video, ảnh), chủ đề, có số đếm cạnh mỗi lựa chọn. Tìm kiếm không cần gõ dấu ("ca phe den" ra "Cà phê đen"). Chọn nhiều bài để đổi trạng thái, nền tảng, chủ đề hoặc xoá cùng lúc. Trình soạn có xem trước kết quả Google, đếm chữ, tự tạo đường dẫn.
+- **Sản phẩm:** thẻ có thanh tồn kho, lọc hàng sắp hết (≤ 3), giá VND và giá bằng vàng trong game.
+- **Người dùng:** tìm nhân vật/tài khoản, lọc theo vai trò và trạng thái (online, có tài khoản, bị khoá), đặt vai trò (Người chơi, Khách VIP, Nhân viên, DJ), danh hiệu, vàng, tiểu sử, khoá nhân vật. Người chơi gõ `/hoso tên` để xem hồ sơ và `/thich tên` để thả tim.
+- **Số liệu:** nhập số liệu mỗi tuần cho từng nền tảng (cùng tuần và nền tảng sẽ ghi đè), biểu đồ cột chồng lượt xem và biểu đồ người theo dõi.
+- **Phím tắt:** `Ctrl K` mở bảng lệnh (tìm bài, chuyển trang, tạo mới), `/` vào ô tìm, `n` tạo mới, `Ctrl Enter` lưu trong trình soạn.
+
+### Tham số và database (`/quan-tri/object`, hoặc `/object`)
+
+- **Tham số:** chỉnh bằng thanh trượt, công tắc, ô chọn, bảng màu; có xem trước ngay bên phải, chấm báo ô chưa lưu, nút về mặc định, thanh lưu (`Ctrl S`). Server kiểm tra từng giá trị, ô sai được tô đỏ kèm lý do.
+  - Thương hiệu: tên quán, hotline, địa chỉ, màu nhấn (trả ra ở `/api/public/site` cho website).
+  - Mục tiêu mỗi tuần: số bài viết, số video, lượt xem.
+  - Game (áp dụng ngay, không cần khởi động lại): Cafe 448 mở cửa hay tạm nghỉ, số ly tối đa mỗi đơn, thời gian pha ly đầu, phí giao qua điện thoại, vàng khởi đầu của nhân vật mới, lời chào hiện cho người chơi khi vào game.
+  - Giao diện: sáng/tối, bật/tắt hiệu ứng biểu đồ, thời lượng, kiểu chuyển động, độ cong đường, số dòng mỗi trang.
+- **Database:** số bảng, số dòng, chỉ mục; biểu đồ số dòng mỗi bảng; từng bảng với cột, chỉ mục (kèm câu SQL và chỗ dùng chỉ mục đó trên giao diện), view và trigger.
+- **JSON:** xem, chép, tải về, hoặc nhập lại bộ tham số.
+
+### Thiết kế database (SQLite, `data/game.db`)
+
+| Bảng | Nội dung | Chỉ mục |
+|---|---|---|
+| `cms_post` | bài viết, kịch bản | `slug` (không trùng), `(status, publish_at)`, `(platform, format)`, `updated`, `publish_at` (chỉ bài đã có ngày) |
+| `cms_post_fts` | tìm kiếm toàn văn FTS5, bỏ dấu | 3 trigger giữ khớp với `cms_post` |
+| `cms_product` | sản phẩm (giá, tồn kho không âm) | `(status, category)`, `updated` |
+| `cms_metric` | số liệu tuần, mỗi tuần + nền tảng một dòng | khoá `(week, platform)`, `(platform, week)` |
+| `cms_object` | tham số, mỗi tham số một dòng JSON, ghi ai sửa lúc nào | khoá chính |
+| `cms_audit` | nhật ký thao tác (giữ 5.000 dòng mới nhất) | `at` |
+| `cms_meta` | phiên bản cấu trúc | |
+
+View `cms_v_metric_week` (cộng số liệu theo tuần) và `cms_v_post_pipeline` (bài theo trạng thái và nền tảng). Máy không có SQLite thì dùng `data/cms.json` với cùng cách lọc, sắp xếp và tìm kiếm. Dữ liệu của bản trước (bảng `cms`) được tự chuyển sang các bảng mới ở lần chạy đầu, bảng cũ giữ lại tên `cms_v1_backup`.
+
+- API công khai cho website: `/api/public/posts` (bài Web/Blog đã đăng), `/api/public/products`, `/api/public/site`, `/api/public/profile?name=...`.
+- Phiên quản trị hết hạn sau 12 giờ, mọi thao tác ghi phải cùng nguồn và có header `X-CMS`. Kiểm thử: `npm run test:cms`.
 
 ## Cấu trúc
-- `cms.js` + `public/quan-tri.*` — trang quản trị Cafe 448.
+- `cms.js` + `public/quan-tri*.{html,js,css}` — trang quản trị Cafe 448 (`quan-tri-core.js` dùng chung, `quan-tri-object.*` là trang `/object`).
 - `server.js` — server HTTP + WebSocket, sinh bản đồ, NPC, kinh tế, lưu dữ liệu vào `data/players.json`.
 - `public/` — client (`r3d.js` + `three.min.js` là bộ vẽ 3D): giao diện Bootstrap 5 + CKEditor 5 (tải từ CDN, cần internet), đồ họa chibi/pastel vẽ bằng Canvas trong `art.js`, nhạc nền tự sinh trong `music.js`. Có cần điều khiển ảo cho điện thoại và manifest để thêm vào màn hình chính.
 
