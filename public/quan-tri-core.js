@@ -208,8 +208,10 @@
   };
   // Đường "mọc" lên từ trục 0, từng điểm nối tiếp nhau
   const riseAnim = () => ({
-    y: { from: ctx => (ctx.chart.scales.y ? ctx.chart.scales.y.getPixelForValue(0) : 0) },
-    delay: ctx => (ctx.type === 'data' && ctx.mode === 'default' && ui.chartAnimation ? ctx.dataIndex * Math.min(90, ui.animationMs / 12) + ctx.datasetIndex * 140 : 0),
+    y: {
+      from: ctx => (ctx.chart.scales.y ? ctx.chart.scales.y.getPixelForValue(0) : 0),
+      delay: ctx => (ctx.type === 'data' && ctx.mode === 'default' && ui.chartAnimation ? ctx.dataIndex * Math.min(60, ui.animationMs / 18) + ctx.datasetIndex * 120 : 0),
+    },
   });
   // Chữ ở giữa biểu đồ vòng
   const centerText = {
@@ -282,14 +284,20 @@
     const app = $('app'); if (app) app.classList.remove('d-none');
     if (ready) await ready(me);
   }
+  // Chart.js đo chữ lúc vẽ: chờ phông Be Vietnam Pro (tối đa 1,5 giây) để chú thích không bị lệch hay mất
+  const fontsReady = () => (document.fonts && document.fonts.load
+    ? Promise.race([Promise.all(['400 12px', '600 12px', '700 12px', '800 28px'].map(f => document.fonts.load(`${f} "Be Vietnam Pro"`))).catch(() => {}), new Promise(r => setTimeout(r, 1500))])
+    : Promise.resolve());
   async function boot(onReady) {
     ready = onReady;
     applyTheme(false);
+    const fonts = fontsReady();
     let me;
     try { me = await api('me'); } catch { showLogin(); return; }
     if (me.brand) setAccent(me.brand.accent);
     setUi(me.ui);
     $('app').classList.remove('d-none');
+    await fonts;
     await onReady(me);
   }
   async function logout() { try { await api('logout', {}); } catch { /* bỏ qua */ } location.reload(); }

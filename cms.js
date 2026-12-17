@@ -53,6 +53,7 @@ function cleanPost(b, old) {
   const title = str(b.title, 200);
   if (!title) return { error: 'Bài viết cần có tiêu đề.' };
   const publishAt = str(b.publishAt, 10);
+  if (publishAt && !isDate(publishAt)) return { error: 'Ngày đăng phải có dạng YYYY-MM-DD.' };
   return { value: {
     title,
     slug: slugify(str(b.slug, 120) || title) || newId(),
@@ -73,6 +74,7 @@ function cleanPost(b, old) {
 function cleanProduct(b, old) {
   const name = str(b.name, 120);
   if (!name) return { error: 'Sản phẩm cần có tên.' };
+  if (['price', 'stock', 'gamePrice'].some(k => Number(b[k]) < 0)) return { error: 'Giá và tồn kho không được âm.' };
   return { value: {
     name,
     category: str(b.category, 60) || 'Hàng Nga',
@@ -271,19 +273,25 @@ const OBJECT_SCHEMA = [
 ];
 const OBJ_FIELDS = new Map(OBJECT_SCHEMA.flatMap(g => g.fields.map(f => [f.key, f])));
 const OBJ_DEFAULTS = Object.fromEntries([...OBJ_FIELDS].map(([k, f]) => [k, f.def]));
-function cleanObject(f, v) {
+// strict = khi lưu: số ngoài khoảng bị từ chối; khi đọc giá trị đã lưu thì kéo về trong khoảng.
+function cleanObject(f, v, strict) {
   switch (f.type) {
     case 'switch': return typeof v === 'boolean' ? v : undefined;
     case 'color': return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : undefined;
     case 'select': return typeof v === 'string' && Object.prototype.hasOwnProperty.call(f.options, v) ? v : undefined;
     case 'range': case 'number': {
-      const n = Number(v); if (!Number.isFinite(n)) return undefined;
+      if (typeof v !== 'number' && !(typeof v === 'string' && v.trim())) return undefined;
+      const n = Number(v); if (!Number.isFinite(n) || (strict && (n < f.min || n > f.max))) return undefined;
       const step = f.step || 1, c = Math.min(f.max, Math.max(f.min, Math.round(n / step) * step));
       return Number(c.toFixed(4));
     }
     default: return typeof v === 'string' ? str(v, f.max || 200) : undefined;
   }
 }
+const objectHint = f => ({
+  switch: 'Chỉ bật hoặc tắt.', color: 'Mã màu dạng #rrggbb.', select: 'Chọn một giá trị trong danh sách.',
+  range: `Từ ${f.min} đến ${f.max}.`, number: `Từ ${f.min} đến ${f.max}.`,
+}[f.type] || 'Chữ không hợp lệ.');
 
 // ---- Kho dữ liệu SQLite ----
 function sqlRepo(db) {
@@ -632,7 +640,7 @@ module.exports = function createCms(ctx) {
     const id = typeof b.id === 'string' && ID_RE.test(b.id) ? b.id : null;
     const old = id ? R.get(kind, id) : null;
     if (id && !old && kind !== 'metric') return { code: 404, error: 'Không tìm thấy mục cần sửa.' };
-    const out = E.clean(b, old);
+    const out = E.clean(old ? { ...old, ...b } : b, old); // sửa một phần: ô không gửi lên giữ giá trị cũ
     if (out.error) return { code: 400, error: out.error };
     const newKey = out.id || id || newId();
     if (kind === 'post') { // đường dẫn bài viết không được trùng
@@ -640,7 +648,7 @@ module.exports = function createCms(ctx) {
       if (dup && dup.id !== newKey) out.value.slug = `${out.value.slug}-${newId().slice(0, 4)}`;
     }
     const it = R.put(kind, newKey, out.value);
-    audit(who, old ? 'update' : 'create', kind, newKey, it[E.name]);
+    audit(who, old ? 'update' : 'create', kind, newKey, kind === 'metric' ? `Số liệu ${it.platform} tuần ${it.week}` : it[E.name]);
     return { value: it };
   }
   function bulk(kind, b, who) {
@@ -667,8 +675,8 @@ module.exports = function createCms(ctx) {
     const clean = {}, errors = {};
     for (const [k, v] of Object.entries(input).slice(0, 100)) {
       const f = OBJ_FIELDS.get(k); if (!f) continue;
-      const c = cleanObject(f, v);
-      if (c === undefined) errors[k] = 'Giá trị không hợp lệ'; else clean[k] = c;
+      const c = cleanObject(f, v, true);
+      if (c === undefined) errors[k] = objectHint(f); else clean[k] = c;
     }
     if (Object.keys(errors).length) return { code: 400, error: 'Có tham số không hợp lệ.', errors };
     const before = objectValues(), changed = Object.keys(clean).filter(k => JSON.stringify(before[k]) !== JSON.stringify(clean[k]));
@@ -785,3 +793,4 @@ module.exports = function createCms(ctx) {
 };
 module.exports.ROLES = ROLES;
 module.exports.OBJECT_SCHEMA = OBJECT_SCHEMA;
+module.exports._repos = { sqlRepo, memRepo }; // cho test/cms.js so sánh hai kho dữ liệu

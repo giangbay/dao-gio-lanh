@@ -136,9 +136,9 @@
     const deltaEl = (a, b) => { if (!b) return h('span', { class: 'delta text-body-secondary' }, 'chưa có tuần trước'); const p = b ? Math.round((a - b) / b * 100) : 0; return h('span', { class: `delta ${p >= 0 ? 'up' : 'down'}` }, icon(p >= 0 ? 'arrow-up-right' : 'arrow-down-right'), ` ${Math.abs(p)}% so với tuần trước`); };
     const sales = d.sales || { today: { revenue: 0, orders: 0 }, week: [] };
     const kpi = (cls, ic, label, value, fmt, sub, spark, color) => {
-      const val = h('div', { class: 'value' }, '0'), cv = spark ? h('canvas', { class: 'spark', 'aria-hidden': 'true' }) : null;
-      const el = h('div', { class: 'col-6 col-xl-3' }, h('div', { class: `card kpi lift h-100 ${cls}` }, h('div', { class: 'card-body' }, h('div', { class: 'label' }, h('span', { class: 'ico' }, icon(ic)), label), val, h('div', { class: 'mt-1' }, sub)), cv));
-      requestAnimationFrame(() => { countUp(val, value, fmt, ui.chartAnimation ? Math.max(500, ui.animationMs) : 0); if (cv && spark.length > 1) sparkline(cv, spark, color); });
+      const val = h('div', { class: 'value' }, '0'), cv = spark ? h('canvas', { 'aria-hidden': 'true' }) : null;
+      const el = h('div', { class: 'col-6 col-xl-3' }, h('div', { class: `card kpi lift h-100 ${cls}` }, h('div', { class: 'card-body' }, h('div', { class: 'label' }, h('span', { class: 'ico' }, icon(ic)), label), val, h('div', { class: 'mt-1' }, sub)), cv ? h('div', { class: 'spark' }, cv) : null));
+      requestAnimationFrame(() => { countUp(val, value, fmt, ui.chartAnimation ? Math.max(500, ui.animationMs) : 0); if (cv && spark.length > 1 && spark.some(Boolean)) sparkline(cv, spark, color); });
       return el;
     };
     const viewsNow = d.goals.views.done;
@@ -199,7 +199,7 @@
       h('div', { class: 'row g-3' }, h('div', { class: 'col-lg-4' }, goals), h('div', { class: 'col-lg-8' }, mainCard)),
       h('div', { class: 'row g-3' },
         h('div', { class: 'col-md-6 col-xl-4' }, card('Phễu bài viết', 'Theo trạng thái', h('div', { class: 'chart-box sm' }, cvStatus))),
-        h('div', { class: 'col-md-6 col-xl-4' }, card('Doanh thu Cafe 448 trong game', '7 ngày gần nhất', h('div', { class: 'chart-box sm' }, cvSales))),
+        h('div', { class: 'col-md-6 col-xl-4' }, card('Doanh thu Cafe 448 trong game', '7 ngày gần nhất', sales.week.some(x => x.revenue) ? h('div', { class: 'chart-box sm' }, cvSales) : emptyBox('cup-hot', 'Chưa có đơn nào trong 7 ngày. Khách gọi món trong game là số liệu hiện ở đây.'))),
         h('div', { class: 'col-xl-4' }, card('Nền tảng', 'Số bài trên từng kênh', h('div', { class: 'chart-box sm' }, cvPlat)))),
       h('div', { class: 'row g-3' }, h('div', { class: 'col-xl-8' }, heat), h('div', { class: 'col-xl-4' }, upcoming)),
       h('div', { class: 'row g-3' }, h('div', { class: 'col-lg-6' }, activity), h('div', { class: 'col-lg-6' }, topics))));
@@ -223,7 +223,7 @@
         data: { labels: st.map(([k]) => LABEL.status[k]), datasets: [{ data: st.map(([, n]) => n), backgroundColor: st.map(([k]) => STATUS_COLOR[k]), borderWidth: 0, hoverOffset: 10, spacing: 3, borderRadius: 6 }] },
         options: { cutout: '72%', animation: { animateRotate: true, animateScale: true }, plugins: { legend: { position: 'right' }, centerText: { value: num(d.posts.total), label: 'bài viết' } }, interaction: { mode: 'nearest' } },
       }); else cvStatus.parentNode.replaceWith(emptyBox('pie-chart', 'Chưa có bài viết.'));
-      chart(cvSales, {
+      if (sales.week.some(x => x.revenue)) chart(cvSales, {
         type: 'bar',
         data: { labels: sales.week.map(x => x.day), datasets: [{ label: 'Doanh thu', data: sales.week.map(x => x.revenue), backgroundColor: barFade('#c8553d'), maxBarThickness: 34 }] },
         options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${vnd(c.parsed.y)} · ${sales.week[c.dataIndex].orders} đơn` } } },
@@ -291,9 +291,9 @@
         h('td', {}, selBox(p.id)),
         h('td', { style: { maxWidth: '0', width: '50%' } }, h('a', { class: 'row-title', href: '#posts', onclick: e => { e.preventDefault(); e.stopPropagation(); editPost(p.id); } }, mark(p.title, ps.q)),
           h('div', { class: 'row-sub' }, mark(p.excerpt || '/' + p.slug, ps.q))),
-        h('td', { class: 'd-none d-md-table-cell' }, platTag(p.platform)),
-        h('td', { class: 'd-none d-lg-table-cell small' }, icon(p.format === 'video' ? 'camera-reels' : p.format === 'image' ? 'image' : 'file-text', 'me-1 text-body-secondary'), LABEL.format[p.format]),
-        h('td', {}, statusDrop(p)),
+        h('td', { class: 'd-none d-md-table-cell text-nowrap' }, platTag(p.platform)),
+        h('td', { class: 'd-none d-lg-table-cell small text-nowrap' }, icon(p.format === 'video' ? 'camera-reels' : p.format === 'image' ? 'image' : 'file-text', 'me-1 text-body-secondary'), LABEL.format[p.format]),
+        h('td', { class: 'text-nowrap' }, statusDrop(p)),
         h('td', { class: 'd-none d-sm-table-cell small text-nowrap' }, p.publishAt ? dmy(p.publishAt) : h('span', { class: 'text-body-secondary' }, '—')),
         h('td', { class: 'd-none d-xl-table-cell small text-body-secondary text-nowrap' }, ago(p.updated))))));
     return h('div', { class: 'card overflow-hidden' }, h('div', { class: 'table-wrap' }, table), pager(r, p => { ps.page = p; go('posts', true); }));
