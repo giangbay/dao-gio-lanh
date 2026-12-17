@@ -1,36 +1,53 @@
-// Trang quản trị Cafe 448 (/quan-tri): bài viết, sản phẩm, người dùng (hồ sơ trong game) và số liệu mạng xã hội.
+// Trang quản trị Cafe 448 (/quan-tri) và trang tham số (/quan-tri/object).
 // server.js gọi createCms(ctx) một lần rồi chuyển mọi yêu cầu /api/cms/* và /api/public/* sang handle().
+//
+// Dữ liệu (SQLite, file data/game.db, xem SCHEMA bên dưới):
+// - Mỗi loại dữ liệu một bảng riêng có cột rõ ràng (cms_post, cms_product, cms_metric), thay cho bảng JSON chung cũ.
+// - Chỉ mục khớp đúng các thao tác của giao diện: lọc theo trạng thái/nền tảng, sắp theo ngày, lịch đăng, tìm kiếm.
+// - Tìm bài viết bằng FTS5, bỏ dấu tiếng Việt ("ca phe" tìm ra "cà phê").
+// - Danh sách trả theo trang kèm số đếm từng bộ lọc (facets), nên bảng nghìn dòng vẫn nhẹ.
+// - cms_object: tham số chỉnh trực quan (thương hiệu, mục tiêu, Cafe 448 trong game, giao diện).
+// - cms_audit: nhật ký ai sửa gì, hiện ở Tổng quan.
+// - Dữ liệu từ bảng cũ `cms` được chuyển sang tự động một lần; bảng cũ đổi tên thành cms_v1_backup để giữ lại.
+// Không có SQLite thì dùng data/cms.json, cùng giao diện truy vấn.
 //
 // Bảo mật:
 // - Chỉ tài khoản có tên trong ADMIN_USERS (đăng nhập bằng mật khẩu game) hoặc người có ADMIN_KEY mới vào được.
 // - Phiên quản trị là cookie dgl_admin ngẫu nhiên 256 bit, HttpOnly, SameSite=Strict, hết hạn sau 12 giờ.
 // - Mọi yêu cầu ghi (POST) phải cùng nguồn (Origin/Host) và có header X-CMS: 1, chống giả mạo yêu cầu (CSRF).
 // - Đăng nhập sai bị khoá theo IP chung với đăng nhập game và trang /admin.
+// - Câu SQL chỉ ghép tên cột từ danh sách cố định; mọi giá trị người dùng đi qua tham số `?`.
 'use strict';
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const KINDS = ['post', 'product', 'metric'];
 const MAX_BODY = 256 * 1024;
 const SESSION_MS = 12 * 3600 * 1000;
 const PLATFORMS = ['web', 'facebook', 'tiktok', 'youtube', 'x'];
+const FORMATS = ['article', 'video', 'image'];
 const POST_STATUS = ['idea', 'draft', 'review', 'scheduled', 'published'];
 const PRODUCT_STATUS = ['active', 'hidden', 'soldout'];
 const ROLES = ['player', 'vip', 'staff', 'dj'];
 const TOPICS = ['cafe', 'music', 'dj', 'cooking', 'life', 'game', 'other'];
+const LANGS = ['vi', 'en'];
+const AUDIT_KEEP = 5000;
 
 // Làm sạch dữ liệu nhập: cắt độ dài, bỏ ký tự điều khiển. Nội dung bài viết lưu dạng văn bản thô (Markdown),
 // khi hiển thị trên web phải escape, không bao giờ chèn thẳng làm HTML.
-const CTRL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f‪-‮⁦-⁩]/g;
+const CTRL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g;
 const str = (v, max) => (typeof v === 'string' ? v.replace(CTRL, '').trim().slice(0, max) : '');
 const int = (v, min, max) => { const n = Math.round(Number(v)); return Math.min(max, Math.max(min, Number.isFinite(n) ? n : 0)); }; // thiếu hoặc sai = 0
 const oneOf = (v, list, def) => (list.includes(v) ? v : def);
-const slugify = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'd').toLowerCase()
-  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+const fold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+const slugify = s => fold(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
 const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s + 'T00:00:00Z'));
 const isUrl = s => { try { const u = new URL(s); return u.protocol === 'https:' || u.protocol === 'http:'; } catch { return false; } };
 const newId = () => crypto.randomBytes(8).toString('hex');
+const ID_RE = /^[0-9a-zA-Z_-]{1,40}$/;
+const vnDay = (t = Date.now()) => new Date(t + 7 * 3600000).toISOString().slice(0, 10); // ngày theo giờ Việt Nam
+const addDays = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+const mondayOf = day => addDays(day, -((new Date(day + 'T00:00:00Z').getUTCDay() + 6) % 7));
 
 function cleanPost(b, old) {
   const title = str(b.title, 200);
@@ -39,8 +56,9 @@ function cleanPost(b, old) {
   return { value: {
     title,
     slug: slugify(str(b.slug, 120) || title) || newId(),
-    lang: oneOf(b.lang, ['vi', 'en'], 'vi'),
+    lang: oneOf(b.lang, LANGS, 'vi'),
     platform: oneOf(b.platform, PLATFORMS, 'web'),
+    format: oneOf(b.format, FORMATS, 'article'),
     topic: oneOf(b.topic, TOPICS, 'other'),
     status: oneOf(b.status, POST_STATUS, 'draft'),
     publishAt: isDate(publishAt) ? publishAt : '',
@@ -80,55 +98,403 @@ function cleanMetric(b) {
   } };
 }
 
+// ---- Mô tả bảng: dùng chung cho SQLite và kho JSON dự phòng ----
+// cols: [thuộc tính JS, cột SQL, kiểu]. filters/sorts/bulk chỉ nhận đúng các thuộc tính liệt kê ở đây.
+const ENT = {
+  post: {
+    table: 'cms_post', clean: cleanPost, label: 'bài viết', name: 'title',
+    cols: [['id', 'id', 't'], ['title', 'title', 't'], ['slug', 'slug', 't'], ['lang', 'lang', 't'], ['platform', 'platform', 't'], ['format', 'format', 't'],
+      ['topic', 'topic', 't'], ['status', 'status', 't'], ['publishAt', 'publish_at', 'd'], ['body', 'body', 't'], ['seoTitle', 'seo_title', 't'],
+      ['seoDesc', 'seo_desc', 't'], ['keywords', 'keywords', 't'], ['mediaUrl', 'media_url', 't'], ['created', 'created', 'i'], ['updated', 'updated', 'i']],
+    list: ['id', 'title', 'slug', 'lang', 'platform', 'format', 'topic', 'status', 'publishAt', 'seoTitle', 'seoDesc', 'keywords', 'mediaUrl', 'created', 'updated'],
+    excerpt: 'body', search: ['title', 'keywords', 'body'], fts: true,
+    filters: { status: POST_STATUS, platform: PLATFORMS, topic: TOPICS, format: FORMATS, lang: LANGS },
+    sorts: ['updated', 'publishAt', 'title', 'status', 'created'], facets: ['status', 'platform', 'format', 'topic'],
+    bulk: { status: POST_STATUS, platform: PLATFORMS, topic: TOPICS, format: FORMATS },
+  },
+  product: {
+    table: 'cms_product', clean: cleanProduct, label: 'sản phẩm', name: 'name',
+    cols: [['id', 'id', 't'], ['name', 'name', 't'], ['category', 'category', 't'], ['price', 'price', 'i'], ['stock', 'stock', 'i'], ['status', 'status', 't'],
+      ['description', 'description', 't'], ['imageUrl', 'image_url', 't'], ['gamePrice', 'game_price', 'i'], ['created', 'created', 'i'], ['updated', 'updated', 'i']],
+    search: ['name', 'category', 'description'],
+    filters: { status: PRODUCT_STATUS, category: null },
+    sorts: ['updated', 'name', 'price', 'stock', 'category'], facets: ['status', 'category'],
+    bulk: { status: PRODUCT_STATUS },
+  },
+  metric: {
+    table: 'cms_metric', clean: cleanMetric, label: 'số liệu', name: 'week',
+    cols: [['id', 'id', 't'], ['week', 'week', 't'], ['platform', 'platform', 't'], ['posts', 'posts', 'i'], ['views', 'views', 'i'], ['followers', 'followers', 'i'],
+      ['newFollowers', 'new_followers', 'i'], ['clicks', 'clicks', 'i'], ['orders', 'orders', 'i'], ['note', 'note', 't'], ['updated', 'updated', 'i']],
+    search: ['note'],
+    filters: { platform: PLATFORMS, week: null },
+    sorts: ['week', 'platform', 'views', 'clicks', 'updated'], facets: ['platform'],
+    bulk: {},
+  },
+};
+for (const E of Object.values(ENT)) { E.col = Object.fromEntries(E.cols.map(([p, c]) => [p, c])); E.type = Object.fromEntries(E.cols.map(([p, , t]) => [p, t])); }
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS cms_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS cms_post (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  slug TEXT NOT NULL,
+  lang TEXT NOT NULL DEFAULT 'vi',
+  platform TEXT NOT NULL DEFAULT 'web',
+  format TEXT NOT NULL DEFAULT 'article',
+  topic TEXT NOT NULL DEFAULT 'other',
+  status TEXT NOT NULL DEFAULT 'draft',
+  publish_at TEXT CHECK (publish_at IS NULL OR publish_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  body TEXT NOT NULL DEFAULT '',
+  seo_title TEXT NOT NULL DEFAULT '',
+  seo_desc TEXT NOT NULL DEFAULT '',
+  keywords TEXT NOT NULL DEFAULT '',
+  media_url TEXT NOT NULL DEFAULT '',
+  created INTEGER NOT NULL,
+  updated INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS cms_post_slug ON cms_post (slug);
+CREATE INDEX IF NOT EXISTS cms_post_status ON cms_post (status, publish_at);
+CREATE INDEX IF NOT EXISTS cms_post_platform ON cms_post (platform, format);
+CREATE INDEX IF NOT EXISTS cms_post_updated ON cms_post (updated);
+CREATE INDEX IF NOT EXISTS cms_post_calendar ON cms_post (publish_at) WHERE publish_at IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS cms_product (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'Hàng Nga',
+  price INTEGER NOT NULL DEFAULT 0 CHECK (price >= 0),
+  stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  status TEXT NOT NULL DEFAULT 'active',
+  description TEXT NOT NULL DEFAULT '',
+  image_url TEXT NOT NULL DEFAULT '',
+  game_price INTEGER NOT NULL DEFAULT 0 CHECK (game_price >= 0),
+  created INTEGER NOT NULL,
+  updated INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS cms_product_status ON cms_product (status, category);
+CREATE INDEX IF NOT EXISTS cms_product_updated ON cms_product (updated);
+
+CREATE TABLE IF NOT EXISTS cms_metric (
+  id TEXT PRIMARY KEY,
+  week TEXT NOT NULL,
+  platform TEXT NOT NULL,
+  posts INTEGER NOT NULL DEFAULT 0,
+  views INTEGER NOT NULL DEFAULT 0,
+  followers INTEGER NOT NULL DEFAULT 0,
+  new_followers INTEGER NOT NULL DEFAULT 0,
+  clicks INTEGER NOT NULL DEFAULT 0,
+  orders INTEGER NOT NULL DEFAULT 0,
+  note TEXT NOT NULL DEFAULT '',
+  updated INTEGER NOT NULL,
+  UNIQUE (week, platform)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS cms_metric_platform ON cms_metric (platform, week);
+
+CREATE TABLE IF NOT EXISTS cms_object (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL CHECK (json_valid(value)),
+  updated INTEGER NOT NULL,
+  updated_by TEXT
+) WITHOUT ROWID;
+
+CREATE TABLE IF NOT EXISTS cms_audit (
+  id INTEGER PRIMARY KEY,
+  at INTEGER NOT NULL,
+  who TEXT NOT NULL,
+  action TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  ref TEXT,
+  summary TEXT
+);
+CREATE INDEX IF NOT EXISTS cms_audit_at ON cms_audit (at);
+
+-- View để xem nhanh bằng công cụ SQLite (DB Browser, sqlite3): tổng số liệu theo tuần và phễu bài viết.
+CREATE VIEW IF NOT EXISTS cms_v_metric_week AS
+  SELECT week, SUM(posts) AS posts, SUM(views) AS views, SUM(followers) AS followers, SUM(new_followers) AS new_followers,
+         SUM(clicks) AS clicks, SUM(orders) AS orders FROM cms_metric GROUP BY week;
+CREATE VIEW IF NOT EXISTS cms_v_post_pipeline AS
+  SELECT status, format, platform, COUNT(*) AS n, MIN(publish_at) AS first_date, MAX(publish_at) AS last_date
+  FROM cms_post GROUP BY status, format, platform;
+`;
+// Bảng tìm kiếm toàn văn không lưu nội dung (contentless), chữ đ đổi thành d trước khi đánh chỉ mục, các dấu khác do
+// bộ tách từ unicode61 bỏ đi. Nhờ vậy gõ "ca phe den" vẫn tìm ra "Cà phê đen".
+const F = c => `replace(replace(${c}, 'đ', 'd'), 'Đ', 'D')`;
+const FTS = `
+CREATE VIRTUAL TABLE IF NOT EXISTS cms_post_fts USING fts5(title, keywords, body, content='', tokenize='unicode61 remove_diacritics 2');
+CREATE TRIGGER IF NOT EXISTS cms_post_ai AFTER INSERT ON cms_post BEGIN
+  INSERT INTO cms_post_fts (rowid, title, keywords, body) VALUES (new.rowid, ${F('new.title')}, ${F('new.keywords')}, ${F('new.body')});
+END;
+CREATE TRIGGER IF NOT EXISTS cms_post_ad AFTER DELETE ON cms_post BEGIN
+  INSERT INTO cms_post_fts (cms_post_fts, rowid, title, keywords, body) VALUES ('delete', old.rowid, ${F('old.title')}, ${F('old.keywords')}, ${F('old.body')});
+END;
+CREATE TRIGGER IF NOT EXISTS cms_post_au AFTER UPDATE ON cms_post BEGIN
+  INSERT INTO cms_post_fts (cms_post_fts, rowid, title, keywords, body) VALUES ('delete', old.rowid, ${F('old.title')}, ${F('old.keywords')}, ${F('old.body')});
+  INSERT INTO cms_post_fts (rowid, title, keywords, body) VALUES (new.rowid, ${F('new.title')}, ${F('new.keywords')}, ${F('new.body')});
+END;
+`;
+const FTS_FILL = `INSERT INTO cms_post_fts (cms_post_fts) VALUES ('delete-all');
+INSERT INTO cms_post_fts (rowid, title, keywords, body) SELECT rowid, ${F('title')}, ${F('keywords')}, ${F('body')} FROM cms_post;`;
+const SCHEMA_VERSION = '2';
+
+// ---- Tham số chỉnh trực quan ở /quan-tri/object ----
+// Mỗi tham số có kiểu (giao diện vẽ đúng điều khiển), giới hạn và giá trị mặc định. Máy chủ kiểm tra lại mọi giá trị.
+const OBJECT_SCHEMA = [
+  { id: 'brand', title: 'Thương hiệu', icon: 'bi-shop', desc: 'Hiện trên trang quản trị và trả ra ở /api/public/site cho website.', fields: [
+    { key: 'brand.name', type: 'text', label: 'Tên quán', def: 'Cafe 448', max: 60, pub: true },
+    { key: 'brand.hotline', type: 'text', label: 'Hotline', def: '0348 211 711', max: 20, pub: true },
+    { key: 'brand.address', type: 'text', label: 'Địa chỉ', def: '448 Tây Sơn, Đống Đa, Hà Nội', max: 120, pub: true },
+    { key: 'brand.accent', type: 'color', label: 'Màu nhấn', def: '#e0a43a', pub: true, swatches: ['#e0a43a', '#c8553d', '#2f9e77', '#3b82f6', '#8b5cf6', '#ec4899'] },
+  ] },
+  { id: 'goals', title: 'Mục tiêu nội dung mỗi tuần', icon: 'bi-bullseye', desc: 'Vòng tiến độ ở Tổng quan đếm bài có ngày đăng trong tuần và trạng thái Đã đăng.', fields: [
+    { key: 'goals.articles', type: 'range', label: 'Bài viết và ảnh', def: 7, min: 0, max: 30, step: 1, unit: 'bài' },
+    { key: 'goals.videos', type: 'range', label: 'Video', def: 3, min: 0, max: 14, step: 1, unit: 'video' },
+    { key: 'goals.views', type: 'number', label: 'Lượt xem mỗi tuần', def: 10000, min: 0, max: 1e9, step: 500, unit: 'lượt' },
+  ] },
+  { id: 'game', title: 'Cafe 448 trong game', icon: 'bi-controller', desc: 'Áp dụng ngay cho người đang chơi, không cần khởi động lại máy chủ.', fields: [
+    { key: 'game.cafeOpen', type: 'switch', label: 'Quán đang mở cửa', def: true, hint: 'Tắt thì người chơi không gọi món được, Linh báo quán tạm nghỉ.' },
+    { key: 'game.cafeMaxQty', type: 'range', label: 'Số ly tối đa mỗi đơn', def: 6, min: 1, max: 12, step: 1, unit: 'ly' },
+    { key: 'game.cafePrepSec', type: 'range', label: 'Thời gian pha ly đầu', def: 7, min: 2, max: 30, step: 1, unit: 'giây' },
+    { key: 'game.phoneFee', type: 'range', label: 'Phí giao khi đặt qua điện thoại', def: 1, min: 0, max: 5, step: 1, unit: 'vàng', hint: '1 vàng = 10.000₫. Người đang chơi thấy giá mới sau khi vào lại.' },
+    { key: 'game.startGold', type: 'range', label: 'Vàng tặng nhân vật mới', def: 10, min: 0, max: 100, step: 5, unit: 'vàng' },
+    { key: 'game.welcome', type: 'textarea', label: 'Thông báo khi vào game', def: '', max: 200, hint: 'Để trống nếu không cần. Hiện trong khung chat khi người chơi vào đảo.' },
+  ] },
+  { id: 'ui', title: 'Giao diện quản trị', icon: 'bi-palette', desc: 'Áp dụng cho trang quản trị trên mọi máy.', fields: [
+    { key: 'ui.theme', type: 'select', label: 'Chế độ màu', def: 'auto', options: { auto: 'Theo máy', light: 'Sáng', dark: 'Tối' } },
+    { key: 'ui.chartAnimation', type: 'switch', label: 'Hiệu ứng biểu đồ', def: true },
+    { key: 'ui.animationMs', type: 'range', label: 'Thời lượng hiệu ứng', def: 1100, min: 0, max: 3000, step: 100, unit: 'ms' },
+    { key: 'ui.easing', type: 'select', label: 'Kiểu chuyển động', def: 'easeOutQuart', options: { easeOutQuart: 'Mượt', easeOutBack: 'Bật nhẹ', easeOutElastic: 'Đàn hồi', easeOutBounce: 'Nảy', linear: 'Đều' } },
+    { key: 'ui.curve', type: 'range', label: 'Độ cong đường biểu đồ', def: 0.4, min: 0, max: 0.5, step: 0.05 },
+    { key: 'ui.pageSize', type: 'range', label: 'Số dòng mỗi trang', def: 20, min: 10, max: 100, step: 10, unit: 'dòng' },
+  ] },
+];
+const OBJ_FIELDS = new Map(OBJECT_SCHEMA.flatMap(g => g.fields.map(f => [f.key, f])));
+const OBJ_DEFAULTS = Object.fromEntries([...OBJ_FIELDS].map(([k, f]) => [k, f.def]));
+function cleanObject(f, v) {
+  switch (f.type) {
+    case 'switch': return typeof v === 'boolean' ? v : undefined;
+    case 'color': return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v.toLowerCase() : undefined;
+    case 'select': return typeof v === 'string' && Object.prototype.hasOwnProperty.call(f.options, v) ? v : undefined;
+    case 'range': case 'number': {
+      const n = Number(v); if (!Number.isFinite(n)) return undefined;
+      const step = f.step || 1, c = Math.min(f.max, Math.max(f.min, Math.round(n / step) * step));
+      return Number(c.toFixed(4));
+    }
+    default: return typeof v === 'string' ? str(v, f.max || 200) : undefined;
+  }
+}
+
+// ---- Kho dữ liệu SQLite ----
+function sqlRepo(db) {
+  db.exec(SCHEMA);
+  let fts = false;
+  const cache = new Map();
+  const st = sql => { let s = cache.get(sql); if (!s) { s = db.prepare(sql); cache.set(sql, s); } return s; };
+  try {
+    db.exec(FTS); fts = true;
+    if (!st("SELECT 1 FROM cms_meta WHERE key = 'fts' AND value = ?").get(SCHEMA_VERSION)) { // lần đầu: đánh chỉ mục các bài đã có
+      db.exec(FTS_FILL);
+      st("INSERT INTO cms_meta (key, value) VALUES ('fts', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(SCHEMA_VERSION);
+    }
+  } catch (e) { console.warn('SQLite không có FTS5, tìm bài viết bằng LIKE:', e && e.message); }
+  const tx = fn => { db.exec('BEGIN'); try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { try { db.exec('ROLLBACK'); } catch { /* đã huỷ */ } throw e; } };
+  const fromRow = (E, r) => { if (!r) return null; const o = {}; for (const [p, c, t] of E.cols) if (c in r) o[p] = t === 'd' ? (r[c] || '') : r[c]; if ('excerpt' in r) o.excerpt = r.excerpt; return o; };
+  const toArg = (t, v) => (t === 'd' ? (v || null) : t === 'i' ? (Number(v) || 0) : String(v ?? ''));
+
+  function whereSql(E, where = {}) {
+    const parts = [], args = [];
+    for (const [p, cond] of Object.entries(where)) {
+      const c = E.col[p]; if (!c) continue;
+      if (cond && typeof cond === 'object' && !Array.isArray(cond)) {
+        if ('ne' in cond) { parts.push(`(${c} IS NULL OR ${c} <> ?)`); args.push(cond.ne); }
+        if ('gte' in cond) { parts.push(`${c} >= ?`); args.push(cond.gte); }
+        if ('lte' in cond) { parts.push(`${c} <= ?`); args.push(cond.lte); }
+        if ('in' in cond) { parts.push(`${c} IN (${cond.in.map(() => '?').join(',') || 'NULL'})`); args.push(...cond.in); }
+      } else { parts.push(`${c} = ?`); args.push(cond); }
+    }
+    return { parts, args };
+  }
+  function searchSql(E, q) {
+    const words = fold(q).match(/[\p{L}\p{N}]+/gu) || [];
+    if (!words.length) return null;
+    if (E.fts && fts) return { sql: `rowid IN (SELECT rowid FROM ${E.table}_fts WHERE ${E.table}_fts MATCH ?)`, args: [words.slice(0, 8).map(w => `"${w}"*`).join(' ')] };
+    const like = '%' + q.replace(/[\\%_]/g, m => '\\' + m) + '%';
+    return { sql: '(' + E.search.map(p => `${E.col[p]} LIKE ? ESCAPE '\\'`).join(' OR ') + ')', args: E.search.map(() => like) };
+  }
+  function build(E, o, skip) {
+    const w = whereSql(E, Object.fromEntries(Object.entries(o.where || {}).filter(([k]) => k !== skip)));
+    const s = o.q ? searchSql(E, o.q) : null;
+    if (s) { w.parts.push(s.sql); w.args.push(...s.args); }
+    return { sql: w.parts.length ? ' WHERE ' + w.parts.join(' AND ') : '', args: w.args };
+  }
+  return {
+    kind: 'sqlite', fts,
+    query(kind, o = {}) {
+      const E = ENT[kind], W = build(E, o);
+      const cols = (o.full || !E.list ? E.cols.map(([, c]) => c) : E.list.map(p => E.col[p])).join(', ') + (E.excerpt && !o.full ? `, substr(${E.excerpt}, 1, 180) AS excerpt` : '');
+      const sort = E.col[o.sort] || 'updated', dir = o.dir === 'asc' ? 'ASC' : 'DESC';
+      const per = int(o.per || 20, 1, 500), page = int(o.page || 1, 1, 1e6);
+      const total = st(`SELECT COUNT(*) AS n FROM ${E.table}${W.sql}`).get(...W.args).n;
+      const rows = st(`SELECT ${cols} FROM ${E.table}${W.sql} ORDER BY ${sort} ${dir} NULLS LAST, id LIMIT ? OFFSET ?`).all(...W.args, per, (page - 1) * per).map(r => fromRow(E, r));
+      const facets = {};
+      for (const f of o.facets || []) {
+        const FW = build(E, o, f);
+        facets[f] = Object.fromEntries(st(`SELECT ${E.col[f]} AS v, COUNT(*) AS n FROM ${E.table}${FW.sql} GROUP BY ${E.col[f]}`).all(...FW.args).map(r => [r.v ?? '', r.n]));
+      }
+      return { rows, total, page, per, facets };
+    },
+    get(kind, id) { const E = ENT[kind]; return fromRow(E, st(`SELECT * FROM ${E.table} WHERE id = ?`).get(id)); },
+    find(kind, prop, value) { const E = ENT[kind]; return fromRow(E, st(`SELECT * FROM ${E.table} WHERE ${E.col[prop]} = ? LIMIT 1`).get(value)); },
+    group(kind, { by = [], sum = [], where, order, limit } = {}) {
+      const E = ENT[kind], W = whereSql(E, where);
+      const sel = [...by.map(p => `${E.col[p]} AS "${p}"`), 'COUNT(*) AS n', ...sum.map(p => `COALESCE(SUM(${E.col[p]}), 0) AS "${p}"`)].join(', ');
+      const ord = order && E.col[order[0]] ? ` ORDER BY ${E.col[order[0]]} ${order[1] === 'desc' ? 'DESC' : 'ASC'}` : '';
+      return st(`SELECT ${sel} FROM ${E.table}${W.parts.length ? ' WHERE ' + W.parts.join(' AND ') : ''}${by.length ? ' GROUP BY ' + by.map(p => E.col[p]).join(', ') : ''}${ord}${limit ? ' LIMIT ' + int(limit, 1, 1000) : ''}`)
+        .all(...W.args).map(r => ({ ...r, ...Object.fromEntries(by.filter(p => E.type[p] === 'd').map(p => [p, r[p] || ''])) }));
+    },
+    put(kind, id, value) {
+      const E = ENT[kind], it = { ...value, id, updated: Date.now() };
+      const cs = E.cols.map(([, c]) => c);
+      st(`INSERT INTO ${E.table} (${cs.join(', ')}) VALUES (${cs.map(() => '?').join(', ')}) ON CONFLICT(id) DO UPDATE SET ${cs.filter(c => c !== 'id').map(c => `${c} = excluded.${c}`).join(', ')}`)
+        .run(...E.cols.map(([p, , t]) => toArg(t, it[p])));
+      return it;
+    },
+    remove(kind, id) { return st(`DELETE FROM ${ENT[kind].table} WHERE id = ?`).run(id).changes > 0; },
+    tx,
+    objects() { return Object.fromEntries(st('SELECT key, value FROM cms_object').all().map(r => { try { return [r.key, JSON.parse(r.value)]; } catch { return [r.key, undefined]; } })); },
+    setObjects(vals, who) { const now = Date.now(); tx(() => { for (const [k, v] of Object.entries(vals)) st('INSERT INTO cms_object (key, value, updated, updated_by) VALUES (?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated = excluded.updated, updated_by = excluded.updated_by').run(k, JSON.stringify(v), now, who); }); },
+    objectsMeta() { return Object.fromEntries(st('SELECT key, updated, updated_by FROM cms_object').all().map(r => [r.key, { updated: r.updated, by: r.updated_by }])); },
+    audit(e) {
+      st('INSERT INTO cms_audit (at, who, action, kind, ref, summary) VALUES (?, ?, ?, ?, ?, ?)').run(e.at, e.who, e.action, e.kind, e.ref || null, e.summary || null);
+      if (Math.random() < 0.02) st('DELETE FROM cms_audit WHERE id <= (SELECT id FROM cms_audit ORDER BY id DESC LIMIT 1 OFFSET ?)').run(AUDIT_KEEP);
+    },
+    recent(n) { return st('SELECT at, who, action, kind, ref, summary FROM cms_audit ORDER BY id DESC LIMIT ?').all(n); },
+    schema() { // cấu trúc database cho trang /object: bảng, cột, chỉ mục, số dòng
+      const objs = st("SELECT type, name, tbl_name, sql FROM sqlite_master WHERE name LIKE 'cms\\_%' ESCAPE '\\' AND name NOT LIKE 'cms_post_fts_%' ORDER BY type, name").all();
+      const tables = objs.filter(o => o.type === 'table').map(t => ({
+        name: t.name, virtual: /VIRTUAL TABLE/i.test(t.sql || ''), withoutRowid: /WITHOUT ROWID/i.test(t.sql || ''),
+        rows: st(`SELECT COUNT(*) AS n FROM "${t.name.replace(/"/g, '')}"`).get().n,
+        columns: /VIRTUAL/i.test(t.sql || '') ? [] : db.prepare(`PRAGMA table_info("${t.name.replace(/"/g, '')}")`).all().map(c => ({ name: c.name, type: c.type, pk: !!c.pk, notnull: !!c.notnull, def: c.dflt_value })),
+        indexes: objs.filter(o => o.type === 'index' && o.tbl_name === t.name).map(i => ({ name: i.name, sql: i.sql })),
+      }));
+      return { engine: 'SQLite ' + st('SELECT sqlite_version() AS v').get().v, fts, version: SCHEMA_VERSION, tables,
+        views: objs.filter(o => o.type === 'view').map(v => ({ name: v.name, sql: v.sql })), triggers: objs.filter(o => o.type === 'trigger').map(v => v.name) };
+    },
+    migrate() { // bảng cms (kind, id, data JSON) của phiên bản 1 -> các bảng mới
+      const old = st("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'cms'").get();
+      let moved = 0;
+      if (old) tx(() => {
+        for (const r of db.prepare('SELECT kind, id, data, updated FROM cms').all()) {
+          const E = ENT[r.kind]; if (!E) continue;
+          let d; try { d = JSON.parse(r.data); } catch { continue; }
+          const out = E.clean(d, d); if (out.error) continue;
+          const it = { ...out.value, id: r.id }; this.put(r.kind, r.id, it); st(`UPDATE ${E.table} SET updated = ? WHERE id = ?`).run(r.updated, r.id); moved++;
+        }
+        db.exec('ALTER TABLE cms RENAME TO cms_v1_backup');
+      });
+      st("INSERT INTO cms_meta (key, value) VALUES ('schema', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(SCHEMA_VERSION);
+      return moved;
+    },
+  };
+}
+
+// ---- Kho dữ liệu JSON (khi máy không có SQLite): cùng các hàm như sqlRepo ----
+function memRepo(dataDir) {
+  const FILE = path.join(dataDir, 'cms.json');
+  const data = Object.fromEntries(Object.keys(ENT).map(k => [k, new Map()]));
+  let objs = {}, objMeta = {}, log = [];
+  try {
+    if (fs.existsSync && fs.existsSync(FILE)) {
+      const all = JSON.parse(fs.readFileSync(FILE, 'utf8')) || {};
+      for (const k of Object.keys(ENT)) for (const it of all[k] || []) if (it && typeof it.id === 'string') data[k].set(it.id, { format: 'article', ...it });
+      objs = all.object || {}; objMeta = all.objectMeta || {}; log = Array.isArray(all.audit) ? all.audit.slice(-AUDIT_KEEP) : [];
+    }
+  } catch (e) { console.warn('Không đọc được data/cms.json:', e && e.message); }
+  let t = 0;
+  const save = () => {
+    if (!fs.renameSync) return; // bản chơi thử trong trình duyệt
+    clearTimeout(t);
+    t = setTimeout(() => {
+      try {
+        fs.mkdirSync(dataDir, { recursive: true });
+        fs.writeFileSync(FILE + '.tmp', JSON.stringify({ ...Object.fromEntries(Object.keys(ENT).map(k => [k, [...data[k].values()]])), object: objs, objectMeta: objMeta, audit: log }));
+        fs.renameSync(FILE + '.tmp', FILE);
+      } catch (e) { console.error('Lưu data/cms.json thất bại', e); }
+    }, 300);
+  };
+  const match = (v, cond) => {
+    if (cond && typeof cond === 'object' && !Array.isArray(cond)) {
+      if ('ne' in cond && v === cond.ne) return false;
+      if ('gte' in cond && !(v !== '' && v != null && v >= cond.gte)) return false;
+      if ('lte' in cond && !(v !== '' && v != null && v <= cond.lte)) return false;
+      if ('in' in cond && !cond.in.includes(v)) return false;
+      return true;
+    }
+    return v === cond;
+  };
+  const filter = (kind, o, skip) => {
+    const E = ENT[kind], words = o.q ? fold(o.q).match(/[\p{L}\p{N}]+/gu) || [] : [];
+    return [...data[kind].values()].filter(it => Object.entries(o.where || {}).every(([k, c]) => k === skip || !E.col[k] || match(it[k], c))
+      && (!words.length || words.every(w => E.search.some(p => fold(it[p]).includes(w)))));
+  };
+  const cmp = (a, b) => (a === b ? 0 : a === '' || a == null ? 1 : b === '' || b == null ? -1 : a < b ? -1 : 1);
+  return {
+    kind: 'json', fts: false,
+    query(kind, o = {}) {
+      const E = ENT[kind], all = filter(kind, o), sort = E.col[o.sort] ? o.sort : 'updated', sign = o.dir === 'asc' ? 1 : -1;
+      all.sort((a, b) => { const c = cmp(a[sort], b[sort]); return c && (a[sort] === '' || b[sort] === '' ? c : c * sign) || cmp(a.id, b.id); });
+      const per = int(o.per || 20, 1, 500), page = int(o.page || 1, 1, 1e6);
+      const rows = all.slice((page - 1) * per, page * per).map(it => {
+        if (o.full || !E.list) return { ...it };
+        const r = Object.fromEntries(E.list.map(p => [p, it[p]])); if (E.excerpt) r.excerpt = String(it[E.excerpt] || '').slice(0, 180); return r;
+      });
+      const facets = {};
+      for (const f of o.facets || []) { const m = {}; for (const it of filter(kind, o, f)) m[it[f] ?? ''] = (m[it[f] ?? ''] || 0) + 1; facets[f] = m; }
+      return { rows, total: all.length, page, per, facets };
+    },
+    get(kind, id) { const it = data[kind].get(id); return it ? { ...it } : null; },
+    find(kind, prop, value) { for (const it of data[kind].values()) if (it[prop] === value) return { ...it }; return null; },
+    group(kind, { by = [], sum = [], where, order, limit } = {}) {
+      const m = new Map();
+      for (const it of filter(kind, { where })) {
+        const key = JSON.stringify(by.map(p => it[p]));
+        let g = m.get(key); if (!g) { g = { ...Object.fromEntries(by.map(p => [p, it[p] ?? ''])), n: 0, ...Object.fromEntries(sum.map(p => [p, 0])) }; m.set(key, g); }
+        g.n++; for (const p of sum) g[p] += Number(it[p]) || 0;
+      }
+      let out = [...m.values()];
+      if (order) out.sort((a, b) => cmp(a[order[0]], b[order[0]]) * (order[1] === 'desc' ? -1 : 1));
+      return limit ? out.slice(0, limit) : out;
+    },
+    put(kind, id, value) { const it = { ...value, id, updated: Date.now() }; data[kind].set(id, it); save(); return { ...it }; },
+    remove(kind, id) { const ok = data[kind].delete(id); if (ok) save(); return ok; },
+    tx: fn => fn(),
+    objects: () => ({ ...objs }),
+    setObjects(vals, who) { const now = Date.now(); for (const [k, v] of Object.entries(vals)) { objs[k] = v; objMeta[k] = { updated: now, by: who }; } save(); },
+    objectsMeta: () => ({ ...objMeta }),
+    audit(e) { log.push(e); if (log.length > AUDIT_KEEP) log.splice(0, log.length - AUDIT_KEEP); save(); },
+    recent: n => log.slice(-n).reverse(),
+    schema: () => ({ engine: 'JSON (data/cms.json)', fts: false, version: SCHEMA_VERSION, views: [], triggers: [],
+      tables: Object.entries(ENT).map(([k, E]) => ({ name: E.table, rows: data[k].size, columns: E.cols.map(([p, c, t]) => ({ name: c, type: t === 'i' ? 'INTEGER' : 'TEXT', pk: p === 'id', notnull: true })), indexes: [] })) }),
+    migrate: () => 0,
+  };
+}
+
 module.exports = function createCms(ctx) {
   const { db, dataDir, accounts, saves, online, adminUsers, adminKey, scrypt, dummySalt, authBlocked, authFail, ipOf, securityHeaders, isHttps } = ctx;
 
-  // ---- Kho dữ liệu: một bảng cms (kind, id, data JSON) trong SQLite; không có SQLite thì dùng data/cms.json ----
-  const FILE = path.join(dataDir, 'cms.json');
-  const store = Object.fromEntries(KINDS.map(k => [k, new Map()]));
-  try {
-    if (db) {
-      db.exec('CREATE TABLE IF NOT EXISTS cms (kind TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, updated INTEGER NOT NULL, PRIMARY KEY (kind, id))');
-      for (const r of db.prepare('SELECT kind, id, data, updated FROM cms').all()) {
-        if (!store[r.kind]) continue;
-        try { store[r.kind].set(r.id, { ...JSON.parse(r.data), id: r.id, updated: r.updated }); } catch { /* bỏ dòng hỏng */ }
-      }
-    } else if (fs.existsSync && fs.existsSync(FILE)) {
-      const all = JSON.parse(fs.readFileSync(FILE, 'utf8')) || {};
-      for (const k of KINDS) for (const it of all[k] || []) if (it && typeof it.id === 'string') store[k].set(it.id, it);
-    }
-  } catch (e) { console.warn('Không đọc được dữ liệu quản trị:', e && e.message); }
-  let fileT = 0;
-  function put(kind, id, value) {
-    const it = { ...value, id, updated: Date.now() };
-    store[kind].set(id, it);
-    persist(kind, id, it);
-    return it;
-  }
-  function remove(kind, id) {
-    if (!store[kind].delete(id)) return false;
-    persist(kind, id, null);
-    return true;
-  }
-  function persist(kind, id, it) {
-    try {
-      if (db) {
-        if (it) { const { id: _i, updated, ...data } = it; db.prepare('INSERT INTO cms (kind, id, data, updated) VALUES (?, ?, ?, ?) ON CONFLICT(kind, id) DO UPDATE SET data = excluded.data, updated = excluded.updated').run(kind, id, JSON.stringify(data), updated); }
-        else db.prepare('DELETE FROM cms WHERE kind = ? AND id = ?').run(kind, id);
-        return;
-      }
-      if (!fs.renameSync) return; // bản chơi thử trong trình duyệt
-      clearTimeout(fileT);
-      fileT = setTimeout(() => {
-        try {
-          fs.mkdirSync(dataDir, { recursive: true });
-          fs.writeFileSync(FILE + '.tmp', JSON.stringify(Object.fromEntries(KINDS.map(k => [k, [...store[k].values()]]))));
-          fs.renameSync(FILE + '.tmp', FILE);
-        } catch (e) { console.error('Lưu dữ liệu quản trị thất bại', e); }
-      }, 500);
-    } catch (e) { console.error('Lưu dữ liệu quản trị thất bại', e); }
-  }
-  const list = kind => [...store[kind].values()].sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  let R;
+  try { R = db ? sqlRepo(db) : memRepo(dataDir); } catch (e) { console.warn('Không dựng được bảng quản trị trong SQLite, dùng file JSON:', e && e.message); R = memRepo(dataDir); }
+  try { const n = R.migrate(); if (n) console.log(`📦 Đã chuyển ${n} mục quản trị sang các bảng mới (bảng cũ giữ ở cms_v1_backup)`); } catch (e) { console.error('Chuyển dữ liệu quản trị thất bại', e); }
+
+  // ---- Tham số ----
+  let objCache = null; // đọc bảng cms_object một lần, xoá bộ đệm mỗi khi lưu
+  const objectValues = () => objCache || (objCache = (() => { const stored = R.objects(); return Object.fromEntries([...OBJ_FIELDS].map(([k, f]) => { const v = cleanObject(f, stored[k]); return [k, v === undefined ? f.def : v]; })); })());
+  const pick = (vals, prefix) => Object.fromEntries(Object.entries(vals).filter(([k]) => k.startsWith(prefix + '.')).map(([k, v]) => [k.slice(prefix.length + 1), v]));
+  const applyGame = () => { try { if (ctx.applyGameConfig) ctx.applyGameConfig(pick(objectValues(), 'game')); } catch (e) { console.error('Áp tham số game thất bại', e); } };
+  applyGame();
+
+  const audit = (who, action, kind, ref, summary) => { try { R.audit({ at: Date.now(), who, action, kind, ref, summary: summary ? String(summary).slice(0, 200) : null }); } catch (e) { console.error('Ghi nhật ký thất bại', e); } };
 
   // ---- Phiên quản trị ----
   const adminSessions = new Map(); // sid -> { user, exp }
@@ -162,6 +528,28 @@ module.exports = function createCms(ctx) {
     if (!origin) return false; // trình duyệt luôn gửi Origin với fetch POST
     try { return new URL(origin).host === req.headers.host; } catch { return false; }
   }
+  const params = req => { try { return new URL(req.url, 'http://x').searchParams; } catch { return new URLSearchParams(); } };
+
+  // ---- Danh sách có trang, lọc, sắp xếp, tìm kiếm ----
+  function listQuery(kind, sp) {
+    const E = ENT[kind], where = {};
+    for (const [f, allowed] of Object.entries(E.filters)) {
+      const v = str(sp.get(f) || '', 60);
+      if (v && (!allowed || allowed.includes(v))) where[f] = v;
+    }
+    if (kind === 'post') {
+      const from = str(sp.get('from') || '', 10), to = str(sp.get('to') || '', 10);
+      if (isDate(from) || isDate(to)) where.publishAt = { ...(isDate(from) ? { gte: from } : {}), ...(isDate(to) ? { lte: to } : {}) };
+    }
+    if (kind === 'product' && sp.get('low') === '1') where.stock = { lte: 3 };
+    return R.query(kind, {
+      q: str(sp.get('q') || '', 80), where,
+      sort: E.sorts.includes(sp.get('sort')) ? sp.get('sort') : (kind === 'metric' ? 'week' : 'updated'),
+      dir: sp.get('dir') === 'asc' ? 'asc' : 'desc',
+      page: int(sp.get('page') || 1, 1, 1e6), per: int(sp.get('per') || objectValues()['ui.pageSize'], 1, 200),
+      facets: E.facets,
+    });
+  }
 
   // ---- Người dùng: tài khoản + nhân vật trong game ----
   const accOfToken = () => new Map([...accounts.values()].filter(a => a.token).map(a => [a.token, a]));
@@ -171,15 +559,24 @@ module.exports = function createCms(ctx) {
       token: d.token, name: d.name || '', account: acc ? acc.user : null, admin: !!(acc && adminUsers.has(acc.user.toLowerCase())),
       gold: d.gold | 0, role: oneOf(d.role, ROLES, 'player'), title: d.title || '', bio: d.bio || '', banned: !!d.banned,
       likes: (d.likes || []).length, online: on.has(d.token), lastSeen: d.lastSeen || 0, created: acc ? acc.created : 0,
-      status: d.status || '',
+      status: d.status || '', drinks: d.drinks | 0,
     };
   }
-  function users(q) {
-    const accs = accOfToken(), on = onlineTokens(), key = (q || '').toLowerCase();
-    return Object.values(saves)
-      .filter(d => d && d.name && (!key || d.name.toLowerCase().includes(key) || (accs.get(d.token) && accs.get(d.token).user.toLowerCase().includes(key))))
-      .sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0)).slice(0, 300)
+  function users(sp) {
+    const accs = accOfToken(), on = onlineTokens(), key = fold(str(sp.get('q') || '', 40));
+    const role = oneOf(sp.get('role'), ROLES, ''), state = sp.get('state');
+    const base = Object.values(saves).filter(d => d && d.name && (!key || fold(d.name).includes(key) || (accs.get(d.token) && fold(accs.get(d.token).user).includes(key))))
       .map(d => userRow(d, accs.get(d.token), on));
+    const facets = { role: {}, state: { online: 0, banned: 0, account: 0 } };
+    for (const u of base) {
+      if (!state || (state === 'online' ? u.online : state === 'banned' ? u.banned : !!u.account)) facets.role[u.role] = (facets.role[u.role] || 0) + 1;
+      if (!role || u.role === role) { if (u.online) facets.state.online++; if (u.banned) facets.state.banned++; if (u.account) facets.state.account++; }
+    }
+    const rows = base.filter(u => (!role || u.role === role) && (!state || (state === 'online' ? u.online : state === 'banned' ? u.banned : state === 'account' ? !!u.account : true)));
+    const sort = ['lastSeen', 'gold', 'name', 'likes', 'drinks'].includes(sp.get('sort')) ? sp.get('sort') : 'lastSeen', sign = sp.get('dir') === 'asc' ? 1 : -1;
+    rows.sort((a, b) => (a[sort] > b[sort] ? 1 : a[sort] < b[sort] ? -1 : 0) * sign);
+    const per = int(sp.get('per') || objectValues()['ui.pageSize'], 1, 200), page = int(sp.get('page') || 1, 1, 1e6);
+    return { rows: rows.slice((page - 1) * per, page * per), total: rows.length, page, per, facets };
   }
   function saveUser(b) {
     const token = typeof b.token === 'string' && /^[0-9a-f]{32}$/.test(b.token) && Object.prototype.hasOwnProperty.call(saves, b.token) ? b.token : null;
@@ -192,44 +589,109 @@ module.exports = function createCms(ctx) {
     if (b.banned !== undefined) d.banned = !!b.banned;
     ctx.markDirty();
     ctx.onProfileChange(d);
-    const on = onlineTokens();
-    return { value: userRow(d, accOfToken().get(token), on) };
+    return { value: userRow(d, accOfToken().get(token), onlineTokens()) };
   }
 
-  // ---- Tổng quan ----
+  // ---- Tổng quan: mọi con số lấy bằng truy vấn gộp (GROUP BY) trên chỉ mục ----
   function overview() {
-    const posts = list('post'), products = list('product'), metrics = list('metric');
-    const byStatus = Object.fromEntries(POST_STATUS.map(s => [s, posts.filter(p => p.status === s).length]));
-    const weeks = [...new Set(metrics.map(m => m.week))].sort().slice(-12);
-    const series = weeks.map(w => {
-      const rows = metrics.filter(m => m.week === w);
-      return { week: w, views: rows.reduce((s, r) => s + r.views, 0), clicks: rows.reduce((s, r) => s + r.clicks, 0), followers: rows.reduce((s, r) => s + r.followers, 0), orders: rows.reduce((s, r) => s + r.orders, 0) };
-    });
-    const today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); // giờ Việt Nam
-    const upcoming = posts.filter(p => p.publishAt && p.publishAt >= today && p.status !== 'published').sort((a, b) => a.publishAt.localeCompare(b.publishAt)).slice(0, 8)
-      .map(p => ({ id: p.id, title: p.title, platform: p.platform, publishAt: p.publishAt, status: p.status }));
+    const today = vnDay(), mon = mondayOf(today), sun = addDays(mon, 6), vals = objectValues();
+    const status = R.group('post', { by: ['status'] });
+    const thisWeek = { publishAt: { gte: mon, lte: sun } };
+    const done = R.group('post', { by: ['format'], where: { ...thisWeek, status: 'published' } });
+    const planned = R.group('post', { by: ['format'], where: { ...thisWeek, status: { ne: 'published' } } });
+    const cnt = (rows, fmt) => rows.filter(r => (fmt === 'video' ? r.format === 'video' : r.format !== 'video')).reduce((s, r) => s + r.n, 0);
+    const series = R.group('metric', { by: ['week'], sum: ['views', 'clicks', 'followers', 'newFollowers', 'orders', 'posts'], order: ['week', 'desc'], limit: 12 }).reverse();
+    const firstWeek = series.length ? series[0].week : today;
+    const heatFrom = addDays(mon, -7 * 11);
     let sales = null;
-    try { const r = ctx.salesReport(); sales = { today: r.today, week: r.week }; } catch { /* không có báo cáo bán hàng */ }
-    const accs = [...accounts.values()];
+    try { const r = ctx.salesReport(); sales = { today: r.today, week: r.week, top: r.top, cats: r.cats }; } catch { /* không có báo cáo bán hàng */ }
     return {
-      posts: { total: posts.length, byStatus }, upcoming,
-      products: { total: products.length, active: products.filter(p => p.status === 'active').length, soldout: products.filter(p => p.status === 'soldout').length },
-      users: { characters: Object.keys(saves).length, accounts: accs.length, online: online.size, banned: Object.values(saves).filter(d => d && d.banned).length },
-      series, sales,
+      today, week: { from: mon, to: sun },
+      posts: { total: status.reduce((s, r) => s + r.n, 0), byStatus: Object.fromEntries(POST_STATUS.map(s => [s, (status.find(r => r.status === s) || { n: 0 }).n])) },
+      goals: {
+        articles: { done: cnt(done, 'article'), planned: cnt(planned, 'article'), target: vals['goals.articles'] },
+        videos: { done: cnt(done, 'video'), planned: cnt(planned, 'video'), target: vals['goals.videos'] },
+        views: { done: series.length && series[series.length - 1].week === mon ? series[series.length - 1].views : 0, target: vals['goals.views'] },
+      },
+      platforms: R.group('post', { by: ['platform'] }).map(r => ({ platform: r.platform, n: r.n })),
+      topics: R.group('post', { by: ['topic'] }).map(r => ({ topic: r.topic, n: r.n })),
+      reach: R.group('metric', { by: ['platform'], sum: ['views', 'clicks', 'newFollowers'], where: { week: { gte: firstWeek } } }),
+      heat: { from: heatFrom, days: R.group('post', { by: ['publishAt'], where: { publishAt: { gte: heatFrom, lte: sun } } }).map(r => [r.publishAt, r.n]) },
+      upcoming: R.query('post', { where: { publishAt: { gte: today }, status: { ne: 'published' } }, sort: 'publishAt', dir: 'asc', per: 6 }).rows
+        .map(({ id, title, platform, format, publishAt, status: s }) => ({ id, title, platform, format, publishAt, status: s })),
+      products: Object.fromEntries(R.group('product', { by: ['status'], sum: ['stock'] }).map(r => [r.status, { n: r.n, stock: r.stock }])),
+      lowStock: R.query('product', { where: { status: 'active', stock: { lte: 3 } }, sort: 'stock', dir: 'asc', per: 5 }).rows.map(({ id, name, stock }) => ({ id, name, stock })),
+      users: { characters: Object.keys(saves).length, accounts: accounts.size, online: online.size, banned: Object.values(saves).filter(d => d && d.banned).length },
+      series, sales, activity: R.recent(10), store: R.kind,
     };
+  }
+
+  // ---- Ghi: một mục, xoá, hàng loạt ----
+  function saveItem(kind, b, who) {
+    const E = ENT[kind];
+    const id = typeof b.id === 'string' && ID_RE.test(b.id) ? b.id : null;
+    const old = id ? R.get(kind, id) : null;
+    if (id && !old && kind !== 'metric') return { code: 404, error: 'Không tìm thấy mục cần sửa.' };
+    const out = E.clean(b, old);
+    if (out.error) return { code: 400, error: out.error };
+    const newKey = out.id || id || newId();
+    if (kind === 'post') { // đường dẫn bài viết không được trùng
+      const dup = R.find('post', 'slug', out.value.slug);
+      if (dup && dup.id !== newKey) out.value.slug = `${out.value.slug}-${newId().slice(0, 4)}`;
+    }
+    const it = R.put(kind, newKey, out.value);
+    audit(who, old ? 'update' : 'create', kind, newKey, it[E.name]);
+    return { value: it };
+  }
+  function bulk(kind, b, who) {
+    const E = ENT[kind];
+    const ids = Array.isArray(b.ids) ? [...new Set(b.ids.filter(x => typeof x === 'string' && ID_RE.test(x)))].slice(0, 200) : [];
+    if (!ids.length) return { code: 400, error: 'Chưa chọn mục nào.' };
+    if (b.action === 'delete') {
+      const n = R.tx(() => ids.reduce((s, id) => s + (R.remove(kind, id) ? 1 : 0), 0));
+      audit(who, 'delete', kind, null, `Xoá ${n} ${E.label}`);
+      return { value: { changed: n } };
+    }
+    const field = typeof b.field === 'string' && Object.prototype.hasOwnProperty.call(E.bulk, b.field) ? b.field : null;
+    if (b.action !== 'set' || !field || !E.bulk[field].includes(b.value)) return { code: 400, error: 'Thao tác không hợp lệ.' };
+    const n = R.tx(() => ids.reduce((s, id) => {
+      const old = R.get(kind, id); if (!old) return s;
+      const out = E.clean({ ...old, [field]: b.value }, old); if (out.error) return s;
+      R.put(kind, id, out.value); return s + 1;
+    }, 0));
+    audit(who, 'bulk', kind, null, `Đổi ${field} = ${b.value} cho ${n} ${E.label}`);
+    return { value: { changed: n } };
+  }
+  function saveObjects(b, who) {
+    const input = b && typeof b.values === 'object' && b.values ? b.values : {};
+    const clean = {}, errors = {};
+    for (const [k, v] of Object.entries(input).slice(0, 100)) {
+      const f = OBJ_FIELDS.get(k); if (!f) continue;
+      const c = cleanObject(f, v);
+      if (c === undefined) errors[k] = 'Giá trị không hợp lệ'; else clean[k] = c;
+    }
+    if (Object.keys(errors).length) return { code: 400, error: 'Có tham số không hợp lệ.', errors };
+    const before = objectValues(), changed = Object.keys(clean).filter(k => JSON.stringify(before[k]) !== JSON.stringify(clean[k]));
+    if (changed.length) {
+      R.setObjects(Object.fromEntries(changed.map(k => [k, clean[k]])), who); objCache = null;
+      audit(who, 'objects', 'object', null, `Đổi ${changed.length} tham số: ${changed.map(k => OBJ_FIELDS.get(k).label).join(', ')}`);
+      if (changed.some(k => k.startsWith('game.'))) applyGame();
+    }
+    return { value: { changed, values: objectValues(), meta: R.objectsMeta() } };
   }
 
   // ---- Định tuyến ----
   async function handle(req, res, p) {
-    // API công khai cho trang web (blog, cửa hàng, hồ sơ người chơi). Chỉ GET, chỉ dữ liệu đã công bố.
+    // API công khai cho trang web (blog, cửa hàng, hồ sơ người chơi, thông tin quán). Chỉ GET, chỉ dữ liệu đã công bố.
     if (p.startsWith('/api/public/')) {
       if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, req, 405, { error: 'Method not allowed' });
-      if (p === '/api/public/posts') return json(res, req, 200, list('post').filter(x => x.status === 'published' && x.platform === 'web')
+      if (p === '/api/public/posts') return json(res, req, 200, R.query('post', { where: { status: 'published', platform: 'web' }, sort: 'publishAt', dir: 'desc', per: 200, full: true }).rows
         .map(({ id, title, slug, lang, topic, publishAt, body, seoTitle, seoDesc, keywords, mediaUrl }) => ({ id, title, slug, lang, topic, publishAt, body, seoTitle, seoDesc, keywords, mediaUrl })));
-      if (p === '/api/public/products') return json(res, req, 200, list('product').filter(x => x.status !== 'hidden')
+      if (p === '/api/public/products') return json(res, req, 200, R.query('product', { where: { status: { ne: 'hidden' } }, sort: 'name', dir: 'asc', per: 500, full: true }).rows
         .map(({ id, name, category, price, status, description, imageUrl }) => ({ id, name, category, price, status, description, imageUrl })));
+      if (p === '/api/public/site') { const v = objectValues(); return json(res, req, 200, Object.fromEntries([...OBJ_FIELDS.values()].filter(f => f.pub).map(f => [f.key.split('.')[1], v[f.key]]))); }
       if (p === '/api/public/profile') {
-        let name = ''; try { name = (new URL(req.url, 'http://x').searchParams.get('name') || '').toLowerCase().slice(0, 40); } catch { /* bỏ qua */ }
+        const name = (params(req).get('name') || '').toLowerCase().slice(0, 40);
         const d = Object.values(saves).find(x => x && x.name && x.name.toLowerCase() === name && !x.banned);
         if (!d) return json(res, req, 404, { error: 'Không tìm thấy' });
         return json(res, req, 200, { name: d.name, title: d.title || '', role: oneOf(d.role, ROLES, 'player'), bio: d.bio || '', status: d.status || '', likes: (d.likes || []).length, look: d.look });
@@ -261,52 +723,65 @@ module.exports = function createCms(ctx) {
       if (!user) { authFail(ip); return json(res, req, 401, { error: 'Sai thông tin, hoặc tài khoản này không phải quản trị viên.' }); }
       const sid = crypto.randomBytes(32).toString('hex');
       adminSessions.set(sid, { user, exp: Date.now() + SESSION_MS });
+      audit(user, 'login', 'session', null, 'Đăng nhập trang quản trị');
       return json(res, req, 200, { ok: true, user }, { 'Set-Cookie': cookie(req, sid, SESSION_MS / 1000) });
     }
 
     const admin = adminOf(req);
     if (!admin) return json(res, req, 401, { error: 'Cần đăng nhập.' });
+    const who = admin.user, sp = params(req);
 
-    if (p === '/api/cms/me') return json(res, req, 200, { user: admin.user });
+    if (p === '/api/cms/me') return json(res, req, 200, { user: who, ui: pick(objectValues(), 'ui'), brand: pick(objectValues(), 'brand') });
     if (p === '/api/cms/logout' && write) {
       const m = ADMIN_RE.exec(String(req.headers.cookie || '')); if (m) adminSessions.delete(m[1]);
       return json(res, req, 200, { ok: true }, { 'Set-Cookie': cookie(req, '0'.repeat(64), 0) });
     }
-    if (p === '/api/cms/overview') return json(res, req, 200, overview());
-    if (p === '/api/cms/users' && !write) { let q = ''; try { q = new URL(req.url, 'http://x').searchParams.get('q') || ''; } catch { /* bỏ qua */ } return json(res, req, 200, users(q.slice(0, 40))); }
+    if (p === '/api/cms/overview' && !write) return json(res, req, 200, overview());
+    if (p === '/api/cms/activity' && !write) return json(res, req, 200, R.recent(int(sp.get('limit') || 30, 1, 200)));
+    if (p === '/api/cms/schema' && !write) return json(res, req, 200, R.schema());
+    if (p === '/api/cms/objects' && !write) return json(res, req, 200, { groups: OBJECT_SCHEMA, values: objectValues(), defaults: OBJ_DEFAULTS, meta: R.objectsMeta() });
+    if (p === '/api/cms/users' && !write) return json(res, req, 200, users(sp));
 
-    const m = /^\/api\/cms\/(posts|products|metrics|users)(?:\/(save|delete))?$/.exec(p);
+    const m = /^\/api\/cms\/(posts|products|metrics|users|objects)(?:\/(get|save|delete|bulk))?$/.exec(p);
     if (!m) return json(res, req, 404, { error: 'Not found' });
-    const kind = { posts: 'post', products: 'product', metrics: 'metric', users: 'user' }[m[1]];
-    if (!write) return json(res, req, 200, list(kind));
+    const kind = { posts: 'post', products: 'product', metrics: 'metric', users: 'user', objects: 'object' }[m[1]];
+    if (!write) {
+      if (kind === 'user' || kind === 'object') return json(res, req, 404, { error: 'Not found' });
+      if (m[2] === 'get') { const it = R.get(kind, String(sp.get('id') || '')); return it ? json(res, req, 200, it) : json(res, req, 404, { error: 'Không tìm thấy.' }); }
+      if (m[2]) return json(res, req, 405, { error: 'Method not allowed' });
+      return json(res, req, 200, listQuery(kind, sp));
+    }
     const r = await readBody(req);
     if (r.tooBig) return json(res, req, 413, { error: 'Nội dung quá dài.' });
     if (!r.v) return json(res, req, 400, { error: 'Dữ liệu không hợp lệ.' });
     const b = r.v;
+    const reply = out => (out.error ? json(res, req, out.code || 400, { error: out.error, errors: out.errors }) : json(res, req, 200, out.value));
 
+    if (kind === 'object') return m[2] === 'save' ? reply(saveObjects(b, who)) : json(res, req, 404, { error: 'Not found' });
     if (kind === 'user') {
       if (m[2] !== 'save') return json(res, req, 404, { error: 'Not found' });
       const out = saveUser(b);
-      return out.error ? json(res, req, 400, out) : json(res, req, 200, out.value);
+      if (!out.error) audit(who, 'update', 'user', out.value.name, `Sửa hồ sơ ${out.value.name}`);
+      return reply(out);
     }
-    const id = typeof b.id === 'string' && /^[0-9a-zA-Z_-]{1,40}$/.test(b.id) ? b.id : null;
-    if (m[2] === 'delete') return json(res, req, remove(kind, id || '') ? 200 : 404, { ok: !!id });
-    if (m[2] !== 'save') return json(res, req, 404, { error: 'Not found' });
-    const old = id ? store[kind].get(id) : null;
-    if (id && !old && kind !== 'metric') return json(res, req, 404, { error: 'Không tìm thấy mục cần sửa.' });
-    const out = kind === 'post' ? cleanPost(b, old) : kind === 'product' ? cleanProduct(b, old) : cleanMetric(b);
-    if (out.error) return json(res, req, 400, out);
-    if (kind === 'post') { // đường dẫn bài viết không được trùng
-      const dup = list('post').find(x => x.slug === out.value.slug && x.id !== id);
-      if (dup) out.value.slug = `${out.value.slug}-${newId().slice(0, 4)}`;
+    if (m[2] === 'bulk') return reply(bulk(kind, b, who));
+    if (m[2] === 'delete') {
+      const id = typeof b.id === 'string' && ID_RE.test(b.id) ? b.id : '';
+      const old = id ? R.get(kind, id) : null;
+      if (!old || !R.remove(kind, id)) return json(res, req, 404, { ok: false });
+      audit(who, 'delete', kind, id, old[ENT[kind].name]);
+      return json(res, req, 200, { ok: true });
     }
-    return json(res, req, 200, put(kind, out.id || id || newId(), out.value));
+    if (m[2] === 'save') return reply(saveItem(kind, b, who));
+    return json(res, req, 404, { error: 'Not found' });
   }
 
   return {
     handle,
     matches: p => p.startsWith('/api/cms/') || p.startsWith('/api/public/'),
-    products: () => list('product'),
+    products: () => R.query('product', { per: 500, full: true }).rows,
+    store: R.kind,
   };
 };
 module.exports.ROLES = ROLES;
+module.exports.OBJECT_SCHEMA = OBJECT_SCHEMA;
