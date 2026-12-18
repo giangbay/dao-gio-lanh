@@ -795,7 +795,7 @@ function cleanBio(s) {
 const isColor = c => /^#[0-9a-fA-F]{6}$/.test(c);
 const send = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
 const broadcast = (m, except) => { const s = JSON.stringify(m); for (const c of online.values()) if (c !== except && c.ws.readyState === 1) c.ws.send(s); };
-const publicInfo = c => ({ id: c.id, name: c.d.name, look: c.d.look, bio: c.d.bio, status: c.d.status, title: c.d.title || '', role: c.d.role || 'player', pet: petOut(c) });
+const publicInfo = c => ({ id: c.id, name: c.d.name, look: c.d.look, bio: c.d.bio, status: c.d.status, title: c.d.title || '', role: c.d.role || 'player', pet: petOut(c), phone: c.d.phoneNo || '' });
 const sendInv = c => send(c.ws, { t: 'inv', gold: c.d.gold, change: c.d.change | 0, inv: c.d.inv, hats: c.d.hats, hat: c.d.look.hat });
 const sys = (c, text) => send(c.ws, { t: 'chat', k: 'sys', text });
 
@@ -928,10 +928,11 @@ function handleJoin(ws, m, ip, opts = {}) {
   if (sess && !opts.account) { sess.token = token; }
   if (sess) { sess.seen = Date.now(); saveSession(opts.sid); }
   dirty = true;
+  assignPhone(d);
   const c = { id: 'p' + (nextId++), ws, d, ip, admin: !!(opts.account && ADMIN_USERS.has(opts.account.toLowerCase())), fly: false, dir: 'down', moving: false, lastMove: Date.now(), moveBudget: LIMIT.moveBurst, lastChat: 0, lastOoc: 0, lastAct: 0 };
   online.set(c.id, c);
   send(ws, {
-    t: 'welcome', id: c.id, token, name: d.name, account: opts.account || null, w: W, h: H,
+    t: 'welcome', id: c.id, token, name: d.name, account: opts.account || null, phoneNo: d.phoneNo, w: W, h: H,
     map: Array.from(map, v => String.fromCharCode(65 + v)).join(''),
     houses, lamps, items: ITEMS, hats: HATS, speed: SPEED,
     cafe: { ...CAFE, menu: CAFE.menu.map(m => ({ ...m, items: m.items.map(it => [it[0], it[1], it[2], it[3] || '', cafeGold(it[1])]) })), fee: PHONE_FEE },
@@ -950,6 +951,7 @@ function handleJoin(ws, m, ip, opts = {}) {
   }
   sendQuests(c);
   send(ws, { t: 'phone', list: d.phone.filter(x => x && typeof x.t === 'string').slice(-PHONE_MAX) });
+  send(ws, { t: 'dms', list: dmOut(d) });
   broadcast({ t: 'pjoin', p: publicInfo(c) }, c);
   broadcast({ t: 'chat', k: 'sys', text: `${name} đã xuất hiện ở quảng trường.` });
   return c;
@@ -1084,6 +1086,20 @@ function handle(c, m) {
       const at = Math.max(now + 600 + Math.min(1400, reply.length * 12), (c.smsNext || 0) + 400); // trả lời lần lượt, đúng thứ tự
       c.smsNext = at;
       setTimeout(() => { if (online.get(c.id) === c) phonePush(c, 'a', reply); }, at - now);
+      break;
+    }
+    case 'dm': { // nhắn tin cho người chơi khác theo số điện thoại trong game (người kia offline thì lưu lại, vào game sẽ thấy)
+      const to = typeof m.to === 'string' ? m.to.replace(/\D/g, '') : '', text = cleanText(m.text, 220);
+      if (!PHONE_RE.test(to) || !text || now - (c.lastDm || 0) < 1000) return;
+      c.lastDm = now;
+      const tok = phoneIndex.get(to), od = tok && saves[tok];
+      if (!od || od.banned) return send(c.ws, { t: 'dmerr', no: to, text: 'Số máy này không tồn tại.' });
+      if (od === c.d) return send(c.ws, { t: 'dmerr', no: to, text: 'Đây là số của chính bạn.' });
+      const mine = assignPhone(c.d);
+      dmPush(c.d, to, od.name, 'm', text, now); dmPush(od, mine, c.d.name, 'o', text, now);
+      dirty = true; dirtyTokens.add(od.token);
+      send(c.ws, { t: 'dm', no: to, n: od.name, m: { f: 'm', t: text, at: now } });
+      for (const o of online.values()) if (o.d === od) send(o.ws, { t: 'dm', no: mine, n: c.d.name, m: { f: 'o', t: text, at: now } });
       break;
     }
     case 'sell': {
@@ -1533,6 +1549,34 @@ function phonePush(c, f, text) {
   dirty = true;
   send(c.ws, { t: 'sms', m: msg });
 }
+// ---------------- Số điện thoại trong game: mỗi nhân vật một số riêng, gắn cố định với ID (token) nhân vật ----------------
+// Dạng 0448xxxxxx, tính từ token nên ổn định; trùng thì dò số kế tiếp. Người chơi nhắn tin cho nhau bằng số này.
+const PHONE_RE = /^0448\d{6}$/;
+const phoneIndex = new Map(); // số -> token
+function assignPhone(d) {
+  if (!d || typeof d.token !== 'string') return '';
+  if (typeof d.phoneNo === 'string' && PHONE_RE.test(d.phoneNo) && (!phoneIndex.has(d.phoneNo) || phoneIndex.get(d.phoneNo) === d.token)) { phoneIndex.set(d.phoneNo, d.token); return d.phoneNo; }
+  let h = 2166136261; for (const ch of 'phone:' + d.token) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  let no = '';
+  for (let k = 0; k < 1000000; k++) { no = '0448' + String((h + k * 7919) % 1000000).padStart(6, '0'); if (!phoneIndex.has(no)) break; }
+  d.phoneNo = no; phoneIndex.set(no, d.token); dirty = true; dirtyTokens.add(d.token);
+  return no;
+}
+for (const d of Object.values(saves)) if (d && typeof d.phoneNo === 'string' && PHONE_RE.test(d.phoneNo) && !phoneIndex.has(d.phoneNo)) phoneIndex.set(d.phoneNo, d.token); // giữ số cũ trước
+for (const d of Object.values(saves)) assignPhone(d);
+// Tin nhắn giữa người chơi: d.dm = { số bên kia: { n: tên, l: [{ f: 'm' (mình gửi) | 'o' (người kia), t, at }] } }
+const DM_MAX = 40, DM_THREADS = 30;
+const dmLast = th => (th && th.l && th.l.length ? th.l[th.l.length - 1].at : 0);
+function dmPush(d, peer, name, f, text, at) {
+  if (!d.dm || typeof d.dm !== 'object' || Array.isArray(d.dm)) d.dm = {};
+  const th = own(d.dm, peer) && d.dm[peer] && Array.isArray(d.dm[peer].l) ? d.dm[peer] : (d.dm[peer] = { n: name, l: [] });
+  th.n = String(name || '').slice(0, 20); th.l.push({ f, t: text, at });
+  while (th.l.length > DM_MAX) th.l.shift();
+  const keys = Object.keys(d.dm);
+  if (keys.length > DM_THREADS) { keys.sort((a, b) => dmLast(d.dm[a]) - dmLast(d.dm[b])); for (const k of keys.slice(0, keys.length - DM_THREADS)) delete d.dm[k]; }
+}
+const dmOut = d => (d.dm && typeof d.dm === 'object' ? Object.entries(d.dm).filter(([k, th]) => PHONE_RE.test(k) && th && Array.isArray(th.l))
+  .map(([no, th]) => ({ no, n: th.n || '', l: th.l.filter(x => x && typeof x.t === 'string').slice(-DM_MAX) })).sort((a, b) => dmLast(b) - dmLast(a)) : []);
 const fold = s => s.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase();
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function gameHour() { return ((((Date.now() - START) / DAY_MS) + 0.3) % 1) * 24; }
@@ -1668,7 +1712,7 @@ function handleChat(c, text) {
       if (!d) return sys(c, 'Không tìm thấy người chơi này. Cú pháp: /hoso <tên>');
       const role = { vip: '⭐ Khách VIP', staff: '☕ Nhân viên Cafe 448', dj: '🎧 DJ' }[d.role] || '🙂 Người chơi';
       const bio = String(d.bio || '').replace(/<[^>]*>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().slice(0, 160);
-      sys(c, `🪪 ${d.name}${d.title ? ` · ${d.title}` : ''} · ${role} · ❤️ ${(d.likes || []).length}${d.status ? ` · "${d.status}"` : ''}${bio ? ` · ${bio}` : ''}`);
+      sys(c, `🪪 ${d.name}${d.title ? ` · ${d.title}` : ''} · ${role}${d.phoneNo ? ` · 📱 ${d.phoneNo}` : ''} · ❤️ ${(d.likes || []).length}${d.status ? ` · "${d.status}"` : ''}${bio ? ` · ${bio}` : ''}`);
       break;
     }
     case '/thich': case '/like': { // thả tim hồ sơ người khác, mỗi người một lần
