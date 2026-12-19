@@ -1471,6 +1471,9 @@ $('phApps').addEventListener('click', e => { const b = e.target.closest('[data-a
 $('phBack').addEventListener('click', () => setView(dmNo() ? 'inbox' : 'home'));
 $('btnPhone').addEventListener('click', () => (phoneOpen() ? closePhone() : openPhone()));
 $('phClose').addEventListener('click', closePhone);
+$('phCloseHome').addEventListener('click', closePhone); // màn hình chính cũng có nút đóng
+$('phHomeBar').addEventListener('click', closePhone); // chạm thanh dưới đáy như điện thoại thật
+$('phone').addEventListener('click', e => { if (e.target === $('phone')) closePhone(); }); // điện thoại (màn hình nhỏ): chạm ra ngoài để đóng
 $('phSend').addEventListener('click', () => sendSms());
 $('phQuick').addEventListener('click', e => { const b = e.target.closest('.ph-chip'); if (b) sendSms(b.textContent); });
 setInterval(() => { if (phoneOpen()) $('phClock').textContent = hhmm(Date.now()); }, 1000); // đồng hồ thật, khớp giờ của tin nhắn

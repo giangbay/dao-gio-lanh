@@ -310,6 +310,7 @@
   <div class="ph-frame">
     <div class="ph-status"><span id="phClock">--:--</span><span class="ph-notch"></span><span><i class="bi bi-reception-4"></i> <i class="bi bi-wifi"></i> <i class="bi bi-battery-full"></i></span></div>
     <div id="phHome" class="ph-homescr">
+      <button id="phCloseHome" class="ph-icon ph-close-home" aria-label="Đóng điện thoại"><i class="bi bi-x-lg"></i></button>
       <div class="ph-me"><b id="phMyName">Điện thoại</b><span>📱 <span id="phMyNo">----</span></span></div>
       <div id="phApps" class="ph-apps"></div>
     </div>
@@ -327,7 +328,7 @@
       <input id="phInput" maxlength="220" placeholder="Nhắn cho Linh..." autocomplete="off" aria-label="Tin nhắn">
       <button id="phSend" class="ph-send" aria-label="Gửi"><i class="bi bi-send-fill"></i></button>
     </div>
-    <div class="ph-home"></div>
+    <button id="phHomeBar" class="ph-home" aria-label="Đóng điện thoại"></button>
   </div>
 </div>
 
@@ -374,6 +375,7 @@
       <tr><td><code>/give tên số</code></td><td>đưa vàng cho người đứng gần</td></tr>
       <tr><td><code>/hoso tên</code></td><td>xem hồ sơ người chơi (để trống = hồ sơ của bạn)</td></tr>
       <tr><td><code>/thich tên</code></td><td>thả tim hồ sơ người khác</td></tr>
+      <tr><td><code>/doimatkhau cũ mới</code></td><td>đổi mật khẩu tài khoản (chỉ bạn thấy)</td></tr>
     </table>
   </div>
 </div>

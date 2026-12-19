@@ -325,7 +325,9 @@ body.touch #hudHint { display: none; }
 .ph-input input { flex: 1; min-width: 0; border: 2px solid #d9c2a7; border-radius: 999px; padding: 6px 12px; font-weight: 700; color: #3b2a20; background: #fff; outline: none; }
 .ph-input input:focus { border-color: #c8874a; }
 .ph-send { border: 0; width: 38px; height: 38px; border-radius: 50%; background: #c8874a; color: #fff; display: grid; place-items: center; }
-.ph-home { width: 110px; height: 4px; border-radius: 2px; background: #2b2230; margin: 2px auto 6px; opacity: .7; }
+.ph-home { display: block; box-sizing: content-box; width: 110px; height: 4px; border: 0; padding: 8px 20px; margin: -6px auto -2px; border-radius: 10px; background: #2b2230; background-clip: content-box; opacity: .7; cursor: pointer; } /* vùng chạm rộng, vạch nhìn thấy vẫn 110×4 */
+.ph-homescr { position: relative; }
+.ph-close-home { position: absolute; top: 8px; right: 10px; z-index: 1; }
 @media (max-width: 700px) {
   #phone { inset: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; background: rgba(40, 20, 50, .35); }
   #phone.hidden { display: none; }

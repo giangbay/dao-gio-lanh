@@ -929,7 +929,7 @@ function handleJoin(ws, m, ip, opts = {}) {
   if (sess) { sess.seen = Date.now(); saveSession(opts.sid); }
   dirty = true;
   assignPhone(d);
-  const c = { id: 'p' + (nextId++), ws, d, ip, admin: !!(opts.account && ADMIN_USERS.has(opts.account.toLowerCase())), fly: false, dir: 'down', moving: false, lastMove: Date.now(), moveBudget: LIMIT.moveBurst, lastChat: 0, lastOoc: 0, lastAct: 0 };
+  const c = { id: 'p' + (nextId++), ws, d, ip, account: opts.account || null, admin: !!(opts.account && ADMIN_USERS.has(opts.account.toLowerCase())), fly: false, dir: 'down', moving: false, lastMove: Date.now(), moveBudget: LIMIT.moveBurst, lastChat: 0, lastOoc: 0, lastAct: 0 };
   online.set(c.id, c);
   send(ws, {
     t: 'welcome', id: c.id, token, name: d.name, account: opts.account || null, phoneNo: d.phoneNo, w: W, h: H,
@@ -1684,6 +1684,31 @@ function handleChat(c, text) {
       if (!o || !msg) return sys(c, 'Cú pháp: /pm <tên> <tin nhắn> (người chơi phải đang online)');
       send(o.ws, { t: 'chat', k: 'pm', ...base, text: msg });
       send(c.ws, { t: 'chat', k: 'pm', ...base, name: `→ ${o.d.name}`, text: msg });
+      break;
+    }
+    case '/doimatkhau': case '/doimk': case '/passwd': { // đổi mật khẩu tài khoản: /doimatkhau <mật khẩu cũ> <mật khẩu mới>
+      // Lệnh này không bao giờ phát ra chat: chỉ người gõ nhận được câu trả lời hệ thống.
+      const acc = c.account && accounts.get(c.account.toLowerCase());
+      if (!acc) return sys(c, 'Chỉ nhân vật đăng nhập bằng tài khoản mới đổi được mật khẩu.');
+      if (authBlocked(c.ip)) return sys(c, 'Thử sai quá nhiều lần, hãy đợi vài phút rồi thử lại.');
+      const parts = rest.split(' ');
+      if (parts.length !== 2) return sys(c, 'Cú pháp: /doimatkhau <mật khẩu cũ> <mật khẩu mới> (mật khẩu không có dấu cách).');
+      const [oldPw, newPw] = parts;
+      if (newPw.length < 8 || newPw.length > 64) return sys(c, 'Mật khẩu mới phải từ 8 đến 64 ký tự.');
+      if (newPw === oldPw) return sys(c, 'Mật khẩu mới phải khác mật khẩu cũ.');
+      if (c.pwBusy) return;
+      c.pwBusy = true;
+      (async () => {
+        try {
+          const h = await scrypt(oldPw, acc.salt);
+          if (!crypto.timingSafeEqual(h, Buffer.from(acc.hash, 'hex'))) { authFail(c.ip); return sys(c, 'Mật khẩu cũ không đúng.'); }
+          const salt = crypto.randomBytes(16).toString('hex');
+          acc.salt = salt; acc.hash = (await scrypt(newPw, salt)).toString('hex');
+          saveAccount(acc);
+          sys(c, '🔐 Đã đổi mật khẩu. Lần sau đăng nhập hãy dùng mật khẩu mới.');
+        } catch (e) { console.error('Đổi mật khẩu thất bại', e); sys(c, 'Chưa đổi được mật khẩu, hãy thử lại.'); }
+        finally { c.pwBusy = false; }
+      })();
       break;
     }
     case '/admin': { // gõ /admin <ADMIN_KEY> để mở quyền xây dựng (cần đặt biến môi trường ADMIN_KEY dài từ 12 ký tự)
