@@ -150,6 +150,7 @@ DOMAIN=game.ten-mien.vn ADMIN_USERS=quanly bash deploy/gce-deploy.sh
 - Bí mật (`ADMIN_KEY`, `POS_MYSQL_URL`) để trong `/var/lib/dao-gio-lanh/pos.env` (`chmod 600`), rồi `sudo systemctl restart dao-gio-lanh`. Không đưa vào metadata hay vào repo.
 - Tạo máy ảo `e2-micro` (Debian 12) ở `us-central1-a`, thuộc gói miễn phí của Google Cloud, kèm IP tĩnh và tường lửa mở cổng 80 và 443.
 - Máy ảo tự cài Node.js 22, chạy game bằng systemd (tự bật lại khi lỗi hoặc khởi động lại). Dữ liệu SQLite nằm ở `/var/lib/dao-gio-lanh` trên ổ đĩa của máy, không mất khi khởi động lại.
+- Tự cập nhật: cứ 5 phút máy ảo xem nhánh `main` trên GitHub, có commit mới (và `server.js`, `cms.js` không lỗi cú pháp) thì tự lấy về và khởi động lại game, người đang chơi bị ngắt vài giây. Xem nhật ký: `sudo journalctl -u dao-gio-lanh-update -n 20`. Tắt: `AUTO_UPDATE=0 bash deploy/gce-deploy.sh` (bật lại: `AUTO_UPDATE=1`). Script khởi động (`deploy/startup.sh`) chỉ áp dụng phiên bản mới sau khi chạy lại `gce-deploy.sh`.
 - Cập nhật code mới nhất từ GitHub: chạy lại `bash deploy/gce-deploy.sh`.
 - Đổi vùng hoặc tên: `ZONE=asia-southeast1-b NAME=dao-gio-lanh bash deploy/gce-deploy.sh` (ngoài 3 vùng ở Mỹ thì máy ảo sẽ tính phí).
 - Xem log: `gcloud compute ssh dao-gio-lanh --zone us-central1-a --command 'sudo journalctl -u dao-gio-lanh -n 50'`.

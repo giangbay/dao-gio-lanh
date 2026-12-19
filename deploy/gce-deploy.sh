@@ -28,6 +28,7 @@ META="^|^repo=$REPO|branch=$BRANCH" # dấu | thay cho dấu phẩy, để ADMIN
 [ -n "$ADMIN_USERS" ] && META="$META|admin-users=$ADMIN_USERS" # không đặt thì giữ nguyên giá trị đã lưu trên máy ảo
 [ -n "$PUBLIC_URL" ] && META="$META|public-url=$PUBLIC_URL"
 [ -n "$DOMAIN" ] && META="$META|domain=$DOMAIN"
+[ -n "${AUTO_UPDATE:-}" ] && META="$META|auto-update=$AUTO_UPDATE" # 0 = tắt tự cập nhật từ GitHub (mặc định bật, 5 phút/lần)
 [ -n "$PROJECT" ] || { echo "Chưa chọn project: gcloud config set project <PROJECT_ID>"; exit 1; }
 G="gcloud --project $PROJECT --quiet"
 

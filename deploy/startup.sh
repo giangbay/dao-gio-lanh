@@ -8,6 +8,7 @@ meta() { curl -fs -H 'Metadata-Flavor: Google' "http://metadata.google.internal/
 REPO="$(meta repo)"; BRANCH="$(meta branch)"; ALLOWED="$(meta allowed-origins)"
 ADMINS="$(meta admin-users | tr -cd 'A-Za-z0-9_,')"; PUBURL="$(meta public-url | tr -cd 'A-Za-z0-9:/._-')" # chỉ giữ ký tự hợp lệ
 DOMAIN="$(meta domain | tr -cd 'A-Za-z0-9.-' | tr 'A-Z' 'a-z')"
+AUTO_UPDATE="$(meta auto-update | tr -cd '01')" # 0 = tắt tự cập nhật từ GitHub
 REPO="${REPO:-https://github.com/giangbay/dao-gio-lanh.git}"; BRANCH="${BRANCH:-main}"
 APP=/opt/dao-gio-lanh DATA=/var/lib/dao-gio-lanh
 
@@ -82,3 +83,42 @@ if [ -n "$DOMAIN" ]; then
 elif systemctl list-unit-files caddy.service >/dev/null 2>&1; then
   systemctl disable --now caddy || true # bỏ tên miền: trả cổng 80 cho game
 fi
+
+# Tự cập nhật: cứ 5 phút xem nhánh trên GitHub có commit mới không; có thì kiểm tra cú pháp rồi chạy lại script này
+# (người đang chơi bị ngắt vài giây khi game khởi động lại). Tắt: AUTO_UPDATE=0 bash deploy/gce-deploy.sh
+cat > /usr/local/bin/dao-gio-lanh-update <<'UPD'
+#!/bin/bash
+set -euo pipefail
+exec 9>/run/dao-gio-lanh-update.lock; flock -n 9 || exit 0
+B="$(curl -fs -H 'Metadata-Flavor: Google' http://metadata.google.internal/computeMetadata/v1/instance/attributes/branch || true)"
+cd /opt/dao-gio-lanh
+git fetch -q --depth 1 origin "${B:-main}"
+[ "$(git rev-parse HEAD)" = "$(git rev-parse FETCH_HEAD)" ] && exit 0
+for f in server.js cms.js; do
+  if git cat-file -e "FETCH_HEAD:$f" 2>/dev/null && ! git show "FETCH_HEAD:$f" | node --check - 2>/dev/null; then
+    echo "Bỏ qua bản $(git rev-parse --short FETCH_HEAD): $f lỗi cú pháp"; exit 1
+  fi
+done
+echo "Cập nhật $(git rev-parse --short HEAD) -> $(git rev-parse --short FETCH_HEAD)"
+exec google_metadata_script_runner startup
+UPD
+chmod 755 /usr/local/bin/dao-gio-lanh-update
+cat > /etc/systemd/system/dao-gio-lanh-update.service <<UNIT
+[Unit]
+Description=Dao Gio Lanh: cap nhat code moi nhat tu GitHub
+After=network-online.target
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/dao-gio-lanh-update
+UNIT
+cat > /etc/systemd/system/dao-gio-lanh-update.timer <<UNIT
+[Unit]
+Description=Dao Gio Lanh: kiem tra GitHub moi 5 phut
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=5min
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+if [ "$AUTO_UPDATE" = "0" ]; then systemctl disable --now dao-gio-lanh-update.timer || true; else systemctl enable --now dao-gio-lanh-update.timer; fi

@@ -157,7 +157,26 @@ function get(p) {
     check('Đăng nhập đúng mật khẩu lấy lại đúng nhân vật', lw && lw.t === 'welcome' && lw.name === 'LanTest' && lw.token === rw.token, JSON.stringify(lw && (lw.text || lw.name)));
     const lp = (lw && lw.players || []).find(p => p.id === lw.id);
     check('Đăng nhập lại không làm hỏng tiểu sử đã lọc', lp && lp.bio === '<p>hi</p>' || (lp && /^<(p|strong|b)>/.test(lp.bio) && !/&amp;lt;/.test(lp.bio)), lp && lp.bio);
-    li.ws.close(); await sleep(150);
+    // (li còn mở để thử đổi mật khẩu)
+    // Đổi mật khẩu bằng lệnh chat: chỉ người gõ thấy, mật khẩu cũ hết dùng được, mật khẩu mới vào được
+    const bys = await join(); await sleep(150);
+    li.send({ t: 'chat', text: '/doimatkhau matkhau123 matkhaumoi2026' });
+    const pwOk = await li.wait('chat', 3000, m => m.k === 'sys' && /đổi mật khẩu/i.test(m.text));
+    await sleep(200);
+    const leaked = bys.inbox.some(m => JSON.stringify(m).includes('matkhaumoi2026'));
+    check('Đổi mật khẩu bằng /doimatkhau, không lộ ra chat của người khác', !!pwOk && !leaked, pwOk ? pwOk.text : 'không có phản hồi');
+    li.ws.close(); bys.ws.close(); await sleep(150);
+    const oldPw = await client(); oldPw.send({ t: 'join', mode: 'login', user: 'Lan_01', pass: 'matkhau123' });
+    const opr = await Promise.race([oldPw.wait('welcome', 3000), oldPw.wait('err', 3000)]); oldPw.ws.close();
+    const newPw = await client(); newPw.send({ t: 'join', mode: 'login', user: 'Lan_01', pass: 'matkhaumoi2026' });
+    const npr = await Promise.race([newPw.wait('welcome', 3000), newPw.wait('err', 3000)]);
+    check('Sau khi đổi: mật khẩu cũ bị từ chối, mật khẩu mới vào đúng nhân vật', opr && opr.t === 'err' && npr && npr.t === 'welcome' && npr.token === rw.token, `${opr && opr.t} / ${npr && npr.t}`);
+    newPw.send({ t: 'chat', text: '/doimatkhau sai_mat_khau matkhaukhac2026' });
+    const wrongOld = await newPw.wait('chat', 3000, m => m.k === 'sys' && /không đúng/.test(m.text));
+    const guestPw = await join(); guestPw.send({ t: 'chat', text: '/doimatkhau abc12345 xyz98765' });
+    const gpr = await guestPw.wait('chat', 3000, m => m.k === 'sys' && /mật khẩu/.test(m.text));
+    check('Đổi mật khẩu cần đúng mật khẩu cũ, nhân vật khách không đổi được', !!wrongOld && gpr && /Chỉ nhân vật/.test(gpr.text), gpr && gpr.text);
+    newPw.ws.close(); guestPw.ws.close(); await sleep(150);
     // Khách mang token của tài khoản (lấy trộm / còn sót trong localStorage) không được nhận nhân vật của tài khoản
     const thief = await client(); thief.send({ t: 'join', name: 'KeTrom', token: rw.token });
     const tw = await thief.wait('welcome', 3000);
@@ -193,7 +212,7 @@ function get(p) {
       const r = await b.wait('err', 3000); if (r && /quá nhiều/.test(r.text)) locked = r.text; b.ws.close();
     }
     check('Dò mật khẩu liên tục bị khoá tạm thời', !!locked, locked || 'không bị khoá');
-    const ok2 = await client(); ok2.send({ t: 'join', mode: 'login', user: 'Lan_01', pass: 'matkhau123' });
+    const ok2 = await client(); ok2.send({ t: 'join', mode: 'login', user: 'Lan_01', pass: 'matkhaumoi2026' }); // mật khẩu đúng (đã đổi ở trên)
     const ok2r = await Promise.race([ok2.wait('welcome', 3000), ok2.wait('err', 3000)]); ok2.ws.close();
     check('Khi đang bị khoá, ngay cả mật khẩu đúng cũng phải chờ', ok2r && ok2r.t === 'err', ok2r && ok2r.t);
     const ak = await get('/admin?key=doankhoa123456');
