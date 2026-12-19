@@ -659,6 +659,10 @@ const server = http.createServer((req, res) => {
   if (cms && cms.matches(p)) return void cms.handle(req, res, p).catch(e => { console.error('Lỗi trang quản trị', e); if (!res.headersSent) fail(500, 'Server error'); });
   if (req.method !== 'GET' && req.method !== 'HEAD') return fail(405, 'Method not allowed');
   if (p === '/quan-tri' || p === '/quan-tri/') p = '/quan-tri.html';
+  // Trang chủ là website quán Cafe 448 (public/cafe.html); game Đảo Gió Lành ở /dao-gio-lanh
+  if (p === '/dao-gio-lanh/') { res.writeHead(301, { Location: '/dao-gio-lanh', 'Cache-Control': 'public, max-age=3600' }); return res.end(); }
+  if (p === '/') p = CAFE_SITE ? '/cafe.html' : '/index.html';
+  else if (p === '/dao-gio-lanh') p = '/index.html';
   if (p === '/api/stats') return sendJSON(res, req, { online: online.size, players: Object.keys(saves).length, accounts: accounts.size, storage: db ? 'sqlite' : 'json', builder: builderStatus() });
   if (p === '/admin') return adminPage(req, res);
   const seo = seoFile(p, req);
@@ -695,13 +699,17 @@ const STATIC = new Map();
 // và ảnh chia sẻ dạng địa chỉ đầy đủ (Facebook, Zalo cần vậy); robots.txt / sitemap.xml cũng dùng nó.
 const PUBLIC_URL = (() => { try { const u = new URL(process.env.PUBLIC_URL || ''); return /^https?:$/.test(u.protocol) ? u.origin : ''; } catch { return ''; } })();
 function withPublicUrl(html) {
+  const page = CAFE_SITE ? '/dao-gio-lanh' : '/'; // game nằm ở /dao-gio-lanh khi trang chủ là website quán
   return html.replace('content="og-image.png"', `content="${PUBLIC_URL}/og-image.png"`)
-    .replace('</head>', `<link rel="canonical" href="${PUBLIC_URL}/">\n<meta property="og:url" content="${PUBLIC_URL}/">\n</head>`);
+    .replace('</head>', `<link rel="canonical" href="${PUBLIC_URL}${page}">\n<meta property="og:url" content="${PUBLIC_URL}${page}">\n</head>`);
 }
+// Website quán (cafe-site.js): ghép menu thật trong hằng CAFE vào public/cafe.html. Thiếu file thì trang chủ vẫn là game.
+let CAFE_SITE = null;
+try { if (fs.existsSync && fs.existsSync(path.join(PUBLIC_DIR, 'cafe.html'))) CAFE_SITE = require('./cafe-site.js'); } catch { CAFE_SITE = null; }
 function seoFile(p, req) {
   const base = PUBLIC_URL || (HOST_RE.test(req.headers.host || '') ? `http://${req.headers.host}` : '');
   if (p === '/robots.txt') return ['text/plain; charset=utf-8', `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /quan-tri\nDisallow: /api/\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`];
-  if (p === '/sitemap.xml') return ['application/xml; charset=utf-8', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>\n`];
+  if (p === '/sitemap.xml') return ['application/xml; charset=utf-8', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>${CAFE_SITE ? `<url><loc>${base}/dao-gio-lanh</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>` : ''}</urlset>\n`];
   return null;
 }
 function staticFile(file, cb) {
@@ -712,6 +720,7 @@ function staticFile(file, cb) {
     fs.readFile(file, (e, data) => {
       if (e) return cb(e);
       if (PUBLIC_URL && file === PUBLIC_DIR + 'index.html') data = Buffer.from(withPublicUrl(data.toString('utf8')));
+      if (CAFE_SITE && file === PUBLIC_DIR + 'cafe.html') data = Buffer.from(CAFE_SITE.renderCafePage(data.toString('utf8'), CAFE, PUBLIC_URL));
       const text = /\.(js|css|html|svg|json)$/.test(file);
       const f = { mtime: st.mtimeMs, size: st.size, data, gz: text && data.length > 1024 ? zlib.gzipSync(data, { level: 9 }) : null, etag: `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"` };
       if (STATIC.size > 200) STATIC.clear();

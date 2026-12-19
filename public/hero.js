@@ -260,7 +260,9 @@
   function kick() { if (!raf && canvas) { last = 0; raf = requestAnimationFrame(frame); } }
   window.startHeroArt = () => {
     if (!canvas) {
-      canvas = document.getElementById('heroArt'); home = document.getElementById('home'); if (!canvas) return;
+      canvas = document.getElementById('heroArt'); if (!canvas) return;
+      home = document.getElementById('home') || canvas.closest('section') || canvas.parentElement; // website quán: mục Trò chơi
+      clearTimeout(liveT); liveT = setTimeout(pollLive, 300);
       g = canvas.getContext('2d');
       if ('IntersectionObserver' in window) new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) kick(); }).observe(canvas);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); });

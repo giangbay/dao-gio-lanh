@@ -2309,9 +2309,13 @@ $('btnHelp').addEventListener('click', () => $('help').classList.toggle('hidden'
 // ---------------- Trang giới thiệu, điều hướng và đăng xuất ----------------
 // #home (mặc định): website tĩnh giới thiệu game · #play: tạo nhân vật / vào game
 let leaving = false;
+// Chạy trên server thật thì trang chủ (/) là website quán Cafe 448 và game ở /dao-gio-lanh: mở thẳng màn hình vào game,
+// còn "về trang giới thiệu" / đăng xuất (#home) đưa về mục Trò chơi của website quán. Bản chơi thử (demo) giữ trang giới thiệu cũ.
+const CAFE_SITE = !window.__process && location.pathname === '/dao-gio-lanh';
 function route() {
   if (leaving) return;
-  const play = location.hash === '#play';
+  const play = location.hash === '#play' || (CAFE_SITE && location.hash !== '#home');
+  if (CAFE_SITE && !play && !myId) { location.replace('/#tro-choi'); return; }
   if (myId && !play) { // đang chơi mà bấm "quay lại": hỏi trước khi rời thế giới
     history.replaceState(null, '', '#play');
     $('logoutBox').classList.remove('hidden');

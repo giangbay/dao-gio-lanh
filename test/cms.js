@@ -51,6 +51,12 @@ function req(method, p, body, headers = {}) { return new Promise(res => { const 
   const big = await req('POST', '/api/cms/posts/save', { title: 'a', body: 'x'.repeat(300000) }, { ...H, ...ck }); out('Chặn nội dung quá lớn', big.s === 413, big.s);
   const pg = await req('GET', '/quan-tri'); out('Trang /quan-tri', pg.s === 200 && /Cafe 448/.test(pg.b));
   out('Game vẫn chặn POST tĩnh', (await req('POST', '/index.html')).s === 405);
+  // Website quán ở trang chủ, game ở /dao-gio-lanh
+  const home = await req('GET', '/');
+  out('Trang chủ là website Cafe 448 có menu thật', home.s === 200 && /<h1>Cafe 448<\/h1>/.test(home.b) && /Cà phê muối/.test(home.b) && /35k/.test(home.b) && !/<!--MENU-->/.test(home.b));
+  out('Trang chủ có dữ liệu quán cho Google', /"@type":"CafeOrCoffeeShop"/.test(home.b) && /tel:0348211711/.test(home.b));
+  const gp = await req('GET', '/dao-gio-lanh'); out('Game ở /dao-gio-lanh', gp.s === 200 && /id="login"/.test(gp.b));
+  out('/dao-gio-lanh/ chuyển về /dao-gio-lanh', (await req('GET', '/dao-gio-lanh/')).h.location === '/dao-gio-lanh');
   const lo = await req('POST', '/api/cms/logout', {}, { ...H, ...ck }); out('Đăng xuất', lo.s === 200 && (await req('GET', '/api/cms/me', null, ck)).s === 401);
   srv.kill('SIGTERM'); await sleep(500);
   // restart: data persists

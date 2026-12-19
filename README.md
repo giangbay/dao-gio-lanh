@@ -2,6 +2,12 @@
 
 Prototype game online: nhiều người chơi cùng đi lại trên một hòn đảo sinh ngẫu nhiên, nhập vai qua chat, thu thập tài nguyên, buôn bán và trang trí nhân vật.
 
+## Website Cafe 448 (trang chủ)
+- `/` là website quán Cafe 448 (`public/cafe.html`, `cafe.css`, `cafe.js`). Menu, địa chỉ, hotline lấy từ hằng `CAFE` trong `server.js` và được ghép vào trang lúc phục vụ (`cafe-site.js`), nên sửa menu ở một chỗ là cả game lẫn website đổi theo.
+- Bài viết (trạng thái *published*, nền tảng *web*) và sản phẩm từ trang `/quan-tri` tự hiện ở mục "Tin mới từ quán" và "Mua mang về"; chưa có thì hai mục này ẩn.
+- Game Đảo Gió Lành nằm ở `/dao-gio-lanh` (mở thẳng màn hình đăng nhập). Nút "Đăng nhập và chơi" ở mục Trò chơi của website dẫn tới đó; đăng xuất hoặc "Về trang chủ" quay lại website.
+- Chỗ còn chờ thông tin thật (giờ mở cửa, ảnh quán, link mạng xã hội) được đánh dấu bằng ô gạch vàng `.todo` trong `cafe.html`.
+
 ## Chạy thử
 ```bash
 npm install
