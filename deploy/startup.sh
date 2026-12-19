@@ -40,7 +40,6 @@ $DOMAIN {
 	reverse_proxy 127.0.0.1:8080
 }
 CADDY
-  systemctl enable caddy && systemctl reload-or-restart caddy
   LISTEN="PORT=8080 HOST=127.0.0.1 TRUST_PROXY=1"; PUBURL="${PUBURL:-https://$DOMAIN}"
   ALLOWED="${ALLOWED:+$ALLOWED,}https://$DOMAIN"
 else
@@ -77,3 +76,9 @@ UNIT
 systemctl daemon-reload
 systemctl enable dao-gio-lanh
 systemctl restart dao-gio-lanh
+# Caddy bật sau khi game đã rời cổng 80 (lần đầu chạy không tên miền, game giữ cổng 80)
+if [ -n "$DOMAIN" ]; then
+  systemctl enable caddy && systemctl reload-or-restart caddy
+elif systemctl list-unit-files caddy.service >/dev/null 2>&1; then
+  systemctl disable --now caddy || true # bỏ tên miền: trả cổng 80 cho game
+fi
