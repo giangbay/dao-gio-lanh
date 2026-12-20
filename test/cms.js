@@ -9,7 +9,7 @@ const out = (n, ok, d = '') => { results.push(ok); console.log(ok ? 'ĐẠT ' : 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function req(method, p, body, headers = {}) { return new Promise(res => { const b = body ? JSON.stringify(body) : null; const r = http.request({ host: '127.0.0.1', port: PORT, path: p, method, headers: { ...(b ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(b) } : {}), ...headers } }, x => { let d = ''; x.on('data', c => d += c); x.on('end', () => res({ s: x.statusCode, h: x.headers, b: d })); }); r.on('error', e => res({ s: 0, b: e.message })); if (b) r.write(b); r.end(); }); }
 (async () => {
-  const srv = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DATA_DIR: DATA, ADMIN_USERS: 'giang448', ADMIN_KEY: 'khoa-quan-tri-dai-12345' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const srv = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DATA_DIR: DATA, GAME: '1', ADMIN_USERS: 'giang448', ADMIN_KEY: 'khoa-quan-tri-dai-12345' }, stdio: ['ignore', 'pipe', 'pipe'] });
   srv.stderr.on('data', d => process.env.VERBOSE && process.stderr.write(d));
   await sleep(800);
   // register account
@@ -59,10 +59,24 @@ function req(method, p, body, headers = {}) { return new Promise(res => { const 
   out('/dao-gio-lanh/ chuyển về /dao-gio-lanh', (await req('GET', '/dao-gio-lanh/')).h.location === '/dao-gio-lanh');
   const lo = await req('POST', '/api/cms/logout', {}, { ...H, ...ck }); out('Đăng xuất', lo.s === 200 && (await req('GET', '/api/cms/me', null, ck)).s === 401);
   srv.kill('SIGTERM'); await sleep(500);
-  // restart: data persists
+  // restart: data persists (lần này không có GAME=1: chế độ chỉ website, game tạm tắt)
   const srv2 = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DATA_DIR: DATA, ADMIN_KEY: 'khoa-quan-tri-dai-12345' }, stdio: 'ignore' }); await sleep(800);
   const lk2 = await req('POST', '/api/cms/login', { key: 'khoa-quan-tri-dai-12345' }, H); const ck2 = { Cookie: String(lk2.h['set-cookie']).split(';')[0] };
   const posts = JSON.parse((await req('GET', '/api/cms/posts', null, ck2)).b); out('Dữ liệu còn sau khởi động lại', posts.length === 1 && posts[0].title === 'Cà phê muối');
+  // Game tắt: website React (site/) ở trang chủ và /blog, không nhận kết nối game
+  const h2 = await req('GET', '/');
+  out('Game tắt: trang chủ là website React', h2.s === 200 && /<h1>Cafe 448<\/h1>/.test(h2.b) && /id="page-data"/.test(h2.b) && /35k/.test(h2.b) && !/Đảo Gió Lành/.test(h2.b));
+  out('Game tắt: /dao-gio-lanh chuyển về trang chủ', (await req('GET', '/dao-gio-lanh')).h.location === '/');
+  const wsOff = await new Promise(res => { const w = new WebSocket(`ws://127.0.0.1:${PORT}`); w.on('open', () => { w.close(); res(false); }); w.on('error', () => res(true)); w.on('unexpected-response', () => res(true)); });
+  out('Game tắt: không nhận kết nối WebSocket', wsOff);
+  const bl = await req('GET', '/blog'); out('Trang /blog có danh sách bài', bl.s === 200 && /href="\/blog\/[a-z0-9-]+"/.test(bl.b));
+  const slug = (bl.b.match(/href="\/blog\/([a-z0-9-]+)"/) || [])[1];
+  const art = await req('GET', '/blog/' + slug); out('Bài viết có HTML đầy đủ và dữ liệu cho Google', art.s === 200 && /"@type":"BlogPosting"/.test(art.b) && /<link rel="canonical" href="https:\/\/cafe448\.com\/blog\//.test(art.b));
+  out('Bài không có trả 404', (await req('GET', '/blog/khong-co-bai-nay')).s === 404);
+  const sm = await req('GET', '/sitemap.xml'); out('Sitemap có các bài blog', sm.s === 200 && sm.b.includes('/blog/' + slug));
+  const css = (h2.b.match(/href="(\/assets\/[^"]+\.css)"/) || [])[1];
+  const cr = css ? await req('GET', css) : { h: {} }; out('File assets lưu bộ nhớ đệm lâu', /immutable/.test(cr.h['cache-control'] || ''));
+  out('Trang /quan-tri vẫn mở', /Cafe 448/.test((await req('GET', '/quan-tri')).b));
   srv2.kill();
   const ok = results.filter(Boolean).length;
   console.log(`\n${ok}/${results.length} mục đạt`);

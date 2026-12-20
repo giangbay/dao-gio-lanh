@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "test:security": "node test/security.js",
-    "test:cms": "node test/cms.js"
+    "test:cms": "node test/cms.js",
+    "build:web": "npm --prefix web ci && npm --prefix web run build"
   },
   "keywords": [],
   "author": "",

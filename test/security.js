@@ -43,7 +43,7 @@ function get(p) {
 }
 
 (async () => {
-  const srv = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DATA_DIR: DATA, NEW_CHARS_PER_IP_HOUR: '30' }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const srv = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DATA_DIR: DATA, GAME: '1', NEW_CHARS_PER_IP_HOUR: '30' }, stdio: ['ignore', 'pipe', 'pipe'] });
   let crashed = false; srv.on('exit', () => { crashed = true; });
   srv.stderr.on('data', d => process.env.VERBOSE && process.stderr.write(d));
   await sleep(700);
@@ -270,9 +270,9 @@ function get(p) {
     hz.ws.close();
 
     // 10c. Phiên cookie: mỗi trình duyệt một phiên, giữ nhân vật; ai vào cũng ở quảng trường
-    const home = await get('/');
+    const home = await get('/dao-gio-lanh'); // trang game (trang chủ giờ là website quán, không cấp cookie)
     const ck = String((home.headers['set-cookie'] || [])[0] || '');
-    check('Trang chủ cấp cookie phiên HttpOnly', /^dgl_sid=[0-9a-f]{32};/.test(ck) && /HttpOnly/.test(ck) && /SameSite=Lax/.test(ck), ck.replace(/=[0-9a-f]{32}/, '=…'));
+    check('Trang game cấp cookie phiên HttpOnly', /^dgl_sid=[0-9a-f]{32};/.test(ck) && /HttpOnly/.test(ck) && /SameSite=Lax/.test(ck), ck.replace(/=[0-9a-f]{32}/, '=…'));
     const sidCookie = ck.split(';')[0];
     const s1c = await client(null, sidCookie); s1c.send({ t: 'join', name: 'PhienA' + Math.random().toString(36).slice(2, 5) }); const s1w = await s1c.wait('welcome');
     const onPlaza = w => w && Math.abs(w.me.x - 80.5) <= 5 && Math.abs(w.me.y - 80.5) <= 5;

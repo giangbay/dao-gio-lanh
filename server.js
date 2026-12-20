@@ -11,6 +11,9 @@ const zlib = require('zlib');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
+// Game Đảo Gió Lành tạm tắt để tiết kiệm tài nguyên: máy chủ chỉ phục vụ website quán (site/) và trang /quan-tri.
+// Bật lại: đặt biến môi trường GAME=1.
+const GAME_ON = process.env.GAME === '1';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SAVE_FILE = path.join(DATA_DIR, 'players.json');
 
@@ -252,28 +255,8 @@ function roomAt(x) { if (!(x >= IX)) return null; return rooms[Math.floor((x - I
 // ---------------- Cafe 448: menu thật của quán 448 Tây Sơn, Đống Đa, Hà Nội (menu giấy Giang gửi 16/12/2026) ----------------
 // Giá tính bằng nghìn đồng (k), đúng như menu ở quán; trong game quy ra vàng: 10k = 10.000₫ (làm tròn lên).
 // Mã nhóm (id) và thứ tự món tạo nên mã đồ uống trong túi đồ (drink_<id>_<số>): thêm món mới thì thêm vào cuối nhóm.
-const CAFE = {
-  name: 'Cafe 448', tagline: 'Cà phê, nước ép, sinh tố và trà ở 448 Tây Sơn.', est: '448 TÂY SƠN · ĐỐNG ĐA · HÀ NỘI',
-  canva: 'https://www.canva.com/d/MkEqaKWfZOF2cfM',
-  hours: '📞 Hotline 0348 211 711', topping: 'Topping +5k', note: 'Giá theo menu tại quán',
-  menu: [
-    { id: 'coffee', no: '01', title: 'Cà phê', sub: 'Coffee', icon: '☕', items: [
-      ['Cà phê đen', 22, 'Black coffee'], ['Cà phê nâu', 25, 'Milk coffee'], ['Bạc xỉu', 30, 'White coffee'],
-      ['Cà phê muối', 35, 'Salt coffee'], ['Coldbrew', 25, 'Cold brew']] },
-    { id: 'juice', no: '02', title: 'Nước ép trái cây', sub: 'Fruits juice', icon: '🍉', items: [
-      ['Nước ép dưa hấu', 30, 'Watermelon'], ['Nước dừa', 40, 'Coconut'], ['Nước chanh', 20, 'Lemon'], ['Nước ép mix', 40, 'Mix'],
-      ['Nước ép táo', 35, 'Apple'], ['Nước ép ổi', 35, 'Guava'], ['Nước ép cam', 35, 'Orange'], ['Nước ép bưởi', 35, 'Pomelo'],
-      ['Nước ép lê', 35, 'Pear'], ['Nước ép chanh leo', 35, 'Passion fruit'], ['Nước ép dứa', 35, 'Pineapple'], ['Nước ép lựu', 35, 'Pomegranate']] },
-    { id: 'smoothie', no: '03', title: 'Sinh tố', sub: 'Smoothie', icon: '🥭', items: [
-      ['Sinh tố bơ', 40, 'Avocado'], ['Sinh tố chuối', 40, 'Banana'], ['Sinh tố dâu', 40, 'Strawberry'],
-      ['Sinh tố xoài', 40, 'Mango'], ['Sinh tố việt quất', 40, 'Blueberries'], ['Chanh tuyết', 40, 'Lemon iced']] },
-    { id: 'tea', no: '04', title: 'Trà', sub: 'Tea', icon: '🍑', items: [
-      ['Trà chanh', 25, 'Lemon tea'], ['Trà hoa cúc', 25, 'Chamomile tea'], ['Trà dâu', 25, 'Strawberry tea'], ['Trà gừng', 25, 'Ginger tea'],
-      ['Trà Thái xanh', 35, 'Thai green tea'], ['Trà Thái đỏ', 35, 'Thai red tea'], ['Trà đào cam sả', 40, 'Orange peach tea']] },
-    { id: 'yogurt', no: '05', title: 'Sữa chua & nhâm nhi', sub: 'Yogurt & snack', icon: '🥣', items: [
-      ['Sữa chua', 35, 'Yogurt'], ['Hướng dương', 20, 'Sunflower seed']] },
-  ],
-};
+// Thông tin và menu quán dùng chung với website React (web/): sửa ở cafe-data.json
+const CAFE = require('./cafe-data.json');
 const cafeGold = k => Math.ceil(k / 10);
 // Tiền lẻ: số dư = vàng × 10k + d.change (0-9k). Món ở Cafe 448 tính đúng giá trên menu (25k là 25.000₫), tiền thừa giữ ở d.change.
 const balK = c => (c.d.gold | 0) * 10 + (c.d.change | 0);
@@ -594,7 +577,11 @@ function sessionCookie(req) {
 }
 
 // ---------------- Mạng ----------------
-const MIME = { '.svg': 'image/svg+xml', '.json': 'application/manifest+json', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png' };
+const MIME = { '.svg': 'image/svg+xml', '.json': 'application/manifest+json', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.woff': 'font/woff', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.ico': 'image/x-icon' };
+// Website quán bằng React (web/), xuất sẵn HTML vào site/ (cd web && npm run build). Có thư mục này thì trang chủ, /blog dùng nó.
+const SITE_DIR = path.join(__dirname, 'site') + path.sep;
+const HAS_SITE = fs.existsSync(path.join(SITE_DIR, 'index.html'));
 const PUBLIC_DIR = path.join(__dirname, 'public') + path.sep;
 const HOST_RE = /^(?:[a-z0-9.-]+|\[[0-9a-f:.]+\])(?::\d{1,5})?$/i;
 function securityHeaders(req) {
@@ -659,13 +646,18 @@ const server = http.createServer((req, res) => {
   if (cms && cms.matches(p)) return void cms.handle(req, res, p).catch(e => { console.error('Lỗi trang quản trị', e); if (!res.headersSent) fail(500, 'Server error'); });
   if (req.method !== 'GET' && req.method !== 'HEAD') return fail(405, 'Method not allowed');
   if (p === '/quan-tri' || p === '/quan-tri/') p = '/quan-tri.html';
+  if (!GAME_ON && (p === '/dao-gio-lanh' || p === '/dao-gio-lanh/')) { res.writeHead(302, { Location: '/', 'Cache-Control': 'no-store' }); return res.end(); }
+  if (HAS_SITE && p !== '/quan-tri.html') {
+    const r = siteRoute(p);
+    if (r) return serveFile(req, res, r.file, r.status, true);
+  }
   // Trang chủ là website quán Cafe 448 (public/cafe.html); game Đảo Gió Lành ở /dao-gio-lanh
   if (p === '/dao-gio-lanh/') { res.writeHead(301, { Location: '/dao-gio-lanh', 'Cache-Control': 'public, max-age=3600' }); return res.end(); }
   if (p === '/') p = CAFE_SITE ? '/cafe.html' : '/index.html';
   else if (p === '/dao-gio-lanh') p = '/index.html';
   if (p === '/api/stats') return sendJSON(res, req, { online: online.size, players: Object.keys(saves).length, accounts: accounts.size, storage: db ? 'sqlite' : 'json', builder: builderStatus() });
   if (p === '/admin') return adminPage(req, res);
-  const seo = seoFile(p, req);
+  const seo = HAS_SITE ? null : seoFile(p, req);
   if (seo) { res.writeHead(200, { 'Content-Type': seo[0], 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' }); return res.end(req.method === 'HEAD' ? undefined : seo[1]); }
   if (p === '/api/session') { // trình duyệt hỏi: phiên này đang giữ nhân vật nào? (để điền sẵn màn hình vào game)
     const sid = cookieSid(req), s = sid && sessions.get(sid), d = s && s.token && saves[s.token];
@@ -674,23 +666,47 @@ const server = http.createServer((req, res) => {
   if (p.endsWith('/')) p += 'index.html';
   const file = path.normalize(path.join(PUBLIC_DIR, p));
   if (!file.startsWith(PUBLIC_DIR)) return fail(403, 'Forbidden');
+  serveFile(req, res, file, 200, false);
+});
+
+// Đường dẫn của website React trong site/: /, /blog, /blog/<bài>, file tĩnh (/assets/..., /og-image.jpg, sitemap.xml...).
+// Không khớp gì thì trả trang 404 của website (trừ đường dẫn của game và quản trị, để public/ xử lý tiếp).
+const SITE_SLUG_RE = /^\/blog\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/;
+function siteRoute(p) {
+  if (p === '/' || p === '/index.html') return { file: SITE_DIR + 'index.html' };
+  if (p === '/blog' || p === '/blog/') return { file: SITE_DIR + 'blog/index.html' };
+  const m = SITE_SLUG_RE.exec(p);
+  if (m) { const f = SITE_DIR + 'blog/' + m[1] + '/index.html'; return fs.existsSync(f) ? { file: f } : { file: SITE_DIR + '404.html', status: 404 }; }
+  if (p.endsWith('/') || p.includes('..')) return null;
+  const f = path.normalize(path.join(SITE_DIR, p));
+  if (f.startsWith(SITE_DIR) && !f.endsWith('.html') && fs.existsSync(f) && fs.statSync(f).isFile()) return { file: f };
+  if (p.startsWith('/blog/') || p.startsWith('/assets/')) return { file: SITE_DIR + '404.html', status: 404 };
+  return null;
+}
+function serveFile(req, res, file, status = 200, site = false) {
+  const fail = (code, text) => { res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }); res.end(text); };
   const type = Object.prototype.hasOwnProperty.call(MIME, path.extname(file)) ? MIME[path.extname(file)] : null;
   if (!type) return fail(404, 'Not found');
   staticFile(file, (err, f) => {
     if (err) return fail(404, 'Not found');
     const head = { 'Content-Type': type, Vary: 'Accept-Encoding', ...securityHeaders(req) };
-    if (type.startsWith('text/html')) { const ck = sessionCookie(req); if (ck) head['Set-Cookie'] = ck; head['Cache-Control'] = 'no-store'; }
-    else { // JS/CSS/hình: trình duyệt giữ bản cũ và hỏi lại; file không đổi => trả 304, không gửi lại nội dung
-      head['Cache-Control'] = 'no-cache'; head.ETag = f.etag;
-      if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, head); return res.end(); }
+    if (type.startsWith('text/html')) {
+      if (site) head['Cache-Control'] = 'public, max-age=0, must-revalidate'; // trang website: không có cookie, trình duyệt hỏi lại mỗi lần
+      else { const ck = sessionCookie(req); if (ck) head['Set-Cookie'] = ck; head['Cache-Control'] = 'no-store'; }
+    }
+    if (site && file.startsWith(SITE_DIR + 'assets' + path.sep)) head['Cache-Control'] = 'public, max-age=31536000, immutable'; // tên file có mã băm, đổi nội dung là đổi tên
+    else if (!head['Cache-Control']) head['Cache-Control'] = site ? 'public, max-age=3600' : 'no-cache';
+    if (!type.startsWith('text/html') || site) { // JS/CSS/hình: file không đổi => trả 304, không gửi lại nội dung
+      head.ETag = f.etag;
+      if (status === 200 && req.headers['if-none-match'] === f.etag) { res.writeHead(304, head); return res.end(); }
     }
     const gz = f.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
     if (gz) head['Content-Encoding'] = 'gzip';
     head['Content-Length'] = (gz ? f.gz : f.data).length;
-    res.writeHead(200, head);
+    res.writeHead(status, head);
     res.end(req.method === 'HEAD' ? undefined : gz ? f.gz : f.data);
   });
-});
+}
 
 // File tĩnh: giữ trong RAM kèm bản nén gzip; mỗi yêu cầu chỉ kiểm tra thời điểm sửa file
 // (sửa code trong public/ vẫn có hiệu lực ngay, không cần khởi động lại server).
@@ -721,7 +737,7 @@ function staticFile(file, cb) {
       if (e) return cb(e);
       if (PUBLIC_URL && file === PUBLIC_DIR + 'index.html') data = Buffer.from(withPublicUrl(data.toString('utf8')));
       if (CAFE_SITE && file === PUBLIC_DIR + 'cafe.html') data = Buffer.from(CAFE_SITE.renderCafePage(data.toString('utf8'), CAFE, PUBLIC_URL));
-      const text = /\.(js|css|html|svg|json)$/.test(file);
+      const text = /\.(js|css|html|svg|json|xml|txt)$/.test(file);
       const f = { mtime: st.mtimeMs, size: st.size, data, gz: text && data.length > 1024 ? zlib.gzipSync(data, { level: 9 }) : null, etag: `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"` };
       if (STATIC.size > 200) STATIC.clear();
       STATIC.set(file, f); cb(null, f);
@@ -750,6 +766,7 @@ function originAllowed(origin, host) {
 const wss = new WebSocketServer({
   server, maxPayload: LIMIT.maxPayload, perMessageDeflate: false,
   verifyClient: ({ origin, req }, done) => {
+    if (!GAME_ON) return done(false, 503, 'Game tạm đóng');
     if (!originAllowed(origin, req.headers.host)) return done(false, 403, 'Forbidden origin');
     if (wss.clients.size >= LIMIT.maxConnections) return done(false, 503, 'Server full');
     if ((connPerIp.get(ipOf(req)) || 0) >= LIMIT.maxConnPerIp) return done(false, 429, 'Too many connections');
@@ -2164,7 +2181,7 @@ function sendViews() {
 }
 
 let last = Date.now(), lastFarmTick = 0;
-setInterval(() => {
+if (GAME_ON) setInterval(() => {
   const now = Date.now();
   const dt = Math.min(0.5, (now - last) / 1000);
   tickNpcs((now - last) / 1000); tickCafe(dt); tickBuilder(now, dt); tickPets(dt); last = now;
@@ -2211,7 +2228,7 @@ server.listen(...listenArgs, () => {
   if (migrated) { persist(true); console.log('📦 Đã chuyển dữ liệu nhân vật từ players.json sang database data/game.db'); }
   console.log(`🗄️  Dữ liệu lưu tại: ${db ? DB_FILE + ' (SQLite)' : SAVE_FILE + ' (JSON)'} · xem tại http://localhost:${PORT}/admin`);
   if (cms) console.log(`🧭 Trang quản trị Cafe 448: http://localhost:${PORT}/quan-tri (đăng nhập bằng tài khoản trong ADMIN_USERS hoặc ADMIN_KEY)`);
-  console.log(`🌍 Thế giới đang chạy tại http://localhost:${PORT}`);
+  console.log(GAME_ON ? `🌍 Thế giới đang chạy tại http://localhost:${PORT}` : `☕ Website Cafe 448 tại http://localhost:${PORT} (game tạm tắt, bật bằng GAME=1)`);
   { const b = builderStatus(); console.log(`🏗️  Kỹ sư Bảo: ${b.done}/${b.total} bước (${b.pct}%), ${builder.projects.length} hạng mục, xong sau khoảng ${b.leftText}`); }
   console.log(farm ? `🌾 Trại Gió Lành: ruộng ${farm.w}×${farm.h} ô tại (${farm.x - CX}, ${farm.y - CY}) so với quảng trường, ${plots.size} ô đang trồng` : '🌾 Không tìm được chỗ làm ruộng trên bản đồ này');
   for (const list of Object.values(os.networkInterfaces())) for (const a of list || []) {

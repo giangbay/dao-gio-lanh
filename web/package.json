@@ -1,0 +1,22 @@
+{
+  "name": "cafe448-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Website Cafe 448 (Vite + React, xuất sẵn HTML từng trang vào ../site)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --outDir dist/client && vite build --ssr src/entry-server.jsx --outDir dist/server && node prerender.mjs"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource/mali": "^5.3.1",
+    "marked": "^14.1.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.7.0",
+    "vite": "^5.4.21"
+  }
+}
