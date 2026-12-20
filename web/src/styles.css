@@ -12,7 +12,7 @@
   --chalk: #f4f1e6;
   --chalk-dim: #b9c4bc;
   --chalk-gold: #f5d36b;
-  --stool: #d8432e;      /* ghế nhựa đỏ vỉa hè */
+  --stool: #c93a25;      /* ghế nhựa đỏ vỉa hè */
   --radius: 14px;
   --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
   --hand: "Mali", "Be Vietnam Pro", system-ui, sans-serif;
@@ -40,7 +40,7 @@ p { margin: 0 0 1em; }
 .btn-ghost { background: transparent; color: var(--green); border-color: var(--green); }
 .btn-ghost:hover { background: rgba(31, 74, 63, .08); }
 .btn-call { background: var(--stool); color: #fff; min-height: 40px; padding: 8px 16px; font-size: 15px; }
-.btn-call:hover { background: #b93622; }
+.btn-call:hover { background: #a92f1d; }
 
 /* ---------- thanh trên ---------- */
 .top { position: sticky; top: 0; z-index: 20; background: rgba(250, 239, 200, .94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid rgba(29, 42, 37, .12); }
@@ -160,7 +160,7 @@ p { margin: 0 0 1em; }
 /* ---------- ghé quán ---------- */
 .visit { padding: 64px 0 72px; background: var(--wall); }
 .visit-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px 28px; margin: 0; }
-.visit-list dt { font-size: 14px; font-weight: 700; color: rgba(29, 42, 37, .7); }
+.visit-list dt { font-size: 14px; font-weight: 700; color: rgba(29, 42, 37, .85); }
 .visit-list dd { margin: 2px 0 0; font-weight: 600; }
 @media (max-width: 860px) { .visit-list { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 480px) { .visit-list { grid-template-columns: 1fr; } }
