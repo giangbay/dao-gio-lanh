@@ -1,0 +1,183 @@
+{
+  "updated": "2026-12-21T04:20:00+07:00",
+  "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
+  "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
+  "plan": [
+    {
+      "title": "Tuần 1 · 21–27/12 · đưa nội dung lên",
+      "items": [
+        {
+          "text": "Website React + blog 3 bài",
+          "status": "ok"
+        },
+        {
+          "text": "Trình soạn bài, ảnh và video trong /quan-tri",
+          "status": "ok"
+        },
+        {
+          "text": "Mục Lịch trình & kết nối",
+          "status": "ok"
+        },
+        {
+          "text": "Hình minh hoạ và hiệu ứng",
+          "status": "ok"
+        },
+        {
+          "text": "Bài 4 · 5 · 6 (T2, T4, T6)",
+          "status": "run"
+        },
+        {
+          "text": "Trang /menu + mã QR",
+          "status": "next"
+        },
+        {
+          "text": "24/12 nối Search Console",
+          "status": "wait"
+        }
+      ]
+    },
+    {
+      "title": "Tuần 2 · 28/12–3/1 · đo và chỉnh hướng",
+      "items": [
+        {
+          "text": "28/12 rà soát tuần 1",
+          "status": "next"
+        },
+        {
+          "text": "Bài 7 · 8 · 9 theo số liệu",
+          "status": "next"
+        },
+        {
+          "text": "Dữ liệu có cấu trúc + câu hỏi thường gặp",
+          "status": "next"
+        }
+      ]
+    },
+    {
+      "title": "Tuần 3 · 4–10/1 · tối ưu bài đang lên",
+      "items": [
+        {
+          "text": "4/1 rà soát tuần 2",
+          "status": "next"
+        },
+        {
+          "text": "Viết lại tiêu đề, mô tả bài đã có hiển thị",
+          "status": "next"
+        },
+        {
+          "text": "Bài 10 · 11 · 12",
+          "status": "next"
+        },
+        {
+          "text": "10/1 báo cáo 3 tuần",
+          "status": "next"
+        }
+      ]
+    }
+  ],
+  "teams": [
+    {
+      "icon": "📝",
+      "name": "Nội dung SEO",
+      "desc": "blog + bài Google Business Profile",
+      "schedule": "T2 · T4 · T6, 14:23",
+      "lastRun": "",
+      "lastResult": "lần đầu 14:23 ngày 21/12"
+    },
+    {
+      "icon": "🛠️",
+      "name": "Web",
+      "desc": "vá lỗi, tốc độ, SEO kỹ thuật",
+      "schedule": "10:41 và 16:41 mỗi ngày",
+      "lastRun": "",
+      "lastResult": "lần đầu 10:41 ngày 21/12"
+    },
+    {
+      "icon": "⏰",
+      "name": "Nhắc nối Search Console",
+      "desc": "nhắc trong cuộc trò chuyện với Claude",
+      "schedule": "24/12, 9:12",
+      "lastRun": "",
+      "lastResult": ""
+    }
+  ],
+  "lighthouse": {
+    "performance": 96,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "at": "2026-12-21"
+  },
+  "connections": [
+    {
+      "name": "GitHub → máy chủ",
+      "desc": "tự cập nhật mỗi 5 phút",
+      "status": "ok",
+      "label": "Hoạt động"
+    },
+    {
+      "name": "Google Cloud (Singapore)",
+      "desc": "máy chủ cafe448.com",
+      "status": "ok",
+      "label": "Hoạt động"
+    },
+    {
+      "name": "Plugin Marketing (Claude)",
+      "desc": "viết bài, rà giọng văn, SEO audit",
+      "status": "ok",
+      "label": "Đã cài"
+    },
+    {
+      "name": "Supermetrics",
+      "desc": "số liệu marketing cho các đội",
+      "status": "ok",
+      "label": "Đã nối",
+      "note": "chưa có nguồn dữ liệu"
+    },
+    {
+      "name": "Google Search Console",
+      "desc": "thứ hạng, lượt hiển thị trên Google",
+      "status": "wait",
+      "label": "Hẹn 24/12",
+      "note": "Search Console hẹn 24/12",
+      "href": "https://search.google.com/search-console",
+      "action": "Mở"
+    },
+    {
+      "name": "Google Business Profile",
+      "desc": "hồ sơ quán trên Google Maps",
+      "status": "no",
+      "label": "Chưa có",
+      "note": "cần quyền quản lý",
+      "href": "https://business.google.com/",
+      "action": "Mở"
+    },
+    {
+      "name": "Facebook · TikTok",
+      "desc": "link hiện ở mục Ghé quán",
+      "status": "no",
+      "label": "Chưa có link",
+      "note": "gửi link cho Claude"
+    }
+  ],
+  "reports": [
+    {
+      "at": "2026-12-21T04:20:00+07:00",
+      "who": "Claude",
+      "text": "Trình soạn bài mới (ảnh, video, YouTube), mục Lịch trình & kết nối, hình minh hoạ và hiệu ứng; bỏ phần game còn sót",
+      "commit": ""
+    },
+    {
+      "at": "2026-12-21T03:45:00+07:00",
+      "who": "Claude",
+      "text": "Lighthouse: tốc độ 98, truy cập 100, SEO 100",
+      "commit": "668fb04"
+    },
+    {
+      "at": "2026-12-21T02:58:00+07:00",
+      "who": "Claude",
+      "text": "Website React lên mạng, game tạm tắt, 3 bài blog",
+      "commit": "074396b"
+    }
+  ]
+}

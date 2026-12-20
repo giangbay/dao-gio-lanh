@@ -9,6 +9,8 @@ const crypto = require('crypto');
 const os = require('os');
 const zlib = require('zlib');
 const { WebSocketServer } = require('ws');
+const { pathToFileURL } = require('url');
+const content = require('./content.js');
 
 const PORT = process.env.PORT || 3000;
 // Game Đảo Gió Lành tạm tắt để tiết kiệm tài nguyên: máy chủ chỉ phục vụ website quán (site/) và trang /quan-tri.
@@ -591,7 +593,8 @@ function securityHeaders(req) {
     "script-src 'self' https://cdn.jsdelivr.net https://cdn.ckeditor.com",
     "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
     "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com",
-    "img-src 'self' data: blob:",
+    "img-src 'self' data: blob: https:",
+    "frame-src https://www.youtube-nocookie.com",
     `connect-src 'self'${host ? ` ws://${host} wss://${host}` : ''}`,
     "media-src 'self' blob: data:", "manifest-src 'self'", "worker-src 'self' blob:",
     "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
@@ -647,6 +650,8 @@ const server = http.createServer((req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return fail(405, 'Method not allowed');
   if (p === '/quan-tri' || p === '/quan-tri/') p = '/quan-tri.html';
   if (!GAME_ON && (p === '/dao-gio-lanh' || p === '/dao-gio-lanh/')) { res.writeHead(302, { Location: '/', 'Cache-Control': 'no-store' }); return res.end(); }
+  if (p.startsWith('/uploads/')) return serveUpload(req, res, p);
+  if (ssr && isDynamicPage(p)) return serveDynamic(req, res, p);
   if (HAS_SITE && p !== '/quan-tri.html') {
     const r = siteRoute(p);
     if (r) return serveFile(req, res, r.file, r.status, true);
@@ -668,6 +673,107 @@ const server = http.createServer((req, res) => {
   if (!file.startsWith(PUBLIC_DIR)) return fail(403, 'Forbidden');
   serveFile(req, res, file, 200, false);
 });
+
+// ---- Website + bài đăng từ /quan-tri ----
+// site/ là bản xuất sẵn lúc build (chỉ có bài trong repo). Khi có ssr/render.mjs, máy chủ tự dựng trang chủ, /blog,
+// từng bài, sitemap và RSS lúc chạy, ghép bài trong repo với bài đã đăng ở /quan-tri; kết quả được giữ trong RAM
+// tới khi có bài mới, sửa bài hay sang ngày mới (bài hẹn ngày tự lên).
+const SSR_DIR = path.join(__dirname, 'ssr');
+let ssr = null;
+(async () => {
+  try {
+    if (!fs.existsSync(path.join(SSR_DIR, 'render.mjs'))) return;
+    const mod = await import(pathToFileURL(path.join(SSR_DIR, 'render.mjs')).href);
+    ssr = {
+      mod, template: fs.readFileSync(path.join(SSR_DIR, 'template.html'), 'utf8'),
+      head: fs.existsSync(path.join(SSR_DIR, 'head.html')) ? fs.readFileSync(path.join(SSR_DIR, 'head.html'), 'utf8') : '',
+      repo: JSON.parse(fs.readFileSync(path.join(SSR_DIR, 'posts.json'), 'utf8')),
+    };
+  } catch (e) { console.warn('Không nạp được bản render website (ssr/):', e && e.message); ssr = null; }
+})();
+const todayVN = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+function allPosts() {
+  const today = todayVN();
+  const repo = (ssr ? ssr.repo : []).filter(x => x.date <= today);
+  const taken = new Set(repo.map(x => x.slug));
+  const extra = (cms ? cms.posts() : []).map(x => content.cmsToPost(x, today)).filter(x => x && !taken.has(x.slug));
+  return [...repo, ...extra].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+}
+const DYN_SLUG_RE = /^\/blog\/([^/]+)\/?$/;
+const isDynamicPage = p => p === '/' || p === '/index.html' || p === '/blog' || p === '/blog/' || p === '/sitemap.xml' || p === '/blog/rss.xml' || (DYN_SLUG_RE.test(p) && !p.includes('.'));
+const DYN = new Map(); let dynSig = '';
+function serveDynamic(req, res, p) {
+  const cmsPosts = cms ? cms.posts() : [];
+  const sig = todayVN() + '|' + cmsPosts.map(x => x.id + ':' + x.updated).join(',');
+  if (sig !== dynSig) { DYN.clear(); dynSig = sig; }
+  let key = p === '/index.html' ? '/' : p.replace(/\/$/, '') || '/';
+  let hit = DYN.get(key);
+  if (!hit) {
+    let status = 200, type = 'text/html; charset=utf-8', body;
+    const posts = allPosts();
+    if (key === '/sitemap.xml') { type = 'application/xml; charset=utf-8'; body = ssr.mod.sitemapXml(posts, todayVN()); }
+    else if (key === '/blog/rss.xml') { type = 'application/rss+xml; charset=utf-8'; body = ssr.mod.rssXml(posts); }
+    else { const r = ssr.mod.renderPage(ssr.template, ssr.head, key, posts); status = r.status; body = r.html; }
+    const buf = Buffer.from(body);
+    hit = { status, type, data: buf, gz: zlib.gzipSync(buf, { level: 6 }), etag: '"' + crypto.createHash('sha1').update(buf).digest('base64url').slice(0, 20) + '"' };
+    if (DYN.size > 500) DYN.clear();
+    DYN.set(key, hit);
+  }
+  const head = { 'Content-Type': hit.type, Vary: 'Accept-Encoding', 'Cache-Control': 'public, max-age=0, must-revalidate', ETag: hit.etag, ...securityHeaders(req) };
+  if (hit.status === 200 && req.headers['if-none-match'] === hit.etag) { res.writeHead(304, head); return res.end(); }
+  const gz = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+  if (gz) head['Content-Encoding'] = 'gzip';
+  head['Content-Length'] = (gz ? hit.gz : hit.data).length;
+  res.writeHead(hit.status, head);
+  res.end(req.method === 'HEAD' ? undefined : gz ? hit.gz : hit.data);
+}
+
+// Ảnh, video đã tải lên ở /quan-tri: DATA_DIR/uploads/<năm-tháng>/<tên ngẫu nhiên>. Tên không đổi nên lưu cache lâu;
+// video hỗ trợ Range để tua được.
+const UPLOAD_DIR = path.join(DATA_DIR, 'uploads') + path.sep;
+function serveUpload(req, res, p) {
+  const notFound = () => { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }); res.end('Not found'); };
+  if (!content.isLocalMedia(p)) return notFound();
+  const file = path.join(UPLOAD_DIR, p.slice('/uploads/'.length));
+  if (!file.startsWith(UPLOAD_DIR)) return notFound();
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) return notFound();
+    const type = MIME[path.extname(file)] || ({ '.mp4': 'video/mp4', '.webm': 'video/webm' })[path.extname(file)];
+    if (!type) return notFound();
+    const head = { 'Content-Type': type, 'Cache-Control': 'public, max-age=31536000, immutable', 'Accept-Ranges': 'bytes', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'", 'Cross-Origin-Resource-Policy': 'same-origin' };
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    if (m && (m[1] || m[2])) {
+      let start = m[1] ? Number(m[1]) : Math.max(0, st.size - Number(m[2])), end = m[1] && m[2] ? Math.min(Number(m[2]), st.size - 1) : st.size - 1;
+      if (start > end || start >= st.size) { res.writeHead(416, { 'Content-Range': `bytes */${st.size}` }); return res.end(); }
+      res.writeHead(206, { ...head, 'Content-Range': `bytes ${start}-${end}/${st.size}`, 'Content-Length': end - start + 1 });
+      if (req.method === 'HEAD') return res.end();
+      return fs.createReadStream(file, { start, end }).pipe(res);
+    }
+    res.writeHead(200, { ...head, 'Content-Length': st.size });
+    if (req.method === 'HEAD') return res.end();
+    fs.createReadStream(file).pipe(res);
+  });
+}
+
+// Mục "Lịch trình & kết nối" ở /quan-tri: ops/status.json (các đội cập nhật mỗi lượt) + tình trạng đo trực tiếp
+function gitHead() {
+  try {
+    const head = fs.readFileSync(path.join(__dirname, '.git', 'HEAD'), 'utf8').trim();
+    if (!head.startsWith('ref: ')) return head.slice(0, 7);
+    const ref = head.slice(5);
+    const f = path.join(__dirname, '.git', ref);
+    if (fs.existsSync(f)) return fs.readFileSync(f, 'utf8').trim().slice(0, 7);
+    const packed = fs.readFileSync(path.join(__dirname, '.git', 'packed-refs'), 'utf8').split('\n').find(l => l.endsWith(' ' + ref));
+    return packed ? packed.slice(0, 7) : '';
+  } catch { return ''; }
+}
+function opsStatus() {
+  let o = {};
+  try { o = JSON.parse(fs.readFileSync(path.join(__dirname, 'ops', 'status.json'), 'utf8')); } catch { /* chưa có */ }
+  const today = todayVN(), published = allPosts();
+  const scheduled = (ssr ? ssr.repo : []).filter(x => x.date > today).length + (cms ? cms.posts() : []).filter(x => x.status === 'published' && x.platform === 'web' && x.publishAt > today).length;
+  return { ...o, site: { ok: true, commit: gitHead(), startedAt: START, game: GAME_ON }, posts: { published: published.length, scheduled } };
+}
 
 // Đường dẫn của website React trong site/: /, /blog, /blog/<bài>, file tĩnh (/assets/..., /og-image.jpg, sitemap.xml...).
 // Không khớp gì thì trả trang 404 của website (trừ đường dẫn của game và quản trị, để public/ xử lý tiếp).
@@ -2209,6 +2315,7 @@ process.on('SIGTERM', () => { persist(true); setTimeout(() => process.exit(0), 3
   try { createCms = require('./cms.js'); } catch { createCms = null; }
   if (typeof createCms === 'function') {
     cms = createCms({
+      gameOn: GAME_ON, repoPosts: () => (ssr ? ssr.repo : []), opsStatus,
       db, dataDir: DATA_DIR, accounts, saves, online, adminUsers: ADMIN_USERS, adminKey: ADMIN_KEY, scrypt, dummySalt: DUMMY_SALT,
       authBlocked, authFail, ipOf, securityHeaders, isHttps, cleanBio, salesReport,
       markDirty: () => { dirty = true; },

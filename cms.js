@@ -1,4 +1,5 @@
-// Trang quản trị Cafe 448 (/quan-tri): bài viết, sản phẩm, người dùng (hồ sơ trong game) và số liệu mạng xã hội.
+// Trang quản trị Cafe 448 (/quan-tri): bài viết (trình soạn thảo, ảnh, video), sản phẩm, số liệu mạng xã hội,
+// lịch trình và kết nối; người dùng (hồ sơ trong game) chỉ hiện khi bật game (GAME=1).
 // server.js gọi createCms(ctx) một lần rồi chuyển mọi yêu cầu /api/cms/* và /api/public/* sang handle().
 //
 // Bảo mật:
@@ -12,13 +13,28 @@ const fs = require('fs');
 const path = require('path');
 
 const KINDS = ['post', 'product', 'metric'];
-const MAX_BODY = 256 * 1024;
+const MAX_BODY = 640 * 1024;
+const content = require('./content.js');
+// Tải ảnh, video lên bài viết: lưu trong DATA_DIR/uploads/<năm-tháng>/, phục vụ ở /uploads/...
+const UPLOAD_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif', 'video/mp4': 'mp4', 'video/webm': 'webm' };
+const UPLOAD_MAX = { image: 10 * 1024 * 1024, video: 80 * 1024 * 1024 };
+// Nhận diện loại file theo vài byte đầu, không tin tên hay Content-Type trình duyệt gửi
+function sniff(b) {
+  if (b.length < 12) return '';
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
+  if (b.slice(0, 4).toString('latin1') === 'GIF8') return 'image/gif';
+  if (b.slice(0, 4).toString('latin1') === 'RIFF' && b.slice(8, 12).toString('latin1') === 'WEBP') return 'image/webp';
+  if (b.slice(4, 8).toString('latin1') === 'ftyp') { const brand = b.slice(8, 12).toString('latin1'); return /^avi[fs]$/.test(brand) ? 'image/avif' : 'video/mp4'; }
+  if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return 'video/webm';
+  return '';
+}
 const SESSION_MS = 12 * 3600 * 1000;
 const PLATFORMS = ['web', 'facebook', 'tiktok', 'youtube', 'x'];
 const POST_STATUS = ['idea', 'draft', 'review', 'scheduled', 'published'];
 const PRODUCT_STATUS = ['active', 'hidden', 'soldout'];
 const ROLES = ['player', 'vip', 'staff', 'dj'];
-const TOPICS = ['cafe', 'music', 'dj', 'cooking', 'life', 'game', 'other'];
+const TOPICS = ['cafe', 'drink', 'menu', 'space', 'event', 'cooking', 'life', 'other'];
 
 // Làm sạch dữ liệu nhập: cắt độ dài, bỏ ký tự điều khiển. Nội dung bài viết lưu dạng văn bản thô (Markdown),
 // khi hiển thị trên web phải escape, không bao giờ chèn thẳng làm HTML.
@@ -36,6 +52,8 @@ function cleanPost(b, old) {
   const title = str(b.title, 200);
   if (!title) return { error: 'Bài viết cần có tiêu đề.' };
   const publishAt = str(b.publishAt, 10);
+  const format = b.format === 'html' ? 'html' : 'md';
+  const cover = str(b.mediaUrl, 500);
   return { value: {
     title,
     slug: slugify(str(b.slug, 120) || title) || newId(),
@@ -44,11 +62,12 @@ function cleanPost(b, old) {
     topic: oneOf(b.topic, TOPICS, 'other'),
     status: oneOf(b.status, POST_STATUS, 'draft'),
     publishAt: isDate(publishAt) ? publishAt : '',
-    body: str(b.body, 60000),
+    format,
+    body: format === 'html' ? content.clean(typeof b.body === 'string' ? b.body.slice(0, 400000) : '') : str(b.body, 60000),
     seoTitle: str(b.seoTitle, 70),
     seoDesc: str(b.seoDesc, 170),
     keywords: str(b.keywords, 300),
-    mediaUrl: isUrl(str(b.mediaUrl, 500)) ? str(b.mediaUrl, 500) : '',
+    mediaUrl: content.isLocalMedia(cover) || (isUrl(cover) && cover.startsWith('https://')) ? cover : '', // ảnh bìa
     created: old ? old.created : Date.now(),
   } };
 }
@@ -215,7 +234,8 @@ module.exports = function createCms(ctx) {
       posts: { total: posts.length, byStatus }, upcoming,
       products: { total: products.length, active: products.filter(p => p.status === 'active').length, soldout: products.filter(p => p.status === 'soldout').length },
       users: { characters: Object.keys(saves).length, accounts: accs.length, online: online.size, banned: Object.values(saves).filter(d => d && d.banned).length },
-      series, sales,
+      series, sales: ctx.gameOn ? sales : null, gameOn: !!ctx.gameOn,
+      blog: { cms: list('post').filter(x => x.status === 'published' && x.platform === 'web').length, repo: (ctx.repoPosts ? ctx.repoPosts().length : 0) },
     };
   }
 
@@ -267,18 +287,22 @@ module.exports = function createCms(ctx) {
     const admin = adminOf(req);
     if (!admin) return json(res, req, 401, { error: 'Cần đăng nhập.' });
 
-    if (p === '/api/cms/me') return json(res, req, 200, { user: admin.user });
+    if (p === '/api/cms/me') return json(res, req, 200, { user: admin.user, gameOn: !!ctx.gameOn });
+    if (p === '/api/cms/ops' && !write) return json(res, req, 200, ctx.opsStatus ? await ctx.opsStatus() : {});
+    if (p === '/api/cms/media' && !write) return json(res, req, 200, listMedia());
+    if (p === '/api/cms/upload' && write) return upload(req, res);
     if (p === '/api/cms/logout' && write) {
       const m = ADMIN_RE.exec(String(req.headers.cookie || '')); if (m) adminSessions.delete(m[1]);
       return json(res, req, 200, { ok: true }, { 'Set-Cookie': cookie(req, '0'.repeat(64), 0) });
     }
     if (p === '/api/cms/overview') return json(res, req, 200, overview());
+    if (p.startsWith('/api/cms/users') && !ctx.gameOn) return json(res, req, 404, { error: 'Game đang tắt.' });
     if (p === '/api/cms/users' && !write) { let q = ''; try { q = new URL(req.url, 'http://x').searchParams.get('q') || ''; } catch { /* bỏ qua */ } return json(res, req, 200, users(q.slice(0, 40))); }
 
     const m = /^\/api\/cms\/(posts|products|metrics|users)(?:\/(save|delete))?$/.exec(p);
     if (!m) return json(res, req, 404, { error: 'Not found' });
     const kind = { posts: 'post', products: 'product', metrics: 'metric', users: 'user' }[m[1]];
-    if (!write) return json(res, req, 200, list(kind));
+    if (!write) return json(res, req, 200, kind === 'post' ? list(kind).map(x => (x.format === 'html' ? x : { ...x, bodyHtml: content.mdToHtml(x.body) })) : list(kind));
     const r = await readBody(req);
     if (r.tooBig) return json(res, req, 413, { error: 'Nội dung quá dài.' });
     if (!r.v) return json(res, req, 400, { error: 'Dữ liệu không hợp lệ.' });
@@ -297,13 +321,64 @@ module.exports = function createCms(ctx) {
     const out = kind === 'post' ? cleanPost(b, old) : kind === 'product' ? cleanProduct(b, old) : cleanMetric(b);
     if (out.error) return json(res, req, 400, out);
     if (kind === 'post') { // đường dẫn bài viết không được trùng
-      const dup = list('post').find(x => x.slug === out.value.slug && x.id !== id);
+      const reserved = new Set(ctx.repoPosts ? ctx.repoPosts().map(x => x.slug) : []);
+      const dup = reserved.has(out.value.slug) || list('post').find(x => x.slug === out.value.slug && x.id !== id);
       if (dup) out.value.slug = `${out.value.slug}-${newId().slice(0, 4)}`;
     }
     return json(res, req, 200, put(kind, out.id || id || newId(), out.value));
   }
 
+  // ---- Ảnh, video ----
+  const UP_DIR = path.join(dataDir, 'uploads');
+  function upload(req, res) {
+    const declared = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+    if (!UPLOAD_TYPES[declared]) { req.resume(); return json(res, req, 415, { error: 'Chỉ nhận ảnh JPG, PNG, WebP, GIF, AVIF hoặc video MP4, WebM.' }); }
+    const max = UPLOAD_MAX[declared.split('/')[0]];
+    if (Number(req.headers['content-length']) > max) { req.resume(); return json(res, req, 413, { error: `File quá lớn (tối đa ${Math.round(max / 1048576)} MB).` }); }
+    const month = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 7);
+    const dir = path.join(UP_DIR, month), name = crypto.randomBytes(10).toString('hex');
+    try { fs.mkdirSync(dir, { recursive: true }); } catch { /* đã có */ }
+    const tmp = path.join(dir, name + '.part');
+    const out = fs.createWriteStream(tmp, { flags: 'wx', mode: 0o640 });
+    let size = 0, head = Buffer.alloc(0), failed = false;
+    const fail = (code, error) => { if (failed) return; failed = true; out.destroy(); fs.rm(tmp, { force: true }, () => {}); req.resume(); json(res, req, code, { error }); };
+    req.on('data', d => {
+      size += d.length;
+      if (size > max) return fail(413, `File quá lớn (tối đa ${Math.round(max / 1048576)} MB).`);
+      if (head.length < 16) head = Buffer.concat([head, d.slice(0, 16)]);
+      if (!out.write(d)) { req.pause(); out.once('drain', () => req.resume()); }
+    });
+    req.on('error', () => fail(400, 'Tải lên bị ngắt.'));
+    req.on('end', () => {
+      if (failed) return;
+      out.end(() => {
+        const type = sniff(head);
+        if (!type || type.split('/')[0] !== declared.split('/')[0]) return fail(415, 'Nội dung file không đúng loại ảnh hoặc video.');
+        const file = name + '.' + UPLOAD_TYPES[type];
+        fs.rename(tmp, path.join(dir, file), e => {
+          if (e) return fail(500, 'Không lưu được file.');
+          json(res, req, 200, { url: `/uploads/${month}/${file}`, type, size });
+        });
+      });
+    });
+  }
+  function listMedia() {
+    const items = [];
+    try {
+      for (const month of fs.readdirSync(UP_DIR).filter(x => /^\d{4}-\d{2}$/.test(x)).sort().reverse()) {
+        for (const f of fs.readdirSync(path.join(UP_DIR, month))) {
+          if (!/^[0-9a-f]{20}\.(?:webp|jpe?g|png|gif|avif|mp4|webm)$/.test(f)) continue;
+          const st = fs.statSync(path.join(UP_DIR, month, f));
+          items.push({ url: `/uploads/${month}/${f}`, size: st.size, at: st.mtimeMs, video: /\.(mp4|webm)$/.test(f) });
+        }
+        if (items.length > 200) break;
+      }
+    } catch { /* chưa có thư mục */ }
+    return items.sort((a, b) => b.at - a.at).slice(0, 120);
+  }
+
   return {
+    posts: () => list('post'),
     handle,
     matches: p => p.startsWith('/api/cms/') || p.startsWith('/api/public/'),
     products: () => list('product'),

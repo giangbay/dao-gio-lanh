@@ -8,13 +8,14 @@
 <title>Quản trị · Cafe 448</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="quan-tri.css">
+<link rel="stylesheet" href="admin/editor.css">
 </head>
 <body>
 <!-- Đăng nhập -->
 <main id="login" class="login hidden">
   <form id="loginForm" class="card login-card" autocomplete="on">
     <div class="brand"><span class="logo">448</span><div><b>Cafe 448</b><small>Trang quản trị</small></div></div>
-    <label>Tên đăng nhập trong game<input id="lUser" name="username" autocomplete="username" maxlength="20" required></label>
+    <label>Tên đăng nhập<input id="lUser" name="username" autocomplete="username" maxlength="20" required></label>
     <label>Mật khẩu<input id="lPass" name="password" type="password" autocomplete="current-password" maxlength="200" required></label>
     <button class="btn primary" type="submit">Đăng nhập</button>
     <details class="keybox"><summary>Dùng khoá quản trị (ADMIN_KEY)</summary>
@@ -31,12 +32,13 @@
   <nav class="side" aria-label="Mục quản trị">
     <div class="brand"><span class="logo">448</span><div><b>Cafe 448</b><small id="who"></small></div></div>
     <button data-tab="overview" class="tab active"><span>📊</span>Tổng quan</button>
+    <button data-tab="ops" class="tab"><span>🗓️</span>Lịch trình &amp; kết nối</button>
     <button data-tab="posts" class="tab"><span>📝</span>Bài viết</button>
     <button data-tab="products" class="tab"><span>🛍️</span>Sản phẩm</button>
     <button data-tab="users" class="tab"><span>🧑‍🎤</span>Người dùng</button>
     <button data-tab="metrics" class="tab"><span>📈</span>Số liệu</button>
     <div class="side-foot">
-      <a href="/" class="btn ghost small">🎮 Vào game</a>
+      <a href="/" class="btn ghost small" target="_blank" rel="noopener">☕ Xem website</a>
       <button id="logout" class="btn ghost small">Đăng xuất</button>
     </div>
   </nav>
@@ -56,6 +58,7 @@
   </form>
 </div>
 <div id="toast" class="toast" role="status"></div>
+<script src="admin/editor.js"></script>
 <script src="quan-tri.js"></script>
 </body>
 </html>

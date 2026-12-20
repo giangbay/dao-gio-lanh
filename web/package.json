@@ -6,11 +6,21 @@
   "description": "Website Cafe 448 (Vite + React, xuất sẵn HTML từng trang vào ../site)",
   "scripts": {
     "dev": "vite",
-    "build": "vite build --outDir dist/client && vite build --ssr src/entry-server.jsx --outDir dist/server && node prerender.mjs"
+    "build": "vite build --outDir dist/client && vite build -c vite.ssr.config.js && node prerender.mjs && vite build -c vite.editor.config.js"
   },
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.3.1",
     "@fontsource/mali": "^5.3.1",
+    "@tiptap/core": "^2.27.3",
+    "@tiptap/extension-character-count": "^2.27.3",
+    "@tiptap/extension-image": "^2.27.3",
+    "@tiptap/extension-link": "^2.27.3",
+    "@tiptap/extension-placeholder": "^2.27.3",
+    "@tiptap/extension-text-align": "^2.27.3",
+    "@tiptap/extension-underline": "^2.27.3",
+    "@tiptap/extension-youtube": "^2.27.3",
+    "@tiptap/pm": "^2.27.3",
+    "@tiptap/starter-kit": "^2.27.3",
     "marked": "^14.1.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"

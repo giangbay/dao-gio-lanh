@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CAFE, PHONE, PHONE_TEL, MAPS_URL, ADDRESS, MIN_PRICE, dateVi } from '../data.js';
 import { PostCard } from '../components/PostCard.jsx';
+import { MENU_ILLO, FLOOR_ILLO, HouseIllo } from '../components/Illustrations.jsx';
 
 const vnd = n => Number(n).toLocaleString('vi-VN') + '₫';
 async function getJson(url) {
@@ -23,6 +24,8 @@ function Hero() {
           <div className="plate"><span className="plate-no">448</span><span className="plate-st">{CAFE.address.street.replace(/^\d+\s*/, '')}</span></div>
           <div className="shutters"><i /><i /></div>
           <div className="cup"><span className="steam"><i /><i /><i /></span></div>
+          <div className="lights">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ animationDelay: `${-i * 0.45}s` }} />)}</div>
+          <div className="plant"><i /><i /><i /><b /></div>
         </div>
         <div className="hero-copy">
           <h1>{CAFE.name}</h1>
@@ -55,7 +58,8 @@ function Menu() {
         </nav>
         <div className="board">
           {CAFE.menu.map(c => (
-            <section key={c.id} className="menu-group" id={`menu-${c.id}`} aria-labelledby={`mh-${c.id}`}>
+            <section key={c.id} className="menu-group reveal" id={`menu-${c.id}`} aria-labelledby={`mh-${c.id}`}>
+              {MENU_ILLO[c.id] ? <div className="menu-illo">{(() => { const I = MENU_ILLO[c.id]; return <I />; })()}</div> : null}
               <h3 id={`mh-${c.id}`}><span className="menu-ico" aria-hidden="true">{c.icon}</span>{c.title} <small lang="en">{c.sub}</small></h3>
               <ul>
                 {c.items.map(([name, k, en]) => (
@@ -75,18 +79,19 @@ function Space() {
   return (
     <section id="khong-gian" className="space" aria-labelledby="space-h">
       <div className="wrap space-in">
-        <div className="space-copy">
+        <div className="space-copy reveal">
           <h2 id="space-h">{`Một căn nhà nhỏ hai tầng trên phố ${CAFE.address.street.replace(/^\d+\s*/, '')}`}</h2>
           <p>Tầng 1 có quầy bar chữ U với ghế ngồi quầy, ngồi đó là thấy pha từng ly. Tầng 2 có sofa, bàn dài cho nhóm và ban công cửa kính lùa có quầy tựa nhìn xuống phố.</p>
+          <p className="illo-note">Hình vẽ minh hoạ, ảnh thật của quán sẽ cập nhật sau.</p>
         </div>
         <div className="photos">
           {FLOORS.map((f, i) => {
             const p = photo(f.key);
             return (
-              <figure key={f.key} className={`ph ph-${i + 1}${p ? ' has-img' : ''}`}>
-                {p ? <img src={p.src} alt={p.alt || f.text} loading="lazy" decoding="async" width={p.width} height={p.height} /> : <span className="ph-ico" aria-hidden="true">{f.icon}</span>}
-                <span>{f.label}</span>
-                {p ? null : <figcaption className="ph-text">{f.text}</figcaption>}
+              <figure key={f.key} className={`ph ph-${i + 1} reveal${p ? ' has-img' : ' has-illo'}`} style={{ '--d': `${i * 0.12}s` }}>
+                {p ? <img src={p.src} alt={p.alt || f.text} loading="lazy" decoding="async" width={p.width} height={p.height} />
+                  : (() => { const I = FLOOR_ILLO[f.key]; return <I label={`Minh hoạ ${f.label.toLowerCase()}: ${f.text}`} preserveAspectRatio="xMidYMid slice" />; })()}
+                <figcaption><span>{f.label}</span>{p ? null : <span className="ph-text">{f.text}</span>}</figcaption>
               </figure>
             );
           })}
@@ -158,7 +163,7 @@ function LatestPosts({ posts }) {
           <h2 id="blog-h">Từ blog của quán</h2>
           <a href="/blog">Xem tất cả bài viết</a>
         </div>
-        <div className="cards">{posts.map(p => <PostCard key={p.slug} post={p} />)}</div>
+        <div className="cards">{posts.map((p, i) => <PostCard key={p.slug} post={p} delay={i * 0.1} />)}</div>
       </div>
     </section>
   );
@@ -168,7 +173,8 @@ function Visit() {
   const s = CAFE.social || {};
   return (
     <section id="ghe-quan" className="visit" aria-labelledby="visit-h">
-      <div className="wrap visit-in">
+      <div className="wrap visit-in reveal">
+        <div className="visit-art" aria-hidden="true"><HouseIllo /></div>
         <h2 id="visit-h">Ghé quán</h2>
         <dl className="visit-list">
           <div><dt>Địa chỉ</dt><dd>{ADDRESS}<br /><a href={MAPS_URL} target="_blank" rel="noopener">Mở Google Maps</a></dd></div>

@@ -1,4 +1,20 @@
+import { useEffect } from 'react';
 import { CAFE, PHONE, PHONE_TEL, MAPS_URL, ADDRESS } from '../data.js';
+
+// Hiện dần các khối có class reveal khi cuộn tới. HTML từ máy chủ hiện đủ (cho Google và khi tắt JS);
+// chỉ khi JS chạy mới thêm class js để ẩn rồi hiện. Giảm chuyển động: CSS bỏ hiệu ứng.
+function useReveal() {
+  useEffect(() => {
+    const els = [...document.querySelectorAll('.reveal')];
+    if (!('IntersectionObserver' in window)) return;
+    const vh = window.innerHeight;
+    for (const el of els) if (el.getBoundingClientRect().top < vh * 0.92) el.classList.add('in'); // đã trong màn hình: hiện luôn, không nháy
+    document.documentElement.classList.add('js');
+    const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px' });
+    els.filter(el => !el.classList.contains('in')).forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+}
 
 const CallIcon = () => (
   <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
@@ -45,6 +61,7 @@ export function Footer() {
 }
 
 export function Layout({ home, children }) {
+  useReveal();
   return (
     <>
       <a className="skip" href="#noi-dung">Bỏ qua, tới nội dung</a>

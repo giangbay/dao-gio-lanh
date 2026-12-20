@@ -48,7 +48,7 @@ function req(method, p, body, headers = {}) { return new Promise(res => { const 
   const pp = await req('GET', '/api/public/profile?name=khach%20quen'); out('Hồ sơ công khai', pp.s === 200, pp.b.slice(0, 150));
   const ban = await req('POST', '/api/cms/users/save', { token: us[0].token, banned: true }, { ...H, ...ck }); await sleep(600);
   out('Khoá người chơi đá ra khỏi game', ban.s === 200 && ws2.readyState !== 1);
-  const big = await req('POST', '/api/cms/posts/save', { title: 'a', body: 'x'.repeat(300000) }, { ...H, ...ck }); out('Chặn nội dung quá lớn', big.s === 413, big.s);
+  const big = await req('POST', '/api/cms/posts/save', { title: 'a', body: 'x'.repeat(700000) }, { ...H, ...ck }); out('Chặn nội dung quá lớn', big.s === 413, big.s);
   const pg = await req('GET', '/quan-tri'); out('Trang /quan-tri', pg.s === 200 && /Cafe 448/.test(pg.b));
   out('Game vẫn chặn POST tĩnh', (await req('POST', '/index.html')).s === 405);
   // Website quán ở trang chủ, game ở /dao-gio-lanh
@@ -77,6 +77,31 @@ function req(method, p, body, headers = {}) { return new Promise(res => { const 
   const css = (h2.b.match(/href="(\/assets\/[^"]+\.css)"/) || [])[1];
   const cr = css ? await req('GET', css) : { h: {} }; out('File assets lưu bộ nhớ đệm lâu', /immutable/.test(cr.h['cache-control'] || ''));
   out('Trang /quan-tri vẫn mở', /Cafe 448/.test((await req('GET', '/quan-tri')).b));
+  // Tải ảnh, video; bài viết HTML từ trình soạn thảo lên /blog
+  const raw = (method, p2, buf, headers = {}) => new Promise(res => { const r = http.request({ host: '127.0.0.1', port: PORT, path: p2, method, headers: { ...(buf ? { 'Content-Length': buf.length } : {}), ...headers } }, x => { const c = []; x.on('data', d => c.push(d)); x.on('end', () => res({ s: x.statusCode, h: x.headers, b: Buffer.concat(c) })); }); r.on('error', e => res({ s: 0, b: Buffer.from(e.message) })); if (buf) r.write(buf); r.end(); });
+  const H2 = { Origin: `http://127.0.0.1:${PORT}`, Host: `127.0.0.1:${PORT}`, 'X-CMS': '1', ...ck2 };
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  const up = await raw('POST', '/api/cms/upload', png, { ...H2, 'Content-Type': 'image/png' }); const upj = JSON.parse(up.b.toString() || '{}');
+  out('Tải ảnh lên', up.s === 200 && /^\/uploads\/\d{4}-\d{2}\/[0-9a-f]{20}\.png$/.test(upj.url || ''), up.b.toString().slice(0, 120));
+  const fake = await raw('POST', '/api/cms/upload', Buffer.from('<script>alert(1)</script>xxxxxxxx'), { ...H2, 'Content-Type': 'image/png' });
+  out('Chặn file giả làm ảnh', fake.s === 415);
+  out('Tải lên cần đăng nhập', (await raw('POST', '/api/cms/upload', png, { Origin: H2.Origin, Host: H2.Host, 'X-CMS': '1', 'Content-Type': 'image/png' })).s === 401);
+  const img = await raw('GET', upj.url); out('Ảnh tải lên xem được, lưu cache lâu', img.s === 200 && img.h['content-type'] === 'image/png' && /immutable/.test(img.h['cache-control'] || ''));
+  const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from('ftypisom'), Buffer.alloc(200, 1)]);
+  const vj = JSON.parse((await raw('POST', '/api/cms/upload', mp4, { ...H2, 'Content-Type': 'video/mp4' })).b.toString() || '{}');
+  const rg = await raw('GET', vj.url || '/uploads/x', null, { Range: 'bytes=0-9' }); out('Video tua được (Range)', rg.s === 206 && rg.b.length === 10 && /^bytes 0-9\//.test(rg.h['content-range'] || ''));
+  out('Thư viện ảnh liệt kê file', JSON.parse((await req('GET', '/api/cms/media', null, ck2)).b).length === 2);
+  const hp = await req('POST', '/api/cms/posts/save', { title: 'Trà đào cam sả ở Tây Sơn', format: 'html', status: 'published', platform: 'web', topic: 'drink', publishAt: '2026-01-01', mediaUrl: upj.url,
+    body: `<h2>Vì sao</h2><p onclick="x()">Ngon <strong>thật</strong><script>alert(1)</script></p><img src="${upj.url}" alt="ly trà"><img src="javascript:alert(1)"><div data-youtube-video=""><iframe src="https://www.youtube.com/embed/abc123"></iframe></div><iframe src="https://evil.example/x"></iframe>` }, { ...H, ...ck2 });
+  const hj = JSON.parse(hp.b);
+  out('Bài HTML được lọc an toàn', hp.s === 200 && !/script|onclick|javascript:|evil\.example/.test(hj.body) && /youtube-nocookie\.com\/embed\/abc123/.test(hj.body) && hj.body.includes(upj.url), hj.body && hj.body.slice(0, 200));
+  await sleep(100);
+  const pg2 = await req('GET', '/blog/' + hj.slug);
+  out('Bài đăng ở /quan-tri có trang /blog riêng', pg2.s === 200 && /<h1>Trà đào cam sả ở Tây Sơn<\/h1>/.test(pg2.b) && /"@type":"BlogPosting"/.test(pg2.b) && pg2.b.includes(upj.url), pg2.s);
+  out('Bài mới vào danh sách blog và sitemap', (await req('GET', '/blog')).b.includes('/blog/' + hj.slug) && (await req('GET', '/sitemap.xml')).b.includes('/blog/' + hj.slug));
+  const ops = await req('GET', '/api/cms/ops', null, ck2); const oj = JSON.parse(ops.b);
+  out('Mục Lịch trình & kết nối có dữ liệu', ops.s === 200 && Array.isArray(oj.plan) && Array.isArray(oj.connections) && oj.site && oj.site.ok && oj.posts.published >= 4);
+  out('Game tắt: ẩn mục người chơi', (await req('GET', '/api/cms/users', null, ck2)).s === 404 && JSON.parse((await req('GET', '/api/cms/me', null, ck2)).b).gameOn === false);
   srv2.kill();
   const ok = results.filter(Boolean).length;
   console.log(`\n${ok}/${results.length} mục đạt`);

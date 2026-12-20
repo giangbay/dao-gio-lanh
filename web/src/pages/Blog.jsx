@@ -1,19 +1,23 @@
 import { PostCard } from '../components/PostCard.jsx';
 import { CAFE, PHONE_TEL, MAPS_URL, MIN_PRICE, dateVi } from '../data.js';
+import { coverFor, CupsIllo } from '../components/Illustrations.jsx';
 
 export function BlogIndex({ posts }) {
   return (
     <>
-      <section className="page-head">
-        <div className="wrap">
+      <section className="page-head blog-hero">
+        <div className="wrap blog-hero-in">
+          <div className="blog-hero-art" aria-hidden="true"><CupsIllo /></div>
+          <div>
           <nav className="crumbs" aria-label="Đường dẫn"><a href="/">Trang chủ</a> / Blog</nav>
           <h1>{`Blog ${CAFE.name}`}</h1>
           <p>{`Chuyện đồ uống, menu và góc ngồi ở ${CAFE.name}, ${CAFE.address.street}, ${CAFE.address.district}.`}</p>
+          </div>
         </div>
       </section>
       <section className="blog-list" aria-label="Bài viết">
         <div className="wrap">
-          {posts.length ? <div className="cards">{posts.map(p => <PostCard key={p.slug} post={p} />)}</div>
+          {posts.length ? <div className="cards">{posts.map((p, i) => <PostCard key={p.slug} post={p} delay={(i % 3) * 0.1} />)}</div>
             : <p className="empty">Bài viết đầu tiên sắp lên.</p>}
         </div>
       </section>
@@ -22,6 +26,7 @@ export function BlogIndex({ posts }) {
 }
 
 export function BlogPost({ post, related }) {
+  const Cover = coverFor(post.tag);
   return (
     <article className="article">
       <header className="page-head">
@@ -32,9 +37,10 @@ export function BlogPost({ post, related }) {
         </div>
       </header>
       <div className="wrap">
+        <figure className="article-cover">{post.cover ? <img src={post.cover} alt="" decoding="async" /> : <Cover label={`Minh hoạ cho bài: ${post.title}`} preserveAspectRatio="xMidYMid slice" />}</figure>
         {/* Nội dung bài viết là Markdown trong repo (web/content/blog), đã chuyển sang HTML lúc build */}
         <div className="article-body" dangerouslySetInnerHTML={{ __html: post.html }} />
-        <aside className="cta" aria-label="Ghé quán">
+        <aside className="cta reveal" aria-label="Ghé quán">
           <h2>{`Ghé ${CAFE.name}`}</h2>
           <p>{`${CAFE.address.street}, ${CAFE.address.district}, ${CAFE.address.city}. Đồ uống từ ${MIN_PRICE}k.`}</p>
           <div className="hero-actions">
