@@ -7,6 +7,14 @@
 //  tự hạ độ phân giải / số khung hình khi máy chậm, tôn trọng "giảm chuyển động".
 //  Cần drawChar, drawCloudRide, CHAR_SHADOW từ art.js.
 // =============================================================
+// drawChar trong art.js cần shade(); trang game có sẵn (game.js), website quán thì chưa nên thêm ở đây.
+if (typeof window.shade !== 'function') {
+  window.shade = function (hex, f) {
+    const n = parseInt(hex.slice(1), 16);
+    const c = s => Math.max(0, Math.min(255, Math.round(((n >> s) & 255) * f)));
+    return `rgb(${c(16)},${c(8)},${c(0)})`;
+  };
+}
 (() => {
   const L = 14; // độ dài một vòng kịch bản (giây)
   const LOOKS = {
