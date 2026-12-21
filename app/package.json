@@ -13,15 +13,13 @@
     "db:up": "docker compose up -d --wait db",
     "db:down": "docker compose down",
     "db:logs": "docker compose logs -f db",
-    "build": "vite build",
+    "build": "node scripts/build.mjs",
     "start": "node server/index.js --production",
     "test": "node --test --test-force-exit --test-timeout=60000",
     "photos": "bash scripts/make-photos.sh",
     "illustrations": "node scripts/make-illustrations.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/playfair-display": "^5.3.1",
-    "@fontsource/be-vietnam-pro": "^5.3.1",
     "compression": "^1.8.2",
     "dotenv": "^18.0.10",
     "express": "^4.21.2",
@@ -30,16 +28,18 @@
     "marked": "^14.1.4",
     "mysql2": "^3.24.6",
     "nodemailer": "^10.6.2",
+    "sanitize-html": "^2.19.0",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "@fontsource-variable/playfair-display": "^5.3.1",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.1.5",
-    "sanitize-html": "^2.19.0",
-    "socket.io": "^4.8.4",
-    "socket.io-client": "^4.8.4"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "concurrently": "^9.1.2",
+    "socket.io-client": "^4.8.4",
     "vite": "^6.1.0"
   }
 }

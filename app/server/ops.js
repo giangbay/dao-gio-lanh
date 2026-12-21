@@ -13,7 +13,7 @@ const readText = (path) => {
   }
 };
 
-function currentCommit() {
+export function currentCommit() {
   const head = readText(".git/HEAD");
   if (!head.startsWith("ref: ")) return head.slice(0, 7);
   const reference = head.slice(5);

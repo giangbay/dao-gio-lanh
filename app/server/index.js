@@ -1,8 +1,6 @@
 import "dotenv/config";
 import compression from "compression";
 import { createServer } from "node:http";
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
 import express from "express";
 import helmet from "helmet";
 import { Server as SocketServer } from "socket.io";
@@ -19,15 +17,17 @@ import {
   MENU_CATEGORIES,
   SHOP_CATEGORIES,
 } from "../src/menuCategories.js";
-import { getMenuItemPath } from "../src/menuSlug.js";
+import { SITE_URL } from "../src/cafe.js";
 import { now, vietnamDate, vietnamDateTime } from "./clock.js";
 import { importLegacy } from "./content/legacyImport.js";
-import { postCards } from "./content/posts.js";
 import { loadStore } from "./content/store.js";
 import { asyncRoute, rateLimit } from "./http.js";
 import { sendOrderMail } from "./mailer.js";
-import { APP_ROOT, UPLOADS_DIR } from "./paths.js";
+import { createPages } from "./pages.js";
+import { UPLOADS_DIR } from "./paths.js";
 import { createContentRouter } from "./routes/content.js";
+import { createSeoRouter, sitemapEntries } from "./routes/seo.js";
+import { currentCommit } from "./ops.js";
 import { getOrderingState, isOpenNow, setSetting } from "./settings.js";
 import {
   bootstrapAdmin,
@@ -50,18 +50,14 @@ import {
 const isProduction =
   process.env.NODE_ENV === "production" ||
   process.argv.includes("--production");
-const distDirectory = resolve(APP_ROOT, "dist");
-const indexFile = resolve(distDirectory, "index.html");
 const port = Number(process.env.PORT ?? 3001);
 
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error("PORT must be an integer between 1 and 65535.");
 }
-if (isProduction && !existsSync(indexFile)) {
-  throw new Error(
-    "Production build not found. Run `npm run build` before `npm start`.",
-  );
-}
+const pages = isProduction
+  ? await createPages({ getMenu: getPublicMenu, getSite: getSiteState })
+  : null;
 
 await initializeDatabase();
 await bootstrapAdmin();
@@ -127,19 +123,17 @@ app.use(
   helmet({
     contentSecurityPolicy: {
       directives: {
+        "default-src": ["'self'"],
         "frame-src": [
-          "'self'",
           "https://www.google.com",
           "https://*.google.com",
+          "https://www.youtube-nocookie.com",
         ],
-        "default-src": ["'self'"],
-        "style-src": [
-          "'self'",
-          "'unsafe-inline'",
-          "https://fonts.googleapis.com",
-        ],
-        "font-src": ["'self'", "https://fonts.gstatic.com"],
-        "img-src": ["'self'", "data:", "blob:"],
+        "style-src": ["'self'", "'unsafe-inline'"],
+        "font-src": ["'self'"],
+        // Bài viết được chèn ảnh từ trang khác bằng địa chỉ https.
+        "img-src": ["'self'", "data:", "blob:", "https:"],
+        "media-src": ["'self'", "blob:"],
         "connect-src": ["'self'", "ws:", "wss:"],
       },
     },
@@ -167,7 +161,13 @@ app.use("/api", (request, response, next) => {
   next();
 });
 
+// Admin vừa sửa món, bài viết hay tạm ngừng nhận đơn thì trang HTML phải theo ngay.
+app.use("/api", (request, response, next) => {
+  if (pages && request.method !== "GET") response.on("finish", pages.clearCache);
+  next();
+});
 app.use(createContentRouter());
+app.use(createSeoRouter({ getMenu: getPublicMenu }));
 app.use(express.json({ limit: "32kb" }));
 
 const loginLimiter = rateLimit({
@@ -2362,59 +2362,44 @@ app.get(
   "/api/admin/website/seo",
   requireAuth,
   requireAdmin,
-  asyncRoute(async (request, response) => {
-    const siteUrl = getPublicSiteUrl(request);
-    const siteUrlConfigured = Boolean(process.env.SITE_URL?.trim());
-    let validSiteUrl = false;
-    let usesHttps = false;
-    try {
-      const parsedSiteUrl = new URL(siteUrl);
-      validSiteUrl = ["http:", "https:"].includes(parsedSiteUrl.protocol);
-      usesHttps = parsedSiteUrl.protocol === "https:";
-    } catch {
-      validSiteUrl = false;
-    }
-
-    const sitemapPaths = await getSitemapPaths();
+  asyncRoute(async (_request, response) => {
+    const items = await getPublicMenu();
+    const urls = sitemapEntries(items);
+    const missing = items.filter((item) => !item.introduction).length;
     response.setHeader("Cache-Control", "no-store");
     response.json({
-      siteUrl,
-      indexableUrlCount: sitemapPaths.length,
+      siteUrl: SITE_URL,
+      indexableUrlCount: urls.length,
       checks: [
         {
-          id: "site-url",
-          label: "Domain website chính thức",
-          status:
-            siteUrlConfigured && validSiteUrl && usesHttps ? "ok" : "warning",
-          detail: !siteUrlConfigured
-            ? "SITE_URL chưa được cấu hình; sitemap đang lấy domain từ request hiện tại."
-            : !validSiteUrl
-              ? "SITE_URL không phải URL HTTP/HTTPS hợp lệ."
-              : usesHttps
-                ? "Domain chính thức đã cấu hình HTTPS."
-                : "SITE_URL đang dùng HTTP; website triển khai nên dùng HTTPS.",
+          id: "content",
+          label: "Nội dung có sẵn trong HTML",
+          status: pages ? "ok" : "warning",
+          detail: pages
+            ? "Máy chủ gửi sẵn chữ, tiêu đề, mô tả và dữ liệu có cấu trúc của từng trang."
+            : "Đang chạy bản phát triển nên nội dung chỉ hiện sau khi tải JavaScript.",
         },
         {
           id: "sitemap",
           label: "Sitemap XML",
           status: "ok",
-          detail: `Sitemap được tạo tự động, hiện có ${sitemapPaths.length} URL công khai.`,
+          detail: `Tự cập nhật theo menu và bài viết, hiện có ${urls.length} địa chỉ.`,
           href: "/sitemap.xml",
         },
         {
           id: "robots",
           label: "Robots.txt",
           status: "ok",
-          detail:
-            "robots.txt cho phép crawler truy cập và khai báo đường dẫn sitemap.",
+          detail: "Cho phép đọc các trang công khai, chặn trang quản trị.",
           href: "/robots.txt",
         },
         {
-          id: "metadata",
-          label: "Title và meta description",
-          status: "warning",
-          detail:
-            "Trang chủ và trang món có metadata; các trang nội dung khác nên được bổ sung metadata riêng.",
+          id: "menu-introductions",
+          label: "Phần giới thiệu của từng món",
+          status: missing ? "warning" : "ok",
+          detail: missing
+            ? `${missing} món chưa có phần giới thiệu nên trang riêng của món chưa mời Google lập chỉ mục. Viết vài câu về món trong mục Quản lý menu là trang tự được thêm vào sitemap.`
+            : "Món nào cũng có phần giới thiệu.",
         },
       ],
     });
@@ -2595,110 +2580,20 @@ function parseTrustProxy(value) {
   return normalized.split(",").map((entry) => entry.trim());
 }
 
-function getPublicSiteUrl(request) {
-  const configuredSiteUrl = process.env.SITE_URL?.trim().replace(/\/+$/, "");
-  if (configuredSiteUrl) return configuredSiteUrl;
-
-  // Chỉ đọc X-Forwarded-Host khi request đến từ proxy đáng tin cậy, để người
-  // ngoài không giả mạo được tên miền trong sitemap/robots.txt.
-  const fromTrustedProxy = request.app.get("trust proxy fn")(
-    request.socket.remoteAddress,
-    0,
-  );
-  const forwardedHost = fromTrustedProxy
-    ? request.get("x-forwarded-host")?.split(",")[0].trim()
-    : "";
-  return `${request.protocol}://${forwardedHost || request.get("host")}`;
-}
-
-async function getSitemapPaths() {
-  const items = await many("SELECT id, name, category FROM menu_items ORDER BY sort_order, id");
-  return [
-    "/",
-    "/story",
-    "/space",
-    "/menu",
-    "/shop",
-    "/chinh-sach",
-    "/blog",
-    "/visit",
-    ...items.map((item) => getMenuItemPath(item)),
-    ...postCards().map((post) => `/blog/${post.slug}`),
-  ];
-}
-
 app.get(
-  "/sitemap.xml",
-  asyncRoute(async (request, response) => {
-    const siteUrl = getPublicSiteUrl(request);
-    const paths = await getSitemapPaths();
-    const escapeXml = (value) =>
-      value.replace(
-        /[<>&'"]/g,
-        (character) =>
-          ({
-            "<": "&lt;",
-            ">": "&gt;",
-            "&": "&amp;",
-            "'": "&apos;",
-            '"': "&quot;",
-          })[character],
-      );
-
-    response.setHeader("Cache-Control", "public, max-age=3600");
-    response
-      .type("application/xml")
-      .send(
-        `<?xml version="1.0" encoding="UTF-8"?>\n` +
-          `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` +
-          paths
-            .map(
-              (path) =>
-                `<url><loc>${escapeXml(`${siteUrl}${path}`)}</loc></url>`,
-            )
-            .join("") +
-          `</urlset>`,
-      );
+  "/healthz",
+  asyncRoute(async (_request, response) => {
+    await one("SELECT 1 AS ready");
+    response.setHeader("Cache-Control", "no-store");
+    response.json({ ok: true, commit: currentCommit() });
   }),
 );
-
-app.get("/robots.txt", (request, response) => {
-  const siteUrl = getPublicSiteUrl(request);
-  response
-    .type("text/plain")
-    .send(`User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`);
-});
 
 app.use("/api", (_request, response) => {
   response.status(404).json({ error: "Không tìm thấy API này." });
 });
 
-if (isProduction) {
-  // File trong dist/assets có mã hash trong tên, nên có thể cache rất lâu.
-  app.use(
-    "/assets",
-    express.static(resolve(distDirectory, "assets"), {
-      immutable: true,
-      maxAge: "1y",
-    }),
-  );
-  // File build cũ đã bị xoá: trả 404 thay vì index.html để trình duyệt
-  // không cache nhầm trang HTML thành file JavaScript/CSS.
-  app.use("/assets", (_request, response) => {
-    response.status(404).end();
-  });
-  app.use(
-    express.static(distDirectory, {
-      index: false,
-      maxAge: "1h",
-    }),
-  );
-  app.get("*", (_request, response) => {
-    // index.html luôn được kiểm tra lại để người dùng nhận bản build mới ngay.
-    response.setHeader("Cache-Control", "no-cache");
-    response.sendFile(indexFile);
-  });
-}
+if (pages) app.use(pages.router);
 
 app.use((error, _request, response, _next) => {
   if (error instanceof SyntaxError && "body" in error) {

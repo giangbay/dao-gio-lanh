@@ -18,6 +18,10 @@ const api = {
 
 export default defineConfig({
   plugins: [react()],
+  // Máy chủ phát thẳng thư mục public/, không cần chép thêm một bản vào build/.
+  build: { copyPublicDir: false, chunkSizeWarningLimit: 700 },
+  // Gói cả thư viện vào bản dựng HTML để máy chủ không phải cài React.
+  ssr: { noExternal: true },
   server: {
     // cafe-data.json nằm ở thư mục gốc của repo.
     fs: { allow: [".."] },
