@@ -915,3 +915,10 @@ body {
     padding-inline: 20px;
   }
 }
+
+/* Trên điện thoại, trang menu đã có hàng nút chọn nhóm món; mục lục sẽ che nút "Chọn món". */
+@media (max-width: 760px) {
+  .section-navigator.is-wide-only {
+    display: none;
+  }
+}

@@ -69,7 +69,10 @@ export default function SectionNavigator() {
   if (sections.length < 3) return null;
 
   return (
-    <div className="section-navigator" ref={menuRef}>
+    <div
+      className={`section-navigator${/^\/(menu|shop)$/.test(pathname) ? " is-wide-only" : ""}`}
+      ref={menuRef}
+    >
       <button
         className="section-menu-toggle"
         type="button"

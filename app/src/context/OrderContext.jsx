@@ -5,6 +5,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { useLocation } from "react-router-dom";
 import { fetchApi } from "../api.js";
 import { STREET } from "../cafe.js";
 import { formatPrice } from "../format.js";
@@ -14,6 +15,7 @@ import { useSite } from "./SiteContext.jsx";
 
 const OrderContext = createContext(null);
 const STORAGE_KEY = "cafe448:don-hang";
+const WORK_PAGES = /^\/(admin|shifts|orders|payroll)(\/|$)/;
 const FINISHED_STATUSES = ["completed", "cancelled"];
 const STATUS_MESSAGES = {
   pending: "Quán đã nhận đơn.",
@@ -55,6 +57,7 @@ function createClientKey() {
 }
 
 export function OrderProvider({ children }) {
+  const { pathname } = useLocation();
   const { user } = useAuth();
   const { orderingOpen, orderingMessage, refreshSite } = useSite();
   const [isRestored, setIsRestored] = useState(false);
@@ -233,7 +236,8 @@ export function OrderProvider({ children }) {
       }}
     >
       {children}
-      {(cartCount > 0 || orderResult) && (
+      {/* Giỏ hàng là của khách, không che nút làm việc ở trang quản trị. */}
+      {(cartCount > 0 || orderResult) && !WORK_PAGES.test(pathname) && (
         <>
           {isOrderPanelOpen && (
             <aside className="customer-order" aria-label="Đơn hàng của bạn">
