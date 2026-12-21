@@ -1,67 +1,91 @@
 #!/bin/bash
-# Đưa Đảo Gió Lành lên Google Cloud (Compute Engine). Chạy trong Cloud Shell:
-#   bash deploy/gce-deploy.sh            # tạo máy ảo lần đầu, hoặc cập nhật code mới nhất
-# Tuỳ chọn: PROJECT=... ZONE=us-central1-a NAME=dao-gio-lanh MACHINE=e2-micro bash deploy/gce-deploy.sh
-#   ADMIN_USERS=ten1,ten2   tài khoản trong game được làm quản trị viên (xem báo cáo trên điện thoại, xây dựng)
-#   DOMAIN=game.ten-mien.vn  bật HTTPS (Caddy + Let's Encrypt). Trỏ bản ghi A của tên miền về IP tĩnh in ra ở cuối.
-#   PUBLIC_URL=https://...  địa chỉ chính thức của web (cho SEO; mặc định https://DOMAIN khi có DOMAIN)
-# Ổ đĩa máy ảo được chụp lại (snapshot) mỗi ngày, giữ 7 ngày, để không mất tài khoản và dữ liệu người chơi.
-# e2-micro ở us-central1 / us-west1 / us-east1 nằm trong gói miễn phí (Free Tier) của Google Cloud.
-# Bắt đầu nhỏ, khoảng 20 người (máy ở Singapore, khoảng 20 USD/tháng gồm IP và ổ đĩa):
-#   ZONE=asia-southeast1-b MACHINE=e2-small NET_TIER=STANDARD bash deploy/gce-deploy.sh
-#   Nâng cấp sau: dừng máy, đổi loại máy, bật lại (giữ dữ liệu và IP):
-#   gcloud compute instances stop dao-gio-lanh --zone asia-southeast1-b
-#   gcloud compute instances set-machine-type dao-gio-lanh --zone asia-southeast1-b --machine-type e2-standard-2
-#   gcloud compute instances start dao-gio-lanh --zone asia-southeast1-b
-# Ra mắt cho 300-400 người (máy gần Việt Nam, có tính phí, trừ vào tín dụng):
-#   ZONE=asia-southeast1-b MACHINE=e2-standard-2 NET_TIER=STANDARD DOMAIN=game.ten-mien.vn bash deploy/gce-deploy.sh
-#   NET_TIER=STANDARD: băng thông ra ngoài rẻ hơn gói Premium mặc định (200 GB đầu mỗi tháng miễn phí).
-#   Đổi ZONE là tạo máy mới ở vùng mới; dữ liệu người chơi trên máy cũ phải chép sang (thư mục /var/lib/dao-gio-lanh).
+# Đưa website Cafe 448 lên Google Cloud (Compute Engine). Chạy trong Cloud Shell:
+#   bash deploy/gce-deploy.sh                # tự tìm máy ảo đang có rồi cập nhật
+#   CREATE=1 bash deploy/gce-deploy.sh       # chưa có máy ảo: tạo máy mới (có tính phí)
+#   SITE=legacy bash deploy/gce-deploy.sh    # quay về website cũ (SITE=new để dùng lại website mới)
+# Tuỳ chọn (không đặt thì giữ giá trị đã lưu trên máy ảo):
+#   DOMAIN=cafe448.com        bật HTTPS (Caddy + Let's Encrypt). Trỏ bản ghi A của tên miền về IP in ra ở cuối.
+#   ADMIN_EMAIL=...           email của tài khoản quản trị đầu tiên (chỉ có tác dụng ở lần cài đầu)
+#   AUTO_UPDATE=0             tắt tự cập nhật từ GitHub (mặc định bật, 5 phút/lần)
+#   PROJECT=... ZONE=... NAME=dao-gio-lanh MACHINE=e2-small NET_TIER=STANDARD   dùng khi tạo máy mới
+#   ADMIN_USERS=ten1,ten2     chỉ website cũ dùng
+# Ổ đĩa máy ảo được chụp lại (snapshot) mỗi ngày, giữ 7 ngày. Cơ sở dữ liệu còn được sao lưu riêng mỗi đêm trên máy.
 set -euo pipefail
 cd "$(dirname "$0")"
-PROJECT="${PROJECT:-$(gcloud config get-value project 2>/dev/null)}"
-ZONE="${ZONE:-us-central1-a}" NAME="${NAME:-dao-gio-lanh}" MACHINE="${MACHINE:-e2-micro}"
+NAME="${NAME:-dao-gio-lanh}"
 REPO="${REPO:-https://github.com/giangbay/dao-gio-lanh.git}" BRANCH="${BRANCH:-main}"
-ADMIN_USERS="${ADMIN_USERS:-}" PUBLIC_URL="${PUBLIC_URL:-}" DOMAIN="${DOMAIN:-}"
-NET_TIER="${NET_TIER:-PREMIUM}" # PREMIUM (mặc định của Google) hoặc STANDARD
-META="^|^repo=$REPO|branch=$BRANCH" # dấu | thay cho dấu phẩy, để ADMIN_USERS ghi được nhiều tên
-[ -n "$ADMIN_USERS" ] && META="$META|admin-users=$ADMIN_USERS" # không đặt thì giữ nguyên giá trị đã lưu trên máy ảo
-[ -n "$PUBLIC_URL" ] && META="$META|public-url=$PUBLIC_URL"
-[ -n "$DOMAIN" ] && META="$META|domain=$DOMAIN"
-[ -n "${AUTO_UPDATE:-}" ] && META="$META|auto-update=$AUTO_UPDATE" # 0 = tắt tự cập nhật từ GitHub (mặc định bật, 5 phút/lần)
-[ -n "$PROJECT" ] || { echo "Chưa chọn project: gcloud config set project <PROJECT_ID>"; exit 1; }
+DOMAIN="${DOMAIN:-}" SITE="${SITE:-}"
+case "$SITE" in ""|new|legacy) ;; *) echo "SITE chỉ nhận new hoặc legacy."; exit 1;; esac
+
+# ---- Tìm máy ảo đang có ----
+zone_in() { gcloud --quiet --project "$1" compute instances list --filter="name=$NAME" --format='value(zone.basename())' 2>/dev/null </dev/null | head -n 1; }
+PROJECT="${PROJECT:-$(gcloud config get-value project 2>/dev/null || true)}"
+[ "$PROJECT" = "(unset)" ] && PROJECT=""
+FOUND=""
+[ -n "$PROJECT" ] && FOUND="$(zone_in "$PROJECT" || true)"
+if [ -z "$FOUND" ] && [ -z "${ZONE:-}" ] && [ "${CREATE:-}" != 1 ]; then
+  for candidate in $(gcloud projects list --format='value(projectId)' 2>/dev/null || true); do
+    FOUND="$(zone_in "$candidate" || true)"
+    if [ -n "$FOUND" ]; then PROJECT="$candidate"; break; fi
+  done
+fi
+[ -n "$PROJECT" ] || { echo "Chưa chọn project. Chạy: gcloud config set project <PROJECT_ID>"; exit 1; }
+ZONE="${ZONE:-${FOUND:-asia-southeast1-b}}" MACHINE="${MACHINE:-e2-small}" NET_TIER="${NET_TIER:-STANDARD}"
+REGION="${ZONE%-*}"
 G="gcloud --project $PROJECT --quiet"
+if [ -z "$FOUND" ] && ! $G compute instances describe "$NAME" --zone "$ZONE" >/dev/null 2>&1 && [ "${CREATE:-}" != 1 ]; then
+  echo "Không thấy máy ảo $NAME. Kiểm tra đã đăng nhập đúng tài khoản Google chưa, hoặc thêm CREATE=1 để tạo máy mới (có tính phí)."
+  exit 1
+fi
+echo "Project: $PROJECT, máy ảo: $NAME, vùng: $ZONE"
+
+META="^|^repo=$REPO|branch=$BRANCH" # dấu | thay cho dấu phẩy, để ADMIN_USERS ghi được nhiều tên
+[ -n "$SITE" ] && META="$META|site=$SITE"
+[ -n "$DOMAIN" ] && META="$META|domain=$DOMAIN"
+[ -n "${ADMIN_EMAIL:-}" ] && META="$META|admin-email=$ADMIN_EMAIL"
+[ -n "${ADMIN_USERS:-}" ] && META="$META|admin-users=$ADMIN_USERS"
+[ -n "${PUBLIC_URL:-}" ] && META="$META|public-url=$PUBLIC_URL"
+[ -n "${AUTO_UPDATE:-}" ] && META="$META|auto-update=$AUTO_UPDATE"
 
 $G services enable compute.googleapis.com
-$G compute firewall-rules describe allow-dao-gio-lanh-http >/dev/null 2>&1 || \
-  $G compute firewall-rules create allow-dao-gio-lanh-http --allow tcp:80 --target-tags dao-gio-lanh --description "Web + WebSocket cho game"
-$G compute firewall-rules describe allow-dao-gio-lanh-https >/dev/null 2>&1 || \
-  $G compute firewall-rules create allow-dao-gio-lanh-https --allow tcp:443 --target-tags dao-gio-lanh --description "HTTPS (Caddy) cho game"
+for rule in http:80 https:443; do
+  $G compute firewall-rules describe "allow-dao-gio-lanh-${rule%:*}" >/dev/null 2>&1 || \
+    $G compute firewall-rules create "allow-dao-gio-lanh-${rule%:*}" --allow "tcp:${rule#*:}" --target-tags dao-gio-lanh --description "Website Cafe 448"
+done
 
-if $G compute instances describe "$NAME" --zone "$ZONE" >/dev/null 2>&1; then
-  echo "Máy ảo đã có: cập nhật code mới nhất và khởi động lại game..."
+if [ -n "$FOUND" ] || $G compute instances describe "$NAME" --zone "$ZONE" >/dev/null 2>&1; then
+  echo "Đang cập nhật máy ảo. Lần đầu chuyển sang website mới mất khoảng 5 phút, website đang có vẫn chạy trong lúc đó."
   $G compute instances add-metadata "$NAME" --zone "$ZONE" --metadata-from-file startup-script=startup.sh --metadata "$META"
-  $G compute ssh "$NAME" --zone "$ZONE" --command 'sudo google_metadata_script_runner startup'
+  # Chạy lại bằng tay nghĩa là muốn thử lại cả bản từng bị lỗi.
+  $G compute ssh "$NAME" --zone "$ZONE" --command 'sudo rm -f /var/lib/cafe448/bad-commit; sudo google_metadata_script_runner startup' || true
 else
-  $G compute addresses describe "$NAME-ip" --region "${ZONE%-*}" >/dev/null 2>&1 || $G compute addresses create "$NAME-ip" --region "${ZONE%-*}" --network-tier "$NET_TIER"
-  IP=$($G compute addresses describe "$NAME-ip" --region "${ZONE%-*}" --format='value(address)')
+  $G compute addresses describe "$NAME-ip" --region "$REGION" >/dev/null 2>&1 || $G compute addresses create "$NAME-ip" --region "$REGION" --network-tier "$NET_TIER"
+  IP=$($G compute addresses describe "$NAME-ip" --region "$REGION" --format='value(address)')
   $G compute instances create "$NAME" --zone "$ZONE" --machine-type "$MACHINE" \
     --image-family debian-12 --image-project debian-cloud --boot-disk-size 30GB --boot-disk-type pd-standard \
     --address "$IP" --network-tier "$NET_TIER" --tags dao-gio-lanh \
     --metadata-from-file startup-script=startup.sh --metadata "$META"
-  echo "Đang cài đặt trên máy ảo (khoảng 2-3 phút)..."
+  echo "Đang cài đặt trên máy ảo mới (khoảng 5 phút)..."
+  for _ in $(seq 1 60); do curl -fs -m 5 -o /dev/null "http://$IP/" && break; sleep 10; done
 fi
-# sao lưu: snapshot ổ đĩa mỗi ngày lúc 19:00 UTC (2 giờ sáng giờ Việt Nam), giữ 7 ngày
-$G compute resource-policies describe "$NAME-daily" --region "${ZONE%-*}" >/dev/null 2>&1 || \
-  $G compute resource-policies create snapshot-schedule "$NAME-daily" --region "${ZONE%-*}" --daily-schedule --start-time 19:00 --max-retention-days 7 --on-source-disk-delete keep-auto-snapshots
+
+# Sao lưu: snapshot ổ đĩa mỗi ngày lúc 19:00 UTC (2 giờ sáng giờ Việt Nam), giữ 7 ngày
+$G compute resource-policies describe "$NAME-daily" --region "$REGION" >/dev/null 2>&1 || \
+  $G compute resource-policies create snapshot-schedule "$NAME-daily" --region "$REGION" --daily-schedule --start-time 19:00 --max-retention-days 7 --on-source-disk-delete keep-auto-snapshots
 $G compute disks describe "$NAME" --zone "$ZONE" --format='value(resourcePolicies)' | grep -q "$NAME-daily" || \
   $G compute disks add-resource-policies "$NAME" --zone "$ZONE" --resource-policies "$NAME-daily"
+
+# ---- Kết quả ----
 IP=$($G compute instances describe "$NAME" --zone "$ZONE" --format='value(networkInterfaces[0].accessConfigs[0].natIP)')
+# Tên miền có thể đã được lưu trên máy từ lần trước.
+[ -n "$DOMAIN" ] || DOMAIN="$($G compute instances describe "$NAME" --zone "$ZONE" --flatten='metadata.items[]' --format='value(metadata.items.key,metadata.items.value)' 2>/dev/null | awk '$1 == "domain" {print $2}')"
 URL="http://$IP/"; [ -n "$DOMAIN" ] && URL="https://$DOMAIN/"
-for i in $(seq 1 60); do curl -fs -o /dev/null "$URL" && break; sleep 5; done
-if [ -n "$DOMAIN" ]; then
-  echo "🌐 Trỏ bản ghi A của $DOMAIN về $IP. Khi tên miền đã trỏ đúng, Caddy tự lấy chứng chỉ (vài phút)."
-  curl -fs -o /dev/null "https://$DOMAIN/" && echo "✅ Game đang chạy: https://$DOMAIN" || echo "⏳ Chưa vào được https://$DOMAIN: kiểm tra bản ghi DNS, rồi chạy lại lệnh này."
+echo
+$G compute ssh "$NAME" --zone "$ZONE" --command 'sudo cafe448-status --login' || true
+if curl -fs -m 15 -o /dev/null "$URL"; then
+  echo "✅ Website đang chạy: $URL"
+elif [ -n "$DOMAIN" ]; then
+  echo "⏳ Chưa vào được $URL. Bản ghi A của $DOMAIN phải trỏ về $IP; chứng chỉ HTTPS mất vài phút. Sau đó chạy lại lệnh này."
 else
-  curl -fs -o /dev/null "http://$IP/" && echo "✅ Game đang chạy (HTTP, chỉ để thử): http://$IP" || echo "⏳ Chưa phản hồi. Xem log: gcloud compute ssh $NAME --zone $ZONE --command 'sudo journalctl -u dao-gio-lanh -u google-startup-scripts -n 50'"
+  echo "⏳ Chưa phản hồi. Xem log: gcloud compute ssh $NAME --zone $ZONE --command 'sudo journalctl -u cafe448 -u google-startup-scripts -n 50'"
 fi

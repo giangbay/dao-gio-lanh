@@ -1,4 +1,7 @@
-# Website Cafe 448 (React)
+# Website Cafe 448 (bản cũ)
+
+> **Website đang dùng nằm ở `../app/`.** Sửa giao diện, menu, tính năng ở đó.
+> Thư mục này còn được dùng cho **bài blog** (`content/blog/`): cách viết và quy trình duyệt dưới đây vẫn đúng. Bài mới không cần build. Trang `/quan-tri` trong tài liệu này nay là `/admin`.
 
 Vite + React. `npm run build` tạo bốn thứ, và **phải commit cả bốn** vì máy chủ không có bước build:
 - `../site/`: HTML xuất sẵn cho từng trang, assets, sitemap, RSS (dự phòng khi máy chủ chưa nạp xong `ssr/`).
