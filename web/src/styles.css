@@ -350,7 +350,8 @@ html.js .reveal:not(.in) { opacity: 0; transform: translateY(22px); }
 .fb-send .btn[disabled] { opacity: .7; cursor: wait; }
 .fb .fb-small, .fb-small { font-size: 13px; color: var(--ink-soft); margin: 0; }
 .fb .fb-note { margin: 0; font-size: 15px; color: #a92f1d; font-weight: 600; min-height: 1em; }
-.fb-done { text-align: center; max-width: 560px; }
+.fb-done { text-align: center; max-width: 620px; }
+.fb-done h1 { text-wrap: balance; }
 .fb-done .hero-actions { justify-content: center; }
 .fb-tick { width: 64px; height: 64px; border-radius: 50%; background: var(--green); color: #fff; font-size: 34px; line-height: 64px; margin: 0 auto 12px; }
 @media (max-width: 640px) { .fb-row { grid-template-columns: 1fr; } }

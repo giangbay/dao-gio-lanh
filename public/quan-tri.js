@@ -518,6 +518,7 @@
         h('b', {}, it.name), h('a', { href: 'tel:' + it.phone }, it.phone.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3')),
         h('span', { class: 'sub' }, when(it.at)), h('span', { class: 'pill ' + (it.mailed ? 'published' : 'review') }, it.mailed ? 'Đã gửi mail' : 'Chưa gửi mail'),
         it.read ? null : h('button', { class: 'btn small', onclick: async () => { await api('feedback/read', { id: it.id }); go('feedback'); } }, 'Đánh dấu đã đọc')),
+      !it.mailed && it.mailError ? h('div', { class: 'sub', style: 'color:#a92f1d' }, 'Lỗi gửi mail: ' + it.mailError) : null,
       h('p', { style: 'white-space:pre-wrap;margin:10px 0' }, it.message),
       (it.images || []).length ? h('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, it.images.map(n => h('a', { href: `/api/cms/feedback/file/${it.id}/${n}`, target: '_blank', rel: 'noopener' },
         h('img', { src: `/api/cms/feedback/file/${it.id}/${n}`, alt: 'Ảnh khách gửi', style: 'width:160px;height:120px;object-fit:cover;border-radius:10px' })))) : null))
