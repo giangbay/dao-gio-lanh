@@ -1,15 +1,18 @@
 import { useEffect, useRef } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useSite } from "../context/SiteContext.jsx";
+import { useStaffOrders } from "../context/StaffOrdersContext.jsx";
 
 const NAV_LINKS = {
   home: { to: "/", label: "Trang chủ", icon: "home", end: true },
-  menu: { to: "/menu", label: "Thực đơn", icon: "menu" },
+  menu: { to: "/menu", label: "Menu", icon: "menu" },
   shop: { to: "/shop", label: "Cửa hàng", icon: "shop" },
   visit: { to: "/visit", label: "Ghé quán", icon: "visit" },
   blog: { to: "/blog", label: "Bài viết", icon: "blog" },
-  story: { to: "/story", label: "Câu chuyện", icon: "story" },
+  story: { to: "/story", label: "Về Cafe 448", icon: "story" },
   space: { to: "/space", label: "Không gian", icon: "space" },
+  feedback: { to: "/gop-y", label: "Góp ý", icon: "feedback" },
   login: {
     to: "/login",
     label: "Tài khoản",
@@ -43,13 +46,13 @@ const NAV_LINKS = {
 const NAVIGATION_GROUPS = {
   public: {
     "Khám phá": ["home", "menu", "shop", "visit"],
-    "Về Mộc": ["blog", "story", "space"],
+    "Về quán": ["blog", "story", "space", "feedback"],
     "Tài khoản": ["login"],
   },
   customer: {
     "Khám phá": ["home", "menu", "shop", "visit"],
     "Cộng đồng": ["community"],
-    "Về Mộc": ["blog", "story", "space"],
+    "Về quán": ["blog", "story", "space", "feedback"],
   },
   staff: {
     "Đăng ký": ["shifts"],
@@ -70,11 +73,12 @@ const NAVIGATION_GROUPS = {
   },
 };
 
-function getNavigationLinks(role) {
+function getNavigationLinks(role, hasShop) {
   const seenPaths = new Set();
   return Object.entries(NAVIGATION_GROUPS[role]).flatMap(([group, entries]) =>
     entries.flatMap((entry) => {
       const [key, overrides] = Array.isArray(entry) ? entry : [entry, {}];
+      if (key === "shop" && !hasShop) return [];
       const link = { ...NAV_LINKS[key], ...overrides, group };
       if (seenPaths.has(link.to)) return [];
       seenPaths.add(link.to);
@@ -101,6 +105,11 @@ const ICON_PATHS = {
   analytics: <><path d="M4 20V11h4v9M10 20V5h4v15M16 20v-8h4v8" /></>,
   health: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
   seo: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5m-13-10h5" /></>,
+  feedback: <><path d="M4 5h16v11H9l-5 4z" /><path d="M12 8v3m0 2.5v.5" /></>,
+  posts: <><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13 7 4 4" /></>,
+  review: <><path d="M5 3h14v18H5z" /><path d="m8.5 12 2.5 2.5 4.5-5" /></>,
+  plan: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  metrics: <><path d="M4 20V4m0 16h16" /><path d="M8 16v-4m4 4V8m4 8v-6" /></>,
   more: <><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>,
 };
 
@@ -144,6 +153,16 @@ function closeOtherPageNavGroups(event) {
     });
 }
 
+function WaitingOrdersBadge() {
+  const { waitingCount } = useStaffOrders();
+  if (!waitingCount) return null;
+  return (
+    <span className="page-nav-badge" aria-label={`${waitingCount} đơn mới`}>
+      {waitingCount}
+    </span>
+  );
+}
+
 function PageNavLink({ link, pathname, hash, onNavigate }) {
   return (
     <NavLink
@@ -155,6 +174,7 @@ function PageNavLink({ link, pathname, hash, onNavigate }) {
     >
       <PageNavIcon name={link.icon} />
       <span>{link.label}</span>
+      {link.icon === "orders" && <WaitingOrdersBadge />}
     </NavLink>
   );
 }
@@ -185,6 +205,7 @@ function PageNavGroups({
       >
         <summary className={`page-nav-group-toggle${isCurrent ? " is-current-context" : ""}`}>
           <span>{group.title}</span>
+          {group.links.some((link) => link.icon === "orders") && <WaitingOrdersBadge />}
           <span className="page-nav-group-chevron" aria-hidden="true">⌄</span>
         </summary>
         <nav className="page-nav-group-menu" aria-label={group.title}>
@@ -206,6 +227,7 @@ function PageNavGroups({
 export default function PageNavigation({ isMobileMenuOpen, setIsMobileMenuOpen }) {
   const { pathname, hash } = useLocation();
   const { user } = useAuth();
+  const { hasShop } = useSite();
   const isSidebarLayout = user?.role === "staff" || user?.role === "admin";
   const mobileNavigationRef = useRef(null);
   const desktopNavigationRef = useRef(null);
@@ -249,7 +271,7 @@ export default function PageNavigation({ isMobileMenuOpen, setIsMobileMenuOpen }
         : user
           ? "customer"
           : "public";
-  const allLinks = getNavigationLinks(navigationRole);
+  const allLinks = getNavigationLinks(navigationRole, hasShop);
   const closeDesktopGroups = () => {
     desktopNavigationRef.current
       ?.querySelectorAll("details[open]")
@@ -276,7 +298,7 @@ export default function PageNavigation({ isMobileMenuOpen, setIsMobileMenuOpen }
           {isSidebarLayout && (
             <div className="page-nav-role-heading">
               <span>{user.role === "admin" ? "KHÔNG GIAN QUẢN LÝ" : "KHÔNG GIAN NHÂN VIÊN"}</span>
-              <strong>{user.role === "admin" ? "Điều hành Mộc" : "Ca làm của tôi"}</strong>
+              <strong>{user.role === "admin" ? "Điều hành quán" : "Ca làm của tôi"}</strong>
             </div>
           )}
           <PageNavGroups

@@ -11,26 +11,23 @@ function forwardPublicHost(proxy) {
   });
 }
 
+const api = {
+  target: `http://localhost:${process.env.PORT ?? 3001}`,
+  configure: forwardPublicHost,
+};
+
 export default defineConfig({
   plugins: [react()],
   server: {
+    // cafe-data.json nằm ở thư mục gốc của repo.
+    fs: { allow: [".."] },
     proxy: {
-      "/api": {
-        target: "http://localhost:3001",
-        configure: forwardPublicHost,
-      },
-      "/sitemap.xml": {
-        target: "http://localhost:3001",
-        configure: forwardPublicHost,
-      },
-      "/robots.txt": {
-        target: "http://localhost:3001",
-        configure: forwardPublicHost,
-      },
-      "/socket.io": {
-        target: "http://localhost:3001",
-        ws: true,
-      },
+      "/api": api,
+      "/uploads": api,
+      "/blog/rss.xml": api,
+      "/sitemap.xml": api,
+      "/robots.txt": api,
+      "/socket.io": { ...api, ws: true },
     },
   },
 });

@@ -5,6 +5,9 @@ import { useOrder } from "../context/OrderContext.jsx";
 import { isShopCategory, SHOP_CATEGORIES } from "../menuCategories.js";
 import { getMenuItemPath } from "../menuSlug.js";
 import ResourceStatus from "../components/ResourceStatus.jsx";
+import { ADDRESS } from "../cafe.js";
+import { Photo } from "../components/Photo.jsx";
+import { PHOTOS } from "../photos.js";
 
 function ShopProductCard({ item, onAdd }) {
   return (
@@ -17,16 +20,6 @@ function ShopProductCard({ item, onAdd }) {
         <img src={item.image} alt={item.imageAlt} loading="lazy" />
         <span>{SHOP_CATEGORIES.find((category) => category.value === item.category)?.label}</span>
       </Link>
-      {item.image.startsWith("https://images.unsplash.com/") && (
-        <a
-          className="shop-image-credit"
-          href="https://unsplash.com/license"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Ảnh Unsplash
-        </a>
-      )}
       <div className="shop-product-copy">
         <div className="shop-product-heading">
           <h2>
@@ -39,8 +32,8 @@ function ShopProductCard({ item, onAdd }) {
           <Link className="text-link" to={getMenuItemPath(item)}>
             Chi tiết <span aria-hidden="true">↗</span>
           </Link>
-          <button className="button" type="button" onClick={() => onAdd(item, true)}>
-            Thêm vào giỏ
+          <button className="button" type="button" disabled={item.status === "soldout"} onClick={() => onAdd(item, true)}>
+            {item.status === "soldout" ? "Tạm hết" : "Thêm vào giỏ"}
           </button>
         </div>
       </div>
@@ -63,50 +56,34 @@ export default function ShopPage() {
       <section
         className="shop-hero"
         id="shop-intro"
-        data-section-label="Cửa hàng Mộc"
+        data-section-label="Cửa hàng"
         aria-labelledby="shop-heading"
       >
         <div className="shop-hero-copy">
-          <span className="eyebrow">Mộc Nhiên · Coffee & objects</span>
-          <h1 id="shop-heading">Những món nhỏ cho nhịp sống chậm.</h1>
-          <p>
-            Cà phê hạt, cốc gốm và dụng cụ pha được chọn để đồng hành cùng
-            khoảng nghỉ của bạn — đặt trước, nhận trực tiếp tại quán.
-          </p>
+          <span className="eyebrow">Cafe 448 · Mang về nhà</span>
+          <h1 id="shop-heading">Cửa hàng Cafe 448</h1>
+          <p>Đặt trước trên web, nhận và trả tiền tại quán.</p>
           <Link className="button" to="/shop#shop-products">
-            Khám phá bộ sưu tập <span aria-hidden="true">↓</span>
+            Xem sản phẩm <span aria-hidden="true">↓</span>
           </Link>
-          <p className="shop-hero-note">448 Tây Sơn · Đống Đa · Hà Nội</p>
+          <p className="shop-hero-note">{ADDRESS}</p>
         </div>
         <div className="shop-hero-image">
-          <img
-            src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1400&q=85"
-            alt="Tách cà phê và dụng cụ pha trên bàn gỗ"
-            fetchPriority="high"
-          />
-          <span>Chọn kỹ · Dùng mỗi ngày</span>
-          <a
-            className="shop-hero-credit"
-            href="https://unsplash.com/license"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Ảnh Unsplash
-          </a>
+          <Photo photo={PHOTOS.dolls} loading="eager" />
         </div>
       </section>
 
       <section
         className="shop-products-section"
         id="shop-products"
-        data-section-label="Bộ sưu tập"
+        data-section-label="Sản phẩm"
         aria-labelledby="shop-products-heading"
       >
         <div className="shop-content container">
           <header className="shop-section-heading">
             <div>
-              <span className="eyebrow">Cửa hàng nhà Mộc</span>
-              <h2 id="shop-products-heading">Đồ dùng cho nghi thức cà phê của bạn.</h2>
+              <span className="eyebrow">Đang có tại quán</span>
+              <h2 id="shop-products-heading">Chọn món mang về.</h2>
             </div>
             <button
               className="shop-cart-link"
@@ -151,12 +128,9 @@ export default function ShopPage() {
           )}
           {!loading && !error && visibleProducts.length === 0 && (
             <div className="shop-empty-state">
-              <span className="eyebrow">Đang chọn thêm</span>
-              <p>
-                Bộ sưu tập này đang được cập nhật. Bạn có thể xem các món đang
-                có tại cửa hàng hoặc ghé quán để được tư vấn.
-              </p>
-              <Link className="text-link" to="/visit">Thông tin ghé quán →</Link>
+              <span className="eyebrow">Chưa có sản phẩm</span>
+              <p>Nhóm này chưa có sản phẩm. Bạn xem menu đồ uống trong lúc chờ nhé.</p>
+              <Link className="text-link" to="/menu">Xem menu →</Link>
             </div>
           )}
         </div>
@@ -169,16 +143,14 @@ export default function ShopPage() {
         aria-labelledby="shop-pickup-heading"
       >
         <div className="shop-pickup-card container">
-          <span className="eyebrow">Đặt trực tuyến · Nhận tại Mộc</span>
-          <h2 id="shop-pickup-heading">Để món đồ bạn chọn sẵn sàng khi ghé quán.</h2>
+          <span className="eyebrow">Đặt trên web · Nhận tại quán</span>
+          <h2 id="shop-pickup-heading">Đặt trước, ghé quán nhận.</h2>
           <p>
-            Hiện cửa hàng nhận đơn và giao sản phẩm trực tiếp tại 448 Tây Sơn.
-            Nhân viên sẽ liên hệ xác nhận trước khi chuẩn bị đơn; Mộc chưa hỗ
-            trợ giao hàng tận nơi.
+            Bạn nhận và trả tiền tại 448 Tây Sơn. Web chưa có giao tận nơi.
           </p>
           <div className="shop-pickup-actions">
-            <Link className="button" to="/visit">Xem địa chỉ & giờ mở cửa</Link>
-            <Link className="text-link" to="/chinh-sach">Chính sách đặt hàng →</Link>
+            <Link className="button" to="/visit">Xem đường đến quán</Link>
+            <Link className="text-link" to="/chinh-sach">Cách đặt và nhận →</Link>
           </div>
         </div>
       </section>

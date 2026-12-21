@@ -4,13 +4,13 @@ import {
   scrypt as scryptCallback,
   timingSafeEqual,
 } from "node:crypto";
-import nodemailer from "nodemailer";
+import { escapeHtml, isMailConfigured, mailLayout, sendMail } from "./mailer.js";
 import { promisify } from "node:util";
 import { database, execute, one } from "./database.js";
 
 const scrypt = promisify(scryptCallback);
 const SESSION_DURATION = 24 * 60 * 60 * 1000;
-export const SESSION_COOKIE = "moc_session";
+export const SESSION_COOKIE = "cafe448_session";
 
 export async function hashPassword(password) {
   const salt = randomBytes(16);
@@ -151,50 +151,6 @@ function hashResetToken(token) {
   return createHash("sha256").update(token).digest("hex");
 }
 
-function getPasswordResetMailConfig() {
-  const configuredValues = [
-    process.env.SMTP_HOST,
-    process.env.SMTP_USER,
-    process.env.SMTP_PASSWORD,
-    process.env.SMTP_FROM,
-  ];
-  const hasMailConfig = configuredValues.some((value) => value?.trim());
-  const host = process.env.SMTP_HOST?.trim();
-  const user = process.env.SMTP_USER?.trim();
-  const password = process.env.SMTP_PASSWORD;
-  const from = process.env.SMTP_FROM?.trim() || user;
-
-  if (!hasMailConfig && !isProductionEnvironment()) return null;
-  if (!host || !user || !password || !from) {
-    throw new Error(
-      "Password reset email requires SMTP_HOST, SMTP_USER, and SMTP_PASSWORD; SMTP_FROM is optional.",
-    );
-  }
-
-  const port = Number(process.env.SMTP_PORT || 587);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error("SMTP_PORT must be a valid TCP port.");
-  }
-
-  const secureSetting = process.env.SMTP_SECURE?.toLowerCase();
-  if (secureSetting && !["true", "false"].includes(secureSetting)) {
-    throw new Error("SMTP_SECURE must be true or false.");
-  }
-
-  return {
-    from,
-    transport: {
-      host,
-      port,
-      secure: secureSetting ? secureSetting === "true" : port === 465,
-      auth: { user, pass: password },
-      connectionTimeout: 10_000,
-      greetingTimeout: 10_000,
-      socketTimeout: 20_000,
-    },
-  };
-}
-
 function isProductionEnvironment() {
   return (
     process.env.NODE_ENV === "production" ||
@@ -234,73 +190,27 @@ function getPasswordResetUrl(token) {
   return resetUrl.toString();
 }
 
-function escapeHtml(value) {
-  return String(value ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
 function buildPasswordResetHtml(name, resetLink) {
-  const safeName = escapeHtml(name);
   const safeLink = escapeHtml(resetLink);
-  return `<!doctype html>
-<html lang="vi">
-  <body style="margin:0;padding:0;background:#f5efe5;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5efe5;padding:32px 12px;">
-      <tr>
-        <td align="center">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fffdf8;border:1px solid #e5d9ca;">
-            <tr>
-              <td style="padding:28px 36px 20px;border-bottom:1px solid #e5d9ca;font-family:Georgia,'Times New Roman',serif;font-size:22px;color:#332a22;">
-                <span style="display:inline-block;width:34px;height:34px;line-height:32px;border:1px solid #c9b8a3;border-radius:50%;text-align:center;font-style:italic;color:#465b43;margin-right:10px;">m</span>Mộc Nhiên 448
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:32px 36px 8px;font-family:Arial,Helvetica,sans-serif;color:#332a22;">
-                <p style="margin:0 0 6px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#b66a43;font-weight:bold;">Đặt lại mật khẩu</p>
-                <h1 style="margin:0 0 18px;font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:28px;line-height:1.25;color:#332a22;">Xin chào ${safeName},</h1>
-                <p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#5f554b;">Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản Mộc Nhiên của bạn. Bấm nút bên dưới để chọn mật khẩu mới.</p>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:12px 36px 8px;">
-                <a href="${safeLink}" style="display:inline-block;background:#465b43;color:#ffffff;text-decoration:none;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:bold;padding:14px 26px;">Đặt mật khẩu mới →</a>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:18px 36px 30px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.6;color:#766b60;">
-                <p style="margin:0 0 12px;">Liên kết chỉ dùng được <strong style="color:#332a22;">một lần</strong> và hết hạn sau <strong style="color:#332a22;">15 phút</strong>.</p>
-                <p style="margin:0 0 12px;">Nếu nút không bấm được, hãy sao chép đường dẫn sau vào trình duyệt:<br><a href="${safeLink}" style="color:#b66a43;word-break:break-all;">${safeLink}</a></p>
-                <p style="margin:0;">Nếu bạn không yêu cầu đổi mật khẩu, hãy bỏ qua email này — mật khẩu hiện tại vẫn giữ nguyên.</p>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding:18px 36px;background:#efe3d2;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#766b60;">
-                Mộc Nhiên 448 · 448 Tây Sơn, Đống Đa, Hà Nội · Mỗi ngày 07:00–22:00
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </table>
-  </body>
-</html>`;
+  return mailLayout(
+    "Đặt lại mật khẩu",
+    `Xin chào ${name},`,
+    `<p style="margin:0 0 18px;font-size:15px;line-height:1.65;">Có yêu cầu đặt lại mật khẩu cho tài khoản Cafe 448 của bạn. Bấm nút bên dưới để chọn mật khẩu mới.</p>
+<p style="margin:0 0 18px;"><a href="${safeLink}" style="display:inline-block;background:#465b43;color:#ffffff;text-decoration:none;font-size:14px;font-weight:bold;padding:14px 26px;">Đặt mật khẩu mới</a></p>
+<p style="margin:0 0 12px;font-size:13px;line-height:1.6;color:#766b60;">Liên kết chỉ dùng được <strong>một lần</strong> và hết hạn sau <strong>15 phút</strong>. Nếu nút không bấm được, hãy sao chép đường dẫn sau vào trình duyệt:<br><a href="${safeLink}" style="color:#b66a43;word-break:break-all;">${safeLink}</a></p>
+<p style="margin:0;font-size:13px;line-height:1.6;color:#766b60;">Nếu bạn không yêu cầu đổi mật khẩu, hãy bỏ qua email này. Mật khẩu hiện tại vẫn giữ nguyên.</p>`,
+  );
 }
 
-async function sendPasswordResetEmail(user, resetLink, mailConfig) {
-  if (!mailConfig) {
+async function sendPasswordResetEmail(user, resetLink) {
+  if (!isMailConfigured()) {
     console.log(`[DEV] Reset password link for ${user.email}: ${resetLink}`);
     return;
   }
 
-  const transporter = nodemailer.createTransport(mailConfig.transport);
-  await transporter.sendMail({
-    from: mailConfig.from,
+  await sendMail({
     to: user.email,
-    subject: "Đặt lại mật khẩu tài khoản Mộc Nhiên",
+    subject: "Đặt lại mật khẩu tài khoản Cafe 448",
     text: [
       `Xin chào ${user.name},`,
       "",
@@ -324,7 +234,9 @@ export async function requestPasswordReset(email) {
     return { ok: true };
   }
 
-  const mailConfig = getPasswordResetMailConfig();
+  if (!isMailConfigured() && isProductionEnvironment()) {
+    throw new Error("Chưa cấu hình gửi email nên không gửi được liên kết đặt lại mật khẩu.");
+  }
   // Kiểm tra cấu hình URL trước khi tra cứu người dùng, để lỗi cấu hình
   // xảy ra giống nhau với mọi email và không làm lộ email nào đã đăng ký.
   getPasswordResetUrl("config-check");
@@ -359,7 +271,7 @@ export async function requestPasswordReset(email) {
 
   // Gửi email chạy nền: phản hồi trả về ngay và giống hệt nhau dù email có
   // tồn tại hay không, kể cả khi máy chủ SMTP chậm hoặc đang lỗi.
-  sendPasswordResetEmail(user, getPasswordResetUrl(rawToken), mailConfig).catch(
+  sendPasswordResetEmail(user, getPasswordResetUrl(rawToken)).catch(
     async (error) => {
       console.error(`Could not send the password reset email to user ${user.id}.`, error);
       try {

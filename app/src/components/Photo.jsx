@@ -1,4 +1,4 @@
-import { UNSPLASH_URL, photoCreditUrl, photoSrc, photoSrcSet } from "../photos.js";
+import { photoSrc, photoSrcSet } from "../photos.js";
 
 export function Photo({
   photo,
@@ -15,32 +15,12 @@ export function Photo({
       src={photoSrc(photo, width)}
       srcSet={photoSrcSet(photo)}
       sizes={sizes}
+      width={photo.width}
+      height={photo.height}
       alt={alt ?? photo.alt}
       loading={loading}
       fetchPriority={fetchPriority}
       decoding="async"
     />
-  );
-}
-
-// Dòng ghi nguồn gọn cho một nhóm ảnh, theo hướng dẫn ghi công của Unsplash.
-export function PhotoCredits({ photos, className = "" }) {
-  const unique = [...new Map(photos.map((photo) => [photo.username, photo])).values()];
-  return (
-    <p className={`photo-credits ${className}`.trim()}>
-      Ảnh:{" "}
-      {unique.map((photo, index) => (
-        <span key={photo.username}>
-          <a href={photoCreditUrl(photo)} target="_blank" rel="noreferrer">
-            {photo.author}
-          </a>
-          {index < unique.length - 1 ? ", " : ""}
-        </span>
-      ))}{" "}
-      trên{" "}
-      <a href={UNSPLASH_URL} target="_blank" rel="noreferrer">
-        Unsplash
-      </a>
-    </p>
   );
 }

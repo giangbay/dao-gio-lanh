@@ -182,8 +182,11 @@ export async function initializeDatabase() {
       customer_phone VARCHAR(40) NOT NULL,
       fulfillment ENUM('dine_in', 'takeaway') NOT NULL,
       table_number VARCHAR(20) NULL,
-      status ENUM('awaiting_payment', 'pending', 'preparing', 'completed') NOT NULL,
+      status ENUM('awaiting_payment', 'pending', 'preparing', 'completed', 'cancelled') NOT NULL,
       total INT UNSIGNED NOT NULL,
+      note VARCHAR(300) NOT NULL DEFAULT '',
+      client_key CHAR(36) NULL UNIQUE,
+      mail_status ENUM('pending', 'sent', 'failed', 'off') NOT NULL DEFAULT 'pending',
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       CONSTRAINT orders_user_fk FOREIGN KEY (user_id)
         REFERENCES users(id)
@@ -264,10 +267,13 @@ export async function initializeDatabase() {
   const [orderColumns] = await database.query("SHOW COLUMNS FROM orders");
   const orderColumnNames = new Set(orderColumns.map(({ Field }) => Field));
   const orderStatusColumn = orderColumns.find(({ Field }) => Field === "status");
-  if (!orderStatusColumn.Type.includes("'awaiting_payment'")) {
+  if (
+    !orderStatusColumn.Type.includes("'awaiting_payment'") ||
+    !orderStatusColumn.Type.includes("'cancelled'")
+  ) {
     await database.query(`
       ALTER TABLE orders
-      MODIFY status ENUM('awaiting_payment', 'pending', 'preparing', 'completed') NOT NULL
+      MODIFY status ENUM('awaiting_payment', 'pending', 'preparing', 'completed', 'cancelled') NOT NULL
     `);
   }
   if (orderColumns.find(({ Field }) => Field === "user_id")?.Null === "NO") {
@@ -297,6 +303,21 @@ export async function initializeDatabase() {
   if (!orderColumnNames.has("table_number")) {
     await database.query(
       "ALTER TABLE orders ADD COLUMN table_number VARCHAR(20) NULL AFTER fulfillment",
+    );
+  }
+  if (!orderColumnNames.has("note")) {
+    await database.query(
+      "ALTER TABLE orders ADD COLUMN note VARCHAR(300) NOT NULL DEFAULT '' AFTER total",
+    );
+  }
+  if (!orderColumnNames.has("client_key")) {
+    await database.query(
+      "ALTER TABLE orders ADD COLUMN client_key CHAR(36) NULL UNIQUE AFTER note",
+    );
+  }
+  if (!orderColumnNames.has("mail_status")) {
+    await database.query(
+      "ALTER TABLE orders ADD COLUMN mail_status ENUM('pending', 'sent', 'failed', 'off') NOT NULL DEFAULT 'off' AFTER client_key",
     );
   }
   await database.query(`

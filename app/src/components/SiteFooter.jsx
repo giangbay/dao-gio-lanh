@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
+import { ADDRESS, FACEBOOK_URL, HOURS_LABEL, MAPS_URL, PHONE, PHONE_TEL } from "../cafe.js";
+import { useSite } from "../context/SiteContext.jsx";
 
 export default function SiteFooter() {
-  const year = new Date().getFullYear();
+  const { hasShop } = useSite();
 
   return (
     <footer className="site-footer">
@@ -9,33 +11,35 @@ export default function SiteFooter() {
         <div className="footer-top">
           <div className="footer-brand-block">
             <Link className="footer-brand" to="/">
-              Mộc Nhiên <span>448</span>
+              Cafe <span className="brand-mark">448</span>
             </Link>
-            <p className="footer-note">Coffee, objects & a slower everyday.</p>
-            <span className="footer-address">448 Tây Sơn · Đống Đa · Hà Nội</span>
+            <p className="footer-note">Cà phê, nước ép, sinh tố và trà.</p>
+            <a className="footer-address" href={MAPS_URL} target="_blank" rel="noopener noreferrer">{ADDRESS}</a>
           </div>
           <nav className="footer-link-group" aria-label="Khám phá">
             <h2>Khám phá</h2>
-            <Link to="/menu">Thực đơn cà phê</Link>
-            <Link to="/shop">Cửa hàng Mộc</Link>
+            <Link to="/menu">Menu và giá</Link>
+            {hasShop && <Link to="/shop">Cửa hàng</Link>}
             <Link to="/space">Không gian</Link>
+            <Link to="/blog">Bài viết</Link>
           </nav>
-          <nav className="footer-link-group" aria-label="Về Mộc">
-            <h2>Về Mộc</h2>
-            <Link to="/story">Câu chuyện</Link>
-            <Link to="/blog">Tạp chí Mộc</Link>
-            <Link to="/visit">Địa chỉ & liên hệ</Link>
+          <nav className="footer-link-group" aria-label="Về quán">
+            <h2>Về quán</h2>
+            <Link to="/story">Về Cafe 448</Link>
+            <Link to="/visit">Đường đến quán</Link>
+            <Link to="/chinh-sach">Cách đặt và nhận món</Link>
+            <Link to="/gop-y">Gửi góp ý</Link>
           </nav>
-          <nav className="footer-link-group" aria-label="Hỗ trợ">
-            <h2>Hỗ trợ</h2>
-            <Link to="/chinh-sach">Chính sách đặt hàng</Link>
-            <a href="tel:0348211711">0348 211 711</a>
-            <span>Mỗi ngày · 07:00 — 22:00</span>
+          <nav className="footer-link-group" aria-label="Liên hệ">
+            <h2>Liên hệ</h2>
+            <a href={`tel:${PHONE_TEL}`}>{PHONE}</a>
+            <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">Facebook</a>
+            <span>{`Mỗi ngày · ${HOURS_LABEL}`}</span>
           </nav>
         </div>
         <div className="footer-bottom">
-          <span>© {year} Mộc Nhiên 448 · Cà phê và những món đồ được chọn kỹ.</span>
-          <span>Hình ảnh minh họa từ Unsplash.</span>
+          <span>© Cafe 448 · {ADDRESS}</span>
+          <span>Ảnh chụp tại quán. Hình vẽ món là hình minh hoạ.</span>
         </div>
       </div>
     </footer>

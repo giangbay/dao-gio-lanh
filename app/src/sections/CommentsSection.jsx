@@ -61,10 +61,10 @@ export default function CommentsSection() {
     <section className="comments-section" id="goc-chia-se" data-section-label="Góc chia sẻ">
       <div className="comments-layout container">
         <div>
-          <span className="eyebrow">Lời thương gửi Mộc</span>
+          <span className="eyebrow">Cảm nhận của khách</span>
           <h2>Góc chia sẻ</h2>
           <p className="comments-intro">
-            Để lại vài dòng cảm nhận sau lần ghé thăm của bạn nhé.
+            Bạn đã ghé quán? Để lại vài dòng cho khách sau nhé.
           </p>
           {user ? (
             <form className="comment-form" onSubmit={handleSubmit}>

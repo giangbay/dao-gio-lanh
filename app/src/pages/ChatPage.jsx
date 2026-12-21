@@ -245,12 +245,12 @@ export default function ChatPage() {
   if (!user) return <Navigate to="/login" replace state={{ from: "/chat" }} />;
 
   return (
-    <section className="chat-page" id="cong-dong-moc" data-section-label="Cộng đồng Mộc Nhiên">
+    <section className="chat-page" id="cong-dong" data-section-label="Cộng đồng Cafe 448">
       <div className="chat-container">
         <div className="chat-heading">
-          <span className="eyebrow">Cộng đồng Mộc Nhiên</span>
+          <span className="eyebrow">Cộng đồng Cafe 448</span>
           <h1>Bảng trò chuyện</h1>
-          <p>Chia sẻ khoảnh khắc, đọc câu chuyện và trò chuyện cùng mọi người.</p>
+          <p>Trò chuyện cùng khách và nhân viên của quán.</p>
         </div>
         <form className="post-composer" onSubmit={createPost}>
           <div className="composer-heading">
@@ -259,7 +259,7 @@ export default function ChatPage() {
             </div>
             <div>
               <strong>{user.name}</strong>
-              <span>{user.role === "admin" ? "Quản trị viên" : "Khách hàng"}</span>
+              <span>{user.role === "admin" ? "Quản trị viên" : user.role === "staff" ? "Nhân viên" : "Khách hàng"}</span>
             </div>
           </div>
           <label className="visually-hidden" htmlFor="new-post">

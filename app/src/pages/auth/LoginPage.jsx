@@ -52,7 +52,7 @@ export default function LoginPage() {
   return (
     <section className="auth-page" id="dang-nhap" data-section-label="Đăng nhập">
       <div className="auth-card">
-        <span className="eyebrow">Mộc Nhiên chào bạn</span>
+        <span className="eyebrow">Cafe 448 chào bạn</span>
         {showForgotPassword ? (
           <ForgotPasswordForm
             onBackToLogin={() => {

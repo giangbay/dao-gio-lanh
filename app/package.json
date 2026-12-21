@@ -1,5 +1,5 @@
 {
-  "name": "moc-nhien-coffee",
+  "name": "cafe448",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -14,9 +14,14 @@
     "db:down": "docker compose down",
     "db:logs": "docker compose logs -f db",
     "build": "vite build",
-    "start": "node server/index.js --production"
+    "start": "node server/index.js --production",
+    "test": "node --test --test-force-exit --test-timeout=60000",
+    "photos": "bash scripts/make-photos.sh",
+    "illustrations": "node scripts/make-illustrations.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/playfair-display": "^5.3.1",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
     "compression": "^1.8.2",
     "dotenv": "^18.0.10",
     "express": "^4.21.2",

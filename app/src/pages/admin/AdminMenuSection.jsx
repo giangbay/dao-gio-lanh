@@ -5,7 +5,7 @@ import RichTextEditor, {
   RichTextContent,
 } from "../../components/RichTextEditor.jsx";
 import {
-  getMenuCategoryLabel,
+  getCategoryIllustration,
   isShopCategory,
   MENU_CATEGORIES,
 } from "../../menuCategories.js";
@@ -13,6 +13,7 @@ import { getMenuItemPath } from "../../menuSlug.js";
 
 const EMPTY_PRODUCT = {
   name: "",
+  englishName: "",
   category: "coffee",
   description: "",
   introduction: "",
@@ -23,7 +24,23 @@ const EMPTY_PRODUCT = {
     { url: "", alt: "" },
   ],
   bestSeller: false,
+  status: "active",
 };
+
+const STATUS_OPTIONS = [
+  { value: "active", label: "Đang bán" },
+  { value: "soldout", label: "Tạm hết, vẫn hiện trên web" },
+  { value: "hidden", label: "Ẩn khỏi web" },
+];
+
+function toPayload(product) {
+  return {
+    ...product,
+    introduction: product.introduction.trim(),
+    price: Number(product.price),
+    galleryImages: product.galleryImages.filter((image) => image.url),
+  };
+}
 
 function ProductPreview({ product }) {
   const firstImage = product.galleryImages[0];
@@ -32,7 +49,9 @@ function ProductPreview({ product }) {
       {firstImage.url ? (
         <img src={firstImage.url} alt={firstImage.alt || "Ảnh xem trước sản phẩm"} />
       ) : (
-        <div className="admin-product-placeholder">Ảnh sản phẩm sẽ hiển thị ở đây</div>
+        <div className="admin-product-placeholder">
+          <img src={getCategoryIllustration(product.category)} alt="Hình minh hoạ khi chưa có ảnh thật" />
+        </div>
       )}
       <div className="admin-product-preview-gallery">
         {product.galleryImages.map((image, index) =>
@@ -54,7 +73,7 @@ function ProductPreview({ product }) {
             </span>
           )}
         </div>
-        <p>{product.description || "Mô tả đồ uống, chất liệu hoặc công năng sản phẩm."}</p>
+        <p>{product.description || product.englishName}</p>
         {product.introduction && (
           <RichTextContent
             className="admin-product-introduction-preview"
@@ -75,7 +94,8 @@ export default function AdminMenuSection() {
     setData: setProducts,
     loading,
     error,
-  } = useApiResource("/menu");
+  } = useApiResource("/admin/menu");
+  const [updatingId, setUpdatingId] = useState(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const [product, setProduct] = useState(EMPTY_PRODUCT);
   const [formError, setFormError] = useState("");
@@ -111,12 +131,17 @@ export default function AdminMenuSection() {
     setIsFormOpen(true);
     setProduct({
       name: item.name,
+      englishName: item.englishName,
       category: item.category,
       description: item.description,
       introduction: item.introduction,
       price: String(item.price),
-      galleryImages: item.galleryImages.map((image) => ({ ...image })),
+      galleryImages: EMPTY_PRODUCT.galleryImages.map((empty, index) => ({
+        ...empty,
+        ...item.galleryImages[index],
+      })),
       bestSeller: Boolean(item.bestSeller),
+      status: item.status,
     });
     setFormError("");
     setSuccess("");
@@ -129,6 +154,31 @@ export default function AdminMenuSection() {
     setProduct(EMPTY_PRODUCT);
     setFormError("");
     setSuccess("");
+  }
+
+  // Báo hết hoặc bán lại ngay trong danh sách, không cần mở biểu mẫu.
+  async function changeStatus(item, status) {
+    setUpdatingId(item.id);
+    setFormError("");
+    setSuccess("");
+    try {
+      const saved = await fetchApi(`/admin/menu/${item.id}`, {
+        method: "PUT",
+        body: JSON.stringify(toPayload({ ...item, status })),
+      });
+      setProducts((current) =>
+        current.map((entry) => (entry.id === saved.id ? saved : entry)),
+      );
+      setSuccess(
+        status === "soldout"
+          ? `Đã báo hết "${saved.name}". Khách không đặt được món này nữa.`
+          : `"${saved.name}" đang bán trở lại.`,
+      );
+    } catch (requestError) {
+      setFormError(requestError.message);
+    } finally {
+      setUpdatingId(null);
+    }
   }
 
   async function handleImageUpload(index, file) {
@@ -146,7 +196,7 @@ export default function AdminMenuSection() {
         ...current,
         galleryImages: current.galleryImages.map((image, imageIndex) =>
           imageIndex === index
-            ? { ...image, url: uploaded.url, alt: image.alt || uploaded.originalName }
+            ? { ...image, url: uploaded.url, alt: image.alt || current.name || "Ảnh sản phẩm" }
             : image,
         ),
       }));
@@ -191,11 +241,7 @@ export default function AdminMenuSection() {
         editingProductId ? `/admin/menu/${editingProductId}` : "/admin/menu",
         {
         method: editingProductId ? "PUT" : "POST",
-        body: JSON.stringify({
-          ...product,
-          introduction: product.introduction.trim(),
-          price: Number(product.price),
-        }),
+        body: JSON.stringify(toPayload(product)),
       });
       if (editingProductId) {
         setProducts((current) =>
@@ -214,7 +260,7 @@ export default function AdminMenuSection() {
         editingProductId
           ? `Đã cập nhật "${savedProduct.name}".`
           : `Đã đăng "${savedProduct.name}" lên ${
-              isShopCategory(savedProduct.category) ? "cửa hàng" : "thực đơn"
+              isShopCategory(savedProduct.category) ? "cửa hàng" : "menu"
             }.`,
       );
     } catch (requestError) {
@@ -228,10 +274,10 @@ export default function AdminMenuSection() {
     <section className="admin-menu-section" id="admin-menu">
       <div className="admin-menu-heading">
         <div>
-          <span className="eyebrow">Danh mục Mộc Nhiên</span>
+          <span className="eyebrow">Menu Cafe 448</span>
           <h2>Quản lý sản phẩm</h2>
           <p>
-            Thêm, chỉnh sửa và quản lý đồ uống lẫn vật phẩm đang hiển thị trên website.
+            Sửa giá, báo hết món, thêm ảnh thật. Thay đổi hiện ngay trên web.
           </p>
         </div>
         <div className="admin-menu-heading-actions">
@@ -261,6 +307,11 @@ export default function AdminMenuSection() {
         </p>
       )}
 
+      {formError && !isFormOpen && (
+        <p className="form-message form-message-error" role="alert">
+          {formError}
+        </p>
+      )}
       <div className="admin-menu-layout">
         {isFormOpen && <form
           className="admin-product-form"
@@ -286,9 +337,31 @@ export default function AdminMenuSection() {
             onChange={updateField}
             minLength={2}
             maxLength={120}
-            placeholder="Ví dụ: Cà phê hạt rang vừa 250g"
+            placeholder="Ví dụ: Cà phê muối"
             required
           />
+
+          <label htmlFor="product-english-name">Tên tiếng Anh (không bắt buộc)</label>
+          <input
+            id="product-english-name"
+            name="englishName"
+            value={product.englishName}
+            onChange={updateField}
+            maxLength={120}
+            placeholder="Ví dụ: Salt coffee"
+          />
+
+          <label htmlFor="product-status">Trạng thái</label>
+          <select
+            id="product-status"
+            name="status"
+            value={product.status}
+            onChange={updateField}
+          >
+            {STATUS_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
 
           <label htmlFor="product-category">Danh mục</label>
           <select
@@ -305,31 +378,27 @@ export default function AdminMenuSection() {
             ))}
           </select>
 
-          <label htmlFor="product-description">Mô tả sản phẩm</label>
+          <label htmlFor="product-description">Mô tả ngắn (không bắt buộc)</label>
           <textarea
             id="product-description"
             name="description"
             value={product.description}
             onChange={updateField}
-            minLength={2}
             maxLength={500}
             rows={3}
-            placeholder="Hương vị, chất liệu hoặc điểm đặc biệt của sản phẩm"
-            required
+            placeholder="Một câu về hương vị hoặc nguyên liệu"
           />
 
           <RichTextEditor
             id="product-introduction"
-            label="Giới thiệu chi tiết (tối thiểu 1.001 ký tự)"
+            label="Giới thiệu chi tiết (không bắt buộc)"
             value={product.introduction}
             onChange={(introduction) =>
               setProduct((current) => ({ ...current, introduction }))
             }
-            minLength={1001}
             maxLength={5000}
             rows={9}
-            placeholder={`Viết câu chuyện, chất liệu, cách sử dụng và trải nghiệm với ${productKind} (ít nhất 1.001 ký tự)`}
-            required
+            placeholder={`Kể thêm về ${productKind} này. Có phần giới thiệu, trang riêng của ${productKind} mới hiện trên Google.`}
           />
 
           <label htmlFor="product-price">Giá bán (đ)</label>
@@ -347,7 +416,7 @@ export default function AdminMenuSection() {
           />
 
           <fieldset className="admin-gallery-fields">
-            <legend>Thư viện ảnh · cần đúng 3 ảnh khác nhau</legend>
+            <legend>Ảnh thật · tối đa 3 ảnh, chưa có thì web dùng hình vẽ</legend>
             {product.galleryImages.map((image, index) => (
               <div className="admin-gallery-image-fields" key={index}>
                 <span className="admin-gallery-image-number">
@@ -360,13 +429,28 @@ export default function AdminMenuSection() {
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/gif"
                   onChange={(event) => handleImageUpload(index, event.target.files?.[0])}
-                  required={!image.url}
                 />
                 {uploadingImageIndex === index && (
                   <span className="admin-upload-status">Đang tải ảnh lên…</span>
                 )}
                 {image.url && (
-                  <span className="admin-upload-status">Đã có ảnh · {image.url}</span>
+                  <span className="admin-upload-status">
+                    Đã có ảnh{" "}
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={() =>
+                        setProduct((current) => ({
+                          ...current,
+                          galleryImages: current.galleryImages.map((entry, entryIndex) =>
+                            entryIndex === index ? { url: "", alt: "" } : entry,
+                          ),
+                        }))
+                      }
+                    >
+                      Bỏ ảnh này
+                    </button>
+                  </span>
                 )}
                 <label className="visually-hidden" htmlFor={`product-image-alt-${index}`}>
                   Mô tả hình ảnh {index + 1}
@@ -378,8 +462,8 @@ export default function AdminMenuSection() {
                   onChange={updateField}
                   minLength={2}
                   maxLength={250}
-                  placeholder="Mô tả ảnh để hỗ trợ SEO và trợ năng"
-                  required
+                  placeholder="Mô tả ảnh, ví dụ: Ly cà phê muối trên quầy bar"
+                  required={Boolean(image.url)}
                 />
               </div>
             ))}
@@ -441,7 +525,7 @@ export default function AdminMenuSection() {
           <div className="admin-product-list-heading">
             <div>
               <span className="admin-form-step">02</span>
-              <h3>Sản phẩm đang hiển thị</h3>
+              <h3>Menu hiện tại</h3>
             </div>
             <span>{products.length} sản phẩm</span>
           </div>
@@ -491,8 +575,24 @@ export default function AdminMenuSection() {
                             <span className="price">
                               {item.price.toLocaleString("vi-VN")}đ
                             </span>
+                            {item.status !== "active" && (
+                              <span className={`admin-product-status is-${item.status}`}>
+                                {item.status === "soldout" ? "Tạm hết" : "Đang ẩn"}
+                              </span>
+                            )}
                           </div>
                           <div className="admin-product-row-actions">
+                            <button
+                              className="admin-product-edit"
+                              type="button"
+                              disabled={updatingId === item.id}
+                              onClick={() =>
+                                changeStatus(item, item.status === "active" ? "soldout" : "active")
+                              }
+                              aria-label={`${item.status === "active" ? "Báo hết" : "Bán lại"} ${item.name}`}
+                            >
+                              {item.status === "active" ? "Báo hết" : "Bán lại"}
+                            </button>
                             <button
                               className="admin-product-edit"
                               type="button"

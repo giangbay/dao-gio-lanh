@@ -7,7 +7,7 @@ import { extname } from "node:path";
 import { resolve } from "node:path";
 import express from "express";
 import multer from "multer";
-import { rateLimit } from "express-rate-limit";
+import { rateLimit as createRateLimit } from "express-rate-limit";
 import helmet from "helmet";
 import { Server as SocketServer } from "socket.io";
 import {
@@ -21,11 +21,14 @@ import {
 import {
   getCategoryIllustration,
   MENU_CATEGORIES,
+  SHOP_CATEGORIES,
 } from "../src/menuCategories.js";
 import { getMenuItemPath } from "../src/menuSlug.js";
 import { EDITORIAL_ARTICLES } from "../src/editorialArticles.js";
 import { now, vietnamDate, vietnamDateTime } from "./clock.js";
+import { sendOrderMail } from "./mailer.js";
 import { APP_ROOT, UPLOADS_DIR } from "./paths.js";
+import { getOrderingState, isOpenNow, setSetting } from "./settings.js";
 import {
   bootstrapAdmin,
   clearSessionCookie,
@@ -38,6 +41,7 @@ import {
   requireAuth,
   requireStaffOrAdmin,
   requestPasswordReset,
+  SESSION_COOKIE,
   resetPasswordWithToken,
   sessionCookie,
   verifyPassword,
@@ -154,7 +158,7 @@ app.use(
           "https://fonts.googleapis.com",
         ],
         "font-src": ["'self'", "https://fonts.gstatic.com"],
-        "img-src": ["'self'", "data:", "https://images.unsplash.com"],
+        "img-src": ["'self'", "data:", "blob:"],
         "connect-src": ["'self'", "ws:", "wss:"],
       },
     },
@@ -178,6 +182,13 @@ app.use("/api", (request, response, next) => {
   next();
 });
 
+// Bộ kiểm thử gọi API dồn dập từ một địa chỉ nên được bỏ giới hạn; máy chủ thật thì không.
+const rateLimit = (options) =>
+  createRateLimit({
+    ...options,
+    skip: () =>
+      process.env.NODE_ENV === "test" && process.env.DISABLE_RATE_LIMIT === "1",
+  });
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
@@ -407,8 +418,8 @@ async function authenticateSocket(socket, next) {
     const token = cookies
       .split(";")
       .map((cookie) => cookie.trim())
-      .find((cookie) => cookie.startsWith("moc_session="))
-      ?.slice("moc_session=".length);
+      .find((cookie) => cookie.startsWith(`${SESSION_COOKIE}=`))
+      ?.slice(SESSION_COOKIE.length + 1);
     socket.data.user = await getSessionUser(
       token ? decodeURIComponent(token) : null,
     );
@@ -421,6 +432,9 @@ async function authenticateSocket(socket, next) {
 io.use(authenticateSocket);
 io.on("connection", (socket) => {
   socket.join("chat");
+  if (["staff", "admin"].includes(socket.data.user?.role)) {
+    socket.join("orders:staff");
+  }
   if (socket.data.user?.role === "admin") {
     socket.join("staff-shift:admins");
   } else if (socket.data.user?.role === "staff") {
@@ -647,6 +661,77 @@ app.get(
   }),
 );
 
+async function getSiteState() {
+  const [ordering, shopItem] = await Promise.all([
+    getOrderingState(),
+    one(
+      `SELECT id FROM menu_items
+       WHERE status <> 'hidden' AND category IN (${SHOP_CATEGORIES.map(() => "?").join(", ")})
+       LIMIT 1`,
+      SHOP_CATEGORIES.map(({ value }) => value),
+    ),
+  ]);
+  return { ordering, isOpenNow: isOpenNow(), hasShop: Boolean(shopItem) };
+}
+
+app.get(
+  "/api/site",
+  asyncRoute(async (_request, response) => {
+    response.setHeader("Cache-Control", "no-store");
+    response.json(await getSiteState());
+  }),
+);
+
+app.put(
+  "/api/admin/ordering",
+  requireAuth,
+  requireStaffOrAdmin,
+  asyncRoute(async (request, response) => {
+    if (typeof request.body?.enabled !== "boolean") {
+      response.status(400).json({ error: "Vui lòng chọn nhận đơn hay tạm ngừng." });
+      return;
+    }
+    await setSetting("ordering", { enabled: request.body.enabled });
+    response.json(await getOrderingState());
+  }),
+);
+
+const CLIENT_KEY = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+function getOrderByClientKey(clientKey) {
+  return one("SELECT id, status, total FROM orders WHERE client_key = ?", [
+    clientKey,
+  ]);
+}
+
+function sendExistingOrder(response, order) {
+  response.json({
+    id: Number(order.id),
+    status: order.status,
+    total: Number(order.total),
+  });
+}
+
+function announceOrder(id, reason) {
+  // Chỉ báo mã đơn. Trang quản lý tự tải chi tiết bằng tài khoản của mình.
+  io.to("orders:staff").emit("orders:changed", { id, reason });
+}
+
+app.get(
+  "/api/orders/track/:clientKey",
+  asyncRoute(async (request, response) => {
+    const order = CLIENT_KEY.test(request.params.clientKey)
+      ? await getOrderByClientKey(request.params.clientKey)
+      : null;
+    response.setHeader("Cache-Control", "no-store");
+    if (!order) {
+      response.status(404).json({ error: "Không tìm thấy đơn hàng." });
+      return;
+    }
+    sendExistingOrder(response, order);
+  }),
+);
+
 app.post(
   "/api/orders",
   orderWriteLimiter,
@@ -667,6 +752,29 @@ app.post(
         ? request.body.tableNumber.trim()
         : "";
     const requestedItems = request.body?.items;
+    const note =
+      typeof request.body?.note === "string" ? request.body.note.trim() : "";
+    const clientKey = request.body?.clientKey ?? null;
+
+    if (clientKey !== null && !CLIENT_KEY.test(clientKey)) {
+      response.status(400).json({ error: "Đơn hàng không hợp lệ." });
+      return;
+    }
+    // Khách bấm hai lần hoặc gửi lại sau khi rớt mạng: trả về đúng đơn đã nhận.
+    const sentOrder = clientKey ? await getOrderByClientKey(clientKey) : null;
+    if (sentOrder) {
+      sendExistingOrder(response, sentOrder);
+      return;
+    }
+    const ordering = await getOrderingState();
+    if (!ordering.open) {
+      response.status(409).json({ error: ordering.message });
+      return;
+    }
+    if (note.length > 300) {
+      response.status(400).json({ error: "Ghi chú tối đa 300 ký tự." });
+      return;
+    }
 
     if (customerName.length < 2 || customerName.length > 120) {
       response
@@ -727,13 +835,23 @@ app.post(
     const menuItemIds = [...quantities.keys()];
     const placeholders = menuItemIds.map(() => "?").join(", ");
     const menuItems = await many(
-      `SELECT id, name, price FROM menu_items WHERE id IN (${placeholders})`,
+      `SELECT id, name, price, status FROM menu_items WHERE id IN (${placeholders})`,
       menuItemIds,
     );
-    if (menuItems.length !== menuItemIds.length) {
-      response
-        .status(400)
-        .json({ error: "Một hoặc nhiều món không còn trong thực đơn." });
+    const available = new Set(
+      menuItems.filter((item) => item.status === "active").map((item) => Number(item.id)),
+    );
+    const unavailable = menuItemIds.filter((id) => !available.has(id));
+    if (unavailable.length > 0) {
+      const names = menuItems
+        .filter((item) => !available.has(Number(item.id)))
+        .map((item) => item.name);
+      response.status(409).json({
+        error: names.length
+          ? `Quán vừa hết ${names.join(", ")}. Bạn bỏ món này hoặc chọn món khác nhé.`
+          : "Một món trong giỏ không còn trong menu. Bạn bỏ món đó rồi gửi lại nhé.",
+        unavailable,
+      });
       return;
     }
 
@@ -758,8 +876,9 @@ app.post(
       await connection.beginTransaction();
       const [result] = await connection.execute(
         `INSERT INTO orders
-          (user_id, customer_name, customer_phone, fulfillment, table_number, status, total)
-          VALUES (?, ?, ?, ?, ?, 'awaiting_payment', ?)`,
+          (user_id, customer_name, customer_phone, fulfillment, table_number,
+            status, total, note, client_key)
+          VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)`,
         [
           sessionUser?.id ?? null,
           customerName,
@@ -767,6 +886,8 @@ app.post(
           fulfillment,
           fulfillment === "dine_in" ? tableNumber : null,
           total,
+          note,
+          clientKey,
         ],
       );
       for (const item of orderItems) {
@@ -777,13 +898,37 @@ app.post(
         );
       }
       await connection.commit();
-      response.status(201).json({
-        id: Number(result.insertId),
-        status: "awaiting_payment",
+      const orderId = Number(result.insertId);
+      response.status(201).json({ id: orderId, status: "pending", total });
+      announceOrder(orderId, "created");
+      // Gửi mail sau khi đã trả lời khách; mail lỗi không được làm hỏng đơn.
+      sendOrderMail({
+        id: orderId,
+        customerName,
+        customerPhone,
+        fulfillment,
+        tableNumber,
+        note,
         total,
-      });
+        items: orderItems,
+      })
+        .then((mailStatus) =>
+          execute("UPDATE orders SET mail_status = ? WHERE id = ?", [
+            mailStatus,
+            orderId,
+          ]),
+        )
+        .catch((error) => console.error("Không ghi được trạng thái mail.", error));
     } catch (error) {
       await connection.rollback();
+      const duplicate =
+        error.code === "ER_DUP_ENTRY" && clientKey
+          ? await getOrderByClientKey(clientKey)
+          : null;
+      if (duplicate) {
+        sendExistingOrder(response, duplicate);
+        return;
+      }
       throw error;
     } finally {
       connection.release();
@@ -798,10 +943,10 @@ app.get(
   asyncRoute(async (request, response) => {
     const orders = await many(`
       SELECT id, customer_name AS customerName, customer_phone AS customerPhone,
-        fulfillment, table_number AS tableNumber, status, total,
-        created_at AS createdAt
+        fulfillment, table_number AS tableNumber, status, total, note,
+        mail_status AS mailStatus, created_at AS createdAt
       FROM orders
-      ORDER BY FIELD(status, 'awaiting_payment', 'pending', 'preparing', 'completed'),
+      ORDER BY FIELD(status, 'awaiting_payment', 'pending', 'preparing', 'completed', 'cancelled'),
         created_at DESC, id DESC
       LIMIT 100
     `);
@@ -944,7 +1089,7 @@ app.patch(
       response.status(400).json({ error: "Đơn hàng không hợp lệ." });
       return;
     }
-    if (!["pending", "preparing", "completed"].includes(nextStatus)) {
+    if (!["pending", "preparing", "completed", "cancelled"].includes(nextStatus)) {
       response.status(400).json({ error: "Trạng thái đơn hàng không hợp lệ." });
       return;
     }
@@ -961,7 +1106,8 @@ app.patch(
       pending: "preparing",
       preparing: "completed",
     }[existing.status];
-    if (nextStatus !== allowedNextStatus) {
+    const canCancel = Boolean(allowedNextStatus) && nextStatus === "cancelled";
+    if (nextStatus !== allowedNextStatus && !canCancel) {
       response
         .status(409)
         .json({
@@ -981,6 +1127,7 @@ app.patch(
       return;
     }
     response.json({ id: orderId, status: nextStatus });
+    announceOrder(orderId, "updated");
   }),
 );
 

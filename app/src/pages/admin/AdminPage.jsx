@@ -18,7 +18,7 @@ export default function AdminPage() {
         <header className="admin-shell-heading">
           <div>
             <span className="eyebrow">Không gian làm việc</span>
-            <h1>Quản trị Mộc Nhiên</h1>
+            <h1>Quản trị Cafe 448</h1>
             <p>Xin chào, {user.name}. Chọn một mục để quản lý riêng.</p>
           </div>
           <Link className="button button-outline" to="/">Xem website</Link>

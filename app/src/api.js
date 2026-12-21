@@ -1,4 +1,5 @@
 import React from "react";
+import { useInitialData } from "./initialData.jsx";
 
 export async function fetchApi(path, options = {}) {
   const isFormData = options.body instanceof FormData;
@@ -13,18 +14,19 @@ export async function fetchApi(path, options = {}) {
   const payload = response.status === 204 ? null : await response.json();
 
   if (!response.ok) {
-    throw new Error(payload?.error ?? "Không thể tải dữ liệu.");
+    throw Object.assign(new Error(payload?.error ?? "Không thể tải dữ liệu."), {
+      status: response.status,
+    });
   }
 
   return payload;
 }
 
+const PUBLIC_PATHS = /^\/(site|menu|blog|locations)(\/[\w-]+)?$/;
+
 export function useApiResource(path) {
-  const [state, setState] = React.useState({
-    data: [],
-    loading: true,
-    error: "",
-  });
+  const cache = useInitialData();
+  const [state, setState] = React.useState(() => readCache(cache, path));
 
   const setData = React.useCallback((dataOrUpdater) => {
     setState((current) => ({
@@ -38,17 +40,36 @@ export function useApiResource(path) {
 
   React.useEffect(() => {
     const controller = new AbortController();
+    setState((current) =>
+      current.path === path ? current : readCache(cache, path),
+    );
 
     fetchApi(path, { signal: controller.signal })
-      .then((data) => setState({ data, loading: false, error: "" }))
+      .then((data) => {
+        // Chỉ nhớ dữ liệu ai cũng xem được, để đăng xuất không còn sót đơn hàng hay tài khoản.
+        if (PUBLIC_PATHS.test(path)) cache[path] = data;
+        setState({ path, data, loading: false, error: "" });
+      })
       .catch((error) => {
-        if (error.name !== "AbortError") {
-          setState({ data: [], loading: false, error: error.message });
-        }
+        if (error.name === "AbortError") return;
+        // Mất mạng giữa chừng: giữ nội dung đang có thay vì xoá trắng trang.
+        setState((current) =>
+          current.path === path && !current.loading
+            ? current
+            : { path, data: [], loading: false, error: error.message, status: error.status },
+        );
       });
 
     return () => controller.abort();
-  }, [path]);
+  }, [cache, path]);
 
-  return { ...state, setData };
+  // Vừa đổi sang đường dẫn khác thì không được hiện dữ liệu của đường dẫn cũ.
+  const visible = state.path === path ? state : readCache(cache, path);
+  return { ...visible, setData };
+}
+
+function readCache(cache, path) {
+  return cache[path] === undefined
+    ? { path, data: [], loading: true, error: "" }
+    : { path, data: cache[path], loading: false, error: "" };
 }

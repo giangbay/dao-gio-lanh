@@ -6832,9 +6832,8 @@ img {
 .menu-hero {
   min-height: calc(100dvh - var(--app-chrome-height));
   background:
-    linear-gradient(90deg, rgb(29 51 46 / 82%), rgb(29 51 46 / 24%)),
-    url("https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1600&q=85")
-      center / cover;
+    linear-gradient(90deg, rgb(29 51 46 / 86%), rgb(29 51 46 / 30%)),
+    url("/photos/web/quay-pha-che-1200.webp") center / cover;
   color: #fff;
 }
 
@@ -7370,9 +7369,8 @@ img {
   align-items: center;
   padding-block: clamp(55px, 8vh, 92px);
   background:
-    linear-gradient(90deg, rgb(29 51 46 / 90%), rgb(29 51 46 / 72%)),
-    url("https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1600&q=85")
-      center 48% / cover;
+    linear-gradient(90deg, rgb(29 51 46 / 90%), rgb(29 51 46 / 74%)),
+    url("/photos/web/tang-1-1200.webp") center 48% / cover;
   color: #f7f4ed;
 }
 
@@ -9115,7 +9113,7 @@ img {
   box-shadow: 0 6px 16px rgb(32 52 59 / 14%);
 }
 
-/* ---------- Trang chủ: Một ngày ở Mộc ---------- */
+/* ---------- Trang chủ: Một vòng quanh quán ---------- */
 .home-day-section {
   padding-block: clamp(64px, 10vh, 110px);
   background: var(--paper);
@@ -9510,7 +9508,7 @@ img {
   }
 }
 
-/* Bố cục cố định cho "Một ngày ở Mộc" để các khung giờ đọc từ trái sang phải */
+/* Bố cục cố định cho "Một vòng quanh quán" để các khung giờ đọc từ trái sang phải */
 .home-day-grid {
   grid-template-areas:
     "early morning morning evening"

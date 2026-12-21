@@ -1,85 +1,56 @@
 import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import { useApiResource } from "../api.js";
+import { pageMeta } from "../seo.js";
 
-const META_TAGS = [
-  ["name", "description"],
-  ["property", "og:type"],
-  ["property", "og:title"],
-  ["property", "og:description"],
-  ["property", "og:url"],
-  ["property", "og:image"],
-  ["name", "twitter:card"],
-  ["name", "twitter:title"],
-  ["name", "twitter:description"],
-  ["name", "twitter:image"],
-];
+function setTag(selector, tagName, attributes) {
+  let element = document.head.querySelector(selector);
+  if (!element) {
+    element = document.createElement(tagName);
+    document.head.append(element);
+  }
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+}
 
-export default function SeoMetadata({ title, description, image, structuredData }) {
+/** Cập nhật thẻ <head> khi chuyển trang trong trình duyệt. Lần tải đầu đã có sẵn từ máy chủ. */
+export default function SeoMetadata({ meta }) {
+  const serialized = JSON.stringify(meta);
   useEffect(() => {
-    const originalTitle = document.title;
-    const metaValues = META_TAGS.map(([attribute, value]) => {
-      let element = document.head.querySelector(
-        `meta[${attribute}="${value}"]`,
-      );
-      const existed = Boolean(element);
-      if (!element) {
-        element = document.createElement("meta");
-        element.setAttribute(attribute, value);
-        document.head.append(element);
-      }
-      return { element, existed, content: element.getAttribute("content") };
-    });
-    let canonical = document.head.querySelector('link[rel="canonical"]');
-    const hadCanonical = Boolean(canonical);
-    const canonicalHref = canonical?.getAttribute("href");
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.rel = "canonical";
-      document.head.append(canonical);
+    const page = JSON.parse(serialized);
+    if (!page) return;
+    document.title = page.title;
+    for (const [name, content] of [
+      ["description", page.description],
+      ["robots", page.noindex ? "noindex, follow" : "index, follow, max-image-preview:large"],
+      ["twitter:card", "summary_large_image"],
+    ]) {
+      setTag(`meta[name="${name}"]`, "meta", { name, content });
     }
-
-    let jsonLd = document.getElementById("page-structured-data");
-    const hadJsonLd = Boolean(jsonLd);
-    const originalJsonLd = jsonLd?.textContent;
-    if (!jsonLd) {
-      jsonLd = document.createElement("script");
-      jsonLd.id = "page-structured-data";
-      jsonLd.type = "application/ld+json";
-      document.head.append(jsonLd);
+    for (const [property, content] of [
+      ["og:type", page.type],
+      ["og:title", page.title],
+      ["og:description", page.description],
+      ["og:url", page.url],
+      ["og:image", page.image],
+    ]) {
+      setTag(`meta[property="${property}"]`, "meta", { property, content });
     }
-
-    const pageUrl = window.location.href.split("#")[0];
-    const values = {
-      description,
-      "og:type": "product",
-      "og:title": title,
-      "og:description": description,
-      "og:url": pageUrl,
-      "og:image": image,
-      "twitter:card": "summary_large_image",
-      "twitter:title": title,
-      "twitter:description": description,
-      "twitter:image": image,
-    };
-
-    document.title = title;
-    META_TAGS.forEach(([attribute, key], index) => {
-      metaValues[index].element.setAttribute("content", values[key]);
-    });
-    canonical.href = pageUrl;
-    jsonLd.textContent = JSON.stringify(structuredData);
-
-    return () => {
-      document.title = originalTitle;
-      metaValues.forEach(({ element, existed, content }) => {
-        if (existed) element.setAttribute("content", content);
-        else element.remove();
-      });
-      if (hadCanonical) canonical.setAttribute("href", canonicalHref);
-      else canonical.remove();
-      if (hadJsonLd) jsonLd.textContent = originalJsonLd;
-      else jsonLd.remove();
-    };
-  }, [description, image, structuredData, title]);
-
+    setTag('link[rel="canonical"]', "link", { rel: "canonical", href: page.url });
+    document.head.querySelectorAll('script[type="application/ld+json"]').forEach((node) => node.remove());
+    for (const block of page.ld) {
+      const script = document.createElement("script");
+      script.type = "application/ld+json";
+      script.textContent = JSON.stringify(block);
+      document.head.append(script);
+    }
+  }, [serialized]);
   return null;
+}
+
+/** Các trang có tiêu đề cố định. Trang món và trang bài viết tự khai báo khi đã có dữ liệu. */
+export function RouteMetadata() {
+  const { pathname } = useLocation();
+  const { data: items } = useApiResource("/menu");
+  const path = pathname.replace(/(.)\/+$/, "$1");
+  return <SeoMetadata meta={pageMeta(path, { "/menu": items })} />;
 }

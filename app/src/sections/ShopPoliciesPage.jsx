@@ -1,31 +1,31 @@
 import { Link } from "react-router-dom";
+import { ADDRESS, HOURS_LABEL, PHONE, PHONE_TEL } from "../cafe.js";
 
 const policies = [
   {
-    id: "nhan-hang",
-    label: "Nhận hàng tại quán",
-    title: "Đặt trước, nhận trực tiếp ở 448 Tây Sơn.",
+    id: "dat-mon",
+    label: "Đặt món",
+    title: `Web nhận đơn ${HOURS_LABEL} mỗi ngày.`,
     paragraphs: [
-      "Cửa hàng hiện phục vụ nhận hàng trực tiếp tại Mộc Nhiên, 448 Tây Sơn, Đống Đa, Hà Nội. Sau khi gửi đơn, vui lòng chờ nhân viên xác nhận thời gian nhận và tình trạng sản phẩm.",
-      "Đơn chưa được xem là đã xác nhận cho đến khi bạn nhận được phản hồi từ quán. Nếu cần đổi thời gian nhận, hãy gọi 0348211711 để được hỗ trợ.",
+      "Chọn món, chọn mang đi hoặc dùng tại quán, để lại tên và số điện thoại rồi gửi đơn. Bạn không cần tạo tài khoản.",
+      "Quán thấy đơn ngay khi bạn gửi. Nếu cần hỏi lại, quán gọi theo số bạn để lại.",
     ],
   },
   {
-    id: "thanh-toan",
-    label: "Thanh toán",
-    title: "Thanh toán tại quán sau khi xác nhận đơn.",
+    id: "nhan-mon",
+    label: "Nhận món và trả tiền",
+    title: "Nhận và trả tiền tại quán.",
     paragraphs: [
-      "Website hiện ghi nhận yêu cầu đặt hàng và chưa xử lý thanh toán trực tuyến. Bạn thanh toán tại quán khi nhận sản phẩm hoặc đồ uống, theo phương thức được nhân viên xác nhận.",
-      "Tổng tiền hiển thị trong giỏ là tạm tính theo giá niêm yết. Nếu có thay đổi về tình trạng sản phẩm hoặc giá, nhân viên sẽ trao đổi với bạn trước khi hoàn tất đơn.",
+      `Bạn ghé ${ADDRESS}, đọc mã đơn ở quầy, trả tiền và nhận món. Web chưa có giao tận nơi và chưa thanh toán trực tuyến.`,
+      `Có món chưa đúng đơn, bạn báo ngay tại quầy. Cần đổi hay huỷ đơn trước khi tới, bạn gọi ${PHONE}.`,
     ],
   },
   {
-    id: "doi-tra",
-    label: "Đổi sản phẩm",
-    title: "Mộc cùng bạn kiểm tra sản phẩm khi nhận.",
+    id: "thong-tin-cua-ban",
+    label: "Thông tin của bạn",
+    title: "Tên và số điện thoại chỉ dùng cho đơn của bạn.",
     paragraphs: [
-      "Bạn vui lòng kiểm tra sản phẩm cùng nhân viên tại quán. Nếu sản phẩm bị lỗi hoặc không đúng với đơn đã xác nhận, hãy báo ngay để Mộc kiểm tra và hỗ trợ đổi sản phẩm phù hợp.",
-      "Với sản phẩm đã qua sử dụng hoặc hư hỏng do bảo quản không đúng cách, việc hỗ trợ sẽ được xem xét theo tình trạng thực tế. Mộc sẽ trao đổi rõ ràng trước khi xử lý, không tự động áp dụng phí phát sinh.",
+      "Quán dùng tên và số điện thoại để chuẩn bị đơn và liên hệ khi cần. Chỉ người của quán xem được trong trang quản trị.",
     ],
   },
 ];
@@ -33,19 +33,11 @@ const policies = [
 export default function ShopPoliciesPage() {
   return (
     <>
-      <section
-        className="policy-hero"
-        id="chinh-sach"
-        data-section-label="Chính sách cửa hàng"
-        aria-labelledby="policy-heading"
-      >
+      <section className="policy-hero" id="chinh-sach" data-section-label="Đặt và nhận món" aria-labelledby="policy-heading">
         <div className="container">
-          <span className="eyebrow">Cửa hàng Mộc Nhiên</span>
-          <h1 id="policy-heading">Rõ ràng từ lúc đặt đến khi nhận.</h1>
-          <p>
-            Thông tin về nhận hàng, thanh toán và hỗ trợ đổi sản phẩm để bạn
-            yên tâm chọn món mình yêu.
-          </p>
+          <span className="eyebrow">Cafe 448</span>
+          <h1 id="policy-heading">Cách đặt món và nhận tại quán</h1>
+          <p>Đặt trên web, ghé quán nhận, trả tiền tại quầy.</p>
         </div>
       </section>
       {policies.map((policy, index) => (
@@ -68,19 +60,14 @@ export default function ShopPoliciesPage() {
           </div>
         </section>
       ))}
-      <section
-        className="policy-contact-section"
-        id="ho-tro-dat-hang"
-        data-section-label="Cần Mộc hỗ trợ"
-        aria-labelledby="policy-contact-heading"
-      >
+      <section className="policy-contact-section" id="ho-tro-dat-hang" data-section-label="Cần hỏi quán" aria-labelledby="policy-contact-heading">
         <div className="container">
-          <span className="eyebrow">Mộc luôn sẵn lòng</span>
-          <h2 id="policy-contact-heading">Bạn cần hỏi thêm điều gì?</h2>
-          <p>Gọi cho quán trước khi đặt hoặc ghé Mộc để xem sản phẩm trực tiếp.</p>
+          <span className="eyebrow">Cần hỏi thêm</span>
+          <h2 id="policy-contact-heading">Gọi cho quán.</h2>
+          <p>{`Quán nghe máy trong giờ mở cửa, ${HOURS_LABEL}.`}</p>
           <div className="policy-contact-actions">
-            <a className="button" href="tel:0348211711">Gọi 0348 211 711</a>
-            <Link className="text-link" to="/visit">Xem thông tin ghé quán →</Link>
+            <a className="button" href={`tel:${PHONE_TEL}`}>Gọi {PHONE}</a>
+            <Link className="text-link" to="/visit">Xem đường đến quán →</Link>
           </div>
         </div>
       </section>

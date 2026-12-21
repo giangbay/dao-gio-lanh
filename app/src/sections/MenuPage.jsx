@@ -2,25 +2,26 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApiResource } from "../api.js";
 import ResourceStatus from "../components/ResourceStatus.jsx";
-import { BEVERAGE_CATEGORIES, getMenuCategoryLabel, isShopCategory } from "../menuCategories.js";
+import { BEVERAGE_CATEGORIES, getMenuCategoryLabel, isIllustration, isShopCategory } from "../menuCategories.js";
 import { getMenuItemPath } from "../menuSlug.js";
 import { useOrder } from "../context/OrderContext.jsx";
-import { Photo, PhotoCredits } from "../components/Photo.jsx";
+import { useSite } from "../context/SiteContext.jsx";
+import { Photo } from "../components/Photo.jsx";
+import { HOURS_LABEL, TOPPING_NOTE } from "../cafe.js";
 import { PHOTOS, photoSrc } from "../photos.js";
 
-const BREW_STEPS = [
-  { step: "01", title: "Chọn hạt", text: "Hạt rang vừa, hương cân bằng, được xay ngay trước khi pha.", photo: PHOTOS.beans },
-  { step: "02", title: "Chiết espresso", text: "Mỗi shot được canh thời gian để giữ vị ngọt hậu.", photo: PHOTOS.espressoMachine },
-  { step: "03", title: "Pha thủ công", text: "Phin, pour-over hay Chemex — tuỳ bạn chọn cách thưởng thức.", photo: PHOTOS.pourOver },
-  { step: "04", title: "Mang đến bàn", text: "Một ly làm riêng, nóng hổi hoặc mát lạnh theo ý bạn.", photo: PHOTOS.pouringMug },
+const BAR_NOTES = [
+  { title: "Máy xay và máy pha ngay ở quầy", text: "Ngồi quầy bar tầng 1 là thấy cà phê được xay và pha.", photo: PHOTOS.grinder },
+  { title: "Tủ mát trái cây cạnh quầy", text: "Trái cây cho nước ép và sinh tố nằm trong tủ mát phía sau quầy.", photo: PHOTOS.bar },
+  { title: "Mang lên tầng 2", text: "Gọi ở quầy, rồi chọn sofa hoặc bàn gỗ ở tầng trên.", photo: PHOTOS.sofa },
 ];
 
 const SORT_OPTIONS = [
-  { value: "default", label: "Gợi ý của Mộc" },
-  { value: "best-seller", label: "Bán chạy trước" },
+  { value: "default", label: "Theo menu quán" },
   { value: "price-asc", label: "Giá thấp đến cao" },
   { value: "price-desc", label: "Giá cao đến thấp" },
 ];
+const BEST_SELLER_SORT = { value: "best-seller", label: "Bán chạy trước" };
 
 // Bỏ dấu tiếng Việt để "ca phe" vẫn tìm ra "Cà phê".
 function normalizeText(value) {
@@ -51,7 +52,7 @@ function MenuCard({ item, onAdd }) {
         to={getMenuItemPath(item)}
         aria-label={`Xem chi tiết ${item.name}`}
       >
-        <img src={item.image} alt={item.imageAlt} loading="lazy" />
+        <img src={item.image} alt={item.imageAlt} width="400" height="400" loading="lazy" />
         <div className="menu-card-body">
           <div className="menu-card-title">
             <div className="menu-card-name">
@@ -62,16 +63,17 @@ function MenuCard({ item, onAdd }) {
             </div>
             <span className="price">{item.price.toLocaleString("vi-VN")}đ</span>
           </div>
-          <p>{item.description}</p>
+          <p>{item.description || <span lang="en">{item.englishName}</span>}</p>
           <span className="menu-card-more">Xem chi tiết món <span aria-hidden="true">→</span></span>
         </div>
       </Link>
       <button
         className="menu-card-add"
         type="button"
+        disabled={item.status === "soldout"}
         onClick={() => onAdd(item, true)}
       >
-        Chọn món
+        {item.status === "soldout" ? "Tạm hết" : "Chọn món"}
       </button>
     </article>
   );
@@ -80,6 +82,7 @@ function MenuCard({ item, onAdd }) {
 export default function MenuPage() {
   const { data: items, loading, error } = useApiResource("/menu");
   const { addToOrder } = useOrder();
+  const { isKnown, orderingOpen, orderingMessage, hasShop } = useSite();
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("default");
@@ -96,32 +99,36 @@ export default function MenuPage() {
     const matched = normalizedQuery
       ? inCategory.filter((item) =>
           normalizeText(
-            `${item.name} ${item.description} ${getMenuCategoryLabel(item.category)}`,
+            `${item.name} ${item.englishName} ${item.description} ${getMenuCategoryLabel(item.category)}`,
           ).includes(normalizedQuery),
         )
       : inCategory;
     return sortItems(matched, sortBy);
   }, [beverageItems, selectedCategory, normalizedQuery, sortBy]);
+  const sortOptions = beverageItems.some((item) => item.bestSeller)
+    ? [SORT_OPTIONS[0], BEST_SELLER_SORT, ...SORT_OPTIONS.slice(1)]
+    : SORT_OPTIONS;
+  const hasIllustrations = visibleItems.some((item) => isIllustration(item.image));
 
   return (
     <>
       <section
         className="menu-hero"
-        style={{ "--menu-hero-image": `url("${photoSrc(PHOTOS.espressoShot, 1600)}")` }}
+        style={{ "--menu-hero-image": `url("${photoSrc(PHOTOS.barCorner, 1200)}")` }}
         id="thuc-don"
-        data-section-label="Thực đơn nhà Mộc"
+        data-section-label="Menu Cafe 448"
         aria-labelledby="menu-page-heading"
       >
         <div className="menu-hero-copy container">
-          <span className="eyebrow">Quầy bar Mộc Nhiên · 448 Tây Sơn</span>
-          <h1 id="menu-page-heading">Món quen, vị thương.</h1>
+          <span className="eyebrow">Cafe 448 · 448 Tây Sơn</span>
+          <h1 id="menu-page-heading">Menu và bảng giá Cafe 448</h1>
           <p>
-            Từ cà phê đậm đà đến chút ngọt dịu cho buổi chiều — mỗi món được
-            pha mới khi bạn gọi, với vị ngon đủ thân quen để muốn quay lại.
+            Cà phê, nước ép, sinh tố, trà và sữa chua. Chọn món trên web, ghé
+            quán nhận hoặc nhờ mang ra bàn, trả tiền tại quầy.
           </p>
           <div className="menu-hero-actions">
-            <Link className="button" to="/menu#menu-catalog">Xem thực đơn ↓</Link>
-            <Link className="text-link" to="/shop">Ghé cửa hàng vật phẩm →</Link>
+            <Link className="button" to="/menu#menu-catalog">Chọn món ↓</Link>
+            {hasShop && <Link className="text-link" to="/shop">Xem cửa hàng →</Link>}
           </div>
         </div>
       </section>
@@ -134,15 +141,18 @@ export default function MenuPage() {
         <div className="container">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">Pha mới mỗi ngày</span>
+              <span className="eyebrow">{`Nhận đơn ${HOURS_LABEL} mỗi ngày`}</span>
               <h2 id="menu-catalog-heading">Chọn món bạn thích.</h2>
             </div>
-            <p>Đặt trước để nhận tại quán hoặc chọn dùng tại bàn.</p>
+            <p>{`Đặt trước để nhận tại quán hoặc chọn dùng tại bàn. ${TOPPING_NOTE}.`}</p>
           </div>
+          {isKnown && !orderingOpen && (
+            <p className="ordering-notice" role="status">{orderingMessage}</p>
+          )}
           <ResourceStatus loading={loading} error={error} />
           {!loading && !error && (
             <>
-              <nav className="menu-category-nav" aria-label="Danh mục thực đơn">
+              <nav className="menu-category-nav" aria-label="Nhóm món">
                 <button
                   type="button"
                   aria-pressed={selectedCategory === "all"}
@@ -177,7 +187,7 @@ export default function MenuPage() {
                     type="search"
                     value={searchQuery}
                     onChange={(event) => setSearchQuery(event.target.value)}
-                    placeholder="Tìm món, ví dụ: ca phe sua, matcha…"
+                    placeholder="Tìm món, ví dụ: ca phe muoi, mango…"
                   />
                   {searchQuery && (
                     <button
@@ -193,7 +203,7 @@ export default function MenuPage() {
                 <label className="menu-sort">
                   <span>Sắp xếp</span>
                   <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
-                    {SORT_OPTIONS.map((option) => (
+                    {sortOptions.map((option) => (
                       <option key={option.value} value={option.value}>
                         {option.label}
                       </option>
@@ -205,6 +215,11 @@ export default function MenuPage() {
                   {normalizedQuery ? ` cho “${searchQuery.trim()}”` : ""}
                 </p>
               </div>
+              {hasIllustrations && (
+                <p className="illustration-note">
+                  Hình vẽ là hình minh hoạ, ảnh thật của từng món sẽ được cập nhật sau.
+                </p>
+              )}
               {visibleItems.length > 0 ? (
                 <div className="menu-grid">
                   {visibleItems.map((item) => (
@@ -238,33 +253,27 @@ export default function MenuPage() {
       </section>
       <section
         className="menu-brew-section"
-        id="menu-nha-moc"
-        data-section-label="Tinh thần quầy bar"
+        id="quay-bar"
+        data-section-label="Quầy bar của quán"
         aria-labelledby="menu-origin-heading"
       >
         <div className="container">
           <header className="menu-brew-heading">
-            <span className="eyebrow">Một ly, làm riêng cho bạn</span>
-            <h2 id="menu-origin-heading">Nguyên liệu rõ ràng. Pha chế chậm rãi.</h2>
-            <p>
-              Mộc chọn hạt rang có hương vị cân bằng, dùng trái cây tươi theo
-              mùa và chuẩn bị từng phần khi khách gọi. Bạn có thể hỏi barista
-              về độ ngọt, sữa hoặc cách pha để tìm ra món hợp với mình.
-            </p>
+            <span className="eyebrow">Ở quầy bar tầng 1</span>
+            <h2 id="menu-origin-heading">Ngồi quầy là thấy pha từng ly.</h2>
+            <p>Muốn thêm topping hay cần dặn gì, bạn ghi chú trong đơn hoặc nói với quán khi nhận.</p>
           </header>
-          <ol className="menu-brew-steps">
-            {BREW_STEPS.map((item) => (
-              <li key={item.step}>
-                <Photo photo={item.photo} sizes="(max-width: 760px) 100vw, 25vw" width={800} />
-                <span>{item.step}</span>
+          <ul className="menu-brew-steps is-three">
+            {BAR_NOTES.map((item) => (
+              <li key={item.title}>
+                <Photo photo={item.photo} sizes="(max-width: 760px) 100vw, 33vw" width={800} />
                 <h3>{item.title}</h3>
                 <p>{item.text}</p>
               </li>
             ))}
-          </ol>
+          </ul>
           <div className="menu-brew-footer">
-            <PhotoCredits photos={[PHOTOS.espressoShot, ...BREW_STEPS.map((item) => item.photo)]} />
-            <Link className="text-link" to="/story">Tìm hiểu câu chuyện của Mộc →</Link>
+            <Link className="text-link" to="/space">Xem không gian quán →</Link>
           </div>
         </div>
       </section>

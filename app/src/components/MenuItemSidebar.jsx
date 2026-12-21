@@ -1,14 +1,6 @@
 import { Link } from "react-router-dom";
-import { EDITORIAL_ARTICLES } from "../editorialArticles.js";
+import { formatDate, formatPrice } from "../format.js";
 import { getMenuItemPath } from "../menuSlug.js";
-
-function formatPublishDate(value) {
-  return new Date(value).toLocaleDateString("vi-VN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
 
 export default function MenuItemSidebar({
   products,
@@ -16,14 +8,7 @@ export default function MenuItemSidebar({
   blogLoading,
   blogError,
 }) {
-  const latestPosts = [
-    ...EDITORIAL_ARTICLES,
-    ...blogPosts.filter(
-      (post) => !EDITORIAL_ARTICLES.some((article) => article.title === post.title),
-    ),
-  ]
-    .sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt))
-    .slice(0, 3);
+  const latestPosts = blogPosts.slice(0, 3);
 
   return (
     <aside className="menu-item-visitor-sidebar" aria-label="Sản phẩm gợi ý và bài viết mới">
@@ -32,7 +17,7 @@ export default function MenuItemSidebar({
         aria-labelledby="menu-suggestions-heading"
       >
         <span className="eyebrow">Có thể bạn sẽ thích</span>
-        <h2 id="menu-suggestions-heading">Gợi ý tại Mộc</h2>
+        <h2 id="menu-suggestions-heading">Món khác trong menu</h2>
         {products.length ? (
           <div className="menu-item-suggestion-list">
             {products.map((product) => (
@@ -44,7 +29,7 @@ export default function MenuItemSidebar({
                 <img src={product.image} alt={product.imageAlt} loading="lazy" />
                 <span>
                   <strong>{product.name}</strong>
-                  <span>{product.price.toLocaleString("vi-VN")}đ</span>
+                  <span>{formatPrice(product.price)}</span>
                 </span>
               </Link>
             ))}
@@ -58,22 +43,22 @@ export default function MenuItemSidebar({
         className="menu-item-sidebar-section"
         aria-labelledby="menu-latest-blog-heading"
       >
-        <span className="eyebrow">Từ nhật ký của Mộc</span>
-        <h2 id="menu-latest-blog-heading">Bài viết blog mới</h2>
+        <span className="eyebrow">Từ blog của quán</span>
+        <h2 id="menu-latest-blog-heading">Bài viết mới</h2>
         {blogError && (
           <p className="menu-item-sidebar-empty" role="status">
-            Bài viết mới chưa tải được; các cẩm nang của Mộc vẫn có thể đọc bên dưới.
+            Bài viết mới chưa tải được; bạn thử tải lại trang sau ít phút.
           </p>
         )}
         {latestPosts.length ? (
           <div className="menu-item-latest-blog">
             {latestPosts.map((post) => (
-              <article className="menu-item-latest-blog-post" key={post.slug || post.id}>
-                <Link to={`/blog/${post.slug || post.id}`}>{post.title}</Link>
-                <time dateTime={post.createdAt}>
-                  {formatPublishDate(post.createdAt)}
+              <article className="menu-item-latest-blog-post" key={post.slug}>
+                <Link to={`/blog/${post.slug}`}>{post.title}</Link>
+                <time dateTime={post.date}>
+                  {formatDate(post.date)}
                 </time>
-                <p>{post.excerpt}</p>
+                <p>{post.description}</p>
               </article>
             ))}
           </div>

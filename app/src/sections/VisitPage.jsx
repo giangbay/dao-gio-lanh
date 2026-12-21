@@ -1,11 +1,19 @@
 import { Link } from "react-router-dom";
-import { Photo, PhotoCredits } from "../components/Photo.jsx";
+import { ADDRESS, CAFE, FACEBOOK_URL, HOURS_LABEL, MAPS_URL, PHONE, PHONE_TEL, STREET } from "../cafe.js";
+import { Photo } from "../components/Photo.jsx";
 import { PHOTOS } from "../photos.js";
 
 const VISIT_PHOTOS = [
-  { photo: PHOTOS.streetFront, caption: "Hẹn bạn ở 448 Tây Sơn, Đống Đa" },
-  { photo: PHOTOS.outdoorSeat, caption: "Có chỗ ngồi ngoài trời" },
-  { photo: PHOTOS.hanoiStreet, caption: "Nhịp phố Hà Nội quanh quán" },
+  { photo: PHOTOS.sign, caption: "Tìm biển gỗ Café 448, cạnh biển số nhà 448 Tây Sơn" },
+  { photo: PHOTOS.floorOne, caption: "Vào cửa là tầng 1, quầy bar ở phía trong" },
+  { photo: PHOTOS.floorTwo, caption: "Lên tầng 2 để ngồi sofa, bàn dài hoặc ra ban công" },
+];
+
+const FAQ = [
+  { question: "Quán mở cửa lúc mấy giờ?", answer: `Cafe 448 mở cửa ${HOURS_LABEL} mỗi ngày tại ${ADDRESS}.` },
+  { question: "Đặt món trên web thì nhận ở đâu?", answer: "Bạn nhận và trả tiền tại quán. Hiện web chưa có giao tận nơi và chưa thanh toán trực tuyến." },
+  { question: "Tầng nào có chỗ cho nhóm?", answer: "Tầng 2 có sofa và bàn dài cho nhóm. Tầng 1 là quầy bar và bàn cao." },
+  { question: "Cần hỏi nhanh thì liên hệ thế nào?", answer: `Gọi ${PHONE} hoặc nhắn quán qua Facebook.` },
 ];
 
 export default function VisitPage() {
@@ -14,15 +22,14 @@ export default function VisitPage() {
       <section className="visit" id="ghe-choi" data-section-label="Ghé chơi">
         <div className="visit-grid container">
           <div className="visit-copy">
-            <span className="eyebrow">Mộc ở đây nè</span>
-            <h1>Ghé chơi một chút, ở lại thật lâu.</h1>
+            <span className="eyebrow">Ghé quán</span>
+            <h1>{`Cafe 448 ở số ${STREET}.`}</h1>
             <p>
-              Cửa tiệm nhỏ luôn mở cửa đón bạn. Rủ một người thương, mang theo
-              cuốn sách hay — phần còn lại để Mộc lo.
+              {`Quán ở phố Tây Sơn, quận ${CAFE.address.district}, ${CAFE.address.city}. Buổi tối bạn sẽ thấy biển gỗ sáng đèn và dây đèn vàng trước cửa.`}
             </p>
             <a
               className="button"
-              href="https://maps.google.com/?q=448+Tay+Son,+Dong+Da,+Ha+Noi"
+              href={MAPS_URL}
               target="_blank"
               rel="noreferrer"
             >
@@ -33,19 +40,19 @@ export default function VisitPage() {
             <div className="visit-details">
               <div className="detail">
                 <span className="detail-icon" aria-hidden="true">⌖</span>
-                <div><strong>Địa chỉ</strong><span>448 Tây Sơn</span><span>Đống Đa, Hà Nội</span></div>
+                <div><strong>Địa chỉ</strong><span>{STREET}</span><span>{`${CAFE.address.district}, ${CAFE.address.city}`}</span></div>
               </div>
               <div className="detail">
                 <span className="detail-icon" aria-hidden="true">◷</span>
-                <div><strong>Giờ mở cửa</strong><span>Mỗi ngày · 07:00 — 22:00</span></div>
+                <div><strong>Giờ mở cửa</strong><span>{`Mỗi ngày · ${HOURS_LABEL}`}</span></div>
               </div>
               <div className="detail">
                 <span className="detail-icon" aria-hidden="true">✆</span>
-                <div><strong>Gọi cho Mộc</strong><a href="tel:0348211711">0348211711</a><span>Luôn sẵn lòng nghe bạn</span></div>
+                <div><strong>Gọi cho quán</strong><a href={`tel:${PHONE_TEL}`}>{PHONE}</a></div>
               </div>
               <div className="detail">
                 <span className="detail-icon" aria-hidden="true">♡</span>
-                <div><strong>Góc dễ thương</strong><span>Wifi miễn phí</span><span>Có chỗ ngồi ngoài trời</span></div>
+                <div><strong>Nhắn cho quán</strong><a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">Facebook Cafe 448</a><Link to="/gop-y">Gửi góp ý</Link></div>
               </div>
             </div>
             <iframe
@@ -69,27 +76,26 @@ export default function VisitPage() {
               </figure>
             ))}
           </div>
-          <PhotoCredits photos={VISIT_PHOTOS.map((item) => item.photo)} />
         </div>
       </section>
       <section
         className="visit-pickup-section"
-        id="nhan-don-tai-moc"
-        data-section-label="Nhận đơn tại Mộc"
+        id="nhan-don-tai-quan"
+        data-section-label="Đặt trước, ghé nhận"
         aria-labelledby="visit-pickup-heading"
       >
         <div className="container">
           <header className="visit-secondary-heading">
             <span className="eyebrow">Đặt trước · Ghé nhận</span>
-            <h2 id="visit-pickup-heading">Đơn hàng được chuẩn bị tại quán.</h2>
-            <p>Hiện Mộc tiếp nhận đơn trực tuyến và phục vụ nhận trực tiếp tại 448 Tây Sơn.</p>
+            <h2 id="visit-pickup-heading">Đặt trên web, ghé là lấy.</h2>
+            <p>{`Web nhận đơn trong giờ mở cửa, ${HOURS_LABEL} mỗi ngày.`}</p>
           </header>
           <div className="visit-pickup-steps">
-            <article><span>01</span><h3>Chọn món</h3><p>Thêm đồ uống hoặc vật phẩm vào giỏ trên website.</p></article>
-            <article><span>02</span><h3>Gửi thông tin</h3><p>Cho Mộc biết tên và số điện thoại để xác nhận đơn.</p></article>
-            <article><span>03</span><h3>Ghé nhận</h3><p>Nhân viên báo thời gian nhận; bạn thanh toán trực tiếp tại quán.</p></article>
+            <article><span>01</span><h3>Chọn món</h3><p>Thêm món vào giỏ, chọn mang đi hoặc dùng tại quán.</p></article>
+            <article><span>02</span><h3>Gửi thông tin</h3><p>Để lại tên và số điện thoại. Quán thấy đơn ngay khi bạn gửi.</p></article>
+            <article><span>03</span><h3>Ghé nhận</h3><p>Đọc mã đơn ở quầy, trả tiền và nhận món.</p></article>
           </div>
-          <Link className="text-link" to="/chinh-sach">Đọc chính sách đặt hàng →</Link>
+          <Link className="text-link" to="/chinh-sach">Đọc thêm về đặt và nhận món →</Link>
         </div>
       </section>
       <section
@@ -101,21 +107,15 @@ export default function VisitPage() {
         <div className="visit-faq-layout container">
           <div>
             <span className="eyebrow">Trước khi ghé</span>
-            <h2 id="visit-faq-heading">Một vài điều bạn có thể muốn biết.</h2>
+            <h2 id="visit-faq-heading">Câu hỏi thường gặp.</h2>
           </div>
           <div className="visit-faq-list">
-            <details>
-              <summary>Quán mở cửa vào thời gian nào?</summary>
-              <p>Mộc Nhiên mở cửa mỗi ngày từ 07:00 đến 22:00 tại 448 Tây Sơn.</p>
-            </details>
-            <details>
-              <summary>Tôi có thể đặt vật phẩm trên website không?</summary>
-              <p>Có. Bạn gửi đơn trực tuyến, đợi nhân viên xác nhận rồi nhận và thanh toán tại quán. Hiện Mộc chưa giao tận nơi.</p>
-            </details>
-            <details>
-              <summary>Tôi cần hỗ trợ nhanh thì liên hệ thế nào?</summary>
-              <p>Gọi 0348 211 711 hoặc mở bản đồ ở phần đầu trang để tìm đường đến quán.</p>
-            </details>
+            {FAQ.map((item) => (
+              <details key={item.question}>
+                <summary>{item.question}</summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

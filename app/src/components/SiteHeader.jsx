@@ -51,12 +51,10 @@ export default function SiteHeader({ isMobileMenuOpen, onMobileMenuToggle }) {
         <Link
           className="brand"
           to="/"
-          aria-label="Mộc Nhiên Coffee - Trang chủ"
+          aria-label="Cafe 448 - Trang chủ"
         >
-          <span className="brand-mark" aria-hidden="true">
-            m
-          </span>
-          <span>Mộc Nhiên 448</span>
+          <span>Cafe</span>
+          <span className="brand-mark">448</span>
         </Link>
         <div className="nav-actions">
           {user && (

@@ -284,7 +284,7 @@ function StaffScheduleContent({ user }) {
       <div className="shift-container">
         <header className="shift-heading">
           <div className="shift-heading-copy">
-            <span className="eyebrow">Lịch làm việc tại Mộc</span>
+            <span className="eyebrow">Lịch làm việc tại quán</span>
             <h1>
               {user.role === "admin" ? "Quản lý lịch ca" : "Đăng ký ca làm"}
             </h1>

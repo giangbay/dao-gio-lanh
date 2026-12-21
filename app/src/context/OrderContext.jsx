@@ -6,13 +6,61 @@ import {
   useState,
 } from "react";
 import { fetchApi } from "../api.js";
+import { STREET } from "../cafe.js";
+import { formatPrice } from "../format.js";
 import { isShopCategory } from "../menuCategories.js";
 import { useAuth } from "./AuthContext.jsx";
+import { useSite } from "./SiteContext.jsx";
 
 const OrderContext = createContext(null);
+const STORAGE_KEY = "cafe448:don-hang";
+const FINISHED_STATUSES = ["completed", "cancelled"];
+const STATUS_MESSAGES = {
+  pending: "Quán đã nhận đơn.",
+  preparing: "Quán đang chuẩn bị đơn của bạn.",
+  completed: "Đơn đã xong. Mời bạn ra quầy nhận.",
+  cancelled: "Quán đã huỷ đơn này. Bạn hỏi nhân viên tại quầy hoặc đặt lại nhé.",
+};
+
+const SHORT_STATUS = {
+  pending: "đã gửi",
+  preparing: "đang làm",
+  completed: "đã xong",
+  cancelled: "đã huỷ",
+};
+
+function readSaved() {
+  try {
+    return JSON.parse(window.localStorage.getItem(STORAGE_KEY)) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+function save(value) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(value));
+  } catch {
+    // Trình duyệt chặn lưu trữ thì giỏ hàng chỉ sống trong lần mở trang này.
+  }
+}
+
+// crypto.randomUUID chỉ có trên HTTPS; bản chạy thử qua địa chỉ mạng nội bộ dùng cách này.
+function createClientKey() {
+  if (window.crypto.randomUUID) return window.crypto.randomUUID();
+  const hex = [...window.crypto.getRandomValues(new Uint8Array(16))]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+}
 
 export function OrderProvider({ children }) {
   const { user } = useAuth();
+  const { orderingOpen, orderingMessage, refreshSite } = useSite();
+  const [isRestored, setIsRestored] = useState(false);
+  const [note, setNote] = useState("");
+  // Khoá của giỏ hiện tại: gửi lại cùng khoá thì quán chỉ nhận một đơn.
+  const [clientKey, setClientKey] = useState(null);
   const [cartItems, setCartItems] = useState([]);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
@@ -38,7 +86,78 @@ export function OrderProvider({ children }) {
     if (user?.name) setCustomerName((current) => current || user.name);
   }, [user]);
 
+  // Khôi phục giỏ sau khi tải lại trang, lấy lại giá và tình trạng món mới nhất.
+  useEffect(() => {
+    let isActive = true;
+    const saved = readSaved();
+    if (saved.orderResult && !FINISHED_STATUSES.includes(saved.orderResult.status)) {
+      setOrderResult(saved.orderResult);
+    }
+    if (typeof saved.customerPhone === "string") setCustomerPhone(saved.customerPhone);
+    if (typeof saved.customerName === "string") setCustomerName(saved.customerName);
+    if (typeof saved.note === "string") setNote(saved.note);
+    const savedItems = Array.isArray(saved.cartItems) ? saved.cartItems : [];
+    if (savedItems.length === 0) {
+      setIsRestored(true);
+      return undefined;
+    }
+    setClientKey(saved.clientKey ?? null);
+    fetchApi("/menu")
+      .then((menu) => {
+        if (!isActive) return;
+        const byId = new Map(menu.map((item) => [item.id, item]));
+        setCartItems((current) => {
+          const added = new Set(current.map((item) => item.id));
+          const restored = savedItems
+            .filter((item) => byId.has(item.id) && !added.has(item.id))
+            .map((item) => ({ ...byId.get(item.id), quantity: item.quantity }));
+          return [...restored, ...current];
+        });
+      })
+      .catch(() => {
+        if (isActive) setCartItems((current) => (current.length ? current : savedItems));
+      })
+      .finally(() => {
+        if (isActive) setIsRestored(true);
+      });
+    return () => {
+      isActive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isRestored) return;
+    save({ cartItems, clientKey, customerName, customerPhone, note, orderResult });
+  }, [isRestored, cartItems, clientKey, customerName, customerPhone, note, orderResult]);
+
+  // Theo dõi đơn vừa gửi để khách biết khi quán làm xong hoặc huỷ.
+  const trackedKey =
+    orderResult && !FINISHED_STATUSES.includes(orderResult.status)
+      ? orderResult.clientKey
+      : null;
+  useEffect(() => {
+    if (!trackedKey) return undefined;
+    const refresh = () => {
+      if (document.hidden) return;
+      fetchApi(`/orders/track/${trackedKey}`)
+        .then((order) =>
+          setOrderResult((current) =>
+            current?.clientKey === trackedKey ? { ...current, ...order } : current,
+          ),
+        )
+        .catch(() => {});
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 20_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [trackedKey]);
+
   const addToOrder = useCallback((item, openPanel = false) => {
+    setClientKey((current) => current ?? createClientKey());
     setOrderResult(null);
     setOrderIncludesProducts(false);
     setOrderError("");
@@ -57,7 +176,8 @@ export function OrderProvider({ children }) {
   }, []);
 
   function updateQuantity(itemId, quantity) {
-    if (quantity < 1) setIsOrderPanelOpen(false);
+    setOrderError("");
+    if (quantity < 1 && cartItems.length === 1) setIsOrderPanelOpen(false);
     setCartItems((current) =>
       quantity < 1
         ? current.filter((item) => item.id !== itemId)
@@ -82,18 +202,23 @@ export function OrderProvider({ children }) {
           customerPhone,
           fulfillment: effectiveFulfillment,
           tableNumber: effectiveFulfillment === "dine_in" ? tableNumber : "",
+          note,
+          clientKey,
           items: cartItems.map((item) => ({
             menuItemId: item.id,
             quantity: item.quantity,
           })),
         }),
       });
-      setOrderResult(result);
+      setOrderResult({ ...result, clientKey });
       setOrderIncludesProducts(includesProducts);
       setCartItems([]);
+      setNote("");
+      setClientKey(null);
       setIsOrderPanelOpen(true);
     } catch (requestError) {
       setOrderError(requestError.message);
+      if (requestError.status === 409) refreshSite();
     } finally {
       setIsSubmittingOrder(false);
     }
@@ -136,11 +261,16 @@ export function OrderProvider({ children }) {
                       ? "Cảm ơn bạn đã đặt hàng!"
                       : "Cảm ơn bạn đã đặt món!"}
                   </h3>
-                  <p>Tổng đơn · {Number(orderResult.total).toLocaleString("vi-VN")}đ</p>
-                  <p>
-                    Nhân viên Mộc sẽ liên hệ xác nhận đơn và thời gian nhận tại
-                    quán. Thanh toán trực tiếp khi nhận hàng.
+                  <p className="customer-order-status">
+                    {STATUS_MESSAGES[orderResult.status] ?? STATUS_MESSAGES.pending}
                   </p>
+                  <p>Tổng đơn: {formatPrice(orderResult.total)}</p>
+                  {orderResult.status !== "cancelled" && (
+                    <p>
+                      Bạn đọc mã đơn #{orderResult.id} ở quầy, trả tiền và nhận
+                      món tại quán, {STREET}.
+                    </p>
+                  )}
                   <button
                     className="button button-outline"
                     type="button"
@@ -149,7 +279,7 @@ export function OrderProvider({ children }) {
                       setIsOrderPanelOpen(false);
                     }}
                   >
-                    {orderIncludesProducts ? "Tiếp tục mua sắm" : "Tiếp tục xem thực đơn"}
+                    {orderIncludesProducts ? "Tiếp tục mua sắm" : "Tiếp tục xem menu"}
                   </button>
                 </div>
               ) : (
@@ -160,7 +290,10 @@ export function OrderProvider({ children }) {
                         <img src={item.image} alt="" loading="lazy" />
                         <div>
                           <strong>{item.name}</strong>
-                          <span>{Number(item.price).toLocaleString("vi-VN")}đ</span>
+                          <span>{formatPrice(item.price)}</span>
+                          {item.status === "soldout" && (
+                            <span className="customer-order-soldout">Vừa hết, bạn bỏ món này nhé</span>
+                          )}
                         </div>
                         <div className="customer-order-quantity">
                           <button
@@ -184,7 +317,7 @@ export function OrderProvider({ children }) {
                     ))}
                     <div className="customer-order-total">
                       <span>Tạm tính</span>
-                      <strong>{cartTotal.toLocaleString("vi-VN")}đ</strong>
+                      <strong>{formatPrice(cartTotal)}</strong>
                     </div>
                   </div>
                   <form className="customer-order-form" onSubmit={submitOrder}>
@@ -217,7 +350,7 @@ export function OrderProvider({ children }) {
                       onChange={(event) => setFulfillment(event.target.value)}
                     >
                       <option value="takeaway">
-                        {hasShopProducts ? "Nhận tại quán · 448 Tây Sơn" : "Mang đi"}
+                        {hasShopProducts ? "Nhận tại quán" : "Mang đi"}
                       </option>
                       {!isOnlyShopOrder && (
                         <option value="dine_in">Dùng tại quán</option>
@@ -235,21 +368,30 @@ export function OrderProvider({ children }) {
                         />
                       </>
                     )}
-                    {orderError && (
+                    <label htmlFor="order-note">Ghi chú (không bắt buộc)</label>
+                    <textarea
+                      id="order-note"
+                      value={note}
+                      onChange={(event) => setNote(event.target.value)}
+                      maxLength={300}
+                      rows={2}
+                      placeholder="Ví dụ: ít đường, 15 phút nữa tôi tới lấy"
+                    />
+                    {(orderError || !orderingOpen) && (
                       <p className="form-message form-message-error" role="alert">
-                        {orderError}
+                        {orderError || orderingMessage}
                       </p>
                     )}
                     <button
                       className="button customer-order-submit"
                       type="submit"
-                      disabled={isSubmittingOrder}
+                      disabled={isSubmittingOrder || !orderingOpen}
                     >
                       {isSubmittingOrder ? "Đang gửi đơn…" : "Gửi đơn cho quán"}
                     </button>
                     <p className="customer-order-note">
-                      Đơn không cần đăng nhập. Nhân viên sẽ xác nhận trước khi
-                      chuẩn bị; cửa hàng hiện nhận tại quán, chưa giao tận nơi.
+                      Không cần đăng nhập. Trả tiền ở quầy khi nhận món. Quán chưa
+                      giao tận nơi.
                     </p>
                   </form>
                 </>
@@ -263,8 +405,8 @@ export function OrderProvider({ children }) {
             onClick={() => setIsOrderPanelOpen((open) => !open)}
           >
             {orderResult
-              ? `Đơn #${orderResult.id} · Đã gửi`
-              : `Giỏ hàng · ${cartCount} sản phẩm · ${cartTotal.toLocaleString("vi-VN")}đ`}
+              ? `Đơn #${orderResult.id}: ${SHORT_STATUS[orderResult.status] ?? "đã gửi"}`
+              : `Giỏ hàng: ${cartCount} món, ${formatPrice(cartTotal)}`}
           </button>
         </>
       )}

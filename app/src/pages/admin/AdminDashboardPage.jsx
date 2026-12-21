@@ -6,7 +6,7 @@ const SHORTCUTS = [
   {
     to: "/admin/menu",
     number: "01",
-    title: "Thực đơn",
+    title: "Menu",
     description: "Thêm món mới, cập nhật thông tin và ảnh sản phẩm.",
   },
   {
