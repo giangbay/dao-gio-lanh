@@ -30,6 +30,14 @@ Mỗi bài giữ một từ khoá chính riêng để các bài không tranh nha
 
 Thông tin trang đứng đầu (21/12/2026): tìm "quán cafe Tây Sơn", "cafe ngồi học Ngã Tư Sở", "cafe Đống Đa" chủ yếu ra bài danh sách của toplist.vn, greensm.com, vinwonders.com, vietcetera.com và trang quán trên foody.vn. Khoảng trống: trang của chính một quán, có giá thật và mô tả món rõ ràng.
 
+## Rà soát tuần
+
+### 21/12/2026 (thứ Hai)
+- 4 bài blog, mỗi bài có 1 thẻ h1, canonical, BlogPosting + BreadcrumbList; sitemap 6 URL; robots.txt chặn /quan-tri, /api.
+- Title trên trang (đã cộng " · Cafe 448") quá dài, Google dễ cắt: bài không gian 88 ký tự, bài so sánh cà phê 71. Nên rút title trong front matter còn khoảng 50 ký tự.
+- Trang /blog: description 92 ký tự, hơi ngắn.
+- Chưa có nguồn số liệu Search Console/GA4 trong Supermetrics. Tuần tới: nước ép, sinh tố (chỉ dùng dữ kiện menu).
+
 ## (b) Giọng văn của quán
 
 - Thân thiện, xưng "bạn", câu ngắn.
