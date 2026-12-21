@@ -1,11 +1,10 @@
 import "dotenv/config";
 import compression from "compression";
 import { createServer } from "node:http";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { extname } from "node:path";
 import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import express from "express";
 import multer from "multer";
 import { rateLimit } from "express-rate-limit";
@@ -19,9 +18,14 @@ import {
   many,
   one,
 } from "./database.js";
-import { MENU_CATEGORIES } from "../src/menuCategories.js";
+import {
+  getCategoryIllustration,
+  MENU_CATEGORIES,
+} from "../src/menuCategories.js";
 import { getMenuItemPath } from "../src/menuSlug.js";
 import { EDITORIAL_ARTICLES } from "../src/editorialArticles.js";
+import { now, vietnamDate, vietnamDateTime } from "./clock.js";
+import { APP_ROOT, UPLOADS_DIR } from "./paths.js";
 import {
   bootstrapAdmin,
   clearSessionCookie,
@@ -42,8 +46,7 @@ import {
 const isProduction =
   process.env.NODE_ENV === "production" ||
   process.argv.includes("--production");
-const projectRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
-const distDirectory = resolve(projectRoot, "dist");
+const distDirectory = resolve(APP_ROOT, "dist");
 const indexFile = resolve(distDirectory, "index.html");
 const port = Number(process.env.PORT ?? 3001);
 
@@ -62,11 +65,9 @@ await bootstrapAdmin();
 const app = express();
 const httpServer = createServer(app);
 const io = new SocketServer(httpServer);
-const uploadsDirectory = resolve(projectRoot, "public", "uploads");
-mkdirSync(uploadsDirectory, { recursive: true });
 const menuImageUpload = multer({
   storage: multer.diskStorage({
-    destination: uploadsDirectory,
+    destination: UPLOADS_DIR,
     filename: (_request, file, callback) => {
       const extension = extname(file.originalname).toLowerCase();
       callback(null, `${randomUUID()}${extension}`);
@@ -85,37 +86,6 @@ const menuImageUpload = multer({
     }
   },
 });
-function getVietnamDateTime() {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Ho_Chi_Minh",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23",
-    })
-      .formatToParts(new Date())
-      .map(({ type, value }) => [type, value]),
-  );
-  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
-}
-
-function getVietnamDate(date = new Date()) {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Ho_Chi_Minh",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    })
-      .formatToParts(date)
-      .map(({ type, value }) => [type, value]),
-  );
-  return `${parts.year}-${parts.month}-${parts.day}`;
-}
-
 function shiftVietnamDate(date, offsetDays) {
   const [year, month, day] = date.split("-").map(Number);
   const shiftedDate = new Date(Date.UTC(year, month - 1, day));
@@ -123,14 +93,14 @@ function shiftVietnamDate(date, offsetDays) {
   return shiftedDate.toISOString().slice(0, 10);
 }
 
-function getVietnamRegistrationEnd(date = getVietnamDate()) {
+function getVietnamRegistrationEnd(date = vietnamDate()) {
   const [year, month, day] = date.split("-").map(Number);
   const registrationEnd = new Date(Date.UTC(year, month - 1, day));
   registrationEnd.setUTCDate(registrationEnd.getUTCDate() + 6);
   return registrationEnd.toISOString().slice(0, 10);
 }
 
-function getVietnamScheduleStart(date = getVietnamDate()) {
+function getVietnamScheduleStart(date = vietnamDate()) {
   const [year, month, day] = date.split("-").map(Number);
   const scheduleStart = new Date(Date.UTC(year, month - 1, day));
   scheduleStart.setUTCDate(scheduleStart.getUTCDate() - 2);
@@ -191,7 +161,7 @@ app.use(
   }),
 );
 app.use(express.json({ limit: "32kb" }));
-app.use("/uploads", express.static(uploadsDirectory, { maxAge: "7d" }));
+app.use("/uploads", express.static(UPLOADS_DIR, { maxAge: "7d" }));
 
 app.use("/api/auth", (_request, response, next) => {
   response.setHeader("Cache-Control", "no-store");
@@ -268,81 +238,101 @@ const asyncRoute = (handler) => (request, response, next) => {
 };
 
 const menuItemSelect = `
-  SELECT id, name, category, description, introduction, price, image,
-    image_alt AS imageAlt, gallery_images AS galleryImages,
-    best_seller AS bestSeller
+  SELECT id, name, english_name AS englishName, category, description,
+    introduction, price, image, image_alt AS imageAlt,
+    gallery_images AS galleryImages, best_seller AS bestSeller, status
   FROM menu_items
 `;
+const MENU_STATUSES = ["active", "soldout", "hidden"];
 
 function validateMenuItem(body) {
-  const name = typeof body?.name === "string" ? body.name.trim() : "";
-  const category = typeof body?.category === "string" ? body.category : "";
-  const description =
-    typeof body?.description === "string" ? body.description.trim() : "";
-  const introduction =
-    typeof body?.introduction === "string" ? body.introduction.trim() : "";
+  const text = (value) => (typeof value === "string" ? value.trim() : "");
+  const name = text(body?.name);
+  const englishName = text(body?.englishName);
+  const category = text(body?.category);
+  const description = text(body?.description);
+  const introduction = text(body?.introduction);
   const price = body?.price;
   const bestSeller = body?.bestSeller === true;
-  const galleryImages = body?.galleryImages;
+  const status = body?.status ?? "active";
+  const galleryImages = body?.galleryImages ?? [];
 
   if (name.length < 2 || name.length > 120) {
     return { error: "Tên món cần có từ 2 đến 120 ký tự." };
   }
+  if (englishName.length > 120) {
+    return { error: "Tên tiếng Anh tối đa 120 ký tự." };
+  }
   if (!MENU_CATEGORIES.some((item) => item.value === category)) {
     return { error: "Vui lòng chọn một danh mục sản phẩm hợp lệ." };
   }
-  if (description.length < 2 || description.length > 500) {
-    return { error: "Mô tả cần có từ 2 đến 500 ký tự." };
+  if (description.length > 500) {
+    return { error: "Mô tả tối đa 500 ký tự." };
   }
-  if (introduction.length < 1001 || introduction.length > 5000) {
-    return {
-      error: "Phần giới thiệu cần có ít nhất 1.001 và tối đa 5.000 ký tự.",
-    };
+  if (introduction.length > 5000) {
+    return { error: "Phần giới thiệu tối đa 5.000 ký tự." };
   }
   if (!Number.isSafeInteger(price) || price < 0 || price > 100_000_000) {
     return { error: "Giá món cần là số nguyên từ 0 đến 100.000.000." };
   }
-  if (!Array.isArray(galleryImages) || galleryImages.length !== 3) {
-    return { error: "Mỗi món cần có đúng 3 hình ảnh." };
+  if (!MENU_STATUSES.includes(status)) {
+    return { error: "Trạng thái món không hợp lệ." };
+  }
+  if (!Array.isArray(galleryImages) || galleryImages.length > 3) {
+    return { error: "Mỗi món có tối đa 3 hình ảnh." };
   }
 
   const validatedGallery = [];
   for (const galleryImage of galleryImages) {
-    const url =
-      typeof galleryImage?.url === "string" ? galleryImage.url.trim() : "";
-    const alt =
-      typeof galleryImage?.alt === "string" ? galleryImage.alt.trim() : "";
+    const url = text(galleryImage?.url);
+    const alt = text(galleryImage?.alt);
     if (url.length > 1000 || alt.length < 2 || alt.length > 250) {
-      return {
-        error: "Vui lòng nhập đủ đường dẫn và mô tả cho cả 3 hình ảnh.",
-      };
+      return { error: "Vui lòng nhập đủ đường dẫn và mô tả cho từng hình ảnh." };
     }
-
-    if (!/^https?:\/\//i.test(url) && !/^\/uploads\//.test(url)) {
-      return { error: "Đường dẫn hình ảnh không hợp lệ." };
+    if (!/^\/(uploads|photos)\/[\w./-]+$/.test(url) || url.includes("..")) {
+      return { error: "Hình ảnh cần được tải lên từ trang quản trị." };
     }
     validatedGallery.push({ url, alt });
   }
-  if (new Set(validatedGallery.map(({ url }) => url)).size !== 3) {
-    return { error: "Ba hình ảnh cần có đường dẫn khác nhau." };
+  if (
+    new Set(validatedGallery.map(({ url }) => url)).size !==
+    validatedGallery.length
+  ) {
+    return { error: "Các hình ảnh cần có đường dẫn khác nhau." };
   }
 
   return {
     value: {
       name,
+      englishName,
       category,
       description,
       introduction,
       price,
       bestSeller,
+      status,
       galleryImages: validatedGallery,
     },
+  };
+}
+
+// Món chưa có ảnh thật giữ hình vẽ đang có; đổi nhóm thì dùng hình vẽ của nhóm mới.
+function getMainImage(item, existing) {
+  const [photo] = item.galleryImages;
+  if (photo) return photo;
+  if (existing?.image.startsWith("/minh-hoa/") && existing.category === item.category) {
+    return { url: existing.image, alt: `Hình minh hoạ ${item.name}` };
+  }
+  return {
+    url: getCategoryIllustration(item.category),
+    alt: `Hình minh hoạ ${item.name}`,
   };
 }
 
 function normalizeMenuItem(item) {
   return {
     ...item,
+    bestSeller: Boolean(item.bestSeller),
     galleryImages:
       typeof item.galleryImages === "string"
         ? JSON.parse(item.galleryImages)
@@ -525,7 +515,7 @@ app.post(
       VALUES (?, ?, 1)
       ON DUPLICATE KEY UPDATE views = views + 1
     `,
-      [getVietnamDate(), path],
+      [vietnamDate(), path],
     );
     response.status(204).end();
   }),
@@ -632,17 +622,27 @@ app.post(
   }),
 );
 
+async function getPublicMenu() {
+  const items = await many(
+    `${menuItemSelect} WHERE status <> 'hidden' ORDER BY sort_order, id`,
+  );
+  return items.map(normalizeMenuItem);
+}
+
 app.get(
   "/api/menu",
   asyncRoute(async (_request, response) => {
-    const items = await many(`
-    SELECT id, name, category, description, introduction, price, image,
-      image_alt AS imageAlt,
-      gallery_images AS galleryImages,
-      best_seller AS bestSeller
-    FROM menu_items
-    ORDER BY sort_order, id
-  `);
+    response.json(await getPublicMenu());
+  }),
+);
+
+app.get(
+  "/api/admin/menu",
+  requireAuth,
+  requireAdmin,
+  asyncRoute(async (_request, response) => {
+    const items = await many(`${menuItemSelect} ORDER BY sort_order, id`);
+    response.setHeader("Cache-Control", "no-store");
     response.json(items.map(normalizeMenuItem));
   }),
 );
@@ -1144,27 +1144,30 @@ app.post(
     }
     const {
       name,
+      englishName,
       category,
       description,
       introduction,
       price,
       bestSeller,
+      status,
       galleryImages,
     } = validation.value;
-    const [mainImage] = galleryImages;
+    const mainImage = getMainImage(validation.value);
 
     let result;
     try {
       result = await execute(
         `
         INSERT INTO menu_items
-          (name, category, description, introduction, price, image, image_alt,
-            gallery_images, best_seller, sort_order)
-        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(MAX(sort_order), 0) + 1
+          (name, english_name, category, description, introduction, price,
+            image, image_alt, gallery_images, best_seller, status, sort_order)
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(MAX(sort_order), 0) + 1
         FROM menu_items
       `,
         [
           name,
+          englishName,
           category,
           description,
           introduction,
@@ -1173,6 +1176,7 @@ app.post(
           mainImage.alt,
           JSON.stringify(galleryImages),
           bestSeller,
+          status,
         ],
       );
     } catch (error) {
@@ -1200,9 +1204,10 @@ app.put(
       response.status(400).json({ error: "Món ăn không hợp lệ." });
       return;
     }
-    const existing = await one("SELECT id FROM menu_items WHERE id = ?", [
-      menuId,
-    ]);
+    const existing = await one(
+      "SELECT id, category, image FROM menu_items WHERE id = ?",
+      [menuId],
+    );
     if (!existing) {
       response.status(404).json({ error: "Không tìm thấy món ăn." });
       return;
@@ -1215,25 +1220,28 @@ app.put(
     }
     const {
       name,
+      englishName,
       category,
       description,
       introduction,
       price,
       bestSeller,
+      status,
       galleryImages,
     } = validation.value;
-    const [mainImage] = galleryImages;
+    const mainImage = getMainImage(validation.value, existing);
     try {
       await execute(
         `
         UPDATE menu_items
-        SET name = ?, category = ?, description = ?, introduction = ?,
-          price = ?, image = ?, image_alt = ?, gallery_images = ?,
-          best_seller = ?
+        SET name = ?, english_name = ?, category = ?, description = ?,
+          introduction = ?, price = ?, image = ?, image_alt = ?,
+          gallery_images = ?, best_seller = ?, status = ?
         WHERE id = ?
       `,
         [
           name,
+          englishName,
           category,
           description,
           introduction,
@@ -1242,6 +1250,7 @@ app.put(
           mainImage.alt,
           JSON.stringify(galleryImages),
           bestSeller,
+          status,
           menuId,
         ],
       );
@@ -1373,7 +1382,7 @@ app.get(
         parameters.push(request.user.id);
       }
     } else {
-      const today = getVietnamDate();
+      const today = vietnamDate();
       whereClause =
         "WHERE staff_shifts.shift_date >= ? AND staff_shifts.shift_date <= ?";
       parameters = [
@@ -1471,14 +1480,14 @@ app.post(
       response.status(400).json({ error: "Ca làm đã chọn không hợp lệ." });
       return;
     }
-    const today = getVietnamDate();
+    const today = vietnamDate();
     if (shiftDate < today || shiftDate > getVietnamRegistrationEnd(today)) {
       response.status(400).json({
         error: "Chỉ có thể đăng ký ca trong 7 ngày tới.",
       });
       return;
     }
-    if (shiftDate === today && getVietnamDateTime().slice(11, 16) >= endTime) {
+    if (shiftDate === today && vietnamDateTime().slice(11, 16) >= endTime) {
       response.status(400).json({ error: "Ca làm này đã kết thúc." });
       return;
     }
@@ -1751,19 +1760,19 @@ app.post(
         .json({ error: "Lịch ca cần được quản lý xác nhận trước." });
       return;
     }
-    if (shift.shiftDate !== getVietnamDate()) {
+    if (shift.shiftDate !== vietnamDate()) {
       response
         .status(400)
         .json({ error: "Chỉ có thể check-in trong ngày của ca." });
       return;
     }
-    if (`${shift.shiftDate}T${shift.startTime}` > getVietnamDateTime()) {
+    if (`${shift.shiftDate}T${shift.startTime}` > vietnamDateTime()) {
       response
         .status(400)
         .json({ error: "Chỉ có thể check-in từ giờ bắt đầu ca." });
       return;
     }
-    if (`${shift.shiftDate}T${shift.endTime}` <= getVietnamDateTime()) {
+    if (`${shift.shiftDate}T${shift.endTime}` <= vietnamDateTime()) {
       response
         .status(400)
         .json({ error: "Ca làm đã kết thúc, không thể check-in." });
@@ -1829,7 +1838,7 @@ app.post(
       response.status(409).json({ error: "Ca này đã được check-out." });
       return;
     }
-    if (shift.shiftDate !== getVietnamDate()) {
+    if (shift.shiftDate !== vietnamDate()) {
       response
         .status(400)
         .json({ error: "Chỉ có thể check-out trong ngày của ca." });
@@ -1900,8 +1909,8 @@ app.patch(
         return;
       }
       if (
-        getVietnamDate(checkIn) !== shift.shiftDate ||
-        getVietnamDate(checkOut) !== shift.shiftDate ||
+        vietnamDate(checkIn) !== shift.shiftDate ||
+        vietnamDate(checkOut) !== shift.shiftDate ||
         checkOut <= checkIn ||
         checkOut > now ||
         checkIn > now ||
@@ -2160,7 +2169,7 @@ app.delete(
     }
     if (
       request.user.role !== "admin" &&
-      `${shift.shiftDate}T${shift.startTime}` <= getVietnamDateTime()
+      `${shift.shiftDate}T${shift.startTime}` <= vietnamDateTime()
     ) {
       response.status(409).json({
         error:
@@ -2435,7 +2444,7 @@ app.get(
       return;
     }
 
-    const endDate = getVietnamDate();
+    const endDate = vietnamDate();
     const startDate = shiftVietnamDate(endDate, -(days - 1));
     const [dailyRows, pageRows] = await Promise.all([
       many(
@@ -2719,8 +2728,9 @@ app.use((error, _request, response, _next) => {
   response.status(500).json({ error: "Máy chủ gặp lỗi khi xử lý yêu cầu." });
 });
 
-const server = httpServer.listen(port, () => {
-  console.log(`Mộc Nhiên API đang chạy tại http://localhost:${port}`);
+const host = process.env.HOST?.trim() || undefined;
+const server = httpServer.listen({ port, host }, () => {
+  console.log(`Cafe 448 đang chạy tại http://localhost:${port}`);
 });
 
 function shutdown() {
