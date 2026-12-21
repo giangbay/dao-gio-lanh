@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T22:15:00+07:00",
+  "updated": "2026-12-21T22:41:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -158,13 +158,19 @@
     },
     {
       "name": "Facebook · TikTok",
-      "desc": "link hiện ở mục Ghé quán",
-      "status": "no",
-      "label": "Chưa có link",
-      "note": "gửi link cho Claude"
+      "desc": "facebook.com/448tayson hiện ở mục Ghé quán",
+      "status": "wait",
+      "label": "Có link Facebook",
+      "note": "chưa nối Supermetrics để đăng bài; TikTok chưa có link"
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-21T22:41:00+07:00",
+      "who": "Claude",
+      "text": "Thêm link Facebook của quán vào website (mục Ghé quán, chân trang và dữ liệu cho Google)",
+      "commit": ""
+    },
     {
       "at": "2026-12-21T22:15:00+07:00",
       "who": "Claude",
