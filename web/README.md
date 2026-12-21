@@ -65,4 +65,4 @@ Bài blog phải được Giang duyệt trước ngày đăng ít nhất 1 tuầ
 3. Máy chủ chỉ đăng bài khi đủ ba điều kiện: đã duyệt, `status: scheduled`, và hôm nay ≥ max(`date`, ngày duyệt + 7). Nếu đội ghi `scheduled` mà chưa được duyệt, bài vẫn không lên.
 4. Hạn duyệt = `date` − 7 ngày. Quá hạn mà chưa được duyệt thì đội lùi `date` (ít nhất 7 ngày sau hôm nay) và báo trong báo cáo.
 
-Đội đọc kết quả duyệt ở `https://cafe448.com/api/review/feed?t=<khoá>`. Khoá thật nằm trong lời dặn của đội. Repo chỉ lưu mã băm của khoá, ở `ops/review-token.sha256`.
+Đội đọc kết quả duyệt ở `https://cafe448.com/doi-noi-dung/duyet.json?t=<khoá>` (không đặt dưới /api/ vì robots.txt chặn). Khoá thật nằm trong lời dặn của đội. Repo chỉ lưu mã băm của khoá, ở `ops/review-token.sha256`.

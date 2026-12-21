@@ -651,7 +651,7 @@ const server = http.createServer((req, res) => {
   if (p === '/quan-tri' || p === '/quan-tri/') p = '/quan-tri.html';
   if (!GAME_ON && (p === '/dao-gio-lanh' || p === '/dao-gio-lanh/')) { res.writeHead(302, { Location: '/', 'Cache-Control': 'no-store' }); return res.end(); }
   if (p.startsWith('/uploads/')) return serveUpload(req, res, p);
-  if (p === '/api/review/feed') return reviewFeedApi(req, res);
+  if (p === '/api/review/feed' || p === '/doi-noi-dung/duyet.json') return reviewFeedApi(req, res); // đường thứ hai: robots.txt chặn /api/ nên công cụ đọc web của đội không vào được
   if (ssr && isDynamicPage(p)) return serveDynamic(req, res, p);
   if (HAS_SITE && p !== '/quan-tri.html') {
     const r = siteRoute(p);

@@ -120,7 +120,7 @@ function req(method, p, body, headers = {}) { return new Promise(res => { const 
   const ch = JSON.parse((await req('POST', '/api/cms/review/decide', { slug: 'cho-duyet', action: 'changes', text: 'Thêm giá trà gừng' }, H3)).b);
   out('Yêu cầu sửa: bài chờ đội sửa', ch.state === 'changes');
   out('Khoá sai không đọc được góp ý', (await req('GET', '/api/review/feed?t=' + 'b'.repeat(40))).s === 403);
-  const feed = JSON.parse((await req('GET', '/api/review/feed?t=' + TOKEN)).b);
+  const feed = JSON.parse((await req('GET', '/doi-noi-dung/duyet.json?t=' + TOKEN)).b);
   const fi = feed.posts.find(x => x.slug === 'cho-duyet');
   out('Đội đọc được góp ý bằng khoá', fi && fi.state === 'changes' && fi.comments[0].text === 'Thêm giá trà gừng' && !('html' in fi));
   const ap = JSON.parse((await req('POST', '/api/cms/review/decide', { slug: 'da-len-lich', action: 'approve', text: '' }, H3)).b);
