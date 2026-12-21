@@ -1,0 +1,157 @@
+// Bài soạn trong trang quản trị, và danh sách bài đang hiện trên web (gộp với bài trong repo).
+import { vietnamDate, now } from "../clock.js";
+import { coverFor } from "./covers.js";
+import { cleanHtml, isLocalMedia, markdownToHtml, textOf } from "./html.js";
+import { repoPosts } from "./repoPosts.js";
+import { reviewList, reviewState } from "./reviews.js";
+import { getItem, listItems, putItem } from "./store.js";
+import { integer, isDate, newId, oneOf, slugify, text } from "./text.js";
+
+export const PLATFORMS = ["web", "facebook", "tiktok", "youtube", "x"];
+export const POST_STATUSES = ["idea", "draft", "review", "scheduled", "published"];
+const TOPIC_LABELS = { cafe: "Quán", drink: "Đồ uống", menu: "Menu", space: "Không gian", event: "Sự kiện", life: "Đời sống", cooking: "Công thức", other: "" };
+const MAX_HTML = 400_000;
+
+const isHttps = (url) => {
+  try {
+    return new URL(url).protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
+function validatePost(body, old) {
+  const title = text(body?.title, 200);
+  if (!title) return { error: "Bài viết cần có tiêu đề." };
+  const publishAt = text(body.publishAt, 10);
+  const format = body.format === "html" ? "html" : "md";
+  const cover = text(body.mediaUrl, 500);
+  return {
+    value: {
+      title,
+      slug: slugify(text(body.slug, 120) || title) || newId(),
+      lang: oneOf(body.lang, ["vi", "en"], "vi"),
+      platform: oneOf(body.platform, PLATFORMS, "web"),
+      topic: oneOf(body.topic, Object.keys(TOPIC_LABELS), "other"),
+      status: oneOf(body.status, POST_STATUSES, "draft"),
+      publishAt: isDate(publishAt) ? publishAt : "",
+      format,
+      body: format === "html" ? cleanHtml(typeof body.body === "string" ? body.body.slice(0, MAX_HTML) : "") : text(body.body, 60_000),
+      seoTitle: text(body.seoTitle, 70),
+      seoDesc: text(body.seoDesc, 170),
+      keywords: text(body.keywords, 300),
+      mediaUrl: isLocalMedia(cover) || isHttps(cover) ? cover : "",
+      created: old?.created ?? now(),
+    },
+  };
+}
+
+export async function savePost(body) {
+  const id = /^[\w-]{1,40}$/.test(body?.id ?? "") ? body.id : null;
+  const old = id ? getItem("post", id) : null;
+  if (id && !old) return { status: 404, error: "Không tìm thấy bài cần sửa." };
+  const { value, error } = validatePost(body, old);
+  if (error) return { status: 400, error };
+  const taken =
+    repoPosts().some((post) => post.slug === value.slug) ||
+    listItems("post").some((post) => post.slug === value.slug && post.id !== id);
+  if (taken) value.slug = `${value.slug}-${newId().slice(0, 4)}`;
+  return { value: await putItem("post", id ?? newId(), value) };
+}
+
+export async function saveMetric(body) {
+  const week = text(body?.week, 10);
+  if (!isDate(week)) return { status: 400, error: "Chọn ngày đầu tuần (Thứ Hai)." };
+  const platform = oneOf(body.platform, PLATFORMS, "");
+  if (!platform) return { status: 400, error: "Chọn nền tảng." };
+  return {
+    value: await putItem("metric", `${week}_${platform}`, {
+      week,
+      platform,
+      posts: integer(body.posts, 0, 1e4),
+      views: integer(body.views, 0, 1e12),
+      followers: integer(body.followers, 0, 1e10),
+      newFollowers: integer(body.newFollowers, -1e9, 1e10),
+      clicks: integer(body.clicks, 0, 1e10),
+      orders: integer(body.orders, 0, 1e7),
+      note: text(body.note, 500),
+    }),
+  };
+}
+
+/** Bài cũ lưu dạng Markdown được đổi sang HTML để mở trong trình soạn thảo. */
+export const adminPosts = () =>
+  listItems("post").map((post) => (post.format === "html" ? post : { ...post, bodyHtml: markdownToHtml(post.body) }));
+
+function publicCmsPost(post, today) {
+  if (post.status !== "published" || post.platform !== "web" || !post.slug) return null;
+  const date = post.publishAt || vietnamDate(post.created || now());
+  if (date > today) return null;
+  const html = post.format === "html" ? cleanHtml(post.body) : markdownToHtml(post.body);
+  const words = textOf(html);
+  return {
+    slug: post.slug,
+    title: post.title,
+    description: post.seoDesc || (words.length > 160 ? `${words.slice(0, 157).replace(/\s+\S*$/, "")}…` : words),
+    date,
+    updated: "",
+    tag: TOPIC_LABELS[post.topic] || "",
+    keywords: post.keywords || "",
+    cover: post.mediaUrl || "",
+    seoTitle: post.seoTitle || "",
+    minutes: Math.max(1, Math.round(words.split(" ").length / 200)),
+    html,
+  };
+}
+
+export function publicPosts() {
+  const today = vietnamDate();
+  return [
+    ...repoPosts().filter((post) => reviewState(post, today).live),
+    ...listItems("post").map((post) => publicCmsPost(post, today)).filter(Boolean),
+  ].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+}
+
+const toCard = ({ slug, title, description, date, updated, tag, minutes, cover }) => ({
+  slug, title, description, date, updated, tag, minutes,
+  ...coverFor({ slug, title, tag, cover }),
+});
+
+export const postCards = () => publicPosts().map(toCard);
+
+export function postDetail(slug) {
+  const posts = publicPosts();
+  const post = posts.find((entry) => entry.slug === slug);
+  if (!post) return null;
+  const others = posts.filter((entry) => entry.slug !== slug);
+  const sameTag = others.filter((entry) => entry.tag && entry.tag === post.tag);
+  const related = [...sameTag, ...others.filter((entry) => !sameTag.includes(entry))].slice(0, 2);
+  return {
+    post: {
+      ...toCard(post),
+      html: post.html,
+      keywords: post.keywords,
+      seoTitle: post.seoTitle ?? "",
+      ...(post.cover ? { shareImage: post.cover } : {}),
+    },
+    related: related.map(toCard),
+  };
+}
+
+/** Việc cần làm với bài viết, cho trang tổng quan. */
+export function contentOverview() {
+  const today = vietnamDate();
+  const reviews = reviewList();
+  const brief = ({ slug, title, state, publishOn, deadline, rev }) => ({ slug, title, state, date: publishOn, deadline, rev });
+  return {
+    published: publicPosts().length,
+    pending: reviews.filter((post) => post.state === "pending").sort((a, b) => a.deadline.localeCompare(b.deadline)).map(brief),
+    working: reviews.filter((post) => ["changes", "approved"].includes(post.state)).map(brief),
+    upcoming: [
+      ...reviews.filter((post) => post.state === "scheduled").map(brief),
+      ...listItems("post")
+        .filter((post) => post.platform === "web" && ["scheduled", "published"].includes(post.status) && post.publishAt > today)
+        .map((post) => ({ id: post.id, slug: post.slug, title: post.title, state: "scheduled", date: post.publishAt })),
+    ].sort((a, b) => a.date.localeCompare(b.date)),
+  };
+}

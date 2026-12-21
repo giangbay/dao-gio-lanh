@@ -154,18 +154,12 @@ export async function initializeDatabase() {
       INDEX posts_created_at_idx (created_at)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-    CREATE TABLE IF NOT EXISTS blog_posts (
-      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-      user_id BIGINT UNSIGNED NOT NULL,
-      title VARCHAR(160) NOT NULL,
-      excerpt VARCHAR(400) NOT NULL DEFAULT '',
-      content MEDIUMTEXT NOT NULL,
-      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-      updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP,
-      CONSTRAINT blog_posts_user_fk FOREIGN KEY (user_id)
-        REFERENCES users(id) ON DELETE CASCADE,
-      INDEX blog_posts_created_at_idx (created_at, id)
+    CREATE TABLE IF NOT EXISTS cms_items (
+      kind VARCHAR(16) NOT NULL,
+      id VARCHAR(120) NOT NULL,
+      data LONGTEXT NOT NULL,
+      updated BIGINT NOT NULL,
+      PRIMARY KEY (kind, id)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
     CREATE TABLE IF NOT EXISTS site_page_views (

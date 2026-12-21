@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { fetchApi, useApiResource } from "../../api.js";
+import { fetchApi, uploadMedia, useApiResource } from "../../api.js";
 import RichTextEditor, {
   RichTextContent,
 } from "../../components/RichTextEditor.jsx";
@@ -186,12 +186,7 @@ export default function AdminMenuSection() {
     setUploadingImageIndex(index);
     setFormError("");
     try {
-      const formData = new FormData();
-      formData.append("image", file);
-      const uploaded = await fetchApi("/admin/menu/upload-image", {
-        method: "POST",
-        body: formData,
-      });
+      const uploaded = await uploadMedia(file);
       setProduct((current) => ({
         ...current,
         galleryImages: current.galleryImages.map((image, imageIndex) =>

@@ -2,25 +2,30 @@ import React from "react";
 import { useInitialData } from "./initialData.jsx";
 
 export async function fetchApi(path, options = {}) {
-  const isFormData = options.body instanceof FormData;
   const response = await fetch(`/api${path}`, {
     ...options,
     headers: {
       "X-Requested-With": "XMLHttpRequest",
-      ...(isFormData ? {} : { "Content-Type": "application/json" }),
+      "Content-Type": "application/json",
       ...options.headers,
     },
   });
-  const payload = response.status === 204 ? null : await response.json();
+  // Máy chủ đang khởi động lại thì proxy trả trang HTML chứ không phải JSON.
+  const payload = response.status === 204 ? null : await response.json().catch(() => null);
 
   if (!response.ok) {
-    throw Object.assign(new Error(payload?.error ?? "Không thể tải dữ liệu."), {
+    throw Object.assign(new Error(payload?.error ?? "Chưa kết nối được máy chủ. Bạn thử lại sau ít phút nhé."), {
       status: response.status,
+      details: payload?.errors,
     });
   }
 
   return payload;
 }
+
+/** Tải một ảnh hoặc video lên (chỉ admin). Trả về { url, type, size }. */
+export const uploadMedia = (file) =>
+  fetchApi("/admin/cms/media", { method: "POST", body: file, headers: { "Content-Type": file.type } });
 
 const PUBLIC_PATHS = /^\/(site|menu|blog|locations)(\/[\w-]+)?$/;
 

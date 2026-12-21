@@ -2,12 +2,8 @@ import "dotenv/config";
 import compression from "compression";
 import { createServer } from "node:http";
 import { existsSync } from "node:fs";
-import { randomUUID } from "node:crypto";
-import { extname } from "node:path";
 import { resolve } from "node:path";
 import express from "express";
-import multer from "multer";
-import { rateLimit as createRateLimit } from "express-rate-limit";
 import helmet from "helmet";
 import { Server as SocketServer } from "socket.io";
 import {
@@ -24,10 +20,14 @@ import {
   SHOP_CATEGORIES,
 } from "../src/menuCategories.js";
 import { getMenuItemPath } from "../src/menuSlug.js";
-import { EDITORIAL_ARTICLES } from "../src/editorialArticles.js";
 import { now, vietnamDate, vietnamDateTime } from "./clock.js";
+import { importLegacy } from "./content/legacyImport.js";
+import { postCards } from "./content/posts.js";
+import { loadStore } from "./content/store.js";
+import { asyncRoute, rateLimit } from "./http.js";
 import { sendOrderMail } from "./mailer.js";
 import { APP_ROOT, UPLOADS_DIR } from "./paths.js";
+import { createContentRouter } from "./routes/content.js";
 import { getOrderingState, isOpenNow, setSetting } from "./settings.js";
 import {
   bootstrapAdmin,
@@ -65,31 +65,12 @@ if (isProduction && !existsSync(indexFile)) {
 
 await initializeDatabase();
 await bootstrapAdmin();
+await loadStore();
+await importLegacy();
 
 const app = express();
 const httpServer = createServer(app);
 const io = new SocketServer(httpServer);
-const menuImageUpload = multer({
-  storage: multer.diskStorage({
-    destination: UPLOADS_DIR,
-    filename: (_request, file, callback) => {
-      const extension = extname(file.originalname).toLowerCase();
-      callback(null, `${randomUUID()}${extension}`);
-    },
-  }),
-  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
-  fileFilter: (_request, file, callback) => {
-    if (
-      ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(
-        file.mimetype,
-      )
-    ) {
-      callback(null, true);
-    } else {
-      callback(new Error("Chỉ hỗ trợ ảnh JPEG, PNG, WEBP hoặc GIF."));
-    }
-  },
-});
 function shiftVietnamDate(date, offsetDays) {
   const [year, month, day] = date.split("-").map(Number);
   const shiftedDate = new Date(Date.UTC(year, month - 1, day));
@@ -164,8 +145,12 @@ app.use(
     },
   }),
 );
-app.use(express.json({ limit: "32kb" }));
-app.use("/uploads", express.static(UPLOADS_DIR, { maxAge: "7d" }));
+// Tên file tải lên luôn là mã ngẫu nhiên và không bao giờ bị ghi đè, nên cache được lâu.
+app.use(
+  "/uploads",
+  express.static(UPLOADS_DIR, { index: false, immutable: true, maxAge: "1y" }),
+  (_request, response) => response.status(404).end(),
+);
 
 app.use("/api/auth", (_request, response, next) => {
   response.setHeader("Cache-Control", "no-store");
@@ -182,25 +167,17 @@ app.use("/api", (request, response, next) => {
   next();
 });
 
-// Bộ kiểm thử gọi API dồn dập từ một địa chỉ nên được bỏ giới hạn; máy chủ thật thì không.
-const rateLimit = (options) =>
-  createRateLimit({
-    ...options,
-    skip: () =>
-      process.env.NODE_ENV === "test" && process.env.DISABLE_RATE_LIMIT === "1",
-  });
+app.use(createContentRouter());
+app.use(express.json({ limit: "32kb" }));
+
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
   message: { error: "Bạn đã thử quá nhiều lần. Vui lòng chờ và thử lại." },
 });
 const forgotPasswordLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
   message: {
     error:
       "Bạn đã yêu cầu đặt lại mật khẩu quá nhiều lần. Vui lòng thử lại sau.",
@@ -209,8 +186,6 @@ const forgotPasswordLimiter = rateLimit({
 const resetPasswordLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
   message: {
     error: "Bạn đã thử đặt mật khẩu mới quá nhiều lần. Vui lòng thử lại sau.",
   },
@@ -218,35 +193,23 @@ const resetPasswordLimiter = rateLimit({
 const registrationLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   limit: 5,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
   message: { error: "Bạn đã tạo quá nhiều tài khoản. Vui lòng thử lại sau." },
 });
 const chatWriteLimiter = rateLimit({
   windowMs: 60 * 1000,
   limit: 30,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
   message: { error: "Bạn đang gửi quá nhanh. Vui lòng chờ một chút." },
 });
 const pageViewLimiter = rateLimit({
   windowMs: 60 * 1000,
   limit: 90,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
   message: { error: "Đã ghi nhận quá nhiều lượt xem. Vui lòng thử lại sau." },
 });
 const orderWriteLimiter = rateLimit({
   windowMs: 60 * 1000,
   limit: 10,
-  standardHeaders: "draft-8",
-  legacyHeaders: false,
   message: { error: "Bạn đang đặt món quá nhanh. Vui lòng thử lại sau." },
 });
-
-const asyncRoute = (handler) => (request, response, next) => {
-  Promise.resolve(handler(request, response, next)).catch(next);
-};
 
 const menuItemSelect = `
   SELECT id, name, english_name AS englishName, category, description,
@@ -1263,23 +1226,6 @@ app.post(
 );
 
 app.post(
-  "/api/admin/menu/upload-image",
-  requireAuth,
-  requireAdmin,
-  menuImageUpload.single("image"),
-  asyncRoute(async (request, response) => {
-    if (!request.file) {
-      response.status(400).json({ error: "Vui lòng chọn một hình ảnh." });
-      return;
-    }
-    response.status(201).json({
-      url: `/uploads/${request.file.filename}`,
-      originalName: request.file.originalname,
-    });
-  }),
-);
-
-app.post(
   "/api/admin/menu",
   requireAuth,
   requireAdmin,
@@ -2160,108 +2106,6 @@ app.patch(
   }),
 );
 
-app.get(
-  "/api/blog",
-  asyncRoute(async (_request, response) => {
-    response.setHeader("Cache-Control", "no-store");
-    const articles = await many(`
-      SELECT blog_posts.id, blog_posts.title,
-        COALESCE(NULLIF(blog_posts.excerpt, ''),
-          CONCAT(LEFT(blog_posts.content, 260), '…')) AS excerpt,
-        users.name AS authorName, blog_posts.created_at AS createdAt
-      FROM blog_posts
-      JOIN users ON users.id = blog_posts.user_id
-      ORDER BY blog_posts.created_at DESC, blog_posts.id DESC
-      LIMIT 50
-    `);
-    response.json(articles);
-  }),
-);
-
-app.get(
-  "/api/blog/:blogId",
-  asyncRoute(async (request, response) => {
-    const blogId = Number(request.params.blogId);
-    if (!Number.isSafeInteger(blogId) || blogId < 1) {
-      response.status(400).json({ error: "Bài viết không hợp lệ." });
-      return;
-    }
-    response.setHeader("Cache-Control", "no-store");
-    const article = await one(
-      `
-      SELECT blog_posts.id, blog_posts.title, blog_posts.excerpt,
-        blog_posts.content, users.name AS authorName,
-        blog_posts.created_at AS createdAt
-      FROM blog_posts
-      JOIN users ON users.id = blog_posts.user_id
-      WHERE blog_posts.id = ?
-    `,
-      [blogId],
-    );
-    if (!article) {
-      response.status(404).json({ error: "Không tìm thấy bài viết." });
-      return;
-    }
-    response.json(article);
-  }),
-);
-
-app.post(
-  "/api/blog",
-  chatWriteLimiter,
-  requireAuth,
-  requireAdmin,
-  asyncRoute(async (request, response) => {
-    const title =
-      typeof request.body?.title === "string" ? request.body.title.trim() : "";
-    const excerpt =
-      typeof request.body?.excerpt === "string"
-        ? request.body.excerpt.trim()
-        : "";
-    const content =
-      typeof request.body?.content === "string"
-        ? request.body.content.trim()
-        : "";
-
-    if (title.length < 3 || title.length > 160) {
-      response
-        .status(400)
-        .json({ error: "Tiêu đề cần có từ 3 đến 160 ký tự." });
-      return;
-    }
-    if (excerpt.length > 400) {
-      response.status(400).json({ error: "Mô tả ngắn tối đa 400 ký tự." });
-      return;
-    }
-    if (content.length < 20 || content.length > 50000) {
-      response
-        .status(400)
-        .json({ error: "Nội dung bài viết cần từ 20 đến 50.000 ký tự." });
-      return;
-    }
-
-    const result = await execute(
-      `
-      INSERT INTO blog_posts (user_id, title, excerpt, content)
-      VALUES (?, ?, ?, ?)
-    `,
-      [request.user.id, title, excerpt, content],
-    );
-    const article = await one(
-      `
-      SELECT blog_posts.id, blog_posts.title, blog_posts.excerpt,
-        blog_posts.content, users.name AS authorName,
-        blog_posts.created_at AS createdAt
-      FROM blog_posts
-      JOIN users ON users.id = blog_posts.user_id
-      WHERE blog_posts.id = ?
-    `,
-      [result.insertId],
-    );
-    response.status(201).json(article);
-  }),
-);
-
 app.delete(
   "/api/staff-shifts/:shiftId",
   requireAuth,
@@ -2768,10 +2612,7 @@ function getPublicSiteUrl(request) {
 }
 
 async function getSitemapPaths() {
-  const [items, blogPosts] = await Promise.all([
-    many("SELECT id, name, category FROM menu_items ORDER BY sort_order, id"),
-    many("SELECT id FROM blog_posts ORDER BY created_at DESC, id DESC"),
-  ]);
+  const items = await many("SELECT id, name, category FROM menu_items ORDER BY sort_order, id");
   return [
     "/",
     "/story",
@@ -2782,8 +2623,7 @@ async function getSitemapPaths() {
     "/blog",
     "/visit",
     ...items.map((item) => getMenuItemPath(item)),
-    ...EDITORIAL_ARTICLES.map((article) => `/blog/${article.slug}`),
-    ...blogPosts.map((post) => `/blog/${post.id}`),
+    ...postCards().map((post) => `/blog/${post.slug}`),
   ];
 }
 
@@ -2866,8 +2706,19 @@ app.use((error, _request, response, _next) => {
     return;
   }
 
+  if (error.userMessage) {
+    response.status(error.status).json({ error: error.userMessage });
+    return;
+  }
+
   if (error.status === 413) {
     response.status(413).json({ error: "Nội dung gửi lên vượt quá giới hạn." });
+    return;
+  }
+
+  // Địa chỉ viết sai mã (%E0%A4…) và các lỗi khác do phía gửi.
+  if (error.status >= 400 && error.status < 500) {
+    response.status(error.status).json({ error: "Yêu cầu không hợp lệ." });
     return;
   }
 

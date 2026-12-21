@@ -29,7 +29,7 @@ test("menu có đúng món và giá trong cafe-data.json", async () => {
 });
 
 test("không có dữ liệu mẫu nào của f4corp", async () => {
-  for (const table of ["orders", "order_items", "comments", "posts", "menu_reviews", "blog_posts"]) {
+  for (const table of ["orders", "order_items", "comments", "posts", "menu_reviews", "cms_items"]) {
     const [{ count }] = await app.query(`SELECT COUNT(*) AS count FROM ${table}`);
     assert.equal(Number(count), 0, table);
   }

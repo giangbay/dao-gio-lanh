@@ -22,6 +22,8 @@ import OrdersPage from "../pages/OrdersPage.jsx";
 import { ResetPasswordPage } from "../components/ResetPassword.jsx";
 
 import BlogPage from "../sections/BlogPage.jsx";
+import BlogPostPage from "../sections/BlogPostPage.jsx";
+import FeedbackPage from "../sections/FeedbackPage.jsx";
 import HomePage from "../sections/HomePage.jsx";
 import MenuItemPage from "../sections/MenuItemPage.jsx";
 import MenuPage from "../sections/MenuPage.jsx";
@@ -52,7 +54,8 @@ export default function AppRoutes() {
       <Route path="/shop" element={<ShopPage />} />
       <Route path="/chinh-sach" element={<ShopPoliciesPage />} />
       <Route path="/blog" element={<BlogPage />} />
-      <Route path="/blog/:blogId" element={<BlogPage />} />
+      <Route path="/blog/:slug" element={<BlogPostPage />} />
+      <Route path="/gop-y" element={<FeedbackPage />} />
       <Route path="/visit" element={<VisitPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
