@@ -9,12 +9,17 @@ if (missingEnvironment.length > 0) {
   );
 }
 
+// MySQL vừa khởi động lại thì đòi khoá công khai trước khi nhận mật khẩu. Tự lấy khoá qua kết nối chưa mã hoá
+// chỉ an toàn khi MySQL nằm ngay trên máy này, nên không bật cho máy khác.
+const isLocalServer = ["127.0.0.1", "localhost", "::1"].includes(process.env.MYSQL_HOST);
+
 export const database = mysql.createPool({
   host: process.env.MYSQL_HOST,
   port: Number(process.env.MYSQL_PORT ?? 3306),
   database: process.env.MYSQL_DATABASE,
   user: process.env.MYSQL_USER,
   password: process.env.MYSQL_PASSWORD,
+  allowPublicKeyRetrieval: isLocalServer,
   waitForConnections: true,
   connectionLimit: Number(process.env.MYSQL_CONNECTION_LIMIT ?? 10),
   queueLimit: 0,

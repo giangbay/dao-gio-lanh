@@ -10,11 +10,12 @@ import mysql from "mysql2/promise";
 
 export const appRoot = resolve(fileURLToPath(new URL("..", import.meta.url)));
 export const repoRoot = resolve(appRoot, "..");
-const mysqlConfig = {
+export const mysqlConfig = {
   host: process.env.TEST_MYSQL_HOST ?? "127.0.0.1",
   port: Number(process.env.TEST_MYSQL_PORT ?? 3399),
   user: process.env.TEST_MYSQL_USER ?? "root",
   password: process.env.TEST_MYSQL_PASSWORD ?? "testroot",
+  allowPublicKeyRetrieval: true,
 };
 
 function freePort() {

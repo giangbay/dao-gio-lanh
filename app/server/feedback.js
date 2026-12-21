@@ -2,7 +2,7 @@
 // để hai bản đọc chung: <ngày>-<mã>/data.json kèm tối đa hai ảnh 1.jpg, 2.jpg.
 import { randomBytes } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { formatDateTime } from "../src/format.js";
 import { now, vietnamDate } from "./clock.js";
@@ -40,7 +40,13 @@ function readImages(list) {
   return { images };
 }
 
-const save = (record) => writeFile(join(DIRECTORY, record.id, "data.json"), JSON.stringify(record));
+// Ghi ra file tạm rồi mới đổi tên: người đọc cùng lúc, hay máy tắt giữa chừng, không bao giờ gặp file dở dang.
+async function save(record) {
+  const file = join(DIRECTORY, record.id, "data.json");
+  const temporary = `${file}.${randomBytes(4).toString("hex")}.tmp`;
+  await writeFile(temporary, JSON.stringify(record));
+  await rename(temporary, file);
+}
 
 function read(id) {
   if (!FEEDBACK_ID.test(id)) return null;
