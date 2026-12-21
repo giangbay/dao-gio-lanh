@@ -180,7 +180,7 @@
   }
 
   // ---- Bài viết ----
-  const RSTATE = { pending: ['review', 'Chờ duyệt'], changes: ['soldout', 'Chờ đội sửa'], approved: ['review', 'Đã duyệt · đội đang sửa'], scheduled: ['scheduled', 'Đã lên lịch'], published: ['published', 'Đã đăng'] };
+  const RSTATE = { pending: ['review', 'Chờ duyệt'], changes: ['soldout', 'Chờ đội sửa'], approved: ['review', 'Đã duyệt · đội đang sửa'], scheduled: ['scheduled', 'Đã lên lịch'], published: ['published', 'Đã đăng'], auto: ['published', 'Tự đăng (chưa duyệt)'] };
   async function renderPosts() {
     const [posts, team] = await Promise.all([api('posts'), api('review').catch(() => [])]);
     action('+ Bài mới', () => editPost({ platform: 'web', topic: 'drink', lang: 'vi', status: 'draft' }));

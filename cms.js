@@ -267,10 +267,14 @@ module.exports = function createCms(ctx) {
     }
     const deadline = addDays(p.date, -7);
     if (r && r.decision === 'approved') {
+      // Duyệt sau ngày đăng: bài đã tự đăng rồi, giữ nguyên trên web.
+      if (r.approvedOn >= p.date) return { state: 'published', live: true, publishOn: p.date, deadline, review: r };
       const publishOn = p.date > addDays(r.approvedOn, 7) ? p.date : addDays(r.approvedOn, 7);
       if (p.status === 'scheduled') return { state: today >= publishOn ? 'published' : 'scheduled', live: today >= publishOn, publishOn, deadline, review: r };
       return { state: 'approved', live: false, publishOn, deadline, review: r }; // đội đang sửa theo góp ý
     }
+    // Đến ngày đăng mà Giang chưa duyệt (và không có yêu cầu sửa đang chờ) thì bài tự đăng.
+    if (!needsFix && today >= p.date) return { state: 'auto', live: true, publishOn: p.date, deadline, review: r };
     return { state: needsFix ? 'changes' : 'pending', live: false, publishOn: p.date, deadline, review: r };
   }
   const repoAll = () => (ctx.repoPosts ? ctx.repoPosts() : []);

@@ -62,7 +62,8 @@ Bài blog phải được Giang duyệt trước ngày đăng ít nhất 1 tuầ
    - **Gửi góp ý**: chỉ ghi chú, chưa quyết.
    - **Yêu cầu sửa**: đội sửa theo góp ý, tăng `rev` lên 1, giữ `status: review`, rồi chờ duyệt lại.
    - **Duyệt**: nếu có góp ý, đội sửa theo góp ý trước, rồi đổi sang `status: scheduled`. Không có góp ý thì đổi luôn.
-3. Máy chủ chỉ đăng bài khi đủ ba điều kiện: đã duyệt, `status: scheduled`, và hôm nay ≥ max(`date`, ngày duyệt + 7). Nếu đội ghi `scheduled` mà chưa được duyệt, bài vẫn không lên.
-4. Hạn duyệt = `date` − 7 ngày. Quá hạn mà chưa được duyệt thì đội lùi `date` (ít nhất 7 ngày sau hôm nay) và báo trong báo cáo.
+3. Bài đã duyệt: máy chủ đăng khi `status: scheduled` và hôm nay ≥ max(`date`, ngày duyệt + 7).
+4. Bài chưa được duyệt: đến `date` thì **tự đăng** (trạng thái "Tự đăng (chưa duyệt)"), trừ khi đang có yêu cầu sửa chưa xử lý. Bài có yêu cầu sửa chỉ lên sau khi đội sửa xong (tăng `rev`). Đội không cần lùi `date` nữa.
+5. Hạn duyệt = `date` − 7 ngày, nên đội vẫn gửi bài sớm ít nhất 7 ngày để Giang kịp xem.
 
 Đội đọc kết quả duyệt ở `https://cafe448.com/doi-noi-dung/duyet.json?t=<khoá>` (không đặt dưới /api/ vì robots.txt chặn). Khoá thật nằm trong lời dặn của đội. Repo chỉ lưu mã băm của khoá, ở `ops/review-token.sha256`.
