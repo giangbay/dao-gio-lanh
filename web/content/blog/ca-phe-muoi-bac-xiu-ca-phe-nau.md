@@ -33,4 +33,4 @@ Coldbrew là cà phê ủ lạnh nhiều giờ thay vì pha nóng, nên uống n
 
 ## Không uống cà phê?
 
-Quán còn nước ép (từ 20k), sinh tố (40k) và trà (từ 25k). Xem đủ ở [Menu và bảng giá Cafe 448](/blog/menu-bang-gia-cafe-448).
+Quán còn nước ép (từ 20k), sinh tố (40k) và [trà (từ 25k)](/blog/tra-dao-cam-sa-tra-thai-tay-son). Xem đủ ở [Menu và bảng giá Cafe 448](/blog/menu-bang-gia-cafe-448).

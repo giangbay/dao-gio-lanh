@@ -57,6 +57,8 @@ keywords: menu cafe 448, giá cafe tây sơn, quán cafe đống đa, cà phê m
 | Trà Thái đỏ | Thai red tea | 35k |
 | Trà đào cam sả | Orange peach tea | 40k |
 
+Chưa biết chọn trà nào? Xem [trà đào cam sả, trà Thái và các món trà khác](/blog/tra-dao-cam-sa-tra-thai-tay-son).
+
 ## 🥣 Sữa chua & nhâm nhi
 
 | Món | Tên tiếng Anh | Giá |
