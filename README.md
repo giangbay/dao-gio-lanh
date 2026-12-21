@@ -16,12 +16,12 @@ Website quán Cafe 448, 448 Tây Sơn, Đống Đa, Hà Nội.
 Mở [Cloud Shell](https://shell.cloud.google.com) rồi chạy:
 
 ```bash
-rm -rf ~/cafe448 && git clone --depth 1 https://github.com/giangbay/dao-gio-lanh.git ~/cafe448 && bash ~/cafe448/deploy/gce-deploy.sh
+cd "$(mktemp -d)" && git clone -q --depth 1 https://github.com/giangbay/dao-gio-lanh.git . && DOMAIN=cafe448.com bash deploy/gce-deploy.sh
 ```
 
-Lệnh tự tìm máy chủ đang có, cập nhật rồi in địa chỉ website và tài khoản quản trị ban đầu. Hãy đổi mật khẩu sau lần đăng nhập đầu.
+Lệnh tự tìm máy chủ đang có, cập nhật rồi in địa chỉ website và tài khoản quản trị ban đầu. Đổi mật khẩu: bấm "Quên mật khẩu?" ở trang đăng nhập, thư gửi về email quản trị.
 
-- **Quay về website cũ:** `SITE=legacy bash ~/cafe448/deploy/gce-deploy.sh`. Dùng lại website mới: `SITE=new`. Dữ liệu hai bên đều giữ nguyên.
+- **Quay về website cũ:** chạy lại lệnh trên, thêm `SITE=legacy` trước chữ `bash`. Dùng lại website mới: `SITE=new`. Dữ liệu hai bên đều giữ nguyên, góp ý của khách dùng chung. Bài viết và số liệu của website cũ chỉ được chép sang website mới một lần, lúc chuyển lần đầu.
 - **Tự cập nhật:** 5 phút một lần, máy chủ lấy bản mới trên nhánh `main`. Bài blog mới lên ngay, không khởi động lại. Khi website đổi, bản mới được chạy thử ở cổng phụ trước; chạy thử hỏng thì website đang có vẫn chạy và bản đó bị bỏ qua cho tới khi có bản sửa. Tắt: `AUTO_UPDATE=0`.
 - **Sao lưu:** cơ sở dữ liệu mỗi đêm lúc 3:30 (giữ 7 bản) và trước mỗi lần cập nhật (giữ 5 bản), ở `/var/lib/cafe448/backups`. Ổ đĩa được chụp lại mỗi ngày, giữ 7 ngày.
 - **Mật khẩu** được tạo ngay trên máy chủ, ở `/etc/cafe448` (chỉ root đọc được). Gmail gửi thư: `/var/lib/dao-gio-lanh/pos.env` với `GMAIL_USER`, `GMAIL_APP_PASSWORD`. Không đưa bí mật vào repo hay metadata.

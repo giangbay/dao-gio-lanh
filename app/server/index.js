@@ -163,7 +163,8 @@ app.use("/api", (request, response, next) => {
 
 // Admin vừa sửa món, bài viết hay tạm ngừng nhận đơn thì trang HTML phải theo ngay.
 app.use("/api", (request, response, next) => {
-  if (pages && request.method !== "GET") response.on("finish", pages.clearCache);
+  const changesPages = request.method !== "GET" && !request.path.startsWith("/analytics/");
+  if (pages && changesPages) response.on("finish", pages.clearCache);
   next();
 });
 app.use(createContentRouter());
