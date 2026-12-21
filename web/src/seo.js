@@ -1,6 +1,6 @@
 // Phần <head> (title, mô tả, canonical, Open Graph, dữ liệu có cấu trúc), sitemap và RSS.
 // Dùng chung cho lúc build (prerender.mjs) và lúc máy chủ ghép thêm bài từ /quan-tri (server.js qua ssr/render.mjs).
-import { CAFE, SITE_URL, ADDRESS, PHONE_TEL, MIN_PRICE, MAX_PRICE } from './data.js';
+import { CAFE, SITE_URL, ADDRESS, PHONE_TEL, MIN_PRICE, MAX_PRICE, MAPS_URL } from './data.js';
 
 export const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 export const jsonForScript = o => JSON.stringify(o).replace(/</g, '\\u003c');
@@ -16,7 +16,10 @@ export const cafeLd = () => {
     hasMenu: { '@type': 'Menu', name: `Menu ${CAFE.name}`, url: `${SITE_URL}/#menu`,
       hasMenuSection: CAFE.menu.map(c => ({ '@type': 'MenuSection', name: c.title, hasMenuItem: c.items.map(([name, k]) => ({ '@type': 'MenuItem', name, offers: { '@type': 'Offer', price: k * 1000, priceCurrency: 'VND' } })) })) },
   };
-  const same = [s.facebook, s.tiktok].filter(Boolean);
+  ld.hasMap = MAPS_URL;
+  if (CAFE.hoursSpec) ld.openingHoursSpecification = [{ '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: CAFE.hoursSpec.opens, closes: CAFE.hoursSpec.closes }];
+  const same = [s.facebook, s.tiktok, CAFE.mapsCid ? MAPS_URL : ''].filter(Boolean);
   if (same.length) ld.sameAs = same;
   return ld;
 };

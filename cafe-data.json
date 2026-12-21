@@ -219,10 +219,15 @@
     "district": "Đống Đa",
     "city": "Hà Nội"
   },
-  "openingHours": "",
+  "openingHours": "7:00 – 22:00 mỗi ngày",
   "social": {
     "facebook": "",
     "tiktok": ""
   },
-  "photos": []
+  "photos": [],
+  "hoursSpec": {
+    "opens": "07:00",
+    "closes": "22:00"
+  },
+  "mapsCid": "16418253114972448333"
 }
