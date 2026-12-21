@@ -9,6 +9,9 @@ export async function fetchApi(path, options = {}) {
       "Content-Type": "application/json",
       ...options.headers,
     },
+  }).catch((error) => {
+    if (error.name === "AbortError") throw error;
+    throw new Error("Không kết nối được. Bạn kiểm tra mạng rồi thử lại nhé."); // trình duyệt chỉ báo "Failed to fetch"
   });
   // Máy chủ đang khởi động lại thì proxy trả trang HTML chứ không phải JSON.
   const payload = response.status === 204 ? null : await response.json().catch(() => null);

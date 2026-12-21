@@ -6947,7 +6947,7 @@ img {
 .blog-landing p {
   max-width: 590px;
   margin: 0 0 25px;
-  color: #647068;
+  color: #56625a;
   font-size: 14px;
   line-height: 1.85;
 }
@@ -7429,7 +7429,7 @@ img {
 .policy-hero .eyebrow,
 .policy-section .eyebrow,
 .policy-contact-section .eyebrow {
-  color: #9c7049;
+  color: #835b36;
 }
 
 .shop-hero h1,
@@ -7446,7 +7446,7 @@ img {
 .shop-hero-copy > p:not(.shop-hero-note) {
   max-width: 440px;
   margin: 0 0 24px;
-  color: #647068;
+  color: #56625a;
   font-size: 13px;
   line-height: 1.85;
 }
@@ -7494,7 +7494,7 @@ img {
 .shop-image-credit,
 .home-image-credit,
 .product-image-credit {
-  color: #647068;
+  color: #56625a;
   font-size: 9px;
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -7629,7 +7629,7 @@ img {
 }
 
 .shop-category-nav button span {
-  color: #9c7049;
+  color: #835b36;
   font-size: 9px;
 }
 
@@ -7715,7 +7715,7 @@ img {
 
 .shop-product-heading strong {
   flex: 0 0 auto;
-  color: #9c7049;
+  color: #835b36;
   font-size: 11px;
 }
 
@@ -7910,7 +7910,7 @@ img {
 
 .policy-hero p {
   max-width: 620px;
-  color: #647068;
+  color: #56625a;
   font-size: 14px;
   line-height: 1.85;
 }

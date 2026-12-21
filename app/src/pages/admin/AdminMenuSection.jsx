@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { fetchApi, uploadMedia, useApiResource } from "../../api.js";
+import { toWebImage } from "../../shrinkImage.js";
 import RichTextEditor, {
   RichTextContent,
 } from "../../components/RichTextEditor.jsx";
@@ -186,7 +187,7 @@ export default function AdminMenuSection() {
     setUploadingImageIndex(index);
     setFormError("");
     try {
-      const uploaded = await uploadMedia(file);
+      const uploaded = await uploadMedia(await toWebImage(file));
       setProduct((current) => ({
         ...current,
         galleryImages: current.galleryImages.map((image, imageIndex) =>

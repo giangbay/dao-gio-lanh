@@ -61,7 +61,7 @@ body {
 }
 
 /* Menu hiện ngay trong màn hình đầu. */
-.app-main > .menu-hero[data-section-label] {
+.app-main > section.menu-hero[data-section-label] {
   min-height: min(58dvh, 520px);
 }
 
@@ -878,5 +878,40 @@ body {
   .admin-product-row-actions .admin-product-view {
     width: 44px;
     height: 44px;
+  }
+}
+
+/* ---------- Dễ đọc: chữ đủ đậm trên nền sáng, đủ to trên điện thoại ---------- */
+:root {
+  --muted: #6a6056;
+}
+
+.eyebrow {
+  color: #9c5430;
+}
+
+.visit-details .detail strong {
+  font-size: 15px;
+}
+
+.visit-details .detail :is(span, a) {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.visit-details .detail a {
+  padding-block: 4px;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .hero-actions .button:first-child {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+
+  .hero-actions .button:not(:first-child) {
+    flex: 0 1 auto;
+    padding-inline: 20px;
   }
 }
