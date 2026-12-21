@@ -36,14 +36,21 @@ Thông tin trang đứng đầu (21/12/2026): tìm "quán cafe Tây Sơn", "cafe
 - 4 bài blog, mỗi bài có 1 thẻ h1, canonical, BlogPosting + BreadcrumbList; sitemap 6 URL; robots.txt chặn /quan-tri, /api.
 - Title trên trang (đã cộng " · Cafe 448") quá dài, Google dễ cắt: bài không gian 88 ký tự, bài so sánh cà phê 71. Nên rút title trong front matter còn khoảng 50 ký tự.
 - Trang /blog: description 92 ký tự, hơi ngắn.
-- Chưa có nguồn số liệu Search Console/GA4 trong Supermetrics. Tuần tới: nước ép, sinh tố (chỉ dùng dữ kiện menu).
+- Tuần tới: nước ép, sinh tố (chỉ dùng dữ kiện menu).
+
+### Nguồn số liệu (Supermetrics, nối ngày 21/12)
+
+- Search Console: ds_id `GW`, tài khoản `sc-domain:cafe448.com`. Dùng cho từ khoá và trang có lượt hiển thị thật khi chọn chủ đề.
+- Google Business Profile: ds_id `GMB`, report_type `Performance`, **chỉ** địa điểm `115756157659674106250_5007729924047133258` (Cafe 448). Tài khoản này còn thấy 3 doanh nghiệp khác của chủ (Sửa bàn DJ Hà Nội, Cà phê Ánh, Thuê Bàn DJ Hà Nội): không đọc, không nhắc, không đụng tới.
+- Mốc 28 ngày đến 21/12 của hồ sơ Cafe 448: 182 lượt xem (156 Maps, 26 Search), 17 lượt hỏi đường, 4 lượt vào website, 0 cuộc gọi. Mỗi thứ Hai so với mốc này.
+- Giờ mở cửa 7:00–22:00 mỗi ngày đã có trong cafe-data.json (lấy từ hồ sơ Google của quán), được phép dùng trong bài.
 
 ## (b) Giọng văn của quán
 
 - Thân thiện, xưng "bạn", câu ngắn.
 - Nói thật: giá, món, hotline, địa chỉ chỉ lấy từ cafe-data.json.
 - Không phóng đại: không "ngon nhất", "đông khách nhất", "ai cũng mê".
-- Không tự đặt ra giờ mở cửa, wifi, chỗ đậu xe, khuyến mãi, đánh giá, số khách, tên nhân viên.
+- Giờ mở cửa chỉ lấy từ cafe-data.json. Không tự đặt ra wifi, chỗ đậu xe, khuyến mãi, đánh giá, số khách, tên nhân viên.
 - Kiến thức chung về đồ uống viết với chữ "thường". Cách quán pha cụ thể thì mời khách hỏi ở quầy hoặc gọi hotline.
 - Kết bài luôn có địa chỉ 448 Tây Sơn, Đống Đa, Hà Nội và hotline 0348 211 711.
 
