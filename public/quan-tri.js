@@ -121,17 +121,35 @@
     const k = h('div', { class: 'kpis' },
       kpi('Lượt xem tuần gần nhất', last ? num(last.views) : '—', last ? delta(last.views, prev && prev.views) : 'chưa nhập số liệu'),
       kpi('Lượt bấm về web', last ? num(last.clicks) : '—', last ? delta(last.clicks, prev && prev.clicks) : ''),
-      kpi('Bài đã đăng', num(o.posts.byStatus.published), `${num(o.posts.byStatus.review)} chờ duyệt · ${num(o.posts.byStatus.draft)} nháp`),
+      kpi('Bài đã đăng trên blog', num(o.blog ? o.blog.cms + o.blog.repo : o.posts.byStatus.published), o.blog ? `${num(o.blog.pending.length)} chờ bạn duyệt · ${num(o.posts.byStatus.draft)} nháp của bạn` : ''),
       kpi('Sản phẩm đang bán', num(o.products.active), `${num(o.products.soldout)} hết hàng`),
-      kpi('Bài trên blog', num((o.blog ? o.blog.cms + o.blog.repo : 0)), o.blog ? `${num(o.blog.repo)} của đội nội dung · ${num(o.blog.cms)} đăng từ đây` : ''),
+      kpi('Chờ bạn duyệt', num(o.blog ? o.blog.pending.length : 0), o.blog && o.blog.pending.length ? `hạn gần nhất ${dmy(o.blog.pending[0].deadline)}` : 'không có bài chờ'),
       o.gameOn ? kpi('Người chơi', num(o.users.characters), `${num(o.users.accounts)} tài khoản · ${num(o.users.online)} online`) : null,
       o.gameOn && o.sales ? kpi('Đơn cafe hôm nay (game)', num(o.sales.today.orders), vnd(o.sales.today.revenue)) : null,
     );
-    const up = h('div', { class: 'card' }, h('h2', {}, 'Sắp đăng'),
-      o.upcoming.length ? h('div', { class: 'list' }, o.upcoming.map(p => h('div', { class: 'item', onclick: () => go('posts') },
-        h('div', { class: 'grow' }, h('div', { class: 'main-t' }, p.title), h('div', { class: 'sub' }, LABEL.platform[p.platform])),
-        h('div', { class: 'end' }, dmy(p.publishAt), h('br'), h('span', { class: 'pill ' + p.status }, LABEL.status[p.status])))))
-        : h('div', { class: 'empty' }, 'Chưa có bài nào hẹn ngày đăng.'));
+    const b = o.blog || { pending: [], working: [], upcoming: [] };
+    const otherUp = o.upcoming.filter(p => p.platform !== 'web'); // bài hẹn ngày trên Facebook, TikTok...
+    const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    const up = h('div', { class: 'card' },
+      h('h2', {}, `Chờ bạn duyệt (${b.pending.length})`),
+      h('p', { class: 'hint' }, 'Bài blog của đội phải được duyệt trước ngày đăng ít nhất 1 tuần. Duyệt kèm góp ý: đội sửa xong mới lên lịch.'),
+      b.pending.length ? h('div', { class: 'list' }, b.pending.map(p => h('div', { class: 'item', onclick: () => openReview(p.slug) },
+        h('div', { class: 'grow' }, h('div', { class: 'main-t' }, p.title), h('div', { class: 'sub' }, `Đội nội dung · bản ${p.rev} · dự kiến đăng ${dmy(p.date)}`)),
+        h('div', { class: 'end' }, 'Hạn duyệt', h('br'), h('span', { class: 'pill ' + (p.deadline < today ? 'soldout' : 'scheduled') }, dmy(p.deadline))))))
+        : h('div', { class: 'empty' }, 'Không có bài nào chờ duyệt.'),
+      b.working.length ? h('h2', { style: 'margin-top:16px' }, 'Đội đang sửa') : null,
+      b.working.length ? h('div', { class: 'list' }, b.working.map(p => h('div', { class: 'item', onclick: () => openReview(p.slug) },
+        h('div', { class: 'grow' }, h('div', { class: 'main-t' }, p.title), h('div', { class: 'sub' }, p.state === 'approved' ? 'Đã duyệt, đội đang sửa theo góp ý rồi lên lịch' : 'Bạn đã yêu cầu sửa')),
+        h('div', { class: 'end' }, dmy(p.date))))) : null,
+      h('h2', { style: 'margin-top:16px' }, 'Sắp đăng'),
+      (b.upcoming.length || otherUp.length) ? h('div', { class: 'list' },
+        b.upcoming.map(p => h('div', { class: 'item', onclick: () => (p.source === 'repo' ? openReview(p.slug) : go('posts')) },
+          h('div', { class: 'grow' }, h('div', { class: 'main-t' }, p.title), h('div', { class: 'sub' }, p.source === 'repo' ? 'Blog · đội nội dung · đã duyệt' : 'Blog · bài của bạn')),
+          h('div', { class: 'end' }, dmy(p.date), h('br'), h('span', { class: 'pill scheduled' }, 'Đã lên lịch')))),
+        otherUp.map(p => h('div', { class: 'item', onclick: () => go('posts') },
+          h('div', { class: 'grow' }, h('div', { class: 'main-t' }, p.title), h('div', { class: 'sub' }, LABEL.platform[p.platform])),
+          h('div', { class: 'end' }, dmy(p.publishAt), h('br'), h('span', { class: 'pill ' + p.status }, LABEL.status[p.status])))))
+        : h('div', { class: 'empty' }, 'Chưa có bài nào lên lịch.'));
     const ch = h('div', { class: 'card chart' }, h('h2', {}, 'Lượt xem theo tuần (mọi nền tảng)'),
       o.series.length ? lineChart(o.series, [['views', 'Lượt xem', '#19e3ff']]) : h('div', { class: 'empty' }, 'Nhập số liệu ở mục Số liệu để thấy biểu đồ.'),
       o.series.length ? h('h2', { style: 'margin-top:14px' }, 'Lượt bấm về web theo tuần') : null,
@@ -162,25 +180,35 @@
   }
 
   // ---- Bài viết ----
+  const RSTATE = { pending: ['review', 'Chờ duyệt'], changes: ['soldout', 'Chờ đội sửa'], approved: ['review', 'Đã duyệt · đội đang sửa'], scheduled: ['scheduled', 'Đã lên lịch'], published: ['published', 'Đã đăng'] };
   async function renderPosts() {
-    const posts = await api('posts');
+    const [posts, team] = await Promise.all([api('posts'), api('review').catch(() => [])]);
     action('+ Bài mới', () => editPost({ platform: 'web', topic: 'drink', lang: 'vi', status: 'draft' }));
     const q = h('input', { placeholder: 'Tìm tiêu đề…', type: 'search' });
     const fp = h('select', {}, h('option', { value: '' }, 'Mọi nền tảng'), opts(LABEL.platform));
     const fs = h('select', {}, h('option', { value: '' }, 'Mọi trạng thái'), opts(LABEL.status));
+    const src = h('select', {}, opts({ all: 'Mọi người viết', team: 'Đội nội dung', me: 'Bài của tôi' }, team.some(t => t.state === 'pending') ? 'team' : 'all'));
     const box = h('div', { class: 'list' });
     const draw = () => {
       const k = q.value.toLowerCase();
-      const rows = posts.filter(p => (!k || p.title.toLowerCase().includes(k)) && (!fp.value || p.platform === fp.value) && (!fs.value || p.status === fs.value))
+      const teamRows = src.value === 'me' || (fp.value && fp.value !== 'web') ? [] : team.filter(t => (!k || t.title.toLowerCase().includes(k)) && (!fs.value || (RSTATE[t.state] || [])[0] === fs.value || (fs.value === 'scheduled' && t.state === 'scheduled')))
+        .sort((a, b) => (a.state === 'pending' ? 0 : 1) - (b.state === 'pending' ? 0 : 1) || b.date.localeCompare(a.date));
+      const teamEls = teamRows.map(t => h('div', { class: 'item', onclick: () => openReview(t.slug) },
+        h('div', { class: 'thumb' }, '🧑‍💻'),
+        h('div', { class: 'grow' }, h('div', { class: 'main-t' }, t.title), h('div', { class: 'sub' }, `Đội nội dung · ${t.tag || 'Blog'}${t.comments.length ? ` · ${t.comments.length} góp ý` : ''}${t.state === 'pending' ? ` · hạn duyệt ${dmy(t.deadline)}` : ''}`)),
+        h('div', { class: 'end' }, dmy(t.publishOn || t.date), h('br'), h('span', { class: 'pill ' + RSTATE[t.state][0] }, RSTATE[t.state][1]))));
+      const rows = src.value === 'team' ? [] : posts.filter(p => (!k || p.title.toLowerCase().includes(k)) && (!fp.value || p.platform === fp.value) && (!fs.value || p.status === fs.value))
         .sort((a, b) => (b.publishAt || '').localeCompare(a.publishAt || '') || b.updated - a.updated);
       box.replaceChildren(...(rows.length ? rows.map(p => h('div', { class: 'item', onclick: () => editPost(p) },
         p.mediaUrl ? h('img', { class: 'thumb', src: p.mediaUrl, alt: '' }) : h('div', { class: 'thumb' }, '📝'),
         h('div', { class: 'grow' }, h('div', { class: 'main-t' }, p.title), h('div', { class: 'sub' }, `${LABEL.platform[p.platform]} · ${LABEL.topic[p.topic] || 'Khác'} · ${LABEL.lang[p.lang]}${p.status === 'published' && p.platform === 'web' ? ' · /blog/' + p.slug : ''}`)),
         h('div', { class: 'end' }, p.publishAt ? dmy(p.publishAt) : when(p.updated), h('br'), h('span', { class: 'pill ' + p.status }, LABEL.status[p.status]))))
-        : [h('div', { class: 'empty' }, posts.length ? 'Không có bài khớp bộ lọc.' : 'Chưa có bài nào. Bấm "+ Bài mới", hoặc dán bài đội nội dung đã viết.')]));
+        : []));
+      box.prepend(...teamEls);
+      if (!box.children.length) box.append(h('div', { class: 'empty' }, 'Không có bài khớp bộ lọc.'));
     };
-    [q, fp, fs].forEach(e => e.addEventListener('input', draw)); draw();
-    $('view').replaceChildren(h('div', { class: 'toolbar' }, q, fp, fs), box);
+    [q, fp, fs, src].forEach(e => e.addEventListener('input', draw)); draw();
+    $('view').replaceChildren(h('div', { class: 'toolbar' }, q, src, fp, fs), box);
   }
   function editPost(p) {
     if (window.PostEditor) return compose(p);
@@ -395,6 +423,55 @@
       ed.destroy(); wrap.remove(); document.body.classList.remove('noscroll'); document.removeEventListener('keydown', keys); go('posts');
     }
     function keys(e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); } if (e.key === 'Escape' && !document.querySelector('dialog[open]')) close(); }
+    document.addEventListener('keydown', keys);
+  }
+
+  // ---- Duyệt bài của đội nội dung ----
+  async function openReview(slug) {
+    const list = await api('review');
+    const t = list.find(x => x.slug === slug);
+    if (!t) return toast('Không tìm thấy bài.');
+    const old = document.getElementById('composer'); if (old) old.remove();
+    const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+    const art = h('div', { class: 'pe-content rv-article' });
+    art.innerHTML = t.html; // máy chủ đã lọc HTML (content.clean)
+    const KIND = { comment: 'Góp ý', changes: 'Yêu cầu sửa', approve: 'Duyệt' };
+    const thread = h('div', { class: 'rv-thread' }, t.comments.length ? t.comments.slice().reverse().map(c => h('div', { class: 'rv-c ' + c.kind },
+      h('div', { class: 'rv-h' }, h('b', {}, KIND[c.kind] || c.kind), ` · bản ${c.rev} · ${when(c.at)}`), c.text ? h('div', { class: 'rv-t' }, c.text) : null))
+      : h('div', { class: 'empty' }, 'Chưa có góp ý.'));
+    const note = h('textarea', { rows: 6, maxlength: 4000, placeholder: 'Góp ý cho đội: đoạn nào cần sửa, thêm, bỏ…' });
+    const send = async action => {
+      if (action !== 'approve' && !note.value.trim()) { toast('Hãy ghi góp ý trước.'); note.focus(); return; }
+      try { await api('review/decide', { slug, action, text: note.value.trim() }); toast(action === 'approve' ? (note.value.trim() ? 'Đã duyệt. Đội sẽ sửa theo góp ý rồi lên lịch.' : 'Đã duyệt. Đội sẽ lên lịch đăng.') : action === 'changes' ? 'Đã gửi yêu cầu sửa.' : 'Đã gửi góp ý.'); close(); openReview(slug); }
+      catch (e) { toast(e.message); }
+    };
+    const canDecide = t.state !== 'published' || t.comments.length >= 0;
+    const st = RSTATE[t.state];
+    const info = h('section', {}, h('h3', {}, 'Thông tin bài'),
+      h('div', { class: 'rv-info' },
+        h('div', {}, h('span', {}, 'Ngày đăng'), h('b', {}, dmy(t.publishOn || t.date))),
+        t.deadline ? h('div', {}, h('span', {}, 'Hạn duyệt'), h('b', { class: t.state === 'pending' && t.deadline < today ? 'late' : '' }, dmy(t.deadline))) : null,
+        t.approvedOn ? h('div', {}, h('span', {}, 'Ngày duyệt'), h('b', {}, dmy(t.approvedOn))) : null,
+        h('div', {}, h('span', {}, 'Bản'), h('b', {}, String(t.rev))),
+        h('div', {}, h('span', {}, 'Chủ đề'), h('b', {}, t.tag || '—')),
+        h('div', {}, h('span', {}, 'Dài'), h('b', {}, `${t.minutes || 1} phút đọc`))),
+      h('p', { class: 'hint' }, h('b', {}, 'Mô tả trên Google: '), t.description),
+      t.keywords ? h('p', { class: 'hint' }, h('b', {}, 'Từ khoá: '), t.keywords) : null,
+      t.live ? h('a', { class: 'btn small', href: '/blog/' + t.slug, target: '_blank', rel: 'noopener' }, 'Xem trên web ↗') : null);
+    const decideBox = h('section', {}, h('h3', {}, 'Góp ý & duyệt'), note,
+      h('div', { class: 'rv-act' },
+        h('button', { type: 'button', class: 'btn small', onclick: () => send('comment') }, 'Gửi góp ý'),
+        h('button', { type: 'button', class: 'btn danger small', onclick: () => send('changes') }, 'Yêu cầu sửa'),
+        t.state !== 'published' ? h('button', { type: 'button', class: 'btn primary small', onclick: () => send('approve') }, 'Duyệt') : null),
+      h('p', { class: 'hint' }, 'Duyệt kèm góp ý: đội sửa theo góp ý rồi mới lên lịch. Bài lên web sớm nhất 7 ngày sau ngày duyệt.'));
+    const side = h('aside', { class: 'c-side' }, info, canDecide ? decideBox : null, h('section', {}, h('h3', {}, `Lịch sử góp ý (${t.comments.length})`), thread));
+    const head = h('header', { class: 'c-head' }, h('button', { type: 'button', class: 'btn ghost small', onclick: close }, '← Quay lại'),
+      h('span', { class: 'pill ' + st[0] }, st[1]), h('span', { class: 'c-saved' }, 'Bài của đội nội dung · chỉ đọc'), h('span', { class: 'grow' }));
+    const wrap = h('div', { id: 'composer', class: 'composer', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Duyệt bài' }, head,
+      h('div', { class: 'c-grid' }, h('main', { class: 'c-main' }, h('h1', { class: 'c-title rv-title' }, t.title), h('div', { class: 'c-editor' }, h('div', { class: 'pe' }, h('div', { class: 'pe-body' }, art)))), side));
+    document.body.append(wrap); document.body.classList.add('noscroll');
+    function keys(e) { if (e.key === 'Escape') close(); }
+    function close() { wrap.remove(); document.body.classList.remove('noscroll'); document.removeEventListener('keydown', keys); go(tab); }
     document.addEventListener('keydown', keys);
   }
 

@@ -20,7 +20,7 @@ Thông tin quán nằm ở `../cafe-data.json`, dùng chung cho máy chủ và w
 
 Có hai cách, cùng lên `/blog`:
 - **Trong `/quan-tri` → Bài viết**: trình soạn thảo có ảnh (tự nén WebP), video MP4/WebM, YouTube, ảnh bìa, xem trước trên Google. Chọn nền tảng Web / Blog và bấm Đăng bài là lên ngay, không cần build. Ảnh, video lưu trên máy chủ ở `DATA_DIR/uploads/`.
-- **File Markdown trong repo** (đội nội dung SEO dùng cách này):
+- **File Markdown trong repo** (đội nội dung SEO dùng cách này, **phải qua duyệt**, xem mục Duyệt bài):
 
 Mỗi bài là một file `content/blog/<slug>.md`. Slug chỉ gồm chữ thường không dấu, số và dấu gạch ngang.
 
@@ -36,7 +36,8 @@ cover: /uploads/2026-12/... (không bắt buộc; không có thì dùng hình mi
 Nội dung Markdown. Dùng ## cho đề mục. Liên kết nội bộ dạng [Menu và bảng giá](/blog/menu-bang-gia-cafe-448).
 ```
 
-- Bài có `draft: true` không được đăng. Bài có `date` ở tương lai sẽ lên khi build lại sau ngày đó.
+- Bài có `draft: true` không được đăng.
+- Bài mới của đội luôn có `status: review` và `rev: 1` (xem mục Duyệt bài). Bài cũ không có `status` thì đăng theo `date`.
 - Không bịa thông tin quán: giá, món, giờ mở cửa và khuyến mãi chỉ lấy từ `cafe-data.json` hoặc từ Giang.
 - Build sẽ tự tạo lại `sitemap.xml`, `robots.txt` và `blog/rss.xml`.
 
@@ -51,3 +52,17 @@ Game Đảo Gió Lành đang tạm tắt. Muốn bật lại, đặt biến môi
 ## Hình minh hoạ
 
 `src/components/Illustrations.jsx` gồm các hình SVG tự vẽ: món theo nhóm menu, ba tầng của quán, ảnh bìa theo chủ đề. Đây là hình minh hoạ, không phải ảnh thật. Khi có ảnh thật của quán, thêm vào `photos` trong `cafe-data.json`. Chuyển động dùng CSS và tự tắt khi người xem bật giảm chuyển động.
+
+## Duyệt bài (bài của đội nội dung)
+
+Bài blog phải được Giang duyệt trước ngày đăng ít nhất 1 tuần.
+
+1. Đội viết bài với `status: review`, `rev: 1` và `date` là ngày đăng dự kiến, cách hôm nay ít nhất 9–10 ngày. Bài chưa lên web.
+2. Giang mở `/quan-tri` → Tổng quan, mục Chờ bạn duyệt, hoặc mục Bài viết. Đọc bài, viết góp ý, rồi bấm một trong ba nút:
+   - **Gửi góp ý**: chỉ ghi chú, chưa quyết.
+   - **Yêu cầu sửa**: đội sửa theo góp ý, tăng `rev` lên 1, giữ `status: review`, rồi chờ duyệt lại.
+   - **Duyệt**: nếu có góp ý, đội sửa theo góp ý trước, rồi đổi sang `status: scheduled`. Không có góp ý thì đổi luôn.
+3. Máy chủ chỉ đăng bài khi đủ ba điều kiện: đã duyệt, `status: scheduled`, và hôm nay ≥ max(`date`, ngày duyệt + 7). Nếu đội ghi `scheduled` mà chưa được duyệt, bài vẫn không lên.
+4. Hạn duyệt = `date` − 7 ngày. Quá hạn mà chưa được duyệt thì đội lùi `date` (ít nhất 7 ngày sau hôm nay) và báo trong báo cáo.
+
+Đội đọc kết quả duyệt ở `https://cafe448.com/api/review/feed?t=<khoá>`. Khoá thật nằm trong lời dặn của đội. Repo chỉ lưu mã băm của khoá, ở `ops/review-token.sha256`.

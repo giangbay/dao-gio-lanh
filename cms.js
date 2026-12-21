@@ -12,7 +12,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const KINDS = ['post', 'product', 'metric'];
+const KINDS = ['post', 'product', 'metric', 'review'];
 const MAX_BODY = 640 * 1024;
 const content = require('./content.js');
 // Tải ảnh, video lên bài viết: lưu trong DATA_DIR/uploads/<năm-tháng>/, phục vụ ở /uploads/...
@@ -235,8 +235,72 @@ module.exports = function createCms(ctx) {
       products: { total: products.length, active: products.filter(p => p.status === 'active').length, soldout: products.filter(p => p.status === 'soldout').length },
       users: { characters: Object.keys(saves).length, accounts: accs.length, online: online.size, banned: Object.values(saves).filter(d => d && d.banned).length },
       series, sales: ctx.gameOn ? sales : null, gameOn: !!ctx.gameOn,
-      blog: { cms: list('post').filter(x => x.status === 'published' && x.platform === 'web').length, repo: (ctx.repoPosts ? ctx.repoPosts().length : 0) },
+      blog: (() => {
+        const rl = reviewList();
+        const cmsUp = list('post').filter(x => x.platform === 'web' && ['scheduled', 'published'].includes(x.status) && x.publishAt > today)
+          .map(x => ({ title: x.title, date: x.publishAt, source: 'cms', state: x.status === 'published' ? 'scheduled' : x.status, id: x.id }));
+        return {
+          cms: list('post').filter(x => x.status === 'published' && x.platform === 'web' && (!x.publishAt || x.publishAt <= today)).length,
+          repo: rl.filter(x => x.live).length,
+          pending: rl.filter(x => x.state === 'pending').sort((a, b) => a.deadline.localeCompare(b.deadline)).map(x => ({ slug: x.slug, title: x.title, date: x.date, deadline: x.deadline, rev: x.rev })),
+          working: rl.filter(x => x.state === 'changes' || x.state === 'approved').map(x => ({ slug: x.slug, title: x.title, date: x.publishOn, state: x.state })),
+          upcoming: [...rl.filter(x => x.state === 'scheduled').map(x => ({ slug: x.slug, title: x.title, date: x.publishOn, source: 'repo', state: 'scheduled' })), ...cmsUp].sort((a, b) => a.date.localeCompare(b.date)),
+        };
+      })(),
     };
+  }
+
+  // ---- Duyệt bài của đội nội dung (bài trong repo, web/content/blog) ----
+  // Đội viết bài với status: review và ngày đăng dự kiến. Giang góp ý, bấm Duyệt hoặc Yêu cầu sửa ở /quan-tri.
+  // Duyệt kèm góp ý: đội sửa theo góp ý rồi mới đổi status: scheduled. Bài chỉ lên web khi đã duyệt, đội đã lên lịch,
+  // và đã qua ngày đăng, đồng thời ngày đăng cách ngày duyệt ít nhất 7 ngày (duyệt trước 1 tuần).
+  const DAY = 86400e3;
+  const vnToday = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * DAY).toISOString().slice(0, 10);
+  function reviewState(p, today = vnToday()) {
+    const r = store.review.get(p.slug) || null;
+    const rev = p.rev || 1;
+    const needsFix = !!(r && r.decision === 'changes' && rev <= r.rev);
+    if (!p.status) { // bài cũ, trước khi có quy trình duyệt: đăng theo ngày; vẫn nhận góp ý sửa
+      const live = p.date <= today;
+      return { state: needsFix ? 'changes' : live ? 'published' : 'scheduled', live, publishOn: p.date, deadline: '', review: r };
+    }
+    const deadline = addDays(p.date, -7);
+    if (r && r.decision === 'approved') {
+      const publishOn = p.date > addDays(r.approvedOn, 7) ? p.date : addDays(r.approvedOn, 7);
+      if (p.status === 'scheduled') return { state: today >= publishOn ? 'published' : 'scheduled', live: today >= publishOn, publishOn, deadline, review: r };
+      return { state: 'approved', live: false, publishOn, deadline, review: r }; // đội đang sửa theo góp ý
+    }
+    return { state: needsFix ? 'changes' : 'pending', live: false, publishOn: p.date, deadline, review: r };
+  }
+  const repoAll = () => (ctx.repoPosts ? ctx.repoPosts() : []);
+  function reviewList() {
+    const today = vnToday();
+    return repoAll().map(p => {
+      const st = reviewState(p, today);
+      return { slug: p.slug, title: p.title, description: p.description, date: p.date, tag: p.tag, keywords: p.keywords, cover: p.cover || '', status: p.status, rev: p.rev || 1,
+        minutes: p.minutes, html: content.clean(p.html), state: st.state, live: st.live, publishOn: st.publishOn, deadline: st.deadline,
+        comments: st.review ? st.review.comments : [], approvedOn: st.review && st.review.decision === 'approved' ? st.review.approvedOn : '' };
+    }).sort((a, b) => b.date.localeCompare(a.date));
+  }
+  function decide(b, user) {
+    const slug = str(b.slug, 120), action = oneOf(b.action, ['comment', 'approve', 'changes'], ''), text = str(b.text, 4000);
+    const p = repoAll().find(x => x.slug === slug);
+    if (!p) return { error: 'Không tìm thấy bài.' };
+    if (!action) return { error: 'Thao tác không hợp lệ.' };
+    if (action !== 'approve' && !text) return { error: 'Hãy ghi góp ý.' };
+    const old = store.review.get(slug) || { slug, decision: null, rev: 0, approvedOn: '', comments: [] };
+    const it = { ...old, comments: [...(old.comments || [])] };
+    if (text || action !== 'comment') it.comments.push({ at: Date.now(), user, rev: p.rev || 1, kind: action, text });
+    if (it.comments.length > 200) it.comments = it.comments.slice(-200);
+    if (action === 'approve') { it.decision = 'approved'; it.rev = p.rev || 1; it.approvedOn = vnToday(); }
+    if (action === 'changes') { it.decision = 'changes'; it.rev = p.rev || 1; it.approvedOn = ''; }
+    const saved = put('review', slug, it);
+    return { value: { ...saved, ...reviewState(p) } };
+  }
+  // Cho đội nội dung (đọc bằng khoá riêng, xem server.js): bài nào đã duyệt, cần sửa, góp ý gì
+  function reviewFeed() {
+    return reviewList().filter(x => x.status || x.comments.length).map(({ html, description, keywords, cover, minutes, ...x }) => x);
   }
 
   // ---- Định tuyến ----
@@ -291,6 +355,13 @@ module.exports = function createCms(ctx) {
     if (p === '/api/cms/ops' && !write) return json(res, req, 200, ctx.opsStatus ? await ctx.opsStatus() : {});
     if (p === '/api/cms/media' && !write) return json(res, req, 200, listMedia());
     if (p === '/api/cms/upload' && write) return upload(req, res);
+    if (p === '/api/cms/review' && !write) return json(res, req, 200, reviewList());
+    if (p === '/api/cms/review/decide' && write) {
+      const r = await readBody(req);
+      if (!r.v) return json(res, req, 400, { error: 'Dữ liệu không hợp lệ.' });
+      const out = decide(r.v, admin.user);
+      return out.error ? json(res, req, 400, out) : json(res, req, 200, out.value);
+    }
     if (p === '/api/cms/logout' && write) {
       const m = ADMIN_RE.exec(String(req.headers.cookie || '')); if (m) adminSessions.delete(m[1]);
       return json(res, req, 200, { ok: true }, { 'Set-Cookie': cookie(req, '0'.repeat(64), 0) });
@@ -379,6 +450,7 @@ module.exports = function createCms(ctx) {
 
   return {
     posts: () => list('post'),
+    reviewState, reviewFeed,
     handle,
     matches: p => p.startsWith('/api/cms/') || p.startsWith('/api/public/'),
     products: () => list('product'),

@@ -651,6 +651,7 @@ const server = http.createServer((req, res) => {
   if (p === '/quan-tri' || p === '/quan-tri/') p = '/quan-tri.html';
   if (!GAME_ON && (p === '/dao-gio-lanh' || p === '/dao-gio-lanh/')) { res.writeHead(302, { Location: '/', 'Cache-Control': 'no-store' }); return res.end(); }
   if (p.startsWith('/uploads/')) return serveUpload(req, res, p);
+  if (p === '/api/review/feed') return reviewFeedApi(req, res);
   if (ssr && isDynamicPage(p)) return serveDynamic(req, res, p);
   if (HAS_SITE && p !== '/quan-tri.html') {
     const r = siteRoute(p);
@@ -687,14 +688,15 @@ let ssr = null;
     ssr = {
       mod, template: fs.readFileSync(path.join(SSR_DIR, 'template.html'), 'utf8'),
       head: fs.existsSync(path.join(SSR_DIR, 'head.html')) ? fs.readFileSync(path.join(SSR_DIR, 'head.html'), 'utf8') : '',
-      repo: JSON.parse(fs.readFileSync(path.join(SSR_DIR, 'posts.json'), 'utf8')),
+      repo: JSON.parse(fs.readFileSync(process.env.SSR_POSTS || path.join(SSR_DIR, 'posts.json'), 'utf8')), // SSR_POSTS: chỉ dùng khi kiểm thử
     };
   } catch (e) { console.warn('Không nạp được bản render website (ssr/):', e && e.message); ssr = null; }
 })();
 const todayVN = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 function allPosts() {
   const today = todayVN();
-  const repo = (ssr ? ssr.repo : []).filter(x => x.date <= today);
+  // Bài của đội: chỉ bài đã qua quy trình duyệt (xem cms.js, reviewState) hoặc bài cũ không có status
+  const repo = (ssr ? ssr.repo : []).filter(x => (cms ? cms.reviewState(x, today).live : !x.status && x.date <= today));
   const taken = new Set(repo.map(x => x.slug));
   const extra = (cms ? cms.posts() : []).map(x => content.cmsToPost(x, today)).filter(x => x && !taken.has(x.slug));
   return [...repo, ...extra].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
@@ -704,7 +706,7 @@ const isDynamicPage = p => p === '/' || p === '/index.html' || p === '/blog' || 
 const DYN = new Map(); let dynSig = '';
 function serveDynamic(req, res, p) {
   const cmsPosts = cms ? cms.posts() : [];
-  const sig = todayVN() + '|' + cmsPosts.map(x => x.id + ':' + x.updated).join(',');
+  const sig = todayVN() + '|' + cmsPosts.map(x => x.id + ':' + x.updated).join(',') + '|' + (cms ? cms.reviewFeed().map(x => x.slug + x.state).join(',') : '');
   if (sig !== dynSig) { DYN.clear(); dynSig = sig; }
   let key = p === '/index.html' ? '/' : p.replace(/\/$/, '') || '/';
   let hit = DYN.get(key);
@@ -753,6 +755,24 @@ function serveUpload(req, res, p) {
     if (req.method === 'HEAD') return res.end();
     fs.createReadStream(file).pipe(res);
   });
+}
+
+// Đội nội dung đọc kết quả duyệt bài ở /api/review/feed?t=<khoá>. Repo công khai nên chỉ lưu mã băm SHA-256
+// của khoá trong ops/review-token.sha256; khoá thật nằm trong lời dặn của đội (tác vụ hẹn giờ), không nằm trong repo.
+function reviewFeedApi(req, res) {
+  const deny = code => { res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(code === 403 ? 'Forbidden' : 'Not ready'); };
+  if (authBlocked(ipOf(req))) return deny(403);
+  let t = '';
+  try { t = new URL(req.url, 'http://x').searchParams.get('t') || ''; } catch { /* bỏ qua */ }
+  let want = '';
+  try { want = (process.env.REVIEW_TOKEN_SHA256 || fs.readFileSync(path.join(__dirname, 'ops', 'review-token.sha256'), 'utf8')).trim(); } catch { /* chưa có */ }
+  if (!/^[0-9a-f]{64}$/.test(want)) return deny(403);
+  const got = crypto.createHash('sha256').update(t).digest('hex');
+  if (t.length < 32 || !crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want))) { authFail(ipOf(req)); return deny(403); }
+  if (!cms) return deny(503);
+  const today = todayVN();
+  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', ...securityHeaders(req) });
+  res.end(JSON.stringify({ today, rule: 'Bài chỉ lên web khi đã duyệt, status: scheduled, và ngày đăng cách ngày duyệt ít nhất 7 ngày.', posts: cms.reviewFeed().map(x => ({ ...x, comments: x.comments.map(c => ({ at: new Date(c.at + 7 * 3600e3).toISOString().slice(0, 16).replace('T', ' '), rev: c.rev, kind: c.kind, text: c.text })) })) }, null, 1));
 }
 
 // Mục "Lịch trình & kết nối" ở /quan-tri: ops/status.json (các đội cập nhật mỗi lượt) + tình trạng đo trực tiếp

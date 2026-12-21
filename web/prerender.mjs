@@ -34,6 +34,8 @@ function parsePost(file) {
   return {
     slug, title: meta.title, description: meta.description, date: meta.date, updated: meta.updated || '',
     tag: meta.tag || '', keywords: meta.keywords || '', image: meta.cover || '', cover: meta.cover || '', draft: meta.draft === 'true',
+    // Quy trình duyệt: status review (chờ Giang duyệt) | scheduled (đã duyệt, đội đã sửa, chờ tới ngày). Không có status: bài cũ, đăng theo ngày.
+    status: ['review', 'scheduled'].includes(meta.status) ? meta.status : '', rev: Math.max(1, parseInt(meta.rev, 10) || 1),
     minutes: Math.max(1, Math.round(body.split(/\s+/).length / 200)), html, source: 'repo',
   };
 }
@@ -42,7 +44,8 @@ const all = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => f.endsWith('.md
 const seen = new Set();
 for (const p of all) { if (seen.has(p.slug)) throw new Error(`Trùng slug: ${p.slug}`); seen.add(p.slug); }
 const sortPosts = l => l.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
-const posts = sortPosts(all.filter(p => !p.draft && p.date <= todayVN));
+// Bản xuất sẵn (dự phòng) chỉ có bài cũ không qua quy trình duyệt; bài đã duyệt do máy chủ tự đăng khi đủ điều kiện
+const posts = sortPosts(all.filter(p => !p.draft && !p.status && p.date <= todayVN));
 
 // Font tải trước (chữ Việt), để chữ không nhảy khi font về
 const assets = fs.readdirSync(path.join(CLIENT, 'assets'));

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T10:50:00+07:00",
+  "updated": "2026-12-21T15:54:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -20,6 +20,10 @@
         },
         {
           "text": "Hình minh hoạ và hiệu ứng",
+          "status": "ok"
+        },
+        {
+          "text": "Quy trình duyệt bài blog trước 1 tuần",
           "status": "ok"
         },
         {
@@ -161,6 +165,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-21T15:54:00+07:00",
+      "who": "Claude",
+      "text": "Bài của đội hiện trong mục Bài viết; quy trình duyệt trước 1 tuần (góp ý, yêu cầu sửa, duyệt); Tổng quan có Chờ bạn duyệt và Sắp đăng",
+      "commit": ""
+    },
     {
       "at": "2026-12-21T10:50:00+07:00",
       "who": "Claude",

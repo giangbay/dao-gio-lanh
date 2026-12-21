@@ -102,7 +102,32 @@ function req(method, p, body, headers = {}) { return new Promise(res => { const 
   const ops = await req('GET', '/api/cms/ops', null, ck2); const oj = JSON.parse(ops.b);
   out('Mục Lịch trình & kết nối có dữ liệu', ops.s === 200 && Array.isArray(oj.plan) && Array.isArray(oj.connections) && oj.site && oj.site.ok && oj.posts.published >= 4);
   out('Game tắt: ẩn mục người chơi', (await req('GET', '/api/cms/users', null, ck2)).s === 404 && JSON.parse((await req('GET', '/api/cms/me', null, ck2)).b).gameOn === false);
-  srv2.kill();
+  srv2.kill(); await sleep(400);
+
+  // Duyệt bài của đội nội dung: bài chờ duyệt không lên web; góp ý, yêu cầu sửa, duyệt; khoá đọc kết quả cho đội
+  const POSTS = path.join(DATA, 'posts-test.json');
+  const mk = (slug, extra) => ({ slug, title: 'Bài ' + slug, description: 'Mô tả ' + slug, date: '2026-01-05', tag: 'Đồ uống', keywords: '', image: '', cover: '', minutes: 1, html: '<p>Nội dung</p><script>alert(1)</script>', source: 'repo', status: '', rev: 1, ...extra });
+  fs.writeFileSync(POSTS, JSON.stringify([mk('bai-cu'), mk('cho-duyet', { status: 'review', date: '2099-01-10' }), mk('da-len-lich', { status: 'scheduled', date: '2000-01-10' })]));
+  const TOKEN = 'a'.repeat(40), HASH = require('crypto').createHash('sha256').update(TOKEN).digest('hex');
+  const srv3 = spawn(process.execPath, [path.join(__dirname, '..', 'server.js')], { env: { ...process.env, PORT, DATA_DIR: DATA, ADMIN_KEY: 'khoa-quan-tri-dai-12345', SSR_POSTS: POSTS, REVIEW_TOKEN_SHA256: HASH }, stdio: 'ignore' }); await sleep(1200);
+  const lk3 = await req('POST', '/api/cms/login', { key: 'khoa-quan-tri-dai-12345' }, H); const ck3 = { Cookie: String(lk3.h['set-cookie']).split(';')[0] };
+  const H3 = { ...H, ...ck3 };
+  out('Bài chờ duyệt và bài chưa duyệt không lên web', (await req('GET', '/blog/cho-duyet')).s === 404 && (await req('GET', '/blog/da-len-lich')).s === 404 && (await req('GET', '/blog/bai-cu')).s === 200);
+  const rl = JSON.parse((await req('GET', '/api/cms/review', null, ck3)).b);
+  const st = s2 => (rl.find(x => x.slug === s2) || {}).state;
+  out('Trang quản trị thấy bài của đội và trạng thái', rl.length === 3 && st('bai-cu') === 'published' && st('cho-duyet') === 'pending' && !/script/.test(rl.find(x => x.slug === 'cho-duyet').html), JSON.stringify(rl.map(x => x.state)));
+  out('Yêu cầu sửa phải có góp ý', (await req('POST', '/api/cms/review/decide', { slug: 'cho-duyet', action: 'changes', text: '' }, H3)).s === 400);
+  const ch = JSON.parse((await req('POST', '/api/cms/review/decide', { slug: 'cho-duyet', action: 'changes', text: 'Thêm giá trà gừng' }, H3)).b);
+  out('Yêu cầu sửa: bài chờ đội sửa', ch.state === 'changes');
+  out('Khoá sai không đọc được góp ý', (await req('GET', '/api/review/feed?t=' + 'b'.repeat(40))).s === 403);
+  const feed = JSON.parse((await req('GET', '/api/review/feed?t=' + TOKEN)).b);
+  const fi = feed.posts.find(x => x.slug === 'cho-duyet');
+  out('Đội đọc được góp ý bằng khoá', fi && fi.state === 'changes' && fi.comments[0].text === 'Thêm giá trà gừng' && !('html' in fi));
+  const ap = JSON.parse((await req('POST', '/api/cms/review/decide', { slug: 'da-len-lich', action: 'approve', text: '' }, H3)).b);
+  out('Duyệt: bài lên web sớm nhất 7 ngày sau ngày duyệt', ap.state === 'scheduled' && ap.live === false && (await req('GET', '/blog/da-len-lich')).s === 404, JSON.stringify(ap).slice(0, 200));
+  const ov3 = JSON.parse((await req('GET', '/api/cms/overview', null, ck3)).b);
+  out('Tổng quan có bài chờ duyệt và sắp đăng', ov3.blog.pending.length === 0 && ov3.blog.working.length === 1 && ov3.blog.upcoming.some(x => x.slug === 'da-len-lich'), JSON.stringify(ov3.blog).slice(0, 200));
+  srv3.kill();
   const ok = results.filter(Boolean).length;
   console.log(`\n${ok}/${results.length} mục đạt`);
   process.exit(ok === results.length ? 0 : 1);

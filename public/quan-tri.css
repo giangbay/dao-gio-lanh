@@ -171,3 +171,21 @@ table.t td, table.t th { text-align: left; padding: 9px 8px; border-bottom: 1px 
 table.t th { font-size: 12px; color: var(--soft); font-weight: 600; }
 table.t .sub { color: var(--soft); font-size: 12.5px; }
 @media (max-width: 900px) { .tl { grid-template-columns: 1fr; } }
+
+/* ---- Duyệt bài ---- */
+.rv-title { overflow: visible; }
+.rv-article { min-height: 0; }
+.rv-info { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-bottom: 10px; }
+.rv-info div { display: flex; flex-direction: column; font-size: 13px; color: var(--soft); }
+.rv-info b { color: var(--ink); font-size: 14px; }
+.rv-info b.late { color: #ffb3bf; }
+.rv-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.rv-thread { display: flex; flex-direction: column; gap: 8px; }
+.rv-c { border: 1px solid var(--bd); border-radius: 10px; padding: 8px 10px; background: rgba(255, 255, 255, .03); }
+.rv-c.approve { border-color: rgba(155, 255, 77, .4); }
+.rv-c.changes { border-color: rgba(255, 90, 110, .45); }
+.rv-h { font-size: 12px; color: var(--soft); }
+.rv-t { white-space: pre-wrap; margin-top: 4px; font-size: 14px; }
+.rv-article table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.rv-article th, .rv-article td { text-align: left; padding: 6px 10px; border-bottom: 1px solid rgba(31, 74, 63, .2); }
+.rv-article th { background: rgba(31, 74, 63, .08); }
