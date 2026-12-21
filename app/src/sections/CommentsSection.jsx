@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { io } from "socket.io-client";
+import { connectLive } from "../liveSocket.js";
 import { fetchApi, useApiResource } from "../api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import ResourceStatus from "../components/ResourceStatus.jsx";
@@ -14,8 +14,7 @@ export default function CommentsSection() {
   const [savedComments, setSavedComments] = useState([]);
   const [realtimeError, setRealtimeError] = useState("");
 
-  useEffect(() => {
-    const socket = io();
+  useEffect(() => connectLive((socket) => {
     socket.on("connect", () => setRealtimeError(""));
     socket.on("connect_error", () => {
       setRealtimeError(
@@ -28,9 +27,7 @@ export default function CommentsSection() {
         ...existing.filter((item) => item.id !== comment.id),
       ]);
     });
-
-    return () => socket.disconnect();
-  }, []);
+  }), []);
 
   async function handleSubmit(event) {
     event.preventDefault();

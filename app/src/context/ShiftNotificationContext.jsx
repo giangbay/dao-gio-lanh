@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { io } from "socket.io-client";
+import { connectLive } from "../liveSocket.js";
 
 const ShiftNotificationContext = createContext(null);
 
@@ -19,11 +19,11 @@ export function ShiftNotificationProvider({ user, children }) {
   useEffect(() => {
     if (!["staff", "admin"].includes(user?.role)) return undefined;
 
-    const socket = io();
-    socket.on("staff-shift:notification", ({ actorId, message }) => {
-      if (String(actorId) !== String(user.id)) notify(message);
+    return connectLive((socket) => {
+      socket.on("staff-shift:notification", ({ actorId, message }) => {
+        if (String(actorId) !== String(user.id)) notify(message);
+      });
     });
-    return () => socket.disconnect();
   }, [notify, user?.id, user?.role]);
 
   return (

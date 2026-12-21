@@ -1,87 +1,96 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchApi } from "../../api.js";
+import { useApiResource } from "../../api.js";
+import { useStaffOrders } from "../../context/StaffOrdersContext.jsx";
+import { formatDate } from "../../format.js";
 
 const SHORTCUTS = [
   {
     to: "/admin/menu",
-    number: "01",
     title: "Menu",
     description: "Thêm món mới, cập nhật thông tin và ảnh sản phẩm.",
   },
   {
     to: "/admin/orders",
-    number: "02",
     title: "Đơn hàng",
     description: "Xác nhận thanh toán và cập nhật tiến độ phục vụ.",
   },
   {
+    to: "/admin/posts",
+    title: "Bài viết",
+    description: "Viết bài cho blog, chèn ảnh và video, hẹn ngày đăng.",
+  },
+  {
+    to: "/admin/reviews",
+    title: "Duyệt bài",
+    description: "Đọc, góp ý và duyệt bài của đội nội dung.",
+  },
+  {
+    to: "/admin/feedback",
+    title: "Góp ý của khách",
+    description: "Lời nhắn và ảnh khách gửi từ trang Góp ý.",
+  },
+  {
     to: "/admin/revenue",
-    number: "03",
     title: "Doanh thu",
     description: "Theo dõi các giao dịch đã hoàn tất.",
   },
   {
     to: "/admin/health",
-    number: "04",
     title: "Sức khỏe website",
     description: "Kiểm tra tình trạng API và kết nối cơ sở dữ liệu.",
   },
   {
     to: "/admin/seo",
-    number: "05",
     title: "Tình trạng SEO",
     description: "Theo dõi domain, sitemap, robots.txt và metadata.",
   },
   {
     to: "/admin/analytics",
-    number: "06",
     title: "Lượt truy cập",
     description: "Xem lượt xem website theo ngày và trang phổ biến.",
   },
   {
+    to: "/admin/metrics",
+    title: "Số liệu theo tuần",
+    description: "Ghi lại kết quả Facebook, TikTok, YouTube mỗi tuần.",
+  },
+  {
+    to: "/admin/ops",
+    title: "Lịch trình và kết nối",
+    description: "Kế hoạch, các đội tự động và dịch vụ đang nối.",
+  },
+  {
     to: "/shifts",
-    number: "07",
     title: "Quản lý lịch ca",
     description: "Duyệt ca, theo dõi ngày công và lịch sử đăng ký.",
   },
   {
     to: "/admin/staff",
-    number: "08",
     title: "Tạo tài khoản nhân viên",
     description: "Cấp tài khoản đăng nhập cho nhân sự mới.",
   },
   {
     to: "/admin/accounts",
-    number: "09",
     title: "Tài khoản",
     description: "Xem danh sách tài khoản và vai trò hiện tại.",
   },
 ];
 
 export default function AdminDashboardPage() {
-  const [users, setUsers] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { data: content, loading, error } = useApiResource("/admin/cms/overview");
+  const { waitingCount } = useStaffOrders();
+  const nextReview = content.pending?.[0];
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchApi("/admin/users", { signal: controller.signal })
-      .then(setUsers)
-      .catch((requestError) => {
-        if (requestError.name !== "AbortError") setError(requestError.message);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
-    return () => controller.abort();
-  }, []);
-
-  const counts = [
-    { label: "Tổng tài khoản", value: users.length },
-    { label: "Khách hàng", value: users.filter((account) => account.role === "customer").length },
-    { label: "Nhân viên", value: users.filter((account) => account.role === "staff").length },
-    { label: "Quản trị viên", value: users.filter((account) => account.role === "admin").length },
+  const tasks = [
+    { to: "/admin/orders", label: "Đơn mới", value: waitingCount, note: waitingCount ? "đang chờ xác nhận" : "không có đơn chờ" },
+    {
+      to: "/admin/reviews",
+      label: "Bài chờ duyệt",
+      value: content.pending?.length,
+      note: nextReview ? `hạn gần nhất ${formatDate(nextReview.deadline)}` : "không có bài chờ",
+    },
+    { to: "/admin/feedback", label: "Góp ý chưa đọc", value: content.unreadFeedback, note: "khách gửi từ website" },
+    { to: "/admin/posts", label: "Bài trên blog", value: content.published, note: `${content.upcoming?.length ?? 0} bài sắp đăng, ${content.drafts ?? 0} bài nháp` },
   ];
 
   return (
@@ -90,7 +99,7 @@ export default function AdminDashboardPage() {
         className="admin-dashboard-summary"
         id="tong-quan-quan-tri"
         data-section-label="Tổng quan quản trị"
-        aria-label="Tổng quan tài khoản"
+        aria-label="Việc cần làm"
       >
         <div className="admin-dashboard-summary-copy">
           <span className="eyebrow">Bảng điều khiển</span>
@@ -98,11 +107,12 @@ export default function AdminDashboardPage() {
           <p>Đi thẳng đến từng khu vực để xử lý công việc, không cần cuộn qua một trang quản lý dài.</p>
         </div>
         <div className="admin-stats">
-          {counts.map(({ label, value }) => (
-            <article key={label}>
+          {tasks.map(({ to, label, value, note }) => (
+            <Link key={to} to={to}>
               <span>{label}</span>
-              <strong>{loading ? "—" : value}</strong>
-            </article>
+              <strong>{loading || value === undefined ? "–" : value}</strong>
+              <small>{note}</small>
+            </Link>
           ))}
         </div>
         {error && <p className="form-message form-message-error" role="alert">{error}</p>}
@@ -116,9 +126,9 @@ export default function AdminDashboardPage() {
         <Link to="/shifts">Mở quản lý lịch ca <span aria-hidden="true">↗</span></Link>
       </div>
       <nav className="admin-shortcuts" aria-label="Chức năng quản lý">
-        {SHORTCUTS.map(({ to, number, title, description }) => (
+        {SHORTCUTS.map(({ to, title, description }, index) => (
           <Link className="admin-shortcut" key={to} to={to}>
-            <span className="admin-shortcut-number">{number}</span>
+            <span className="admin-shortcut-number">{String(index + 1).padStart(2, "0")}</span>
             <span className="admin-shortcut-copy">
               <strong>{title}</strong>
               <span>{description}</span>

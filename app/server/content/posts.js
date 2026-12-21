@@ -24,6 +24,7 @@ function validatePost(body, old) {
   const title = text(body?.title, 200);
   if (!title) return { error: "Bài viết cần có tiêu đề." };
   const publishAt = text(body.publishAt, 10);
+  if (body.status === "scheduled" && !isDate(publishAt)) return { error: "Bạn chọn ngày đăng để hẹn bài nhé." };
   const format = body.format === "html" ? "html" : "md";
   const cover = text(body.mediaUrl, 500);
   return {
@@ -79,21 +80,34 @@ export async function saveMetric(body) {
   };
 }
 
+const RELEASED = ["scheduled", "published"];
+const releaseDate = (post) => post.publishAt || vietnamDate(post.created || now());
+
+/** Trạng thái thật trên web: bài hẹn ngày tự thành "đã đăng" khi tới ngày, và ngược lại. */
+function shownAs(post, today) {
+  if (post.platform !== "web" || !RELEASED.includes(post.status)) return post.status;
+  return releaseDate(post) <= today ? "published" : "scheduled";
+}
+
 /** Bài cũ lưu dạng Markdown được đổi sang HTML để mở trong trình soạn thảo. */
-export const adminPosts = () =>
-  listItems("post").map((post) => (post.format === "html" ? post : { ...post, bodyHtml: markdownToHtml(post.body) }));
+export function adminPosts() {
+  const today = vietnamDate();
+  return listItems("post").map((post) => ({
+    ...post,
+    shownAs: shownAs(post, today),
+    bodyHtml: post.format === "html" ? post.body : markdownToHtml(post.body),
+  }));
+}
 
 function publicCmsPost(post, today) {
-  if (post.status !== "published" || post.platform !== "web" || !post.slug) return null;
-  const date = post.publishAt || vietnamDate(post.created || now());
-  if (date > today) return null;
+  if (post.platform !== "web" || !post.slug || shownAs(post, today) !== "published") return null;
   const html = post.format === "html" ? cleanHtml(post.body) : markdownToHtml(post.body);
   const words = textOf(html);
   return {
     slug: post.slug,
     title: post.title,
     description: post.seoDesc || (words.length > 160 ? `${words.slice(0, 157).replace(/\s+\S*$/, "")}…` : words),
-    date,
+    date: releaseDate(post),
     updated: "",
     tag: TOPIC_LABELS[post.topic] || "",
     keywords: post.keywords || "",
@@ -145,12 +159,13 @@ export function contentOverview() {
   const brief = ({ slug, title, state, publishOn, deadline, rev }) => ({ slug, title, state, date: publishOn, deadline, rev });
   return {
     published: publicPosts().length,
+    drafts: listItems("post").filter((post) => ["idea", "draft", "review"].includes(post.status)).length,
     pending: reviews.filter((post) => post.state === "pending").sort((a, b) => a.deadline.localeCompare(b.deadline)).map(brief),
     working: reviews.filter((post) => ["changes", "approved"].includes(post.state)).map(brief),
     upcoming: [
       ...reviews.filter((post) => post.state === "scheduled").map(brief),
       ...listItems("post")
-        .filter((post) => post.platform === "web" && ["scheduled", "published"].includes(post.status) && post.publishAt > today)
+        .filter((post) => post.platform === "web" && shownAs(post, today) === "scheduled")
         .map((post) => ({ id: post.id, slug: post.slug, title: post.title, state: "scheduled", date: post.publishAt })),
     ].sort((a, b) => a.date.localeCompare(b.date)),
   };

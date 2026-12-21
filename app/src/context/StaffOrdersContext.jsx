@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { io } from "socket.io-client";
+import { connectLive } from "../liveSocket.js";
 import { fetchApi } from "../api.js";
 import { useAuth } from "./AuthContext.jsx";
 import { useShiftNotifications } from "./ShiftNotificationContext.jsx";
@@ -74,24 +74,24 @@ export function StaffOrdersProvider({ children }) {
     soundOnRef.current = window.localStorage.getItem(SOUND_KEY) !== "tat";
     setSoundOn(soundOnRef.current);
 
-    const socket = io();
-    // "connect" chạy cả khi nối lại sau lúc mất mạng, nên không sót đơn nào.
-    socket.on("connect", () => {
-      setConnected(true);
-      reload();
+    return connectLive((socket) => {
+      // "connect" chạy cả khi nối lại sau lúc mất mạng, nên không sót đơn nào.
+      socket.on("connect", () => {
+        setConnected(true);
+        reload();
+      });
+      socket.on("disconnect", () => setConnected(false));
+      socket.on("connect_error", () => {
+        setConnected(false);
+        reload();
+      });
+      socket.on("orders:changed", ({ id, reason }) => {
+        reload();
+        if (reason !== "created") return;
+        notify(`Có đơn mới #${id}`);
+        if (soundOnRef.current) ring();
+      });
     });
-    socket.on("disconnect", () => setConnected(false));
-    socket.on("connect_error", () => {
-      setConnected(false);
-      reload();
-    });
-    socket.on("orders:changed", ({ id, reason }) => {
-      reload();
-      if (reason !== "created") return;
-      notify(`Có đơn mới #${id}`);
-      if (soundOnRef.current) ring();
-    });
-    return () => socket.disconnect();
   }, [isStaff, user?.id, notify, reload, ring]);
 
   const value = useMemo(

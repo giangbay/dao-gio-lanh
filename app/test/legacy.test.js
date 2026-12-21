@@ -23,6 +23,8 @@ test("nhập bài, duyệt, số liệu, sản phẩm; file gốc không đổi;
   legacy.put("post", "p1", post, 1000);
   legacy.put("metric", "2026-12-14_facebook", { week: "2026-12-14", platform: "facebook", views: 5 }, 1000);
   legacy.put("review", "bai-nao-do", { slug: "bai-nao-do", decision: "approved", rev: 1, approvedOn: "2026-12-20", comments: [] }, 1000);
+  // Website cũ không tự đăng bài "đã hẹn", nên bài quá hẹn không được bất ngờ hiện ra sau khi chuyển.
+  legacy.put("post", "p-qua-hen", { ...post, title: "Quá hẹn", slug: "qua-hen", status: "scheduled", publishAt: "2026-12-01" }, 1000);
   legacy.put("product", "sp2", { name: "Bạc xỉu", price: 1000, status: "active" }, 1000); // trùng tên món đang bán
   legacy.put("product", "sp1", { name: "Búp bê", category: "Hàng Nga", price: 120000, status: "active", description: "Đồ gỗ" }, 1000);
   legacy.db.close();
@@ -31,6 +33,7 @@ test("nhập bài, duyệt, số liệu, sản phẩm; file gốc không đổi;
   let app = await startApp({ dataDir, keep: true });
   try {
     assert.equal((await app.api("/api/blog/bai-cu-tu-quan-tri")).status, 200);
+    assert.equal((await app.api("/api/blog/qua-hen")).status, 404);
     const cookie = await app.admin();
     assert.equal((await app.api("/api/admin/cms/metrics", { cookie })).data[0].views, 5);
     const product = (await app.api("/api/admin/menu", { cookie })).data.find((item) => item.name === "Búp bê");

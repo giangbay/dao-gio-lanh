@@ -63,7 +63,10 @@ function createAdminRouter() {
   }));
 
   router.use(express.json({ limit: "700kb" }));
-  router.get("/overview", (_request, response) => response.json(contentOverview()));
+  router.get("/overview", (_request, response) => response.json({
+    ...contentOverview(),
+    unreadFeedback: listFeedback().filter((entry) => !entry.read).length,
+  }));
   router.get("/ops", (_request, response) => response.json(opsStatus()));
 
   router.get("/reviews", (_request, response) => response.json(reviewList()));

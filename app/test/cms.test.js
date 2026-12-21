@@ -151,6 +151,21 @@ test("bài soạn trong trang quản trị: lọc HTML, lên blog, không trùng
   assert.equal((await admin("/posts", { method: "POST", body: { ...body, title: "" } })).status, 400);
 });
 
+test("bài hẹn ngày tự lên khi tới ngày; danh sách trong trang quản trị nói đúng bài đang ở đâu", async () => {
+  const body = { title: "Bài hẹn", format: "html", platform: "web", status: "scheduled", body: "<p>Chào</p>" };
+  assert.equal((await admin("/posts", { method: "POST", body })).status, 400, "hẹn đăng thì phải có ngày");
+  const due = await admin("/posts", { method: "POST", body: { ...body, publishAt: "2026-12-22" } });
+  assert.equal(await live(due.data.slug), true);
+  const later = await admin("/posts", { method: "POST", body: { ...body, slug: "hen-mai", publishAt: "2026-12-23" } });
+  assert.equal(await live("hen-mai"), false);
+  const social = await admin("/posts", { method: "POST", body: { ...body, platform: "tiktok", publishAt: "2026-12-01" } });
+  const { data } = await admin("/posts");
+  const shown = (id) => data.find((post) => post.id === id).shownAs;
+  assert.deepEqual([shown(due.data.id), shown(later.data.id), shown(social.data.id)], ["published", "scheduled", "scheduled"]);
+  assert.equal(data.find((post) => post.slug === "bai-tuong-lai").shownAs, "scheduled");
+  for (const { data: post } of [due, later, social]) await admin(`/posts/${post.id}`, { method: "DELETE" });
+});
+
 test("số liệu mạng xã hội: mỗi tuần mỗi nền tảng một dòng", async () => {
   const row = { week: "2026-12-14", platform: "facebook", views: "1200", followers: 90, orders: 3 };
   await admin("/metrics", { method: "POST", body: row });
@@ -166,6 +181,7 @@ test("tổng quan và lịch trình: bài chờ duyệt, bài sắp đăng, tìn
   const { data } = await admin("/overview");
   assert.deepEqual(data.pending.map((post) => post.slug), ["cho-duyet"]);
   assert.deepEqual(data.upcoming.map((post) => post.slug), ["da-len-lich", "hen-ngay", "bai-tuong-lai"]);
+  assert.equal(data.unreadFeedback, 0);
   const ops = (await admin("/ops")).data;
   assert.ok(Array.isArray(ops.plan) && Array.isArray(ops.connections));
   assert.equal(ops.site.ok, true);

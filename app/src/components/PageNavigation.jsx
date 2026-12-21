@@ -41,6 +41,11 @@ const NAV_LINKS = {
   analytics: { to: "/admin/analytics", label: "Lượt truy cập", icon: "analytics" },
   health: { to: "/admin/health", label: "Sức khỏe web", icon: "health" },
   seo: { to: "/admin/seo", label: "SEO", icon: "seo" },
+  posts: { to: "/admin/posts", label: "Bài viết", icon: "posts" },
+  reviews: { to: "/admin/reviews", label: "Duyệt bài", icon: "review" },
+  adminFeedback: { to: "/admin/feedback", label: "Góp ý của khách", icon: "feedback" },
+  metrics: { to: "/admin/metrics", label: "Số liệu theo tuần", icon: "metrics" },
+  ops: { to: "/admin/ops", label: "Lịch trình, kết nối", icon: "plan" },
 };
 
 const NAVIGATION_GROUPS = {
@@ -67,7 +72,8 @@ const NAVIGATION_GROUPS = {
       "adminOrders",
       ["shifts", { label: "Duyệt lịch ca", end: true }],
     ],
-    "Theo dõi": ["revenue", "payroll", "analytics", "health"],
+    "Nội dung": ["posts", "reviews", "adminFeedback"],
+    "Theo dõi": ["revenue", "payroll", "analytics", "metrics", "ops", "health"],
     "Quản trị": ["adminMenu", "staff", "accounts", "seo"],
     "Website": [["home", { label: "Xem website", icon: "visit" }]],
   },
@@ -201,6 +207,7 @@ function PageNavGroups({
       <details
         className={`page-nav-group${isSidebarLayout ? " is-sidebar-group" : ""} ${className}`}
         key={group.title}
+        open={isSidebarLayout && isCurrent}
         onToggle={closeOtherPageNavGroups}
       >
         <summary className={`page-nav-group-toggle${isCurrent ? " is-current-context" : ""}`}>

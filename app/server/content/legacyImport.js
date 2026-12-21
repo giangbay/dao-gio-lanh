@@ -4,6 +4,7 @@ import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync }
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { vietnamDate } from "../clock.js";
 import { execute, one } from "../database.js";
 import { DATA_DIR } from "../paths.js";
 import { getSetting, setSetting } from "../settings.js";
@@ -40,6 +41,12 @@ function readJson(file) {
   return Object.entries(all).flatMap(([kind, list]) =>
     list.map(({ id, updated, ...data }) => ({ kind, id, updated: updated ?? 0, data })));
 }
+
+// Website cũ không tự đăng bài "đã hẹn"; bài quá hẹn về lại bản nháp để không bất ngờ hiện ra.
+const importedValue = (kind, data) =>
+  kind === "post" && data.platform === "web" && data.status === "scheduled" && !(data.publishAt > vietnamDate())
+    ? { ...data, status: "draft" }
+    : data;
 
 async function importProduct(id, product) {
   const imported = await getSetting("legacy_products", []);
@@ -78,7 +85,7 @@ export async function importLegacy() {
     if (kind === "product") {
       await importProduct(id, data);
     } else if (KINDS.includes(kind) && Number(updated) > (getItem(kind, id)?.updated ?? -1)) {
-      await putItem(kind, id, data, Number(updated));
+      await putItem(kind, id, importedValue(kind, data), Number(updated));
     } else {
       continue;
     }

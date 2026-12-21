@@ -808,3 +808,35 @@ body {
     width: calc(100% - 40px);
   }
 }
+
+/* Tổng quan quản trị: mỗi ô là một việc cần làm, bấm để mở. */
+.admin-dashboard .admin-stats a {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.admin-dashboard .admin-stats a:is(:hover, :focus-visible) {
+  border-color: var(--green);
+}
+
+.admin-dashboard .admin-stats :is(span, small) {
+  font-size: 14px;
+}
+
+.admin-dashboard .admin-stats small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-dashboard .admin-shortcut-copy > span {
+  font-size: 14px;
+}
+
+.app-main .admin-page {
+  padding-block: 34px 72px;
+}
