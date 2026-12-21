@@ -641,11 +641,13 @@ function adminPage(req, res) {
 <p style="font-size:12px;opacity:.7">Trang tự làm mới mỗi 10 giây. Mật khẩu chỉ lưu dạng băm nên không hiển thị.</p></body></html>`);
 }
 let cms = null; // trang quản trị Cafe 448 (cms.js), khởi tạo ở cuối file khi mọi thứ đã sẵn sàng
+let feedback = null; // góp ý của khách ở /gop-y (feedback.js)
 const server = http.createServer((req, res) => {
   const fail = (code, text) => { res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }); res.end(text); };
   let p;
   try { p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); } catch { return fail(400, 'Bad request'); }
   if (p.includes('\0') || p.length > 200) return fail(400, 'Bad request');
+  if (feedback && feedback.matches(p)) return void feedback.submit(req, res).catch(e => { console.error('Lỗi nhận góp ý', e); if (!res.headersSent) fail(500, 'Server error'); });
   if (cms && cms.matches(p)) return void cms.handle(req, res, p).catch(e => { console.error('Lỗi trang quản trị', e); if (!res.headersSent) fail(500, 'Server error'); });
   if (req.method !== 'GET' && req.method !== 'HEAD') return fail(405, 'Method not allowed');
   if (p === '/quan-tri' || p === '/quan-tri/') p = '/quan-tri.html';
@@ -702,7 +704,7 @@ function allPosts() {
   return [...repo, ...extra].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 const DYN_SLUG_RE = /^\/blog\/([^/]+)\/?$/;
-const isDynamicPage = p => p === '/' || p === '/index.html' || p === '/blog' || p === '/blog/' || p === '/sitemap.xml' || p === '/blog/rss.xml' || (DYN_SLUG_RE.test(p) && !p.includes('.'));
+const isDynamicPage = p => p === '/' || p === '/index.html' || p === '/blog' || p === '/blog/' || p === '/gop-y' || p === '/gop-y/' || p === '/sitemap.xml' || p === '/blog/rss.xml' || (DYN_SLUG_RE.test(p) && !p.includes('.'));
 const DYN = new Map(); let dynSig = '';
 function serveDynamic(req, res, p) {
   const cmsPosts = cms ? cms.posts() : [];
@@ -801,6 +803,7 @@ const SITE_SLUG_RE = /^\/blog\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/;
 function siteRoute(p) {
   if (p === '/' || p === '/index.html') return { file: SITE_DIR + 'index.html' };
   if (p === '/blog' || p === '/blog/') return { file: SITE_DIR + 'blog/index.html' };
+  if (p === '/gop-y' || p === '/gop-y/') return { file: SITE_DIR + 'gop-y/index.html' };
   const m = SITE_SLUG_RE.exec(p);
   if (m) { const f = SITE_DIR + 'blog/' + m[1] + '/index.html'; return fs.existsSync(f) ? { file: f } : { file: SITE_DIR + '404.html', status: 404 }; }
   if (p.endsWith('/') || p.includes('..')) return null;
@@ -2331,13 +2334,14 @@ process.on('SIGTERM', () => { persist(true); setTimeout(() => process.exit(0), 3
 
 // Trang quản trị Cafe 448: bài viết, sản phẩm, người dùng, số liệu (xem cms.js). Bản chơi thử trong trình duyệt không có file này.
 {
+  try { feedback = require('./feedback.js')({ dataDir: DATA_DIR, ipOf, securityHeaders }); } catch (e) { console.warn('Không bật được trang góp ý:', e && e.message); }
   let createCms = null;
   try { createCms = require('./cms.js'); } catch { createCms = null; }
   if (typeof createCms === 'function') {
     cms = createCms({
       gameOn: GAME_ON, repoPosts: () => (ssr ? ssr.repo : []), opsStatus,
       db, dataDir: DATA_DIR, accounts, saves, online, adminUsers: ADMIN_USERS, adminKey: ADMIN_KEY, scrypt, dummySalt: DUMMY_SALT,
-      authBlocked, authFail, ipOf, securityHeaders, isHttps, cleanBio, salesReport,
+      authBlocked, authFail, ipOf, securityHeaders, isHttps, cleanBio, salesReport, feedback,
       markDirty: () => { dirty = true; },
       onProfileChange: d => {
         for (const c of online.values()) if (c.d === d) {

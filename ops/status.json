@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T02:24:00+07:00",
+  "updated": "2026-12-22T02:47:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -162,9 +162,22 @@
       "status": "ok",
       "label": "Facebook đã nối",
       "note": "đội tự đăng bài kèm ảnh thật; TikTok chưa có"
+    },
+    {
+      "name": "Gmail gửi góp ý",
+      "desc": "mail góp ý tới toidencafe@gmail.com",
+      "status": "wait",
+      "label": "Chờ mật khẩu ứng dụng",
+      "note": "thêm GMAIL_USER và GMAIL_APP_PASSWORD vào pos.env trên máy chủ"
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-22T02:47:00+07:00",
+      "who": "Claude",
+      "text": "Trang góp ý /gop-y: nút Góp ý thay nút Gọi quán trên đầu trang; tên, SĐT, nội dung, 2 ảnh; lưu ở mục Góp ý trong /quan-tri, gửi mail khi máy chủ có mật khẩu ứng dụng Gmail",
+      "commit": ""
+    },
     {
       "at": "2026-12-22T02:24:00+07:00",
       "who": "Claude",

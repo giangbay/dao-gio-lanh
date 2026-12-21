@@ -64,6 +64,7 @@ fs.rmSync(path.join(OUT, 'index.html'));
 const write = (file, s) => { const f = path.join(OUT, file); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, s); };
 write('index.html', renderPage(template, preFonts, '/', posts).html);
 write('blog/index.html', renderPage(template, preFonts, '/blog', posts).html);
+write('gop-y/index.html', renderPage(template, preFonts, '/gop-y', posts).html);
 for (const p of posts) write(`blog/${p.slug}/index.html`, renderPage(template, preFonts, `/blog/${p.slug}`, posts).html);
 write('404.html', renderPage(template, preFonts, '/khong-co', posts).html);
 write('sitemap.xml', sitemapXml(posts, todayVN));

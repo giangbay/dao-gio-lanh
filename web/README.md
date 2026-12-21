@@ -67,3 +67,10 @@ Bài blog phải được Giang duyệt trước ngày đăng ít nhất 1 tuầ
 5. Hạn duyệt = `date` − 7 ngày, nên đội vẫn gửi bài sớm ít nhất 7 ngày để Giang kịp xem.
 
 Đội đọc kết quả duyệt ở `https://cafe448.com/doi-noi-dung/duyet.json?t=<khoá>` (không đặt dưới /api/ vì robots.txt chặn). Khoá thật nằm trong lời dặn của đội. Repo chỉ lưu mã băm của khoá, ở `ops/review-token.sha256`.
+
+## Góp ý của khách (/gop-y)
+
+- Trang `/gop-y` (nút "Góp ý" trên đầu trang): tên, số điện thoại, nội dung, tối đa 2 ảnh (thu nhỏ trên máy khách).
+- Máy chủ (`feedback.js`) lưu mỗi góp ý ở `DATA_DIR/feedback/<id>/`, trang `/quan-tri` mục Góp ý đọc lại.
+- Gửi mail tới `FEEDBACK_TO` (mặc định toidencafe@gmail.com) khi `DATA_DIR/pos.env` có `GMAIL_USER` và `GMAIL_APP_PASSWORD` (mật khẩu ứng dụng Gmail, không phải mật khẩu đăng nhập). Không có thì chỉ lưu.
+- Chống spam: cùng nguồn, ô bẫy cho bot, 5 lần/giờ mỗi IP, ảnh kiểm tra theo byte đầu (JPG, PNG, WEBP, tối đa 3 MB).

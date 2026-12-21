@@ -22,6 +22,12 @@ const CallIcon = () => (
   </svg>
 );
 
+const FeedbackIcon = () => (
+  <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 5h16v11H9l-5 4z" /><path d="M9 10h6" />
+  </svg>
+);
+
 export function Header({ home }) {
   // Trên trang chủ dùng neo #menu; ở trang khác đi về /#menu
   const h = id => (home ? `#${id}` : `/#${id}`);
@@ -37,7 +43,7 @@ export function Header({ home }) {
           <a href="/blog">Blog</a>
           <a href={h('ghe-quan')}>Ghé quán</a>
         </nav>
-        <a className="btn btn-call" href={`tel:${PHONE_TEL}`}><CallIcon /><span>Gọi quán</span></a>
+        <a className="btn btn-call" href="/gop-y"><FeedbackIcon /><span>Góp ý</span></a>
       </div>
     </header>
   );
@@ -49,7 +55,7 @@ export function Footer() {
       <footer className="foot">
         <div className="wrap foot-in">
           <span>{`${CAFE.name} · ${ADDRESS}`}</span>
-          <span><a href="/blog">Blog</a> · <a href={`tel:${PHONE_TEL}`}>{PHONE}</a></span>
+          <span><a href="/blog">Blog</a> · <a href="/gop-y">Góp ý</a> · <a href={`tel:${PHONE_TEL}`}>{PHONE}</a></span>
         </div>
       </footer>
       <nav className="quickbar" aria-label="Liên hệ nhanh">

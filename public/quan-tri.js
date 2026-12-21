@@ -54,7 +54,7 @@
   $('logout').addEventListener('click', async () => { try { await api('logout', {}); } catch { /* bỏ qua */ } showLogin(); });
 
   // ---- Điều hướng ----
-  const TABS = { overview: ['Tổng quan', renderOverview], ops: ['Lịch trình & kết nối', renderOps], posts: ['Bài viết', renderPosts], products: ['Sản phẩm', renderProducts], users: ['Người dùng', renderUsers], metrics: ['Số liệu', renderMetrics] };
+  const TABS = { overview: ['Tổng quan', renderOverview], ops: ['Lịch trình & kết nối', renderOps], posts: ['Bài viết', renderPosts], feedback: ['Góp ý của khách', renderFeedback], products: ['Sản phẩm', renderProducts], users: ['Người dùng', renderUsers], metrics: ['Số liệu', renderMetrics] };
   let tab = 'overview';
   document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
   function go(t) {
@@ -504,6 +504,25 @@
           h('td', {}, c.href ? h('a', { class: 'btn small', href: c.href, target: '_blank', rel: 'noopener' }, c.action || 'Mở') : h('span', { class: 'sub' }, c.note || ''))))),
       o.updated ? h('p', { class: 'hint' }, 'Cập nhật bởi các đội lúc ' + when(Date.parse(o.updated))) : null);
     $('view').replaceChildren(k, h('div', { style: 'height:14px' }), plan, h('div', { class: 'grid2', style: 'margin-top:14px' }, teams, cn));
+  }
+
+  // ---- Góp ý của khách (/gop-y) ----
+  async function renderFeedback() {
+    const d = await api('feedback');
+    action('Làm mới', () => go('feedback'), 'btn ghost');
+    const items = d.items || [];
+    const head = h('div', { class: 'card' }, h('h2', {}, 'Góp ý từ trang cafe448.com/gop-y'),
+      h('p', { class: 'hint' }, d.mailReady ? `Mỗi góp ý mới được gửi mail tới ${d.to}.` : `Chưa bật gửi mail tới ${d.to || 'toidencafe@gmail.com'}: máy chủ chưa có GMAIL_USER và GMAIL_APP_PASSWORD. Góp ý vẫn được lưu ở đây.`));
+    const rows = items.length ? items.map(it => h('div', { class: 'card', style: 'margin-top:12px' + (it.read ? '' : ';border-left:4px solid #c93a25') },
+      h('div', { style: 'display:flex;gap:10px;align-items:baseline;flex-wrap:wrap' },
+        h('b', {}, it.name), h('a', { href: 'tel:' + it.phone }, it.phone.replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3')),
+        h('span', { class: 'sub' }, when(it.at)), h('span', { class: 'pill ' + (it.mailed ? 'published' : 'review') }, it.mailed ? 'Đã gửi mail' : 'Chưa gửi mail'),
+        it.read ? null : h('button', { class: 'btn small', onclick: async () => { await api('feedback/read', { id: it.id }); go('feedback'); } }, 'Đánh dấu đã đọc')),
+      h('p', { style: 'white-space:pre-wrap;margin:10px 0' }, it.message),
+      (it.images || []).length ? h('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, it.images.map(n => h('a', { href: `/api/cms/feedback/file/${it.id}/${n}`, target: '_blank', rel: 'noopener' },
+        h('img', { src: `/api/cms/feedback/file/${it.id}/${n}`, alt: 'Ảnh khách gửi', style: 'width:160px;height:120px;object-fit:cover;border-radius:10px' })))) : null))
+      : [h('div', { class: 'empty', style: 'margin-top:12px' }, 'Chưa có góp ý nào.')];
+    $('view').replaceChildren(head, ...rows);
   }
 
   // ---- Khởi động ----

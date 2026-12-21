@@ -358,6 +358,15 @@ module.exports = function createCms(ctx) {
     if (p === '/api/cms/me') return json(res, req, 200, { user: admin.user, gameOn: !!ctx.gameOn });
     if (p === '/api/cms/ops' && !write) return json(res, req, 200, ctx.opsStatus ? await ctx.opsStatus() : {});
     if (p === '/api/cms/media' && !write) return json(res, req, 200, listMedia());
+    if (p === '/api/cms/feedback' && !write) return json(res, req, 200, ctx.feedback ? { items: ctx.feedback.list(), ...ctx.feedback.status() } : { items: [] });
+    if (p === '/api/cms/feedback/read' && write && ctx.feedback) { const r = await readBody(req); return json(res, req, r.v && ctx.feedback.markRead(str(r.v.id, 40)) ? 200 : 404, { ok: true }); }
+    if (p.startsWith('/api/cms/feedback/file/') && !write && ctx.feedback) {
+      const [, id, name] = p.slice('/api/cms/feedback/file'.length).split('/');
+      const f = ctx.feedback.file(id || '', name || '');
+      if (!f) return json(res, req, 404, { error: 'Không có ảnh.' });
+      res.writeHead(200, { 'Content-Type': f.type, 'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; img-src 'self'" });
+      return void fs.createReadStream(f.file).pipe(res);
+    }
     if (p === '/api/cms/upload' && write) return upload(req, res);
     if (p === '/api/cms/review' && !write) return json(res, req, 200, reviewList());
     if (p === '/api/cms/review/decide' && write) {

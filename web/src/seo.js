@@ -57,6 +57,11 @@ export function route(path, posts) {
     description: `Bài viết của ${CAFE.name} (${ADDRESS}): đồ uống, menu, giá và không gian quán.`,
     url: '/blog', ld: [crumbs([['Trang chủ', '/'], ['Blog', '/blog']])],
   } };
+  if (path === '/gop-y') return { page: 'feedback', props: {}, head: {
+    title: `Góp ý cho ${CAFE.name} · ${street}`,
+    description: `Gửi góp ý cho ${CAFE.name} (${ADDRESS}): đồ uống, phục vụ, không gian. Có thể gửi kèm ảnh.`,
+    url: '/gop-y', noindex: true,
+  } };
   const m = /^\/blog\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(path);
   const p = m && posts.find(x => x.slug === m[1]);
   if (p) {
