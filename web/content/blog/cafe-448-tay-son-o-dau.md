@@ -2,6 +2,7 @@
 title: Cafe 448 Tây Sơn ở đâu? Địa chỉ, giờ mở cửa, hotline
 description: Cafe 448 ở số 448 phố Tây Sơn, Đống Đa, Hà Nội. Mở cửa 7:00 – 22:00 mỗi ngày, hotline 0348 211 711. Cách tìm quán trên Google Maps.
 date: 2026-12-21
+cover: /photos/mat-tien-448-tay-son.jpg
 tag: Quán
 keywords: cafe 448 tây sơn, cafe 448 ở đâu, địa chỉ cafe 448, cafe 448 hà nội, quán cafe 448 tây sơn đống đa
 ---

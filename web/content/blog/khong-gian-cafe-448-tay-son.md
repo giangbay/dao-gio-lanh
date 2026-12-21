@@ -2,6 +2,7 @@
 title: Không gian Cafe 448: quầy bar chữ U, sofa tầng 2 và ban công nhìn phố Tây Sơn
 description: Cafe 448 là căn nhà nhỏ hai tầng ở 448 Tây Sơn, Đống Đa. Tầng 1 có quầy bar chữ U, tầng 2 có sofa, bàn dài cho nhóm và ban công cửa kính nhìn xuống phố.
 date: 2026-12-21
+cover: /photos/tang-2-sofa-ban-cong.jpg
 tag: Không gian
 keywords: không gian cafe 448, quán cafe tây sơn có ban công, quán cafe đống đa ngồi nhóm, cafe quầy bar hà nội
 ---

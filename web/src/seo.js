@@ -10,7 +10,7 @@ export const cafeLd = () => {
   const s = CAFE.social || {};
   const ld = {
     '@context': 'https://schema.org', '@type': 'CafeOrCoffeeShop', '@id': `${SITE_URL}/#cafe`, name: CAFE.name, description: CAFE.tagline, url: `${SITE_URL}/`,
-    image: `${SITE_URL}/og-image.jpg`, telephone: '+84' + PHONE_TEL.slice(1),
+    image: [`${SITE_URL}/og-image.jpg`, ...(CAFE.photos || []).map(p => p.url)], telephone: '+84' + PHONE_TEL.slice(1),
     address: { '@type': 'PostalAddress', streetAddress: CAFE.address.street, addressLocality: CAFE.address.district, addressRegion: CAFE.address.city, addressCountry: 'VN' },
     servesCuisine: ['Cà phê', 'Nước ép', 'Sinh tố', 'Trà'], priceRange: `${MIN_PRICE}.000₫ – ${MAX_PRICE}.000₫`,
     hasMenu: { '@type': 'Menu', name: `Menu ${CAFE.name}`, url: `${SITE_URL}/#menu`,

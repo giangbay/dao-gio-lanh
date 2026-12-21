@@ -12,8 +12,8 @@ const plain = md => String(md || '').replace(/!\[[^\]]*\]\([^)]*\)/g, '').replac
 // Mỗi tầng một thẻ: chữ lấy từ mô tả quán đã duyệt. Có ảnh thật trong cafe-data.json (photos) thì hiện ảnh.
 const FLOORS = [
   { key: 'tang-1', icon: '☕', label: 'Tầng 1', text: 'Quầy bar chữ U với ghế ngồi quầy, ngồi đó là thấy pha từng ly.' },
-  { key: 'tang-2', icon: '🛋️', label: 'Tầng 2', text: 'Sofa và bàn dài cho nhóm bạn ngồi cùng nhau.' },
-  { key: 'ban-cong', icon: '🪟', label: 'Ban công', text: 'Cửa kính lùa, quầy tựa nhìn xuống phố Tây Sơn.' },
+  { key: 'quay-bar', illo: 'tang-1', icon: '🍹', label: 'Quầy pha chế', text: 'Máy xay, máy pha và tủ mát trái cây tươi cho nước ép, sinh tố.' },
+  { key: 'tang-2', icon: '🛋️', label: 'Tầng 2 · ban công', text: 'Sofa, bàn cho nhóm và cửa kính lùa ra ban công nhìn xuống phố Tây Sơn.' },
 ];
 
 function Hero() {
@@ -82,7 +82,7 @@ function Space() {
         <div className="space-copy reveal">
           <h2 id="space-h">{`Một căn nhà nhỏ hai tầng trên phố ${CAFE.address.street.replace(/^\d+\s*/, '')}`}</h2>
           <p>Tầng 1 có quầy bar chữ U với ghế ngồi quầy, ngồi đó là thấy pha từng ly. Tầng 2 có sofa, bàn dài cho nhóm và ban công cửa kính lùa có quầy tựa nhìn xuống phố.</p>
-          <p className="illo-note">Hình vẽ minh hoạ, ảnh thật của quán sẽ cập nhật sau.</p>
+          {FLOORS.every(f => photo(f.key)) ? null : <p className="illo-note">Hình vẽ minh hoạ, ảnh thật của quán sẽ cập nhật sau.</p>}
         </div>
         <div className="photos">
           {FLOORS.map((f, i) => {
@@ -90,7 +90,7 @@ function Space() {
             return (
               <figure key={f.key} className={`ph ph-${i + 1} reveal${p ? ' has-img' : ' has-illo'}`} style={{ '--d': `${i * 0.12}s` }}>
                 {p ? <img src={p.src} alt={p.alt || f.text} loading="lazy" decoding="async" width={p.width} height={p.height} />
-                  : (() => { const I = FLOOR_ILLO[f.key]; return <I label={`Minh hoạ ${f.label.toLowerCase()}: ${f.text}`} preserveAspectRatio="xMidYMid slice" />; })()}
+                  : (() => { const I = FLOOR_ILLO[f.illo || f.key] || FLOOR_ILLO['tang-1']; return <I label={`Minh hoạ ${f.label.toLowerCase()}: ${f.text}`} preserveAspectRatio="xMidYMid slice" />; })()}
                 <figcaption><span>{f.label}</span>{p ? null : <span className="ph-text">{f.text}</span>}</figcaption>
               </figure>
             );

@@ -224,7 +224,48 @@
     "facebook": "https://www.facebook.com/448tayson",
     "tiktok": ""
   },
-  "photos": [],
+  "photos": [
+    {
+      "key": "tang-1",
+      "src": "/photos/quan-tang-1.jpg",
+      "url": "https://cafe448.com/photos/quan-tang-1.jpg",
+      "alt": "Tầng 1 Cafe 448: tường gỗ, sàn gỗ sáng, bàn ghế cao và quầy bar trắng phía trong",
+      "width": 1200,
+      "height": 1600
+    },
+    {
+      "key": "quay-bar",
+      "src": "/photos/quay-pha-che.jpg",
+      "url": "https://cafe448.com/photos/quay-pha-che.jpg",
+      "alt": "Quầy pha chế Cafe 448: máy xay cà phê, máy pha, tủ mát trái cây và kệ búp bê Nga",
+      "width": 1200,
+      "height": 1600
+    },
+    {
+      "key": "tang-2",
+      "src": "/photos/tang-2-sofa-ban-cong.jpg",
+      "url": "https://cafe448.com/photos/tang-2-sofa-ban-cong.jpg",
+      "alt": "Tầng 2 Cafe 448: sofa xanh, tường gạch, cây hoa đào và cửa kính lùa ra ban công",
+      "width": 1200,
+      "height": 1600
+    },
+    {
+      "key": "mat-tien",
+      "src": "/photos/mat-tien-448-tay-son.jpg",
+      "url": "https://cafe448.com/photos/mat-tien-448-tay-son.jpg",
+      "alt": "Mặt tiền Cafe 448 số 448 Tây Sơn buổi tối, biển Café 448 Tay Son",
+      "width": 1200,
+      "height": 1600
+    },
+    {
+      "key": "quay-bar-2",
+      "src": "/photos/quay-bar-goc-nghieng.jpg",
+      "url": "https://cafe448.com/photos/quay-bar-goc-nghieng.jpg",
+      "alt": "Góc quầy bar Cafe 448 với kệ búp bê lật đật và tủ mát trái cây",
+      "width": 1089,
+      "height": 1600
+    }
+  ],
   "hoursSpec": {
     "opens": "07:00",
     "closes": "22:00"
