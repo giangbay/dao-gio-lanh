@@ -28,7 +28,7 @@ export function Header({ home }) {
   return (
     <header className="top">
       <div className="wrap top-in">
-        <a className="brand" href={home ? '#dau-trang' : '/'} aria-label={`${CAFE.name}, về trang chủ`}>
+        <a className="brand" href={home ? '#dau-trang' : '/'}>
           <span className="brand-plate" aria-hidden="true">448</span><span>{CAFE.name}</span>
         </a>
         <nav className="nav" aria-label="Các mục">
