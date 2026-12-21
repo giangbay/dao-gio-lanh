@@ -17,7 +17,7 @@ export function BlogIndex({ posts }) {
       </section>
       <section className="blog-list" aria-label="Bài viết">
         <div className="wrap">
-          {posts.length ? <div className="cards">{posts.map((p, i) => <PostCard key={p.slug} post={p} delay={(i % 3) * 0.1} />)}</div>
+          {posts.length ? <div className="cards">{posts.map((p, i) => <PostCard key={p.slug} post={p} level={2} delay={(i % 3) * 0.1} />)}</div>
             : <p className="empty">Bài viết đầu tiên sắp lên.</p>}
         </div>
       </section>

@@ -52,10 +52,10 @@ export function Footer() {
           <span><a href="/blog">Blog</a> · <a href={`tel:${PHONE_TEL}`}>{PHONE}</a></span>
         </div>
       </footer>
-      <div className="quickbar" role="group" aria-label="Liên hệ nhanh">
+      <nav className="quickbar" aria-label="Liên hệ nhanh">
         <a className="btn btn-call" href={`tel:${PHONE_TEL}`}><CallIcon /><span>Gọi quán</span></a>
         <a className="btn btn-main" href={MAPS_URL} target="_blank" rel="noopener">Chỉ đường</a>
-      </div>
+      </nav>
     </>
   );
 }
