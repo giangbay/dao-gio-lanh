@@ -394,9 +394,11 @@ async function authenticateSocket(socket, next) {
 
 io.use(authenticateSocket);
 io.on("connection", (socket) => {
-  socket.join("chat");
+  // Mỗi người chỉ nhận tin mà họ cũng xem được qua API.
+  if (socket.data.user) socket.join("chat");
   if (["staff", "admin"].includes(socket.data.user?.role)) {
     socket.join("orders:staff");
+    socket.join("staff-shift:schedule");
   }
   if (socket.data.user?.role === "admin") {
     socket.join("staff-shift:admins");
@@ -1675,12 +1677,12 @@ app.post(
       await connection.commit();
       transactionStarted = false;
 
-      io.emit("staff-shift:created", shift);
+      io.to("staff-shift:schedule").emit("staff-shift:created", shift);
       io.to("staff-shift:admins").emit("staff-shift:notification", {
         actorId: request.user.id,
         message: `${shift.staffName} vừa đăng ký ca ${shift.startTime}–${shift.endTime} ngày ${shift.shiftDate}.`,
       });
-      io.emit("staff-shift:history-updated");
+      io.to("staff-shift:schedule").emit("staff-shift:history-updated");
       response.status(201).json(shift);
     } catch (error) {
       if (transactionStarted) {
@@ -1811,7 +1813,7 @@ app.patch(
       });
     }
 
-    io.emit("staff-shift:approval-updated", { id: shiftId, isApproved: true });
+    io.to("staff-shift:schedule").emit("staff-shift:approval-updated", { id: shiftId, isApproved: true });
     const approvalMessage = `Ca ${shift.startTime}–${shift.endTime} ngày ${shift.shiftDate} của ${shift.staffName} đã được xác nhận.`;
     io.to(`staff-shift:user:${shift.userId}`).emit("staff-shift:notification", {
       actorId: request.user.id,
@@ -1821,7 +1823,7 @@ app.patch(
       actorId: request.user.id,
       message: approvalMessage,
     });
-    io.emit("staff-shift:history-updated");
+    io.to("staff-shift:schedule").emit("staff-shift:history-updated");
     response.json({ id: shiftId, isApproved: true });
   }),
 );
@@ -1891,7 +1893,7 @@ app.post(
       return;
     }
     const updatedShift = await getStaffAttendance(shiftId);
-    io.emit("staff-shift:attendance-updated", updatedShift);
+    io.to("staff-shift:schedule").emit("staff-shift:attendance-updated", updatedShift);
     response.json(updatedShift);
   }),
 );
@@ -1952,7 +1954,7 @@ app.post(
       return;
     }
     const updatedShift = await getStaffAttendance(shiftId);
-    io.emit("staff-shift:attendance-updated", updatedShift);
+    io.to("staff-shift:schedule").emit("staff-shift:attendance-updated", updatedShift);
     response.json(updatedShift);
   }),
 );
@@ -2039,7 +2041,7 @@ app.patch(
       ],
     );
     const updatedShift = await getStaffAttendance(shiftId);
-    io.emit("staff-shift:attendance-updated", updatedShift);
+    io.to("staff-shift:schedule").emit("staff-shift:attendance-updated", updatedShift);
     response.json(updatedShift);
   }),
 );
@@ -2101,7 +2103,7 @@ app.patch(
       }
     }
     const updatedShift = await getStaffAttendance(shiftId);
-    io.emit("staff-shift:attendance-updated", updatedShift);
+    io.to("staff-shift:schedule").emit("staff-shift:attendance-updated", updatedShift);
     response.json(updatedShift);
   }),
 );
@@ -2204,14 +2206,15 @@ app.delete(
       connection.release();
     }
 
-    io.emit("staff-shift:deleted", { id: shiftId });
-    io.emit("staff-shift:history-updated");
+    io.to("staff-shift:schedule").emit("staff-shift:deleted", { id: shiftId });
+    io.to("staff-shift:schedule").emit("staff-shift:history-updated");
     response.status(204).end();
   }),
 );
 
 app.get(
   "/api/posts",
+  requireAuth,
   asyncRoute(async (_request, response) => {
     const posts = await many(`
     SELECT id

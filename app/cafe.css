@@ -840,3 +840,43 @@ body {
 .app-main .admin-page {
   padding-block: 34px 72px;
 }
+
+/* ---------- Quản trị menu trên điện thoại: tên món một dòng, nút bấm ở dòng dưới ---------- */
+@media (max-width: 640px) {
+  .admin-menu-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .admin-menu-heading-actions {
+    justify-content: space-between;
+  }
+
+  .admin-product-row {
+    grid-template-columns: 62px minmax(0, 1fr);
+  }
+
+  .admin-product-row strong {
+    font-size: 17px;
+  }
+
+  .admin-product-row .price {
+    font-size: 14px;
+  }
+
+  .admin-product-row-actions {
+    grid-column: 1 / -1;
+  }
+
+  .admin-product-row-actions .admin-product-edit {
+    flex: 1;
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .admin-product-row-actions .admin-product-view {
+    width: 44px;
+    height: 44px;
+  }
+}
