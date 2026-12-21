@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21T16:12:00+07:00",
+  "updated": "2026-12-21T16:43:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -98,8 +98,8 @@
     },
     {
       "icon": "⏰",
-      "name": "Nhắc nối Search Console",
-      "desc": "nhắc trong cuộc trò chuyện với Claude",
+      "name": "Lấy số liệu Search Console tuần đầu",
+      "desc": "báo trong cuộc trò chuyện với Claude",
       "schedule": "24/12, 9:12",
       "lastRun": "",
       "lastResult": ""
@@ -136,14 +136,14 @@
       "desc": "số liệu marketing cho các đội",
       "status": "ok",
       "label": "Đã nối",
-      "note": "chưa có nguồn dữ liệu"
+      "note": "nguồn: Google Search Console"
     },
     {
       "name": "Google Search Console",
-      "desc": "thứ hạng, lượt hiển thị trên Google",
+      "desc": "cafe448.com (miền), số liệu về sau vài ngày",
       "status": "ok",
-      "label": "Đã xác minh",
-      "note": "cafe448.com (miền) · chờ gửi sitemap, chưa nối Supermetrics",
+      "label": "Đã nối",
+      "note": "đội đọc số liệu qua Supermetrics",
       "href": "https://search.google.com/search-console/sitemaps?resource_id=sc-domain%3Acafe448.com",
       "action": "Sitemap"
     },
@@ -165,6 +165,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-21T16:43:00+07:00",
+      "who": "Claude",
+      "text": "Nối Search Console vào Supermetrics: các đội đọc được số liệu tìm kiếm (chưa có dữ liệu, Google cần vài ngày)",
+      "commit": ""
+    },
     {
       "at": "2026-12-21T16:12:00+07:00",
       "who": "Claude",
