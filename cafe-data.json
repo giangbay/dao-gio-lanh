@@ -228,6 +228,7 @@
     {
       "key": "tang-1",
       "src": "/photos/quan-tang-1.jpg",
+      "webp": [480, 800, 1200],
       "url": "https://cafe448.com/photos/quan-tang-1.jpg",
       "alt": "Tầng 1 Cafe 448: tường gỗ, sàn gỗ sáng, bàn ghế cao và quầy bar trắng phía trong",
       "width": 1200,
@@ -236,6 +237,7 @@
     {
       "key": "quay-bar",
       "src": "/photos/quay-pha-che.jpg",
+      "webp": [480, 800, 1200],
       "url": "https://cafe448.com/photos/quay-pha-che.jpg",
       "alt": "Quầy pha chế Cafe 448: máy xay cà phê, máy pha, tủ mát trái cây và kệ búp bê Nga",
       "width": 1200,
@@ -244,6 +246,7 @@
     {
       "key": "tang-2",
       "src": "/photos/tang-2-sofa-ban-cong.jpg",
+      "webp": [480, 800, 1200],
       "url": "https://cafe448.com/photos/tang-2-sofa-ban-cong.jpg",
       "alt": "Tầng 2 Cafe 448: sofa xanh, tường gạch, cây hoa đào và cửa kính lùa ra ban công",
       "width": 1200,

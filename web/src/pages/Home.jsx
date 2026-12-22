@@ -74,6 +74,21 @@ function Menu() {
   );
 }
 
+// Ảnh có sẵn bản WebP nhiều cỡ (p.webp = [480, 800, ...], file <tên>-<cỡ>.webp cạnh ảnh gốc) thì trình duyệt tự chọn cỡ vừa
+const PH_SIZES_BIG = '(max-width: 560px) calc(100vw - 40px), (max-width: 860px) 57vw, 340px';
+const PH_SIZES = '(max-width: 560px) calc(100vw - 40px), (max-width: 860px) 43vw, 260px';
+function PhotoImg({ p, alt, sizes }) {
+  const img = <img src={p.src} alt={alt} loading="lazy" decoding="async" width={p.width} height={p.height} />;
+  if (!Array.isArray(p.webp) || !p.webp.length) return img;
+  const base = p.src.replace(/\.[a-z]+$/i, '');
+  return (
+    <picture>
+      <source type="image/webp" srcSet={p.webp.map(w => `${base}-${w}.webp ${w}w`).join(', ')} sizes={sizes} />
+      {img}
+    </picture>
+  );
+}
+
 function Space() {
   const photo = key => (CAFE.photos || []).find(p => p.key === key);
   return (
@@ -89,7 +104,7 @@ function Space() {
             const p = photo(f.key);
             return (
               <figure key={f.key} className={`ph ph-${i + 1} reveal${p ? ' has-img' : ' has-illo'}`} style={{ '--d': `${i * 0.12}s` }}>
-                {p ? <img src={p.src} alt={p.alt || f.text} loading="lazy" decoding="async" width={p.width} height={p.height} />
+                {p ? <PhotoImg p={p} alt={p.alt || f.text} sizes={i === 0 ? PH_SIZES_BIG : PH_SIZES} />
                   : (() => { const I = FLOOR_ILLO[f.illo || f.key] || FLOOR_ILLO['tang-1']; return <I label={`Minh hoạ ${f.label.toLowerCase()}: ${f.text}`} preserveAspectRatio="xMidYMid slice" />; })()}
                 <figcaption><span>{f.label}</span>{p ? null : <span className="ph-text">{f.text}</span>}</figcaption>
               </figure>
