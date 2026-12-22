@@ -10,6 +10,7 @@ import { getNextStep, getOrderPlace, ORDER_STATUS_LABELS, PAYMENT_LABELS, useOrd
 const COLUMNS = [
   { key: "new", title: "Đơn mới", statuses: ["awaiting_payment", "pending"], empty: "Chưa có đơn mới." },
   { key: "making", title: "Đang làm", statuses: ["preparing"], empty: "Bấm “Bắt đầu làm” ở đơn mới để chuyển sang đây." },
+  { key: "ready", title: "Chờ giao", statuses: ["ready"], empty: "Món làm xong, khách đã được báo sẽ nằm ở đây." },
   { key: "done", title: "Đã giao hôm nay", statuses: ["completed"], todayOnly: true, empty: "Hôm nay chưa giao đơn nào." },
 ];
 const PAGE_SIZE = 30;

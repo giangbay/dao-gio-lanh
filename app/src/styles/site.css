@@ -1490,6 +1490,16 @@
   animation: rise-in 0.45s var(--spring);
 }
 
+.customer-order-toggle.is-ready {
+  background: var(--leaf);
+  animation: rise-in 0.45s var(--spring), ready-pulse 1.8s 0.5s 3 ease-out;
+}
+
+@keyframes ready-pulse {
+  from { box-shadow: var(--shadow-3), 0 0 0 0 rgb(20 116 74 / 55%); }
+  to { box-shadow: var(--shadow-3), 0 0 0 18px rgb(20 116 74 / 0%); }
+}
+
 .customer-order-toggle:hover {
   background: var(--plate-dark);
 }

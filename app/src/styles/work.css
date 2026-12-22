@@ -824,6 +824,10 @@
   animation: rise-in 0.4s var(--ease);
 }
 
+.live-orders li.is-ready {
+  background: var(--blossom-soft);
+}
+
 .live-orders li.is-preparing {
   background: var(--plate-soft);
 }
@@ -1109,15 +1113,24 @@
 .board {
   display: grid;
   align-items: start;
+  grid-template-areas:
+    "new making done"
+    "new ready done";
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
   gap: 18px;
 }
+
+.board-column.is-new { grid-area: new; }
+.board-column.is-making { grid-area: making; }
+.board-column.is-ready { grid-area: ready; }
+.board-column.is-done { grid-area: done; }
 
 .board-column {
   display: grid;
   align-content: start;
   gap: 12px;
-  min-height: 320px;
+  min-height: 150px;
   padding: 16px;
   border-radius: 24px;
   background: #e1e8f4;
@@ -1141,6 +1154,10 @@
 
 .board-column.is-making h2::before {
   background: var(--plate);
+}
+
+.board-column.is-ready h2::before {
+  background: var(--rose);
 }
 
 .board-column.is-done h2::before {
@@ -1294,6 +1311,10 @@
   align-items: center;
   gap: 8px;
   margin-top: 12px;
+}
+
+.order-card footer .button {
+  flex: 1 1 auto;
 }
 
 .order-card footer strong {
@@ -1855,7 +1876,7 @@
   text-align: right;
 }
 
-.work :is(.admin-single-section, .admin-users, .staff-shifts, .shift-container, .shift-board, .shift-workspace-side, .staff-payroll-page) {
+.work :is(.admin-single-section, .admin-users, .staff-shifts, .shift-container, .shift-board, .shift-workspace-side) {
   width: 100%;
   max-width: none;
   margin: 0;
@@ -1865,7 +1886,7 @@
   box-shadow: none;
 }
 
-.work :is(.admin-single-section > form, .staff-create-form, .shift-board, .staff-payroll-page, .admin-health-service, .admin-health-summary, .chat-post, .post-composer, .empty-chat) {
+.work :is(.admin-single-section > form, .staff-create-form, .shift-board, .admin-health-service, .admin-health-summary, .chat-post, .post-composer, .empty-chat) {
   padding: 22px 24px;
   border: 0;
   border-radius: 22px;
@@ -1907,7 +1928,7 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-.work :is(.shift-heading, .staff-payroll-heading) {
+.work .shift-heading {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1916,29 +1937,10 @@
   margin: 0 0 20px;
 }
 
-.work :is(.shift-heading h1, .staff-payroll-heading :is(h1, h2)) {
+.work .shift-heading h1 {
   margin: 0;
   font-size: 32px;
   letter-spacing: -0.03em;
-}
-
-.work .staff-payroll-heading :is(h1, h2) {
-  font-size: 24px;
-}
-
-.work .payroll-summary-grid,
-.work .payroll-staff-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 14px;
-}
-
-.work :is(.payroll-summary-grid, .payroll-staff-grid) > * {
-  padding: 16px 18px;
-  border: 0;
-  border-radius: 18px;
-  background: var(--mist);
-  box-shadow: none;
 }
 
 .work .admin-health-services {
@@ -2188,6 +2190,11 @@
     bottom: calc(88px + env(safe-area-inset-bottom));
   }
 
+  /* Màn hình nhỏ chỉ hiện thông báo mới nhất, để không che nút bấm. */
+  .shift-notification:not(:last-child) {
+    display: none;
+  }
+
   .work-page {
     padding: 18px 16px 36px;
   }
@@ -2208,12 +2215,18 @@
   }
 
   .board-tabs button {
-    flex: 1;
-    padding: 0 8px;
+    flex: 1 1 auto;
+    padding: 0 4px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .board-tabs b {
+    font-size: 14px;
   }
 
   .board {
-    grid-template-columns: minmax(0, 1fr);
+    display: block;
   }
 
   .board-column {

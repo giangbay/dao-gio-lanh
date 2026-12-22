@@ -99,6 +99,34 @@ test("khách không xem được đơn; nhân viên đổi trạng thái và hu�
   assert.equal((await app.api(`/api/orders/${done}/status`, { method: "PATCH", body: { status: "completed" } })).status, 401);
 });
 
+test("món xong thì báo khách ra lấy trước khi giao: đang làm, xong, rồi mới giao và tính doanh thu", async () => {
+  const cookie = await app.admin();
+  const patch = (id, status) => app.api(`/api/orders/${id}/status`, { method: "PATCH", cookie, body: { status } });
+  const revenue = async () => (await app.api("/api/orders", { cookie })).data.revenue.total;
+  const clientKey = randomUUID();
+  const { id } = (await place(order({ clientKey }))).data;
+  const tracked = async () => (await app.api(`/api/orders/track/${clientKey}`)).data.status;
+  const before = await revenue();
+  assert.equal((await patch(id, "ready")).status, 409);
+  await patch(id, "preparing");
+  assert.equal(await tracked(), "preparing");
+  assert.equal((await patch(id, "ready")).status, 200);
+  assert.equal(await tracked(), "ready");
+  assert.equal((await app.api("/api/orders", { cookie })).data.orders.find((entry) => entry.id === id).status, "ready");
+  assert.equal(await revenue(), before);
+  assert.equal((await patch(id, "ready")).status, 409);
+  assert.equal((await patch(id, "preparing")).status, 409);
+  assert.equal((await patch(id, "completed")).status, 200);
+  assert.equal(await tracked(), "completed");
+  assert.equal(await revenue(), before + 70000);
+  // Đơn đã xong mà khách không tới thì vẫn huỷ được.
+  const late = (await place(order())).data.id;
+  await patch(late, "preparing");
+  await patch(late, "ready");
+  assert.equal((await patch(late, "cancelled")).status, 200);
+  assert.equal(await revenue(), before + 70000);
+});
+
 test("đơn mới báo ngay cho nhân viên, không báo cho khách, không kèm thông tin khách", async () => {
   const connect = (cookie) => new Promise((done, fail) => {
     const socket = io(app.url, { transports: ["websocket"], extraHeaders: cookie ? { Cookie: cookie } : {} });

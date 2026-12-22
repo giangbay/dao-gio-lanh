@@ -5,10 +5,14 @@ import { userError } from "./http.js";
 
 export const CLIENT_KEY = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+// "ready" (xong, chờ giao) là đơn đang làm đã có giờ xong. Trong bảng nó vẫn là "preparing",
+// nên khi phải quay về bản cũ của website, đơn đang dở vẫn giao tiếp được.
+export const ORDER_STATUS = "IF(orders.status = 'preparing' AND orders.ready_at IS NOT NULL, 'ready', orders.status)";
+
 export const text = (value) => (typeof value === "string" ? value.trim() : "");
 
 export async function getOrderByClientKey(clientKey) {
-  const order = await one("SELECT id, status, total, payment FROM orders WHERE client_key = ?", [clientKey]);
+  const order = await one(`SELECT id, ${ORDER_STATUS} AS status, total, payment FROM orders WHERE client_key = ?`, [clientKey]);
   return order && { id: Number(order.id), status: order.status, total: Number(order.total), payment: order.payment };
 }
 

@@ -67,7 +67,10 @@ Không bịa thông tin quán: giá, món, giờ mở cửa và khuyến mãi ch
 - `/admin`: việc cần làm hôm nay, đơn hàng, menu, doanh thu, bài viết, góp ý, nhân sự, tài khoản. `/quan-tri` cũ chuyển về đây.
 - Tạm ngừng nhận đơn: công tắc ở trang đơn hàng. Ngoài giờ mở cửa website tự báo khách.
 - Tài khoản nhân viên do quản trị viên tạo ở `/admin/staff`. Nhân viên dùng `/orders` (đơn), `/orders/new` (tạo đơn tại quầy), `/shifts` (đăng ký ca), `/payroll` (bảng công).
-- Lương tạm tính: 20.000đ/giờ cho 5 giờ đầu của ca, 30.000đ/giờ cho phần vượt. Chỉ tính ca có đủ giờ vào, giờ ra và đã được quản trị viên xác nhận.
+- Lịch ca: đăng ký được tuần này và tuần sau (`getScheduleRange` trong `server/index.js`).
+- Bảng công: mọi ca đã vào làm mà chưa xác nhận đều nằm trong "Chờ bạn xác nhận", dù ở tháng nào (`UNCONFIRMED_SHIFTS`). Nhân viên quên bấm thì quản trị viên nhập giờ giúp.
+- Lương tạm tính (`src/payroll.js`): 20.000đ/giờ cho 5 giờ đầu của ca, 30.000đ/giờ cho phần vượt. Chỉ tính ca có đủ giờ vào, giờ ra và đã được quản trị viên xác nhận.
+- Đơn hàng đi qua: mới (`pending`), đang làm (`preparing`), xong chờ giao (`ready`), đã giao (`completed`). Khách trên web được mời ra lấy ở bước `ready`. Trong bảng, `ready` là đơn `preparing` đã có `ready_at`.
 - Doanh thu chỉ tính đơn đã hoàn tất, gồm đơn trên web (`channel = web`) và đơn tạo tại quầy (`channel = counter`).
 - `/shop` ẩn cho tới khi có sản phẩm thật đang bán.
 
@@ -86,7 +89,7 @@ Màn hình `/orders/new` và phần mềm bán hàng trên máy POS sau này dù
 }
 ```
 
-Trả về `{ id, status, total, payment }`. Giá luôn lấy từ menu trên máy chủ. Đơn vào thẳng trạng thái `preparing`, không phụ thuộc giờ mở cửa hay công tắc nhận đơn trên web. Món hết thì trả lỗi 409 kèm `unavailable`. Đổi trạng thái bằng `PATCH /api/orders/:id/status`; máy khác nhận tin `orders:changed` qua Socket.IO.
+Trả về `{ id, status, total, payment }`. Giá luôn lấy từ menu trên máy chủ. Đơn vào thẳng trạng thái `preparing` và có thể chuyển thẳng sang `completed`, không phụ thuộc giờ mở cửa hay công tắc nhận đơn trên web. Món hết thì trả lỗi 409 kèm `unavailable`. Đổi trạng thái bằng `PATCH /api/orders/:id/status`; máy khác nhận tin `orders:changed` qua Socket.IO.
 
 ## Đưa lên mạng
 

@@ -19,18 +19,21 @@ import { WORK_PAGES } from "../workPages.js";
 
 const OrderContext = createContext(null);
 const STORAGE_KEY = "cafe448:don-hang";
+const READY_TITLE = "Món xong rồi! · Cafe 448";
 const FINISHED_STATUSES = ["completed", "cancelled"];
 const STATUS_MESSAGES = {
-  pending: "Quán đã nhận đơn.",
-  preparing: "Quán đang chuẩn bị đơn của bạn.",
-  completed: "Đơn đã xong. Mời bạn ra quầy nhận.",
+  pending: "Đơn đã tới quán, đang chờ nhân viên bắt đầu làm.",
+  preparing: "Quán đang làm món cho bạn.",
+  ready: "Món xong rồi, mời bạn ra quầy nhận!",
+  completed: "Bạn đã nhận món. Cảm ơn bạn đã ghé quán!",
   cancelled: "Quán đã huỷ đơn này. Bạn hỏi nhân viên tại quầy hoặc đặt lại nhé.",
 };
 
 const SHORT_STATUS = {
   pending: "đã gửi",
   preparing: "đang làm",
-  completed: "đã xong",
+  ready: "món đã xong",
+  completed: "đã nhận món",
   cancelled: "đã huỷ",
 };
 
@@ -153,6 +156,18 @@ export function OrderProvider({ children }) {
     };
   }, [trackedKey]);
 
+  // Khách thường cất điện thoại trong lúc chờ: đổi tên thẻ trình duyệt và rung nhẹ khi món xong.
+  const isOrderReady = orderResult?.status === "ready";
+  useEffect(() => {
+    if (!isOrderReady) return undefined;
+    navigator.vibrate?.([180, 90, 180]);
+    const title = document.title;
+    document.title = READY_TITLE;
+    return () => {
+      if (document.title === READY_TITLE) document.title = title;
+    };
+  }, [isOrderReady]);
+
   const addToOrder = useCallback((item, openPanel = false) => {
     setClientKey((current) => current ?? createClientKey());
     setOrderResult(null);
@@ -207,7 +222,7 @@ export function OrderProvider({ children }) {
           })),
         }),
       });
-      setOrderResult({ ...result, clientKey });
+      setOrderResult({ ...result, clientKey, fulfillment: effectiveFulfillment });
       setOrderIncludesProducts(includesProducts);
       setCartItems([]);
       setNote("");
@@ -243,17 +258,19 @@ export function OrderProvider({ children }) {
             >
               {orderResult ? (
                 <div className="customer-order-thank-you" role="status">
-                  <span className="order-confirmation-mark" aria-hidden="true"><Icon name="check" /></span>
+                  <span className={`order-confirmation-mark${orderResult.status === "ready" ? " is-ready" : ""}`} aria-hidden="true"><Icon name="check" /></span>
                   <h3>
                     {orderIncludesProducts
                       ? "Cảm ơn bạn đã đặt hàng!"
                       : "Cảm ơn bạn đã đặt món!"}
                   </h3>
                   <p className="customer-order-status">
-                    {STATUS_MESSAGES[orderResult.status] ?? STATUS_MESSAGES.pending}
+                    {orderResult.status === "ready" && orderResult.fulfillment === "dine_in"
+                      ? "Món xong rồi, quán đang mang ra bàn cho bạn."
+                      : STATUS_MESSAGES[orderResult.status] ?? STATUS_MESSAGES.pending}
                   </p>
                   <p>Tổng đơn: {formatPrice(orderResult.total)}</p>
-                  {orderResult.status !== "cancelled" && (
+                  {!FINISHED_STATUSES.includes(orderResult.status) && (
                     <p>
                       Bạn đọc mã đơn #{orderResult.id} ở quầy, trả tiền và nhận
                       món tại quán, {STREET}.
@@ -387,8 +404,8 @@ export function OrderProvider({ children }) {
             </Drawer>
           )}
           <button
-            className="customer-order-toggle"
-            key={cartCount}
+            className={`customer-order-toggle${orderResult?.status === "ready" ? " is-ready" : ""}`}
+            key={`${cartCount}${orderResult?.status ?? ""}`}
             type="button"
             aria-expanded={isOrderPanelOpen}
             onClick={() => setIsOrderPanelOpen(true)}

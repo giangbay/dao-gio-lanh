@@ -66,9 +66,10 @@ function formatDayMonth(date) {
 
 const showDate = (dateKey) => formatDayMonth(new Date(`${dateKey}T12:00:00`));
 
-function getScheduleDates(today) {
+/** Bảy ngày từ thứ Hai của tuần này (week = 0) hoặc tuần sau (week = 1). */
+function getScheduleDates(today, week) {
   const monday = new Date(today);
-  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7) + week * 7);
   monday.setHours(12, 0, 0, 0);
 
   return Array.from({ length: 7 }, (_, index) => {
@@ -114,6 +115,7 @@ function StaffScheduleContent({ user }) {
   const [submittingSlot, setSubmittingSlot] = useState("");
   const [cancellingShiftId, setCancellingShiftId] = useState("");
   const [approvingShiftId, setApprovingShiftId] = useState("");
+  const [week, setWeek] = useState(0);
   const [liveNow, setLiveNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -262,17 +264,13 @@ function StaffScheduleContent({ user }) {
   );
   const today = new Date();
   const todayKey = formatDateKey(today);
-  const scheduleDates = getScheduleDates(today);
-  const registrationStartKey = formatDateKey(scheduleDates[0]);
-  const registrationEndKey = formatDateKey(scheduleDates[6]);
-  const registrationWindowShifts = visibleShifts.filter(
-    (shift) =>
-      shift.shiftDate >= registrationStartKey &&
-      shift.shiftDate <= registrationEndKey,
-  );
-  const pendingApprovals = registrationWindowShifts.filter(
-    (shift) => !shift.isApproved,
-  ).length;
+  const weeks = [0, 1].map((index) => {
+    const dates = getScheduleDates(today, index);
+    const [from, to] = [formatDateKey(dates[0]), formatDateKey(dates[6])];
+    const weekShifts = visibleShifts.filter(({ shiftDate }) => shiftDate >= from && shiftDate <= to);
+    return { dates, shifts: weekShifts, pending: weekShifts.filter(({ isApproved }) => !isApproved).length };
+  });
+  const { dates: scheduleDates, shifts: registrationWindowShifts, pending: pendingApprovals } = weeks[week];
   const todayTime = `${String(today.getHours()).padStart(2, "0")}:${String(
     today.getMinutes(),
   ).padStart(2, "0")}`;
@@ -362,8 +360,8 @@ function StaffScheduleContent({ user }) {
             </h1>
             <p>
               {user.role === "admin"
-                ? "Duyệt đăng ký ca và theo dõi lịch làm việc trong tuần."
-                : "Chọn ca trống trong tuần, mỗi ca tối đa 2 người."}
+                ? "Duyệt đăng ký ca và theo dõi lịch làm việc hai tuần."
+                : "Chọn ca trống tuần này hoặc tuần sau, mỗi ca tối đa 2 người."}
             </p>
           </div>
           <Link
@@ -384,13 +382,22 @@ function StaffScheduleContent({ user }) {
             aria-labelledby="shift-board-title"
           >
             <div className="shift-board-heading">
-              <h2 id="shift-board-title">Lịch trong tuần</h2>
-              <span className="shift-week-range">
-                {formatDayMonth(scheduleDates[0])} –{" "}
-                {formatDayMonth(scheduleDates[6])}
-              </span>
+              <h2 id="shift-board-title">Lịch ca</h2>
+              <div className="segmented" role="group" aria-label="Chọn tuần">
+                {["Tuần này", "Tuần sau"].map((label, index) => (
+                  <button key={label} type="button" aria-pressed={week === index} onClick={() => setWeek(index)}>
+                    {label}
+                    {user.role === "admin" && index !== week && weeks[index].pending > 0 && (
+                      <b aria-label={`${weeks[index].pending} ca chờ duyệt`}>{weeks[index].pending}</b>
+                    )}
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="shift-week-summary" aria-label="Tóm tắt lịch tuần">
+              <span>
+                Từ {formatDayMonth(scheduleDates[0])} đến {formatDayMonth(scheduleDates[6])}
+              </span>
               <span>
                 <strong>{registrationWindowShifts.length}</strong> lượt đăng ký
               </span>
@@ -420,8 +427,9 @@ function StaffScheduleContent({ user }) {
 
             {!error && (
               <DayCarousel
+                key={week}
                 days={scheduleDays}
-                start={scheduleDays.findIndex((day) => day.isToday)}
+                start={Math.max(0, scheduleDays.findIndex((day) => day.isToday))}
                 label="Lịch làm việc từ thứ Hai đến Chủ nhật, vuốt ngang để xem từng ngày"
               >
                 {scheduleDays.map((day) => (

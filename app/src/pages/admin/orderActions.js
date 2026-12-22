@@ -6,6 +6,7 @@ export const ORDER_STATUS_LABELS = {
   awaiting_payment: "Chờ thanh toán",
   pending: "Đơn mới",
   preparing: "Đang làm",
+  ready: "Xong, chờ giao",
   completed: "Đã giao",
   cancelled: "Đã huỷ",
 };
@@ -13,14 +14,19 @@ export const ORDER_STATUS_LABELS = {
 export const NEXT_STEPS = {
   awaiting_payment: { status: "pending", label: "Xác nhận thanh toán", short: "Xác nhận" },
   pending: { status: "preparing", label: "Bắt đầu làm", short: "Bắt đầu làm" },
-  preparing: { status: "completed", label: "Đã giao và thu tiền", short: "Đã giao" },
+  preparing: { status: "ready", label: "Xong món, báo khách", short: "Xong món" },
+  ready: { status: "completed", label: "Đã giao và thu tiền", short: "Đã giao" },
 };
 
 export const PAYMENT_LABELS = { cash: "Đã thu tiền mặt", transfer: "Đã chuyển khoản" };
 
-/** Bước tiếp theo của đơn. Đơn đã thu tiền lúc tạo thì chỉ còn việc giao món. */
+/**
+ * Bước tiếp theo của đơn. Khách đặt trên web cần được báo món đã xong; đơn tạo tại quầy thì khách
+ * đứng ngay đó nên làm xong là giao. Đơn đã thu tiền lúc tạo thì chỉ còn việc giao món.
+ */
 export function getNextStep(order) {
-  const step = NEXT_STEPS[order.status];
+  const isAtCounter = order.channel === "counter" && order.status === "preparing";
+  const step = NEXT_STEPS[isAtCounter ? "ready" : order.status];
   return step?.status === "completed" && order.payment ? { ...step, label: "Đã giao" } : step;
 }
 
@@ -51,7 +57,7 @@ export function useOrderActions() {
     updatingId,
     error,
     setError,
-    advance: (order) => setStatus(order, NEXT_STEPS[order.status].status),
+    advance: (order) => setStatus(order, getNextStep(order).status),
     cancel: (order) => window.confirm(`Huỷ đơn #${order.id} của ${order.customerName}?${order.payment ? " Đơn này đã thu tiền, bạn nhớ trả lại cho khách." : ""}`) && setStatus(order, "cancelled"),
   };
 }

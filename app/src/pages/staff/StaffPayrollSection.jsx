@@ -1,426 +1,207 @@
-import { useEffect, useMemo, useState } from "react";
-import { io } from "socket.io-client";
-import { fetchApi, useApiResource } from "../../api.js";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { fetchApi } from "../../api.js";
+import Icon from "../../components/Icon.jsx";
+import { formatDate, formatPrice } from "../../format.js";
+import { connectLive } from "../../liveSocket.js";
+import { formatDuration, getMinutes, getPay, toClock, toMoment } from "../../payroll.js";
+import WorkedShift from "./WorkedShift.jsx";
 
-const VIETNAM_OFFSET = "+07:00";
-const STANDARD_SHIFT_MINUTES = 5 * 60;
+const PAGE_SIZE = 12;
+const VIETNAM_DATE = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+const getToday = (now = new Date()) => VIETNAM_DATE.format(now);
+const newestFirst = (a, b) => b.shiftDate.localeCompare(a.shiftDate) || b.startTime.localeCompare(a.startTime);
 
-function getVietnamDateTime(date = new Date()) {
-  return new Intl.DateTimeFormat("sv-SE", {
-    timeZone: "Asia/Ho_Chi_Minh",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  })
-    .format(date)
-    .replace(" ", "T");
+/** Ca trong tháng và, với quản trị viên, mọi ca còn chờ xác nhận dù ở tháng nào. */
+function useWorkedShifts(month, isAdmin) {
+  const [state, setState] = useState({ month: "", shifts: [], unconfirmed: [], error: "" });
+  const latest = useRef(0);
+  const load = useCallback(() => {
+    // Đổi tháng liên tiếp thì chỉ nhận kết quả của lần hỏi cuối.
+    const turn = ++latest.current;
+    const settle = (next) => turn === latest.current && setState(next);
+    return Promise.all([
+      fetchApi(`/staff-shifts?month=${month}`),
+      isAdmin ? fetchApi("/staff-shifts?unconfirmed=1") : [],
+    ])
+      .then(([shifts, unconfirmed]) => settle({ month, shifts, unconfirmed, error: "" }))
+      .catch((error) => settle((current) => ({ ...current, month, error: error.message })));
+  }, [month, isAdmin]);
+  useEffect(() => {
+    load();
+    return connectLive((socket) => {
+      for (const event of ["created", "deleted", "approval-updated", "attendance-updated"]) socket.on(`staff-shift:${event}`, load);
+    });
+  }, [load]);
+  return { ...state, loading: state.month !== month, reload: load };
 }
 
-function getVietnamDate(date = new Date()) {
-  return getVietnamDateTime(date).slice(0, 10);
+function useNow() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return now;
 }
 
-function formatCurrency(value) {
-  return new Intl.NumberFormat("vi-VN", {
-    style: "currency",
-    currency: "VND",
-    maximumFractionDigits: 0,
-  }).format(value);
+function countdown(milliseconds) {
+  const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
+  return [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60].map((part) => String(part).padStart(2, "0")).join(":");
 }
 
-function formatShiftDate(date) {
-  return new Intl.DateTimeFormat("vi-VN", {
-    weekday: "short",
-    day: "2-digit",
-    month: "2-digit",
-  }).format(new Date(`${date}T12:00:00${VIETNAM_OFFSET}`));
-}
-
-function getShiftMinutes(shift) {
-  return Number.isFinite(Number(shift.workedMinutes))
-    ? Number(shift.workedMinutes)
-    : 0;
-}
-
-function getShiftPay(minutes) {
-  const standardMinutes = Math.min(minutes, STANDARD_SHIFT_MINUTES);
-  const overtimeMinutes = Math.max(0, minutes - STANDARD_SHIFT_MINUTES);
-  return Math.round(
-    (standardMinutes / 60) * 20000 + (overtimeMinutes / 60) * 30000,
-  );
-}
-
-function formatDuration(minutes) {
-  const hours = Math.floor(minutes / 60);
-  const remainder = minutes % 60;
-  return `${hours} giờ ${remainder} phút`;
-}
-
-function formatAttendanceCountdown(milliseconds) {
-  const totalSeconds = Math.max(0, Math.ceil(milliseconds / 1000));
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-  return [hours, minutes, seconds]
-    .map((value) => String(value).padStart(2, "0"))
-    .join(":");
-}
-
-function getShiftState(shift, now) {
-  const today = getVietnamDate(now);
-  const todayTimestamp = now.getTime();
-  const startTimestamp = new Date(
-    `${shift.shiftDate}T${shift.startTime}:00${VIETNAM_OFFSET}`,
-  ).getTime();
-  const endTimestamp = new Date(
-    `${shift.shiftDate}T${shift.endTime}:00${VIETNAM_OFFSET}`,
-  ).getTime();
-  const isToday = shift.shiftDate === today;
-
-  if (!shift.isApproved) {
-    return { label: "Chờ xác nhận lịch" };
-  }
-  if (shift.isCompleted) {
-    return { label: "Đã xác nhận ngày làm" };
-  }
-  if (shift.checkOutAt) {
-    return { label: "Chờ xác nhận ngày công" };
-  }
-  if (shift.checkInAt) {
-    if (isToday) {
-      return { label: "Đang làm", canCheckOut: true };
-    }
-    return { label: "Đã check-in" };
-  }
-  if (shift.shiftDate < today) {
-    return { label: "Ca đã qua" };
-  }
-  if (!isToday || todayTimestamp < startTimestamp) {
-    if (!isToday) return { label: "Đang chờ · Check-in sau" };
-    return {
-      label: `Đang chờ · Check-in sau ${formatAttendanceCountdown(startTimestamp - todayTimestamp)}`,
-    };
-  }
-  if (todayTimestamp >= endTimestamp) {
-    return { label: "Ca đã kết thúc" };
-  }
-  return { label: "Đến giờ check-in", canCheckIn: true };
-}
-
-function AttendanceCard({
-  shift,
-  isAdmin,
-  now,
-  saving,
-  onAttendance,
-  onApprove,
-}) {
-  const state = getShiftState(shift, now);
-  const canShowCheckIn =
-    !isAdmin &&
-    !shift.checkInAt &&
-    !shift.checkOutAt &&
-    shift.shiftDate >= getVietnamDate(now) &&
-    shift.isApproved &&
-    state.label !== "Ca đã kết thúc";
-  const needsApproval = isAdmin && shift.checkOutAt && !shift.isCompleted;
-  const canCheckOut = !isAdmin && state.canCheckOut;
+/** Ca hôm nay của nhân viên, với nút bấm vào và bấm ra. */
+function TodayShift({ shift, isSaving, onClock }) {
+  const now = useNow();
+  const start = new Date(toMoment(shift.shiftDate, shift.startTime));
+  const end = new Date(toMoment(shift.shiftDate, shift.endTime));
+  const message =
+    !shift.isApproved ? "Đang chờ quản trị viên duyệt lịch." :
+    shift.checkOutAt ? `Bạn đã làm ${formatDuration(getMinutes(shift))}, từ ${toClock(shift.checkInAt)} đến ${toClock(shift.checkOutAt)}.` :
+    shift.checkInAt ? `Bạn vào làm lúc ${toClock(shift.checkInAt)}. Nhớ bấm ra trước 0:00.` :
+    now >= end ? "Ca đã kết thúc mà chưa chấm công. Bạn báo quản trị viên nhập giờ giúp." :
+    now < start ? `Bấm vào làm được sau ${countdown(start - now)}.` : "Đã tới giờ làm.";
+  const action = !shift.isApproved || shift.checkOutAt ? null : shift.checkInAt ? "check-out" : now < end ? "check-in" : null;
 
   return (
-    <article className="attendance-card">
-      <div className="attendance-card-when">
-        <span className="attendance-card-date">
-          {formatShiftDate(shift.shiftDate)}
-        </span>
-        <strong className="attendance-card-shift-time">
-          {shift.startTime}–{shift.endTime}
-        </strong>
+    <article className="today-shift">
+      <div>
+        <strong>{shift.startTime}–{shift.endTime}</strong>
+        <p role="status">{message}</p>
       </div>
-      <strong className="attendance-card-staff">{shift.staffName}</strong>
-      <span
-        className={`attendance-status${shift.isCompleted ? " is-complete" : ""}`}
-      >
-        {state.label}
-      </span>
-      {(needsApproval || canShowCheckIn || canCheckOut) && (
-        <footer className="attendance-card-actions">
-          {needsApproval && (
-            <button
-              className="button"
-              type="button"
-              disabled={saving}
-              onClick={() => onApprove(shift)}
-            >
-              {saving ? "Đang lưu…" : "Xác nhận"}
-            </button>
-          )}
-          {canShowCheckIn && (
-            <button
-              className="button"
-              type="button"
-              disabled={!state.canCheckIn || saving}
-              onClick={() => onAttendance(shift, "check-in")}
-            >
-              Check-in
-            </button>
-          )}
-          {canCheckOut && (
-            <button
-              className="button"
-              type="button"
-              disabled={saving}
-              onClick={() => onAttendance(shift, "check-out")}
-            >
-              Check-out
-            </button>
-          )}
-        </footer>
+      {action && (
+        <button className="button" type="button" disabled={isSaving || (action === "check-in" && now < start)} onClick={() => onClock(shift, action)}>
+          {isSaving ? "Đang lưu…" : action === "check-in" ? "Vào làm" : "Ra về"}
+        </button>
       )}
     </article>
   );
 }
 
+function StaffTotals({ staff }) {
+  if (staff.length === 0) return null;
+  return (
+    <section className="payroll-people">
+      <h3>Theo từng người</h3>
+      <ul>
+        {staff.map((person) => (
+          <li key={person.id}>
+            <span className="avatar" aria-hidden="true">{person.name.trim().slice(0, 1).toUpperCase()}</span>
+            <span><strong>{person.name}</strong><small>{person.count} ngày công, {formatDuration(person.minutes)}</small></span>
+            <b>{formatPrice(person.pay)}</b>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function StaffPayrollSection({ isAdmin = false }) {
-  const [month, setMonth] = useState(getVietnamDate().slice(0, 7));
-  const [now, setNow] = useState(() => new Date());
-  const [savingShiftId, setSavingShiftId] = useState("");
-  const [actionError, setActionError] = useState("");
-  const {
-    data: shifts,
-    setData: setShifts,
-    loading: shiftsLoading,
-    error: shiftsError,
-  } = useApiResource(`/staff-shifts?month=${month}`);
+  const today = getToday();
+  const [month, setMonth] = useState(today.slice(0, 7));
+  const { shifts, unconfirmed, error: loadError, loading, reload } = useWorkedShifts(month, isAdmin);
+  const [savingId, setSavingId] = useState(null);
+  const [error, setError] = useState({ id: null, message: "" });
+  const [limit, setLimit] = useState(PAGE_SIZE);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
-    const socket = io();
-    socket.on("staff-shift:attendance-updated", (updatedShift) => {
-      setShifts((existing) =>
-        existing.map((shift) =>
-          String(shift.id) === String(updatedShift.id)
-            ? { ...shift, ...updatedShift }
-            : shift,
-        ),
-      );
-    });
-    socket.on("staff-shift:approval-updated", ({ id, isApproved }) => {
-      setShifts((existing) =>
-        existing.map((shift) =>
-          String(shift.id) === String(id) ? { ...shift, isApproved } : shift,
-        ),
-      );
-    });
-    return () => {
-      window.clearInterval(timer);
-      socket.disconnect();
-    };
-  }, [setShifts]);
+  const confirmed = shifts.filter((shift) => shift.isCompleted);
+  const minutes = confirmed.reduce((sum, shift) => sum + getMinutes(shift), 0);
+  const waitingIds = new Set(unconfirmed.map(({ id }) => String(id)));
+  // Quản trị viên thấy cả ca hôm nay đã hết giờ, để nhập giờ giúp người quên chấm công ngay trong ngày.
+  const isOver = (shift) => shift.shiftDate < today || (isAdmin && (shift.isCompleted || new Date(toMoment(shift.shiftDate, shift.endTime)) <= new Date()));
+  const past = shifts.filter((shift) => !waitingIds.has(String(shift.id)) && isOver(shift)).sort(newestFirst);
+  const todayShifts = isAdmin ? [] : shifts.filter(({ shiftDate }) => shiftDate === today);
+  const nextShift = isAdmin ? null : shifts.find(({ shiftDate }) => shiftDate > today);
+  const staff = useMemo(() => {
+    const people = new Map();
+    for (const shift of shifts.filter(({ isCompleted }) => isCompleted)) {
+      const person = people.get(shift.userId) ?? { id: shift.userId, name: shift.staffName, count: 0, minutes: 0, pay: 0 };
+      person.count += 1;
+      person.minutes += getMinutes(shift);
+      person.pay += getPay(getMinutes(shift));
+      people.set(shift.userId, person);
+    }
+    return [...people.values()].sort((a, b) => a.name.localeCompare(b.name, "vi"));
+  }, [shifts]);
 
-  const todayKey = getVietnamDate(now);
-  const visibleDateKeys = new Set(
-    Array.from({ length: 3 }, (_, index) => {
-      const date = new Date(`${todayKey}T12:00:00${VIETNAM_OFFSET}`);
-      date.setDate(date.getDate() + index);
-      return getVietnamDate(date);
+  async function run(shift, work) {
+    setError({ id: null, message: "" });
+    setSavingId(shift.id);
+    try {
+      await work();
+      return true;
+    } catch (requestError) {
+      setError({ id: shift.id, message: requestError.message });
+      return false;
+    } finally {
+      await reload();
+      setSavingId(null);
+    }
+  }
+  const setCompleted = (shift, completed) =>
+    fetchApi(`/staff-shifts/${shift.id}/completion`, { method: "PATCH", body: JSON.stringify({ completed }) });
+  const actions = {
+    onConfirm: (shift) => run(shift, () => setCompleted(shift, true)),
+    onReopen: (shift) => run(shift, () => setCompleted(shift, false)),
+    onSaveHours: (shift, hours) => run(shift, async () => {
+      await fetchApi(`/staff-shifts/${shift.id}/attendance`, { method: "PATCH", body: JSON.stringify(hours) });
+      if (!shift.isCompleted) await setCompleted(shift, true);
     }),
+  };
+  const row = (shift) => (
+    <WorkedShift key={shift.id} shift={shift} today={today} isAdmin={isAdmin} isSaving={savingId === shift.id} error={error.id === shift.id ? error.message : ""} {...actions} />
   );
-  const visibleShifts = [...shifts]
-    .filter((shift) => visibleDateKeys.has(shift.shiftDate))
-    .sort(
-      (first, second) =>
-        first.shiftDate.localeCompare(second.shiftDate) ||
-        first.startTime.localeCompare(second.startTime),
-    );
-  const payrollSummary = useMemo(() => {
-    if (!isAdmin) return [];
-    const byStaff = new Map();
-    shifts.forEach((shift) => {
-      const current = byStaff.get(shift.userId) || {
-        id: shift.userId,
-        name: shift.staffName,
-        completedShifts: 0,
-        totalMinutes: 0,
-        totalPay: 0,
-      };
-      if (shift.isCompleted) {
-        const minutes = getShiftMinutes(shift);
-        current.completedShifts += 1;
-        current.totalMinutes += minutes;
-        current.totalPay += getShiftPay(minutes);
-      }
-      byStaff.set(shift.userId, current);
-    });
-    return [...byStaff.values()].sort((first, second) =>
-      first.name.localeCompare(second.name, "vi"),
-    );
-  }, [isAdmin, shifts]);
-
-  const completedShifts = shifts.filter((shift) => shift.isCompleted);
-  const totalMinutes = completedShifts.reduce(
-    (total, shift) => total + getShiftMinutes(shift),
-    0,
-  );
-  const totalPay = completedShifts.reduce(
-    (total, shift) => total + getShiftPay(getShiftMinutes(shift)),
-    0,
-  );
-
-  async function handleAttendance(shift, action) {
-    setActionError("");
-    setSavingShiftId(String(shift.id));
-    try {
-      const updatedShift = await fetchApi(
-        `/staff-shifts/${shift.id}/${action}`,
-        {
-          method: "POST",
-        },
-      );
-      setShifts((existing) =>
-        existing.map((item) =>
-          String(item.id) === String(updatedShift.id)
-            ? { ...item, ...updatedShift }
-            : item,
-        ),
-      );
-    } catch (requestError) {
-      setActionError(requestError.message);
-    } finally {
-      setSavingShiftId("");
-    }
-  }
-
-  async function handleApproval(shift) {
-    setActionError("");
-    setSavingShiftId(String(shift.id));
-    try {
-      const updatedShift = await fetchApi(
-        `/staff-shifts/${shift.id}/completion`,
-        { method: "PATCH", body: JSON.stringify({ completed: true }) },
-      );
-      setShifts((existing) =>
-        existing.map((item) =>
-          String(item.id) === String(updatedShift.id)
-            ? { ...item, ...updatedShift }
-            : item,
-        ),
-      );
-    } catch (requestError) {
-      setActionError(requestError.message);
-    } finally {
-      setSavingShiftId("");
-    }
-  }
 
   return (
     <section
-      className="staff-payroll-page"
+      className="payroll"
       id="bang-cong"
-      data-section-label={isAdmin ? "Bảng công & lương" : "Chấm công của tôi"}
+      data-section-label={isAdmin ? "Bảng công và lương" : "Chấm công của tôi"}
       aria-labelledby="staff-payroll-title"
     >
-      <header className="staff-payroll-heading">
+      <header className="payroll-head">
         <div>
-          <p className="eyebrow">
-            {isAdmin ? "QUẢN LÝ NHÂN SỰ" : "CA LÀM CỦA TÔI"}
-          </p>
-          <h2 id="staff-payroll-title">
-            {isAdmin ? "Bảng công & lương" : "Chấm công theo ca"}
-          </h2>
-          <p>
-            {isAdmin
-              ? "Xác nhận ngày công sau khi nhân viên checkout."
-              : "Theo dõi ca đã được xác nhận và chấm công đúng giờ."}
-          </p>
+          <h2 id="staff-payroll-title">{isAdmin ? "Bảng công và lương" : "Chấm công của tôi"}</h2>
+          <p>{isAdmin ? "Xem giờ thật rồi xác nhận. Ca đã xác nhận mới được tính lương." : "Bấm vào khi bắt đầu, bấm ra khi về. Quản trị viên xác nhận thì ca được tính lương."}</p>
         </div>
       </header>
+      {loadError && <p className="form-message form-message-error" role="alert">{loadError}</p>}
 
-      <div className="staff-payroll-toolbar">
-        <label>
-          Tháng
-          <input
-            type="month"
-            value={month}
-            onChange={(event) => setMonth(event.target.value)}
-          />
-        </label>
-      </div>
-
-      {isAdmin && (
-        <div className="payroll-summary-grid">
-          <article>
-            <span>Ngày công đã xác nhận</span>
-            <strong>{completedShifts.length}</strong>
-          </article>
-          <article>
-            <span>Tổng thời gian đã xác nhận</span>
-            <strong>{formatDuration(totalMinutes)}</strong>
-          </article>
-          <article>
-            <span>Tổng lương đã xác nhận</span>
-            <strong>{formatCurrency(totalPay)}</strong>
-          </article>
-        </div>
+      {isAdmin && unconfirmed.length > 0 && (
+        <section className="payroll-waiting" aria-labelledby="ca-cho-xac-nhan">
+          <h3 id="ca-cho-xac-nhan">Chờ bạn xác nhận <b>{unconfirmed.length}</b></h3>
+          <ul>{unconfirmed.map(row)}</ul>
+        </section>
       )}
-
-      {isAdmin && payrollSummary.length > 0 && (
-        <section className="payroll-staff-summary">
-          <h2>Tổng hợp theo nhân viên</h2>
-          <div className="payroll-staff-grid">
-            {payrollSummary.map((staff) => (
-              <article key={staff.id}>
-                <strong>{staff.name}</strong>
-                <span>{staff.completedShifts} ngày công</span>
-                <span>{formatDuration(staff.totalMinutes)}</span>
-                <b>{formatCurrency(staff.totalPay)}</b>
-              </article>
-            ))}
-          </div>
+      {!isAdmin && (
+        <section className="payroll-today" aria-label="Ca hôm nay">
+          {todayShifts.some(({ id }) => id === error.id) && <p className="form-message form-message-error" role="alert">{error.message}</p>}
+          {todayShifts.map((shift) => (
+            <TodayShift key={shift.id} shift={shift} isSaving={savingId === shift.id} onClock={(target, action) => run(target, () => fetchApi(`/staff-shifts/${target.id}/${action}`, { method: "POST" }))} />
+          ))}
+          {!loading && todayShifts.length === 0 && (
+            <p className="payroll-none">Hôm nay bạn không có ca.{nextShift && ` Ca tới: ${formatDate(nextShift.shiftDate, { weekday: "long", day: "numeric", month: "numeric" })}, ${nextShift.startTime}.`}</p>
+          )}
         </section>
       )}
 
-      {(shiftsError || actionError) && (
-        <div className="form-message form-message-error" role="alert">
-          {actionError || shiftsError}
-        </div>
-      )}
+      <div className="payroll-month">
+        <label>Tháng<input type="month" value={month} max={today.slice(0, 7)} onChange={(event) => { if (event.target.value) setMonth(event.target.value); setLimit(PAGE_SIZE); }} /></label>
+        <dl>
+          <div><dt>Ngày công</dt><dd>{confirmed.length}</dd></div>
+          <div><dt>Số giờ</dt><dd>{formatDuration(minutes)}</dd></div>
+          {isAdmin && <div><dt>Lương tạm tính</dt><dd>{formatPrice(confirmed.reduce((sum, shift) => sum + getPay(getMinutes(shift)), 0))}</dd></div>}
+        </dl>
+      </div>
+      {isAdmin && <StaffTotals staff={staff} />}
 
-      <section
-        className="attendance-list"
-        id="danh-sach-ca-lam"
-        data-section-label={isAdmin ? "Duyệt ngày công" : "Ca làm của tôi"}
-      >
-        <div className="attendance-list-heading">
-          <div>
-            <h2>{isAdmin ? "Các ca đã đăng ký" : "Ca làm của tôi"}</h2>
-            {!isAdmin && (
-              <p>Nút check-in chỉ mở đúng ngày và sau giờ bắt đầu ca.</p>
-            )}
-          </div>
-        </div>
-        {shiftsLoading && (
-          <p className="page-loading">Đang tải dữ liệu chấm công…</p>
+      <section className="payroll-past" aria-labelledby="ca-da-qua">
+        <h3 id="ca-da-qua">Các ca đã qua</h3>
+        {loading && <div className="skeleton-rows" aria-hidden="true"><i /><i /></div>}
+        {!loading && past.length === 0 && (
+          <div className="panel-empty"><Icon name="calendar" /><p><strong>Chưa có ca nào</strong>Ca đã làm trong tháng sẽ hiện ở đây kèm giờ vào, giờ ra.</p></div>
         )}
-        {!shiftsLoading && visibleShifts.length === 0 && (
-          <p className="empty-state">Không có ca làm trong tháng này.</p>
-        )}
-        <div className="attendance-card-list">
-          {visibleShifts.map((shift) => (
-            <AttendanceCard
-              key={shift.id}
-              shift={shift}
-              isAdmin={isAdmin}
-              now={now}
-              saving={savingShiftId === String(shift.id)}
-              onAttendance={handleAttendance}
-              onApprove={handleApproval}
-            />
-          ))}
-        </div>
+        <ul>{past.slice(0, limit).map(row)}</ul>
+        {past.length > limit && <button className="button button-outline button-small" type="button" onClick={() => setLimit(limit + PAGE_SIZE)}>Xem thêm {Math.min(PAGE_SIZE, past.length - limit)} ca</button>}
       </section>
     </section>
   );

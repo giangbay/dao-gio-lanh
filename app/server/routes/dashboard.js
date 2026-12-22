@@ -9,6 +9,10 @@ import { many, one } from "../database.js";
 import { listFeedback } from "../feedback.js";
 import { asyncRoute, userError } from "../http.js";
 
+/** Ca đã vào làm mà quản trị viên chưa xác nhận công: đã bấm ra, hoặc quên bấm ra ở ngày trước. */
+export const UNCONFIRMED_SHIFTS = `staff_shifts.is_completed = 0 AND staff_shifts.check_in_at IS NOT NULL
+  AND (staff_shifts.check_out_at IS NOT NULL OR staff_shifts.shift_date < ?)`;
+
 const RHYTHM_DAYS = 28;
 const LOCAL = "DATE_ADD(orders.created_at, INTERVAL 7 HOUR)";
 const DAY = 86_400_000;
@@ -93,7 +97,7 @@ export function createDashboardRouter() {
     const period = readPeriod(range, today);
     const { from, previousFrom, previousTo } = period;
 
-    const [current, previous, views, previousViews, series, topItems, fulfillment, rhythm, shifts, waiting, soldOut, channels] = await Promise.all([
+    const [current, previous, views, previousViews, series, topItems, fulfillment, rhythm, shifts, waiting, soldOut, channels, unconfirmed] = await Promise.all([
       sumOrders(from, `${today} 23:59:59`),
       sumOrders(previousFrom, `${previousTo} ${clock}:59`),
       sumViews(from, today),
@@ -126,6 +130,7 @@ export function createDashboardRouter() {
       one("SELECT COUNT(*) AS total FROM staff_shifts WHERE is_approved = 0 AND shift_date >= ?", [today]),
       many("SELECT id, name FROM menu_items WHERE status = 'soldout' ORDER BY sort_order, id"),
       many(`SELECT channel, COUNT(*) AS orderCount FROM orders WHERE status = 'completed' AND ${LOCAL} >= ? GROUP BY channel`, [from]),
+      one(`SELECT COUNT(*) AS total FROM staff_shifts WHERE ${UNCONFIRMED_SHIFTS}`, [today]),
     ]);
     const places = Object.fromEntries(channels.map((row) => [row.channel, Number(row.orderCount)]));
     const ways = Object.fromEntries(fulfillment.map((row) => [row.fulfillment, Number(row.orderCount)]));
@@ -158,6 +163,7 @@ export function createDashboardRouter() {
           approved: Boolean(row.approved), working: Boolean(row.checkIn) && !row.checkOut, done: Boolean(row.checkOut),
         })),
         waiting: Number(waiting.total),
+        unconfirmed: Number(unconfirmed.total),
       },
       soldOut: soldOut.map((row) => ({ id: Number(row.id), name: row.name })),
       content: {

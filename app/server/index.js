@@ -27,9 +27,9 @@ import { sendOrderMail } from "./mailer.js";
 import { createPages } from "./pages.js";
 import { UPLOADS_DIR } from "./paths.js";
 import { createContentRouter } from "./routes/content.js";
-import { CLIENT_KEY, getOrderByClientKey, priceItems, saveOrder } from "./orders.js";
+import { CLIENT_KEY, getOrderByClientKey, ORDER_STATUS, priceItems, saveOrder } from "./orders.js";
 import { createCounterRouter } from "./routes/counter.js";
-import { createDashboardRouter } from "./routes/dashboard.js";
+import { createDashboardRouter, UNCONFIRMED_SHIFTS } from "./routes/dashboard.js";
 import { createSeoRouter, sitemapEntries } from "./routes/seo.js";
 import { currentCommit } from "./ops.js";
 import { getOrderingState, isOpenNow, setSetting } from "./settings.js";
@@ -78,18 +78,13 @@ function shiftVietnamDate(date, offsetDays) {
   return shiftedDate.toISOString().slice(0, 10);
 }
 
-function getVietnamRegistrationEnd(date = vietnamDate()) {
-  const [year, month, day] = date.split("-").map(Number);
-  const registrationEnd = new Date(Date.UTC(year, month - 1, day));
-  registrationEnd.setUTCDate(registrationEnd.getUTCDate() + 6);
-  return registrationEnd.toISOString().slice(0, 10);
-}
-
-function getVietnamScheduleStart(date = vietnamDate()) {
-  const [year, month, day] = date.split("-").map(Number);
-  const scheduleStart = new Date(Date.UTC(year, month - 1, day));
-  scheduleStart.setUTCDate(scheduleStart.getUTCDate() - 2);
-  return scheduleStart.toISOString().slice(0, 10);
+/** Lịch ca gồm tuần này và tuần sau, mỗi tuần từ thứ Hai đến Chủ nhật. */
+function getScheduleRange(today) {
+  const monday = new Date(`${today}T00:00:00Z`);
+  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+  const lastSunday = new Date(monday);
+  lastSunday.setUTCDate(lastSunday.getUTCDate() + 13);
+  return [monday, lastSunday].map((date) => date.toISOString().slice(0, 10));
 }
 
 function toUtcSqlDateTime(date) {
@@ -795,11 +790,11 @@ app.get(
   asyncRoute(async (request, response) => {
     const orders = await many(`
       SELECT orders.id, channel, customer_name AS customerName, customer_phone AS customerPhone,
-        fulfillment, table_number AS tableNumber, status, total, payment, note,
+        fulfillment, table_number AS tableNumber, ${ORDER_STATUS} AS status, total, payment, note,
         mail_status AS mailStatus, creators.name AS createdBy, orders.created_at AS createdAt
       FROM orders
       LEFT JOIN users AS creators ON creators.id = orders.created_by
-      ORDER BY status IN ('completed', 'cancelled'), orders.created_at DESC, orders.id DESC
+      ORDER BY orders.status IN ('completed', 'cancelled'), orders.created_at DESC, orders.id DESC
       LIMIT 300
     `);
     const orderIds = orders.map((order) => Number(order.id));
@@ -941,25 +936,24 @@ app.patch(
       response.status(400).json({ error: "Đơn hàng không hợp lệ." });
       return;
     }
-    if (!["pending", "preparing", "completed", "cancelled"].includes(nextStatus)) {
+    if (!["pending", "preparing", "ready", "completed", "cancelled"].includes(nextStatus)) {
       response.status(400).json({ error: "Trạng thái đơn hàng không hợp lệ." });
       return;
     }
 
-    const existing = await one("SELECT status FROM orders WHERE id = ?", [
-      orderId,
-    ]);
+    const existing = await one(`SELECT ${ORDER_STATUS} AS status FROM orders WHERE id = ?`, [orderId]);
     if (!existing) {
       response.status(404).json({ error: "Không tìm thấy đơn hàng." });
       return;
     }
-    const allowedNextStatus = {
-      awaiting_payment: "pending",
-      pending: "preparing",
-      preparing: "completed",
+    // Đưa món tận tay thì giao luôn, không cần qua bước "xong, chờ giao".
+    const nextSteps = {
+      awaiting_payment: ["pending", "cancelled"],
+      pending: ["preparing", "cancelled"],
+      preparing: ["ready", "completed", "cancelled"],
+      ready: ["completed", "cancelled"],
     }[existing.status];
-    const canCancel = Boolean(allowedNextStatus) && nextStatus === "cancelled";
-    if (nextStatus !== allowedNextStatus && !canCancel) {
+    if (!nextSteps?.includes(nextStatus)) {
       response
         .status(409)
         .json({
@@ -969,8 +963,9 @@ app.patch(
     }
 
     const result = await execute(
-      "UPDATE orders SET status = ? WHERE id = ? AND status = ?",
-      [nextStatus, orderId, existing.status],
+      `UPDATE orders SET ${nextStatus === "ready" ? "ready_at = UTC_TIMESTAMP()" : "status = ?"}
+       WHERE id = ? AND ${ORDER_STATUS} = ?`,
+      [...(nextStatus === "ready" ? [] : [nextStatus]), orderId, existing.status],
     );
     if (result.affectedRows !== 1) {
       response
@@ -1339,9 +1334,17 @@ app.get(
       return;
     }
     const month = hasMonth ? request.query.month : "";
+    const isUnconfirmedList = request.query.unconfirmed === "1";
+    if (isUnconfirmedList && request.user.role !== "admin") {
+      response.status(403).json({ error: "Chỉ quản trị viên mới xem được các ca chờ xác nhận." });
+      return;
+    }
     let whereClause = "";
     let parameters = [];
-    if (month) {
+    if (isUnconfirmedList) {
+      whereClause = `WHERE ${UNCONFIRMED_SHIFTS}`;
+      parameters = [vietnamDate()];
+    } else if (month) {
       if (!["staff", "admin"].includes(request.user.role)) {
         response.status(403).json({
           error: "Chỉ nhân viên hoặc quản trị viên mới có thể xem bảng công.",
@@ -1364,13 +1367,9 @@ app.get(
         parameters.push(request.user.id);
       }
     } else {
-      const today = vietnamDate();
       whereClause =
         "WHERE staff_shifts.shift_date >= ? AND staff_shifts.shift_date <= ?";
-      parameters = [
-        getVietnamScheduleStart(today),
-        getVietnamRegistrationEnd(today),
-      ];
+      parameters = getScheduleRange(vietnamDate());
     }
     const shifts = await many(
       `
@@ -1463,9 +1462,9 @@ app.post(
       return;
     }
     const today = vietnamDate();
-    if (shiftDate < today || shiftDate > getVietnamRegistrationEnd(today)) {
+    if (shiftDate < today || shiftDate > getScheduleRange(today)[1]) {
       response.status(400).json({
-        error: "Chỉ có thể đăng ký ca trong 7 ngày tới.",
+        error: "Chỉ có thể đăng ký ca trong tuần này và tuần sau.",
       });
       return;
     }

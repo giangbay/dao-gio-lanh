@@ -326,6 +326,9 @@ export async function initializeDatabase() {
   if (!orderColumnNames.has("payment")) {
     await database.query("ALTER TABLE orders ADD COLUMN payment VARCHAR(16) NULL AFTER total");
   }
+  if (!orderColumnNames.has("ready_at")) {
+    await database.query("ALTER TABLE orders ADD COLUMN ready_at DATETIME NULL AFTER status");
+  }
   if (!orderColumnNames.has("created_by")) {
     await database.query(`
       ALTER TABLE orders
