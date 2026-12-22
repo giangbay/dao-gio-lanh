@@ -1,3 +1,17 @@
+/* Trang ngắn thì chân trang vẫn nằm dưới cùng. */
+.site .app-main {
+  display: flex;
+  flex-direction: column;
+}
+
+.site .app-main > * {
+  flex: 0 0 auto;
+}
+
+.site .app-main > .site-foot {
+  margin-top: auto;
+}
+
 /* ---------- Đầu trang ---------- */
 .site-head {
   position: relative;
@@ -1855,6 +1869,34 @@
   text-underline-offset: 3px;
 }
 
+/* ---------- Không tìm thấy trang ---------- */
+.lost {
+  padding: clamp(32px, 6vw, 84px) 0;
+}
+
+.lost > .container {
+  display: grid;
+  align-items: center;
+  gap: clamp(28px, 6vw, 90px);
+  grid-template-columns: 1fr 380px;
+}
+
+.lost h1 {
+  font-size: clamp(2.3rem, 4.6vw, 3.8rem);
+}
+
+.lost p {
+  max-width: 46ch;
+  margin: 16px 0 26px;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.lost img {
+  border-radius: var(--r-large);
+  box-shadow: var(--shadow-3);
+}
+
 /* ---------- Đánh giá và bình luận ---------- */
 .site :is(.menu-review-form-card, .menu-review-card, .menu-review-empty, .comment-card, .comment-form, .chat-post, .post-composer) {
   border: 0;
@@ -2045,6 +2087,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .lost > .container,
   .home-steps > .container,
   .item,
   .story-card.is-featured,

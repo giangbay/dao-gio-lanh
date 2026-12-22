@@ -12,7 +12,7 @@ const EMPTY_REVIEWS = {
 
 function StarDisplay({ rating }) {
   return (
-    <span className="review-stars" aria-label={`${rating} trên 5 sao`}>
+    <span className="review-stars" role="img" aria-label={`${rating} trên 5 sao`}>
       {Array.from({ length: 5 }, (_, index) => (
         <span
           aria-hidden="true"

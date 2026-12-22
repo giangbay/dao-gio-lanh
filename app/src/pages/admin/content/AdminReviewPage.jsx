@@ -62,7 +62,7 @@ export default function AdminReviewPage() {
       <div className="post-form">
         <article className="content-panel review-article">
           <h2>{post.title}</h2>
-          <div className="blog-article-content" dangerouslySetInnerHTML={{ __html: post.html }} />
+          <div className="post-body" dangerouslySetInnerHTML={{ __html: post.html }} />
         </article>
 
         <aside className="post-form-side" aria-label="Duyệt bài">

@@ -67,6 +67,7 @@ export function Sparkline({ values }) {
 export function ColumnsChart({
   series, labels, currentName, previousName, title = "Doanh thu", formatTick = shortMoney, formatValue = formatPrice,
   describe = (item) => `${formatPrice(item.total)}, ${item.orders} đơn`,
+  emptyText = "Chưa có đơn nào được giao. Bấm “Đã giao và thu tiền” ở một đơn, cột đầu tiên sẽ hiện ở đây.",
 }) {
   const [ref, width] = useWidth();
   const [active, setActive] = useState(null);
@@ -138,6 +139,7 @@ export function ColumnsChart({
           })}
         </svg>
       )}
+      {ticks.length === 1 && <p className="chart-empty">{emptyText}</p>}
       {item && (
         <div className="chart-tip" role="status" style={{ left: Math.min(width - 104, Math.max(104, left + slot * (active + 0.5))) }}>
           <strong>{labels[active].long}</strong>

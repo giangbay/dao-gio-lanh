@@ -24,6 +24,12 @@ npm run build            # tạo lại app/build
 npm test                 # cần MySQL thử ở cổng 3399, xem dưới
 ```
 
+- **Kiểu dáng**: `src/styles/base.css` (màu, chữ, nút, chuyển động dùng chung), `site.css` (trang khách), `work.css` (quản trị, nhân viên; khách không tải). `styles.css` và `cafe.css` là bộ kiểu gốc, nằm ở lớp dưới nên kiểu mới luôn thắng.
+- **Khung trang**: khách dùng `SiteHeader`; quản trị và nhân viên dùng `WorkShell` (cột điều hướng, tìm nhanh Ctrl K, thanh dưới trên điện thoại). Danh sách trang làm việc ở `src/workNav.js`.
+- **Dashboard**: `/admin`, số liệu từ `server/routes/dashboard.js`, biểu đồ ở `src/pages/admin/dashboard/charts.jsx`.
+- **Ảnh minh hoạ** (Unsplash): khai báo ở `src/stockPhotos.json`, tải về bằng `npm run stock-photos`. Mỗi ảnh phải có tên tác giả và liên kết; trang `/chinh-sach#nguon-anh` tự liệt kê. Món nào quán tải ảnh thật lên thì dùng ảnh thật.
+- **Ảnh chia sẻ** Facebook, Zalo: `node scripts/make-og-image.mjs`.
+
 **Phải commit cả `build/`**: máy chủ không có bước build. `npm test` báo lỗi nếu quên build lại.
 
 MySQL thử cho `npm test` (dữ liệu nằm trong bộ nhớ, tắt là mất):

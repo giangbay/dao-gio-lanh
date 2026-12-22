@@ -84,6 +84,7 @@ export default function AdminAnalyticsPage() {
                 short: formatDay(date, { day: "numeric", month: "numeric" }),
                 long: formatDay(date, { weekday: "long", day: "numeric", month: "numeric" }),
               }))}
+              emptyText="Chưa ghi nhận lượt xem nào trong khoảng này."
               formatTick={count}
               describe={({ total }) => `${count(total)} lượt xem`}
             />
