@@ -1,4 +1,55 @@
-# Đảo Gió Lành — Web game thế giới mở nhập vai (multiplayer)
+# Cafe 448 (cafe448.com)
+
+Website quán Cafe 448, 448 Tây Sơn, Đống Đa, Hà Nội.
+
+| Thư mục | Nội dung |
+|---|---|
+| **`app/`** | **Website đang dùng**: trang khách, đặt món, blog, góp ý, quản trị, nhân viên. Xem `app/README.md` |
+| `web/content/blog/` | Bài blog của đội nội dung. Xem `web/README.md` |
+| `cafe-data.json` | Thông tin quán và menu gốc |
+| `ops/` | Lịch trình và báo cáo của các đội |
+| `deploy/` | Đưa lên Google Cloud |
+| `server.js`, `cms.js`, `public/`, `web/src/`, `site/`, `ssr/` | Website cũ và game Đảo Gió Lành, giữ lại để quay về khi cần |
+
+## Đưa lên mạng
+
+Mở [Cloud Shell](https://shell.cloud.google.com) rồi chạy:
+
+```bash
+cd "$(mktemp -d)" && git clone -q --depth 1 https://github.com/giangbay/dao-gio-lanh.git . && DOMAIN=cafe448.com bash deploy/gce-deploy.sh
+```
+
+Lệnh tự tìm máy chủ đang có, cập nhật rồi in địa chỉ website và tài khoản quản trị ban đầu. Đổi mật khẩu: bấm "Quên mật khẩu?" ở trang đăng nhập, thư gửi về email quản trị.
+
+- **Quay về website cũ:** chạy lại lệnh trên, thêm `SITE=legacy` trước chữ `bash`. Dùng lại website mới: `SITE=new`. Dữ liệu hai bên đều giữ nguyên, góp ý của khách dùng chung. Bài viết và số liệu của website cũ chỉ được chép sang website mới một lần, lúc chuyển lần đầu.
+- **Tự cập nhật:** 5 phút một lần, máy chủ lấy bản mới trên nhánh `main`. Bài blog mới lên ngay, không khởi động lại. Khi website đổi, bản mới được chạy thử ở cổng phụ trước; chạy thử hỏng thì website đang có vẫn chạy và bản đó bị bỏ qua cho tới khi có bản sửa. Tắt: `AUTO_UPDATE=0`.
+- **Sao lưu:** cơ sở dữ liệu mỗi đêm lúc 3:30 (giữ 7 bản) và trước mỗi lần cập nhật (giữ 5 bản), ở `/var/lib/cafe448/backups`. Ổ đĩa được chụp lại mỗi ngày, giữ 7 ngày.
+- **Mật khẩu** được tạo ngay trên máy chủ, ở `/etc/cafe448` (chỉ root đọc được). Gmail gửi thư: `/var/lib/dao-gio-lanh/pos.env` với `GMAIL_USER`, `GMAIL_APP_PASSWORD`. Không đưa bí mật vào repo hay metadata.
+- **Tạo máy mới** (có tính phí): `CREATE=1 DOMAIN=cafe448.com bash deploy/gce-deploy.sh`, rồi trỏ bản ghi A của tên miền về IP in ra.
+
+Trên máy chủ (`gcloud compute ssh dao-gio-lanh`):
+
+```bash
+sudo cafe448-status              # website nào đang chạy, bản nào; thêm --login để xem tài khoản ban đầu
+sudo journalctl -u cafe448 -n 50 # nhật ký website
+sudo cafe448-backup              # sao lưu ngay
+```
+
+Khôi phục một bản sao lưu:
+
+```bash
+zcat /var/lib/cafe448/backups/<tên file>.sql.gz | sudo docker exec -i cafe448-mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u"$MYSQL_USER" "$MYSQL_DATABASE"'
+```
+
+Kiểm tra các script này: `npm run test:deploy`.
+
+---
+
+# Website cũ và game Đảo Gió Lành
+
+Phần dưới đây là tài liệu của website cũ và game (đang tắt, bật lại bằng `GAME=1`).
+
+## Đảo Gió Lành — Web game thế giới mở nhập vai (multiplayer)
 
 Prototype game online: nhiều người chơi cùng đi lại trên một hòn đảo sinh ngẫu nhiên, nhập vai qua chat, thu thập tài nguyên, buôn bán và trang trí nhân vật.
 
@@ -140,24 +191,3 @@ Chạy bộ kiểm thử tấn công: `npm run test:security`
 
 ## Đưa lên mạng
 Cần host hỗ trợ Node.js + WebSocket chạy liên tục (VPS, Render, Railway, Fly.io...). Chạy `npm start`; host thường tự cấp biến `PORT`. Nên đặt sau HTTPS (game tự dùng `wss://`).
-
-## Chạy trên Google Cloud (Compute Engine)
-
-Mở [Cloud Shell](https://shell.cloud.google.com) rồi chạy:
-
-```bash
-git clone https://github.com/giangbay/dao-gio-lanh.git && cd dao-gio-lanh
-gcloud config set project <PROJECT_ID>
-DOMAIN=game.ten-mien.vn ADMIN_USERS=quanly bash deploy/gce-deploy.sh
-```
-
-- **Có tên miền (nên dùng khi chia sẻ công khai)**: đặt `DOMAIN`, rồi trỏ bản ghi DNS `A` của tên miền về IP tĩnh mà script in ra. Máy ảo tự cài Caddy, tự xin chứng chỉ HTTPS (Let's Encrypt) và chuyển tiếp vào game; game chỉ nghe ở `127.0.0.1:8080`. Không có `DOMAIN` thì game chạy HTTP ở cổng 80: mật khẩu đi qua mạng không mã hoá, chỉ nên dùng để thử.
-- Ổ đĩa được chụp snapshot mỗi ngày, giữ 7 ngày (lịch `dao-gio-lanh-daily`).
-- Bí mật (`ADMIN_KEY`, `POS_MYSQL_URL`) để trong `/var/lib/dao-gio-lanh/pos.env` (`chmod 600`), rồi `sudo systemctl restart dao-gio-lanh`. Không đưa vào metadata hay vào repo.
-- Tạo máy ảo `e2-micro` (Debian 12) ở `us-central1-a`, thuộc gói miễn phí của Google Cloud, kèm IP tĩnh và tường lửa mở cổng 80 và 443.
-- Máy ảo tự cài Node.js 22, chạy game bằng systemd (tự bật lại khi lỗi hoặc khởi động lại). Dữ liệu SQLite nằm ở `/var/lib/dao-gio-lanh` trên ổ đĩa của máy, không mất khi khởi động lại.
-- Tự cập nhật: cứ 5 phút máy ảo xem nhánh `main` trên GitHub, có commit mới (và `server.js`, `cms.js` không lỗi cú pháp) thì tự lấy về và khởi động lại game, người đang chơi bị ngắt vài giây. Xem nhật ký: `sudo journalctl -u dao-gio-lanh-update -n 20`. Tắt: `AUTO_UPDATE=0 bash deploy/gce-deploy.sh` (bật lại: `AUTO_UPDATE=1`). Script khởi động (`deploy/startup.sh`) chỉ áp dụng phiên bản mới sau khi chạy lại `gce-deploy.sh`.
-- Cập nhật code mới nhất từ GitHub: chạy lại `bash deploy/gce-deploy.sh`.
-- Đổi vùng hoặc tên: `ZONE=asia-southeast1-b NAME=dao-gio-lanh bash deploy/gce-deploy.sh` (ngoài 3 vùng ở Mỹ thì máy ảo sẽ tính phí).
-- Xem log: `gcloud compute ssh dao-gio-lanh --zone us-central1-a --command 'sudo journalctl -u dao-gio-lanh -n 50'`.
-- Trang `/admin` chỉ mở từ chính máy chủ: `gcloud compute ssh dao-gio-lanh --zone us-central1-a -- -L 8080:localhost:80`, rồi mở `http://localhost:8080/admin` (khi có `DOMAIN` thì dùng `-L 8080:localhost:8080`).

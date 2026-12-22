@@ -1,0 +1,924 @@
+/* Phần riêng của Cafe 448, đặt sau styles.css (bộ kiểu gốc của f4corp). */
+:root {
+  --sans: "Be Vietnam Pro", Arial, sans-serif;
+  --serif: "Playfair Display Variable", Georgia, serif;
+  --plate: #1f4e99;
+}
+
+:where(button, input, select, textarea) {
+  font-family: inherit;
+}
+
+/* Biển số nhà: chữ trắng trên nền men xanh như biển số trước cửa quán. */
+.brand {
+  letter-spacing: -0.02em;
+}
+
+.brand-mark {
+  width: auto;
+  height: auto;
+  padding: 3px 8px 4px;
+  border: 1.5px solid #fff;
+  border-radius: 5px;
+  outline: 2px solid var(--plate);
+  background: var(--plate);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+}
+
+.footer-brand .brand-mark {
+  display: inline-grid;
+  margin-left: 6px;
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: 0.03em;
+}
+
+/* Playfair Display dùng số thụt dòng, làm "448" lệch hàng; dấu tiếng Việt cần dòng thoáng hơn. */
+body {
+  font-variant-numeric: lining-nums;
+}
+
+.app-main :is(h1, h2) {
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.app-main .hero h1 {
+  max-width: 560px;
+  font-size: clamp(44px, 5.1vw, 68px);
+  line-height: 1.18;
+}
+
+/* Ảnh khai báo sẵn width/height để trang không nhảy khi tải. */
+:where(.app-main) img {
+  height: auto;
+}
+
+/* Menu hiện ngay trong màn hình đầu. */
+.app-main > section.menu-hero[data-section-label] {
+  min-height: min(58dvh, 520px);
+}
+
+/* Giờ mở cửa */
+.open-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.open-status::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a89b8c;
+  content: "";
+}
+
+.open-status.is-open {
+  color: var(--green);
+}
+
+.open-status.is-open::before {
+  background: #5e8b57;
+}
+
+/* Bảng giá */
+.home-menu-section {
+  padding-block: clamp(64px, 10vh, 110px);
+  background: var(--paper);
+}
+
+.menu-board {
+  column-gap: clamp(28px, 4vw, 56px);
+  columns: 3 300px;
+}
+
+.menu-board-group {
+  margin-bottom: 34px;
+  break-inside: avoid;
+}
+
+.menu-board-group header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.menu-board-group header img {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+}
+
+.menu-board-group h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.menu-board-group header span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.menu-board-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-board-group li a {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.menu-board-group li a:hover .menu-board-name,
+.menu-board-group li a:focus-visible .menu-board-name {
+  color: var(--orange);
+}
+
+.menu-board-name {
+  font-weight: 600;
+}
+
+.menu-board-name small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.menu-board-dots {
+  flex: 1;
+}
+
+.menu-board-price {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.menu-board-note,
+.illustration-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Menu đặt món */
+.ordering-notice {
+  margin: 0 0 22px;
+  padding: 14px 18px;
+  border: 1px solid #e3c7ae;
+  border-left: 4px solid var(--orange);
+  background: #fbf1e7;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.menu-item-english {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.menu-card p,
+.menu-card-more,
+.menu-card-add,
+.price {
+  font-size: 14px;
+}
+
+.price {
+  font-size: 16px;
+}
+
+.product-image-credit {
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.menu-card-add:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.menu-brew-steps.is-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.menu-brew-steps.is-three img {
+  aspect-ratio: 4 / 3;
+}
+
+.menu-brew-steps h3 {
+  margin-top: 16px;
+}
+
+.illustration-note {
+  margin-bottom: 18px;
+}
+
+/* Chữ phụ của bản gốc cỡ 10–11px, khó đọc trên điện thoại. */
+.button {
+  font-size: 14px;
+}
+
+.home-day-card figcaption {
+  padding-top: 72px;
+  background: linear-gradient(180deg, transparent, rgb(25 30 24 / 62%) 38%, rgb(25 30 24 / 88%));
+}
+
+.home-day-card figcaption span,
+.home-discover-number {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.home-day-card figcaption p,
+.home-discover-card > span:nth-last-child(2),
+.home-discover-link,
+.winter-feature-copy p,
+.winter-feature-copy a,
+.footer-link-group,
+.footer-note,
+.footer-address {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.home-discover-card strong {
+  font-size: 21px;
+}
+
+.footer-link-group h2 {
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+.footer-bottom {
+  font-size: 13px;
+}
+
+.site-footer .footer-inner {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(1120px, calc(100% - 48px));
+  max-width: none;
+}
+
+.home-pickup-content .button-outline {
+  border-color: rgb(255 255 255 / 60%);
+  color: #fff;
+}
+
+.home-pickup-content a:not(.button) {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Giỏ hàng */
+/* 16px để iPhone không tự phóng to khi chạm vào ô nhập. */
+.customer-order-form :is(input, select, textarea) {
+  font-size: 16px;
+}
+
+.customer-order-form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  resize: vertical;
+}
+
+.customer-order-soldout {
+  display: block;
+  color: #a03c22;
+  font-weight: 600;
+}
+
+.customer-order-thank-you .customer-order-status {
+  color: var(--green);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Đơn hàng phía nhân viên: đọc nhanh khi đứng quầy, chữ to hơn bản gốc. */
+.order-management-actions,
+.staff-order-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.order-management-heading p,
+.staff-order-customer,
+.staff-order-items li {
+  font-size: 15px;
+}
+
+.staff-order-heading strong,
+.staff-order-customer strong {
+  font-size: 18px;
+}
+
+.staff-order-heading time,
+.staff-order-status {
+  font-size: 13px;
+}
+
+.staff-order-status.is-cancelled {
+  background: #eceae6;
+  color: var(--muted);
+}
+
+.staff-order-note {
+  margin: 0 0 13px;
+  padding: 10px 12px;
+  background: #fbf1e7;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.staff-order-footer {
+  flex-wrap: wrap;
+}
+
+.staff-order-footer > strong {
+  font-size: 17px;
+}
+
+.staff-order-footer .button {
+  min-height: 44px;
+  padding-inline: 16px;
+  font-size: 14px;
+}
+
+.staff-order-cancel {
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 0;
+  background: none;
+  color: #a03c22;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+}
+
+.page-nav-group-toggle .page-nav-badge {
+  margin-right: 8px;
+}
+
+.page-nav-group[open] .page-nav-group-toggle .page-nav-badge {
+  display: none;
+}
+
+.page-nav-badge {
+  min-width: 22px;
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  /* Nút "Chọn món" nằm trong thẻ, cạnh ảnh. Ở bản gốc nút bị đẩy ra ngoài thẻ. */
+  .menu-card {
+    position: relative;
+  }
+
+  .menu-card-link {
+    height: 100%;
+  }
+
+  .menu-card img {
+    min-height: 150px;
+  }
+
+  .menu-card-body {
+    align-self: start;
+    padding: 16px 14px 74px;
+  }
+
+  .menu-card-more {
+    display: none;
+  }
+
+  .menu-card-add {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    left: calc(46% + 14px);
+    margin: 0;
+  }
+
+  .menu-brew-steps.is-three {
+    grid-template-columns: 1fr;
+  }
+
+  .home-menu-section {
+    padding-block: 52px;
+  }
+}
+
+/* Blog */
+.blog-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.blog-list .home-journal-card h2 {
+  margin: 13px 0 8px;
+  color: var(--winter-pine);
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.home-journal-card > div > span {
+  font-size: 13px;
+}
+
+.home-journal-card p {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.home-journal-card strong {
+  font-size: 14px;
+}
+
+/* Hình vẽ hiện trọn vẹn, nền kéo dài cùng màu với nền của hình. */
+:is(.home-journal-card img, .blog-article-cover)[src^="/minh-hoa/"] {
+  object-fit: contain;
+}
+
+[src$="nhom-coffee.svg"] {
+  background: #ead8c0;
+}
+
+[src$="nhom-juice.svg"] {
+  background: #f1e3c6;
+}
+
+[src$="nhom-smoothie.svg"] {
+  background: #efdcd0;
+}
+
+[src$="nhom-tea.svg"] {
+  background: #e3e4d0;
+}
+
+[src$="nhom-yogurt.svg"] {
+  background: #e9e2d6;
+}
+
+.blog-heading p,
+.blog-empty {
+  font-size: 16px;
+}
+
+.blog-article-page {
+  padding-block: 40px 72px;
+  background: var(--paper);
+}
+
+.blog-article-page .blog-container {
+  max-width: 720px;
+}
+
+.blog-article-page .menu-breadcrumb {
+  font-size: 14px;
+}
+
+.blog-article-page .blog-article-heading {
+  margin-top: 0;
+}
+
+.app-main .blog-article-page h1 {
+  margin: 0;
+  font-size: clamp(31px, 4.6vw, 46px);
+  line-height: 1.22;
+}
+
+.blog-article-meta {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.blog-article-page .blog-article-cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 440px;
+  margin: 28px 0 32px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.blog-article-content :is(p, li, td, th, figcaption) {
+  color: #3d4a44;
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.blog-article-content p {
+  margin: 0 0 1.1em;
+}
+
+.blog-article-content :is(h2, h3, h4) {
+  margin: 1.7em 0 0.6em;
+  line-height: 1.3;
+}
+
+.blog-article-content h2 {
+  font-size: 28px;
+}
+
+.blog-article-content :is(h3, h4) {
+  font-size: 21px;
+}
+
+.blog-article-content :is(ul, ol) {
+  margin: 0 0 1.2em;
+  padding-left: 1.35em;
+}
+
+.blog-article-content ul {
+  list-style: disc;
+}
+
+.blog-article-content ol {
+  list-style: decimal;
+}
+
+.blog-article-content li {
+  margin-bottom: 0.35em;
+}
+
+.blog-article-content li p {
+  margin: 0;
+}
+
+.blog-article-content a {
+  color: var(--plate);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.blog-article-content blockquote {
+  margin: 1.4em 0;
+  padding: 4px 0 4px 20px;
+  border-left: 3px solid var(--plate);
+}
+
+.blog-article-content :is(img, video) {
+  max-width: 100%;
+  height: auto;
+}
+
+.blog-article-content iframe {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
+.blog-article-content table {
+  display: block;
+  overflow-x: auto;
+  margin: 0 0 1.4em;
+  border-collapse: collapse;
+}
+
+.blog-article-content :is(td, th) {
+  padding: 9px 14px 9px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: normal;
+  text-align: left;
+  vertical-align: top;
+}
+
+.app-main > :is(.blog-more, .blog-related-section, .feedback-page)[data-section-label] {
+  min-height: 0;
+}
+
+.blog-more h2:first-child {
+  margin: 0 0 24px;
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 500;
+}
+
+.blog-related-links a {
+  min-height: 76px;
+  font-size: 15px;
+}
+
+/* Góp ý */
+.feedback-page {
+  padding-block: 52px 84px;
+  background: var(--cream);
+}
+
+.feedback-inner {
+  width: min(640px, calc(100% - 40px));
+  margin-inline: auto;
+}
+
+.feedback-inner h1 {
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-size: clamp(32px, 5vw, 46px);
+  font-weight: 500;
+}
+
+.feedback-inner > p,
+.feedback-inner [role="status"] > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+.feedback-inner p a {
+  color: var(--plate);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.feedback-form {
+  display: grid;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.feedback-field > label,
+.feedback-label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.feedback-field :is(input:not([type="file"]), textarea) {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #b9b7a9;
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.feedback-field :is(input, textarea)[aria-invalid="true"] {
+  border-color: #b3372b;
+}
+
+.feedback-field textarea {
+  resize: vertical;
+}
+
+.feedback-error {
+  margin: 7px 0 0;
+  color: #a02b20;
+  font-size: 14px;
+}
+
+.feedback-form > .feedback-error:empty {
+  display: none;
+}
+
+.feedback-trap {
+  position: absolute;
+  left: -9999px;
+}
+
+.feedback-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.feedback-image,
+.feedback-add {
+  position: relative;
+  width: 112px;
+  height: 112px;
+}
+
+.feedback-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feedback-image button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: rgb(25 30 24 / 78%);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.feedback-field > .feedback-images > .feedback-add {
+  display: grid;
+  overflow: hidden;
+  place-items: center;
+  border: 1px dashed #8c927f;
+  background: #fff;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.feedback-add input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.feedback-add:focus-within {
+  outline: 3px solid var(--plate);
+  outline-offset: 2px;
+}
+
+.feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+}
+
+.feedback-inner [role="status"] .feedback-actions {
+  margin-top: 26px;
+}
+
+.feedback-actions span {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 760px) {
+  .blog-list,
+  .blog-related-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .blog-article-page {
+    padding-top: 24px;
+  }
+
+  .blog-article-page .blog-container {
+    width: calc(100% - 40px);
+  }
+}
+
+/* Tổng quan quản trị: mỗi ô là một việc cần làm, bấm để mở. */
+.admin-dashboard .admin-stats a {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.admin-dashboard .admin-stats a:is(:hover, :focus-visible) {
+  border-color: var(--green);
+}
+
+.admin-dashboard .admin-stats :is(span, small) {
+  font-size: 14px;
+}
+
+.admin-dashboard .admin-stats small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.admin-dashboard .admin-shortcut-copy > span {
+  font-size: 14px;
+}
+
+.app-main .admin-page {
+  padding-block: 34px 72px;
+}
+
+/* ---------- Quản trị menu trên điện thoại: tên món một dòng, nút bấm ở dòng dưới ---------- */
+@media (max-width: 640px) {
+  .admin-menu-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .admin-menu-heading-actions {
+    justify-content: space-between;
+  }
+
+  .admin-product-row {
+    grid-template-columns: 62px minmax(0, 1fr);
+  }
+
+  .admin-product-row strong {
+    font-size: 17px;
+  }
+
+  .admin-product-row .price {
+    font-size: 14px;
+  }
+
+  .admin-product-row-actions {
+    grid-column: 1 / -1;
+  }
+
+  .admin-product-row-actions .admin-product-edit {
+    flex: 1;
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .admin-product-row-actions .admin-product-view {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+/* ---------- Dễ đọc: chữ đủ đậm trên nền sáng, đủ to trên điện thoại ---------- */
+:root {
+  --muted: #6a6056;
+}
+
+.eyebrow {
+  color: #9c5430;
+}
+
+.visit-details .detail strong {
+  font-size: 15px;
+}
+
+.visit-details .detail :is(span, a) {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.visit-details .detail a {
+  padding-block: 4px;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .hero-actions .button:first-child {
+    flex: 1 1 auto;
+    white-space: nowrap;
+  }
+
+  .hero-actions .button:not(:first-child) {
+    flex: 0 1 auto;
+    padding-inline: 20px;
+  }
+}
+
+/* Trên điện thoại, trang menu đã có hàng nút chọn nhóm món; mục lục sẽ che nút "Chọn món". */
+@media (max-width: 760px) {
+  .section-navigator.is-wide-only {
+    display: none;
+  }
+}

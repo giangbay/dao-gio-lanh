@@ -7,6 +7,7 @@
     "start": "node server.js",
     "test:security": "node test/security.js",
     "test:cms": "node test/cms.js",
+    "test:deploy": "bash test/deploy.sh",
     "build:web": "npm --prefix web ci && npm --prefix web run build"
   },
   "keywords": [],
