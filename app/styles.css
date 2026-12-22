@@ -7374,6 +7374,15 @@ img {
   color: #f7f4ed;
 }
 
+/* Điện thoại: ảnh nền phủ lớp tối 74–90%, bản 800px là đủ nét và nhẹ hơn 43 KB. */
+@media (max-width: 760px) {
+  .home-pickup-section {
+    background-image:
+      linear-gradient(90deg, rgb(29 51 46 / 90%), rgb(29 51 46 / 74%)),
+      url("/photos/web/tang-1-800.webp");
+  }
+}
+
 .home-pickup-content {
   max-width: 760px;
   text-align: center;

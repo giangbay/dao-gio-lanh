@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T10:51:00+07:00",
+  "updated": "2026-12-22T17:05:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -93,8 +93,8 @@
       "name": "Web",
       "desc": "vá lỗi, tốc độ, SEO kỹ thuật",
       "schedule": "10:41 và 16:41 mỗi ngày",
-      "lastRun": "2026-12-22T10:51:00+07:00",
-      "lastResult": "Ảnh thật ở mục Không gian dùng WebP đúng cỡ màn hình: trang chủ nhẹ từ 829 KB còn 367 KB; test 72/72, 59/59"
+      "lastRun": "2026-12-22T17:05:00+07:00",
+      "lastResult": "Dựng lại app/build cho khớp cafe-data.json (test bản dựng đang báo lỗi); ảnh nền mục Ghé quán trên điện thoại nhẹ hơn 43 KB; test 47/47, 72/72, 59/59"
     },
     {
       "icon": "⏰",
@@ -106,7 +106,7 @@
     }
   ],
   "lighthouse": {
-    "performance": 95,
+    "performance": 69,
     "accessibility": 100,
     "bestPractices": 100,
     "seo": 100,
@@ -172,6 +172,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-22T17:05:00+07:00",
+      "who": "Đội web",
+      "text": "Website mới (app/): dựng lại bản dựng cho khớp thông tin quán, test bản dựng hết báo lỗi; mục Ghé quán trên điện thoại dùng ảnh nền 800px thay 1200px (trang chủ nhẹ hơn 43 KB). Lighthouse điện thoại đo cục bộ: tốc độ 69, SEO 100",
+      "commit": ""
+    },
     {
       "at": "2026-12-22T10:51:00+07:00",
       "who": "Đội web",
