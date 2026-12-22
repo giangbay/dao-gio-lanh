@@ -25,7 +25,7 @@ test("menu có đúng món và giá trong cafe-data.json", async () => {
   assert.equal(byName(data, "Cà phê muối").category, "coffee");
   assert.equal(byName(data, "Hướng dương").price, 20000);
   assert.ok(data.every((item) => item.status === "active" && !item.bestSeller));
-  assert.ok(data.every((item) => item.image.startsWith("/minh-hoa/") && item.imageAlt.startsWith("Hình minh hoạ")));
+  assert.ok(data.every((item) => item.image.startsWith("/photos/minh-hoa/") && item.imageAlt.startsWith("Ảnh minh hoạ")));
 });
 
 test("không có dữ liệu mẫu nào của f4corp", async () => {
@@ -49,7 +49,7 @@ test("admin lưu được món không có ảnh, không có phần giới thiệ
     body: { name: "Nước ép cà rốt", category: "juice", price: 35000, galleryImages: [] },
   });
   assert.equal(created.status, 201, JSON.stringify(created.data));
-  assert.equal(created.data.image, "/minh-hoa/nhom-juice.svg");
+  assert.equal(created.data.image, "/photos/minh-hoa/nhom-juice-800.webp");
   assert.equal(created.data.introduction, "");
   const badImage = await app.api("/api/admin/menu", {
     method: "POST", cookie,

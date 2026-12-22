@@ -1,27 +1,16 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useApiResource } from "../api.js";
-import ResourceStatus from "../components/ResourceStatus.jsx";
-import { BEVERAGE_CATEGORIES, getMenuCategoryLabel, isIllustration, isShopCategory } from "../menuCategories.js";
-import { getMenuItemPath } from "../menuSlug.js";
-import { useOrder } from "../context/OrderContext.jsx";
-import { useSite } from "../context/SiteContext.jsx";
+import DrinkCard from "../components/DrinkCard.jsx";
+import Icon from "../components/Icon.jsx";
 import { Photo } from "../components/Photo.jsx";
+import ResourceStatus from "../components/ResourceStatus.jsx";
+import { StockPhoto } from "../components/StockPhoto.jsx";
+import { useSite } from "../context/SiteContext.jsx";
 import { HOURS_LABEL, TOPPING_NOTE } from "../cafe.js";
-import { PHOTOS, photoSrc } from "../photos.js";
-
-const BAR_NOTES = [
-  { title: "Máy xay và máy pha ngay ở quầy", text: "Ngồi quầy bar tầng 1 là thấy cà phê được xay và pha.", photo: PHOTOS.grinder },
-  { title: "Tủ mát trái cây cạnh quầy", text: "Trái cây cho nước ép và sinh tố nằm trong tủ mát phía sau quầy.", photo: PHOTOS.bar },
-  { title: "Mang lên tầng 2", text: "Gọi ở quầy, rồi chọn sofa hoặc bàn gỗ ở tầng trên.", photo: PHOTOS.sofa },
-];
-
-const SORT_OPTIONS = [
-  { value: "default", label: "Theo menu quán" },
-  { value: "price-asc", label: "Giá thấp đến cao" },
-  { value: "price-desc", label: "Giá cao đến thấp" },
-];
-const BEST_SELLER_SORT = { value: "best-seller", label: "Bán chạy trước" };
+import { formatPrice } from "../format.js";
+import { BEVERAGE_CATEGORIES, getMenuCategoryLabel, isIllustration, isShopCategory } from "../menuCategories.js";
+import { PHOTOS } from "../photos.js";
 
 // Bỏ dấu tiếng Việt để "ca phe" vẫn tìm ra "Cà phê".
 function normalizeText(value) {
@@ -34,247 +23,154 @@ function normalizeText(value) {
     .trim();
 }
 
-function sortItems(items, sortBy) {
-  const sorted = [...items];
-  if (sortBy === "price-asc") sorted.sort((a, b) => a.price - b.price);
-  if (sortBy === "price-desc") sorted.sort((a, b) => b.price - a.price);
-  if (sortBy === "best-seller") {
-    sorted.sort((a, b) => Number(Boolean(b.bestSeller)) - Number(Boolean(a.bestSeller)));
-  }
-  return sorted;
-}
+const SORTS = {
+  menu: { label: "Theo menu quán" },
+  low: { label: "Giá thấp đến cao", compare: (a, b) => a.price - b.price },
+  high: { label: "Giá cao đến thấp", compare: (a, b) => b.price - a.price },
+};
 
-function MenuCard({ item, onAdd }) {
-  return (
-    <article className="menu-card">
-      <Link
-        className="menu-card-link"
-        to={getMenuItemPath(item)}
-        aria-label={`Xem chi tiết ${item.name}`}
-      >
-        <img src={item.image} alt={item.imageAlt} width="400" height="400" loading="lazy" />
-        <div className="menu-card-body">
-          <div className="menu-card-title">
-            <div className="menu-card-name">
-              <h2>{item.name}</h2>
-              {Boolean(item.bestSeller) && (
-                <span className="best-seller-badge">Bán chạy</span>
-              )}
-            </div>
-            <span className="price">{item.price.toLocaleString("vi-VN")}đ</span>
-          </div>
-          <p>{item.description || <span lang="en">{item.englishName}</span>}</p>
-          <span className="menu-card-more">Xem chi tiết món <span aria-hidden="true">→</span></span>
-        </div>
-      </Link>
-      <button
-        className="menu-card-add"
-        type="button"
-        disabled={item.status === "soldout"}
-        onClick={() => onAdd(item, true)}
-      >
-        {item.status === "soldout" ? "Tạm hết" : "Chọn món"}
-      </button>
-    </article>
-  );
+/** Nhóm đang nằm ở đầu khung nhìn, để thanh nhóm món sáng đúng chỗ khi khách cuộn. */
+function useCurrentGroup(groups, isGrouped) {
+  const [current, setCurrent] = useState(groups[0]?.value);
+  useEffect(() => {
+    const main = document.querySelector(".app-main");
+    if (!main || !isGrouped || groups.length === 0) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach(({ isIntersecting, target }) => isIntersecting && setCurrent(target.dataset.group)),
+      { root: main, rootMargin: "-25% 0px -65% 0px" },
+    );
+    main.querySelectorAll("[data-group]").forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, [groups, isGrouped]);
+  return current;
 }
 
 export default function MenuPage() {
   const { data: items, loading, error } = useApiResource("/menu");
-  const { addToOrder } = useOrder();
   const { isKnown, orderingOpen, orderingMessage, hasShop } = useSite();
-  const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState("default");
-  const beverageItems = useMemo(
-    () => items.filter((item) => !isShopCategory(item.category)),
-    [items],
+  const [sort, setSort] = useState("menu");
+  const drinks = useMemo(() => items.filter((item) => !isShopCategory(item.category)), [items]);
+  const query = normalizeText(searchQuery);
+
+  const groups = useMemo(
+    () => BEVERAGE_CATEGORIES.map((category) => ({ ...category, items: drinks.filter((item) => item.category === category.value) }))
+      .filter((group) => group.items.length > 0),
+    [drinks],
   );
-  const normalizedQuery = normalizeText(searchQuery);
-  const visibleItems = useMemo(() => {
-    const inCategory =
-      selectedCategory === "all"
-        ? beverageItems
-        : beverageItems.filter((item) => item.category === selectedCategory);
-    const matched = normalizedQuery
-      ? inCategory.filter((item) =>
-          normalizeText(
-            `${item.name} ${item.englishName} ${item.description} ${getMenuCategoryLabel(item.category)}`,
-          ).includes(normalizedQuery),
-        )
-      : inCategory;
-    return sortItems(matched, sortBy);
-  }, [beverageItems, selectedCategory, normalizedQuery, sortBy]);
-  const sortOptions = beverageItems.some((item) => item.bestSeller)
-    ? [SORT_OPTIONS[0], BEST_SELLER_SORT, ...SORT_OPTIONS.slice(1)]
-    : SORT_OPTIONS;
-  const hasIllustrations = visibleItems.some((item) => isIllustration(item.image));
+  // Đang tìm hoặc xếp theo giá thì gộp thành một danh sách; bình thường xếp theo nhóm như menu ở quán.
+  const flatList = useMemo(() => {
+    if (!query && sort === "menu") return null;
+    const matched = drinks.filter((item) =>
+      normalizeText(`${item.name} ${item.englishName} ${item.description} ${getMenuCategoryLabel(item.category)}`).includes(query));
+    return SORTS[sort].compare ? [...matched].sort(SORTS[sort].compare) : matched;
+  }, [drinks, query, sort]);
+  const currentGroup = useCurrentGroup(groups, !flatList);
 
   return (
     <>
-      <section
-        className="menu-hero"
-        style={{ "--menu-hero-image": `url("${photoSrc(PHOTOS.barCorner, 1200)}")` }}
-        id="thuc-don"
-        data-section-label="Menu Cafe 448"
-        aria-labelledby="menu-page-heading"
-      >
-        <div className="menu-hero-copy container">
-          <span className="eyebrow">Cafe 448 · 448 Tây Sơn</span>
-          <h1 id="menu-page-heading">Menu và bảng giá Cafe 448</h1>
-          <p>
-            Cà phê, nước ép, sinh tố, trà và sữa chua. Chọn món trên web, ghé
-            quán nhận hoặc nhờ mang ra bàn, trả tiền tại quầy.
-          </p>
-          <div className="menu-hero-actions">
-            <Link className="button" to="/menu#menu-catalog">Chọn món ↓</Link>
-            {hasShop && <Link className="text-link" to="/shop">Xem cửa hàng →</Link>}
-          </div>
+      <section className="menu-head" id="thuc-don" aria-labelledby="menu-heading">
+        <Photo photo={PHOTOS.barCorner} sizes="100vw" loading="eager" fetchPriority="high" alt="" />
+        <div className="container">
+          <h1 id="menu-heading">Menu và bảng giá Cafe 448</h1>
+          <p>Chọn món trên web, ghé quán nhận hoặc nhờ mang ra bàn, trả tiền tại quầy. {TOPPING_NOTE}.</p>
+          <label className="menu-find">
+            <span className="visually-hidden">Tìm món</span>
+            <Icon name="search" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Tìm món, ví dụ: ca phe muoi, mango"
+            />
+          </label>
         </div>
       </section>
-      <section
-        className="menu-section"
-        id="menu-catalog"
-        data-section-label="Chọn món"
-        aria-labelledby="menu-catalog-heading"
-      >
+
+      <div className="menu-bar">
         <div className="container">
-          <div className="section-heading">
-            <div>
-              <span className="eyebrow">{`Nhận đơn ${HOURS_LABEL} mỗi ngày`}</span>
-              <h2 id="menu-catalog-heading">Chọn món bạn thích.</h2>
-            </div>
-            <p>{`Đặt trước để nhận tại quán hoặc chọn dùng tại bàn. ${TOPPING_NOTE}.`}</p>
-          </div>
-          {isKnown && !orderingOpen && (
-            <p className="ordering-notice" role="status">{orderingMessage}</p>
-          )}
+          <nav aria-label="Nhóm món">
+            {groups.map((group) => (
+              <Link
+                key={group.value}
+                to={`/menu#nhom-${group.value}`}
+                aria-current={!flatList && currentGroup === group.value ? "true" : undefined}
+                onClick={() => {
+                  setSearchQuery("");
+                  setSort("menu");
+                }}
+              >
+                <StockPhoto name={`nhom-${group.value}`} sizes="44px" alt="" loading="eager" />
+                {group.label}
+                <small>{group.items.length}</small>
+              </Link>
+            ))}
+          </nav>
+          <label className="menu-sort-by">
+            <span className="visually-hidden">Sắp xếp</span>
+            <select value={sort} onChange={(event) => setSort(event.target.value)}>
+              {Object.entries(SORTS).map(([value, { label }]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <section className="menu-body" id="menu-catalog" aria-label="Danh sách món">
+        <div className="container">
+          {isKnown && !orderingOpen && <p className="menu-notice" role="status"><Icon name="clock" /> {orderingMessage}</p>}
           <ResourceStatus loading={loading} error={error} />
-          {!loading && !error && (
+          {flatList ? (
             <>
-              <nav className="menu-category-nav" aria-label="Nhóm món">
-                <button
-                  type="button"
-                  aria-pressed={selectedCategory === "all"}
-                  onClick={() => setSelectedCategory("all")}
-                >
-                  Tất cả <span>{beverageItems.length}</span>
-                </button>
-                {BEVERAGE_CATEGORIES.map((category) => {
-                  const count = beverageItems.filter(
-                    (item) => item.category === category.value,
-                  ).length;
-                  return (
-                    <button
-                      type="button"
-                      key={category.value}
-                      aria-pressed={selectedCategory === category.value}
-                      onClick={() => setSelectedCategory(category.value)}
-                    >
-                      {category.label} <span>{count}</span>
-                    </button>
-                  );
-                })}
-              </nav>
-              <div className="menu-toolbar">
-                <label className="menu-search">
-                  <span className="visually-hidden">Tìm món</span>
-                  <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
-                    <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2" />
-                    <path d="m20 20-4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                  </svg>
-                  <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.target.value)}
-                    placeholder="Tìm món, ví dụ: ca phe muoi, mango…"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      className="menu-search-clear"
-                      onClick={() => setSearchQuery("")}
-                      aria-label="Xoá từ khoá tìm kiếm"
-                    >
-                      ×
-                    </button>
-                  )}
-                </label>
-                <label className="menu-sort">
-                  <span>Sắp xếp</span>
-                  <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
-                    {sortOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <p className="menu-result-count" aria-live="polite">
-                  {visibleItems.length} món
-                  {normalizedQuery ? ` cho “${searchQuery.trim()}”` : ""}
-                </p>
-              </div>
-              {hasIllustrations && (
-                <p className="illustration-note">
-                  Hình vẽ là hình minh hoạ, ảnh thật của từng món sẽ được cập nhật sau.
-                </p>
-              )}
-              {visibleItems.length > 0 ? (
-                <div className="menu-grid">
-                  {visibleItems.map((item) => (
-                    <MenuCard item={item} key={item.id} onAdd={addToOrder} />
-                  ))}
+              <p className="menu-found" aria-live="polite">
+                {flatList.length} món{query && ` khớp với “${searchQuery.trim()}”`}
+              </p>
+              {flatList.length > 0 ? (
+                <div className="drink-grid">
+                  {flatList.map((item, index) => <DrinkCard item={item} headingLevel="h2" order={index} key={item.id} />)}
                 </div>
               ) : (
-                <div className="menu-category-empty">
-                  <span className="eyebrow">
-                    {getMenuCategoryLabel(selectedCategory)}
-                  </span>
-                  {normalizedQuery ? (
-                    <>
-                      <p>Chưa có món nào khớp với “{searchQuery.trim()}”.</p>
-                      <button
-                        type="button"
-                        className="text-link"
-                        onClick={() => setSearchQuery("")}
-                      >
-                        Xoá tìm kiếm
-                      </button>
-                    </>
-                  ) : (
-                    <p>Danh mục này đang được cập nhật. Mời bạn quay lại sau nhé.</p>
-                  )}
-                </div>
+                <p className="menu-empty">
+                  Chưa có món nào như vậy.{" "}
+                  <button type="button" className="text-link" onClick={() => setSearchQuery("")}>Xem cả menu</button>
+                </p>
               )}
             </>
+          ) : (
+            groups.map((group, groupIndex) => (
+              <section className="menu-group" id={`nhom-${group.value}`} data-group={group.value} key={group.value} aria-labelledby={`ten-${group.value}`}>
+                <header>
+                  <h2 id={`ten-${group.value}`}>{group.label}</h2>
+                  <p>{group.items.length} món, từ {formatPrice(Math.min(...group.items.map((item) => item.price)))}</p>
+                </header>
+                <div className="drink-grid">
+                  {group.items.map((item, index) => (
+                    <DrinkCard item={item} order={index} key={item.id} loading={groupIndex === 0 && index < 4 ? "eager" : "lazy"} />
+                  ))}
+                </div>
+              </section>
+            ))
+          )}
+          {drinks.some((item) => isIllustration(item.image)) && (
+            <p className="menu-photo-note">Ảnh món là ảnh minh hoạ, ly thật ở quán có thể khác đôi chút.</p>
           )}
         </div>
       </section>
-      <section
-        className="menu-brew-section"
-        id="quay-bar"
-        data-section-label="Quầy bar của quán"
-        aria-labelledby="menu-origin-heading"
-      >
+
+      <section className="menu-end">
         <div className="container">
-          <header className="menu-brew-heading">
-            <span className="eyebrow">Ở quầy bar tầng 1</span>
-            <h2 id="menu-origin-heading">Ngồi quầy là thấy pha từng ly.</h2>
-            <p>Muốn thêm topping hay cần dặn gì, bạn ghi chú trong đơn hoặc nói với quán khi nhận.</p>
-          </header>
-          <ul className="menu-brew-steps is-three">
-            {BAR_NOTES.map((item) => (
-              <li key={item.title}>
-                <Photo photo={item.photo} sizes="(max-width: 760px) 100vw, 33vw" width={800} />
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </li>
-            ))}
-          </ul>
-          <div className="menu-brew-footer">
-            <Link className="text-link" to="/space">Xem không gian quán →</Link>
+          <div>
+            <h2>Ngồi quầy là thấy pha từng ly</h2>
+            <p>
+              Máy xay, máy pha và tủ mát trái cây nằm ngay sau quầy bar tầng 1.
+              Web nhận đơn {HOURS_LABEL} mỗi ngày; cần dặn gì, bạn ghi trong đơn.
+            </p>
+            <div className="hero-448-actions">
+              <Link className="button" to="/space">Xem chỗ ngồi</Link>
+              {hasShop && <Link className="button button-outline" to="/shop">Xem cửa hàng</Link>}
+            </div>
           </div>
+          <Photo photo={PHOTOS.grinder} sizes="(max-width: 760px) 100vw, 360px" width={800} />
+          <Photo photo={PHOTOS.bar} sizes="(max-width: 760px) 100vw, 360px" width={800} />
         </div>
       </section>
     </>

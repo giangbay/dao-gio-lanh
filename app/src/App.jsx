@@ -1,55 +1,57 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { fetchApi } from "./api.js";
-import PageNavigation from "./components/PageNavigation.jsx";
-import SectionNavigator from "./components/SectionNavigator.jsx";
-import ScrollProgress from "./components/ScrollProgress.jsx";
 import ScrollToLocation from "./components/ScrollToLocation.jsx";
-import SiteFooter from "./components/SiteFooter.jsx";
 import { RouteMetadata } from "./components/SeoMetadata.jsx";
+import SiteFooter from "./components/SiteFooter.jsx";
 import SiteHeader from "./components/SiteHeader.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
 import { OrderProvider } from "./context/OrderContext.jsx";
-import { SiteProvider } from "./context/SiteContext.jsx";
 import { ShiftNotificationProvider } from "./context/ShiftNotificationContext.jsx";
+import { SiteProvider } from "./context/SiteContext.jsx";
 import { StaffOrdersProvider } from "./context/StaffOrdersContext.jsx";
 import AppRoutes from "./routes/AppRoutes.jsx";
+import { useReveal } from "./useReveal.js";
+import { usesWorkShell } from "./workPages.js";
+
+// Khung làm việc có bộ kiểu riêng, chỉ nhân viên và quản trị viên tải.
+const WorkShell = lazy(() => import("./components/WorkShell.jsx"));
 
 export default function App() {
   const { user } = useAuth();
-  const layoutRole = user?.role ?? "customer";
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const isWork = usesWorkShell(pathname, user);
 
   return (
     <SiteProvider>
       <OrderProvider>
         <ShiftNotificationProvider user={user}>
           <StaffOrdersProvider>
-            <div className={`app-shell app-shell-role-${layoutRole}`}>
-              <RouteMetadata />
-              <PageViewTracker />
-              <ScrollProgress />
-              <ScrollToLocation />
-              <SiteHeader
-                isMobileMenuOpen={isMobileMenuOpen}
-                onMobileMenuToggle={() => setIsMobileMenuOpen((open) => !open)}
-              />
-              <div className={`app-content-layout app-content-layout-${layoutRole}`}>
-                <PageNavigation
-                  isMobileMenuOpen={isMobileMenuOpen}
-                  setIsMobileMenuOpen={setIsMobileMenuOpen}
-                />
-                <main className="app-main">
-                  <AppRoutes />
-                  <SiteFooter />
-                </main>
-              </div>
-              <SectionNavigator />
-            </div>
+            <RouteMetadata />
+            <PageViewTracker />
+            {isWork ? (
+              <Suspense fallback={null}><WorkShell /></Suspense>
+            ) : (
+              <PublicShell isHome={pathname === "/"} />
+            )}
           </StaffOrdersProvider>
         </ShiftNotificationProvider>
       </OrderProvider>
     </SiteProvider>
+  );
+}
+
+function PublicShell({ isHome }) {
+  useReveal();
+  return (
+    <div className="app-shell site">
+      <SiteHeader />
+      <main className={`app-main${isHome ? " is-home-page" : ""}`}>
+        <AppRoutes />
+        <SiteFooter />
+      </main>
+      <ScrollToLocation />
+    </div>
   );
 }
 

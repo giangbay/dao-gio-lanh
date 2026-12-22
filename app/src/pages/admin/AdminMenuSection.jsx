@@ -1,7 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { fetchApi, uploadMedia, useApiResource } from "../../api.js";
+import Drawer from "../../components/Drawer.jsx";
+import Icon from "../../components/Icon.jsx";
+import { formatPrice } from "../../format.js";
 import { toWebImage } from "../../shrinkImage.js";
+import { displayImage } from "../../stockPhotos.js";
 import RichTextEditor, {
   RichTextContent,
 } from "../../components/RichTextEditor.jsx";
@@ -34,6 +38,49 @@ const STATUS_OPTIONS = [
   { value: "hidden", label: "Ẩn khỏi web" },
 ];
 
+const FILTERS = [
+  { value: "", label: "Mọi trạng thái" },
+  { value: "active", label: "Đang bán" },
+  { value: "soldout", label: "Báo hết" },
+  { value: "hidden", label: "Đang ẩn" },
+];
+const plain = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+
+/** Giá sửa ngay trong danh sách: bấm vào giá, gõ số mới rồi Enter. */
+function PriceCell({ item, disabled, onSave }) {
+  const [draft, setDraft] = useState(null);
+  if (draft === null) {
+    return (
+      <button className="price-edit" type="button" disabled={disabled} onClick={() => setDraft(String(item.price))} aria-label={`Sửa giá ${item.name}, đang là ${formatPrice(item.price)}`}>
+        {formatPrice(item.price)} <Icon name="posts" />
+      </button>
+    );
+  }
+  const save = () => {
+    const price = Number(draft);
+    setDraft(null);
+    if (draft.trim() && Number.isInteger(price) && price >= 0 && price !== item.price) onSave(price);
+  };
+  return (
+    <input
+      className="price-input"
+      type="number"
+      min="0"
+      step="1000"
+      autoFocus
+      value={draft}
+      aria-label={`Giá mới của ${item.name}`}
+      onFocus={(event) => event.target.select()}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={save}
+      onKeyDown={(event) => {
+        if (event.key === "Enter") event.currentTarget.blur();
+        if (event.key === "Escape") setDraft(null);
+      }}
+    />
+  );
+}
+
 function toPayload(product) {
   return {
     ...product,
@@ -51,7 +98,7 @@ function ProductPreview({ product }) {
         <img src={firstImage.url} alt={firstImage.alt || "Ảnh xem trước sản phẩm"} />
       ) : (
         <div className="admin-product-placeholder">
-          <img src={getCategoryIllustration(product.category)} alt="Hình minh hoạ khi chưa có ảnh thật" />
+          <img src={displayImage(getCategoryIllustration(product.category))} alt="Ảnh minh hoạ khi chưa có ảnh thật" />
         </div>
       )}
       <div className="admin-product-preview-gallery">
@@ -105,6 +152,16 @@ export default function AdminMenuSection() {
   const [editingProductId, setEditingProductId] = useState(null);
   const [uploadingImageIndex, setUploadingImageIndex] = useState(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const openedFor = useRef(null);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const statusFilter = searchParams.get("loc") ?? "";
+  const words = plain(search).split(/\s+/).filter(Boolean);
+  const visible = products.filter((item) =>
+    (!category || item.category === category) &&
+    (!statusFilter || item.status === statusFilter) &&
+    words.every((word) => plain(`${item.name} ${item.englishName}`).includes(word)));
+  const categories = MENU_CATEGORIES.filter(({ value }) => products.some((item) => item.category === value));
   const productKind = isShopCategory(product.category) ? "vật phẩm" : "món";
 
   function updateField(event) {
@@ -126,8 +183,19 @@ export default function AdminMenuSection() {
     }));
   }
 
+  // Địa chỉ trang ghi món đang sửa để gửi liên kết được; bộ lọc đang chọn giữ nguyên.
+  function writeEditParam(id) {
+    setSearchParams((current) => {
+      current.delete("them");
+      if (id) current.set("edit", String(id));
+      else current.delete("edit");
+      return current;
+    }, { replace: true });
+  }
+
   function startEditing(item) {
-    setSearchParams({ edit: String(item.id) }, { replace: true });
+    openedFor.current = String(item.id);
+    writeEditParam(item.id);
     setEditingProductId(item.id);
     setIsFormOpen(true);
     setProduct({
@@ -149,7 +217,7 @@ export default function AdminMenuSection() {
   }
 
   function cancelEditing() {
-    setSearchParams({}, { replace: true });
+    writeEditParam(null);
     setEditingProductId(null);
     setIsFormOpen(false);
     setProduct(EMPTY_PRODUCT);
@@ -157,29 +225,31 @@ export default function AdminMenuSection() {
     setSuccess("");
   }
 
-  // Báo hết hoặc bán lại ngay trong danh sách, không cần mở biểu mẫu.
-  async function changeStatus(item, status) {
+  // Báo hết, bán lại hoặc sửa giá ngay trong danh sách, không cần mở biểu mẫu.
+  async function quickSave(item, change, message) {
     setUpdatingId(item.id);
     setFormError("");
     setSuccess("");
     try {
       const saved = await fetchApi(`/admin/menu/${item.id}`, {
         method: "PUT",
-        body: JSON.stringify(toPayload({ ...item, status })),
+        body: JSON.stringify(toPayload({ ...item, ...change })),
       });
-      setProducts((current) =>
-        current.map((entry) => (entry.id === saved.id ? saved : entry)),
-      );
-      setSuccess(
-        status === "soldout"
-          ? `Đã báo hết "${saved.name}". Khách không đặt được món này nữa.`
-          : `"${saved.name}" đang bán trở lại.`,
-      );
+      setProducts((current) => current.map((entry) => (entry.id === saved.id ? saved : entry)));
+      setSuccess(message(saved));
     } catch (requestError) {
       setFormError(requestError.message);
     } finally {
       setUpdatingId(null);
     }
+  }
+
+  function openNew() {
+    setProduct(EMPTY_PRODUCT);
+    setEditingProductId(null);
+    setFormError("");
+    setSuccess("");
+    setIsFormOpen(true);
   }
 
   async function handleImageUpload(index, file) {
@@ -204,27 +274,22 @@ export default function AdminMenuSection() {
   }
 
   useEffect(() => {
-    const requestedId = searchParams.get("edit");
-    if (loading || error || !requestedId || editingProductId !== null) return;
+    if (searchParams.get("them")) openNew();
+  }, [searchParams]);
 
-    const requestedProduct = products.find(
-      (item) => String(item.id) === requestedId,
-    );
-    if (requestedProduct) {
-      startEditing(requestedProduct);
-    } else {
-      setSearchParams({}, { replace: true });
-    }
-  }, [editingProductId, error, loading, products, searchParams, setSearchParams]);
-
+  // Mỗi địa chỉ ?edit=… chỉ mở biểu mẫu một lần. Địa chỉ đổi chậm hơn trạng thái trang một nhịp,
+  // nên nếu chỉ nhìn địa chỉ thì vừa đóng xong biểu mẫu sẽ mở lại.
   useEffect(() => {
-    if (isFormOpen && editingProductId !== null) {
-      document.getElementById("admin-product-form")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+    const requestedId = searchParams.get("edit");
+    if (!requestedId) {
+      openedFor.current = null;
+      return;
     }
-  }, [editingProductId, isFormOpen]);
+    if (loading || error || openedFor.current === requestedId) return;
+    const requested = products.find((item) => String(item.id) === requestedId);
+    if (requested) startEditing(requested);
+    else writeEditParam(null);
+  }, [error, loading, products, searchParams]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -250,7 +315,7 @@ export default function AdminMenuSection() {
       }
       setEditingProductId(null);
       setIsFormOpen(false);
-      setSearchParams({}, { replace: true });
+      writeEditParam(null);
       setProduct(EMPTY_PRODUCT);
       setSuccess(
         editingProductId
@@ -267,64 +332,91 @@ export default function AdminMenuSection() {
   }
 
   return (
-    <section className="admin-menu-section" id="admin-menu">
-      <div className="admin-menu-heading">
+    <section className="products" id="admin-menu">
+      <header className="page-head">
         <div>
-          <span className="eyebrow">Menu Cafe 448</span>
-          <h2>Quản lý sản phẩm</h2>
-          <p>
-            Sửa giá, báo hết món, thêm ảnh thật. Thay đổi hiện ngay trên web.
-          </p>
+          <h1>Sản phẩm</h1>
+          <p>{products.length} món. Sửa giá, báo hết hay đổi ảnh, web đổi theo ngay.</p>
         </div>
-        <div className="admin-menu-heading-actions">
-          <span className="admin-menu-total">
-            <strong>{products.length}</strong> sản phẩm
-          </span>
-          {!isFormOpen && (
-            <button
-              className="button"
-              type="button"
-              onClick={() => {
-                setProduct(EMPTY_PRODUCT);
-                setEditingProductId(null);
-                setFormError("");
-                setSuccess("");
-                setIsFormOpen(true);
-              }}
-            >
-              + Thêm sản phẩm
-            </button>
-          )}
-        </div>
-      </div>
-      {success && (
-        <p className="form-message form-message-success" role="status">
-          {success}
-        </p>
-      )}
+        <button className="button" type="button" onClick={openNew}><Icon name="plus" /> Thêm món</button>
+      </header>
 
-      {formError && !isFormOpen && (
-        <p className="form-message form-message-error" role="alert">
-          {formError}
-        </p>
-      )}
-      <div className="admin-menu-layout">
-        {isFormOpen && <form
-          className="admin-product-form"
-          id="admin-product-form"
-          onSubmit={handleSubmit}
-        >
-          <div className="admin-product-form-heading">
-            <span className="admin-form-step">01</span>
-            <div>
-              <h3>{editingProductId ? "Chỉnh sửa sản phẩm" : "Thông tin sản phẩm"}</h3>
-              <p>
-                {editingProductId
-                  ? "Cập nhật thông tin sẽ hiển thị ở danh mục tương ứng trên website."
-                  : "Điền nội dung sẽ hiển thị ở danh mục tương ứng trên website."}
-              </p>
-            </div>
-          </div>
+      <div className="products-tools">
+        <label className="search-box">
+          <Icon name="search" />
+          <span className="visually-hidden">Tìm món</span>
+          <input type="search" placeholder="Tìm món" value={search} onChange={(event) => setSearch(event.target.value)} />
+        </label>
+        <div className="segmented" role="group" aria-label="Nhóm món">
+          {[{ value: "", label: "Tất cả" }, ...categories].map((entry) => (
+            <button key={entry.value || "tat-ca"} type="button" aria-pressed={category === entry.value} onClick={() => setCategory(entry.value)}>{entry.label}</button>
+          ))}
+        </div>
+        <select aria-label="Trạng thái" value={statusFilter} onChange={(event) => {
+          const { value } = event.target;
+          setSearchParams((current) => {
+            if (value) current.set("loc", value);
+            else current.delete("loc");
+            return current;
+          }, { replace: true });
+        }}>
+          {FILTERS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </div>
+
+      {success && <p className="form-message form-message-success" role="status">{success}</p>}
+      {(error || (formError && !isFormOpen)) && <p className="form-message form-message-error" role="alert">{error || formError}</p>}
+
+      <div className="panel products-list">
+        {loading && <div className="skeleton-rows" aria-hidden="true"><i /><i /><i /><i /><i /></div>}
+        {!loading && !error && visible.length === 0 && (
+          <div className="panel-empty"><Icon name="search" /><p><strong>Không có món nào khớp</strong>Bạn thử bỏ bớt điều kiện lọc.</p></div>
+        )}
+        <ul>
+          {visible.map((item) => {
+            const isSelling = item.status === "active";
+            return (
+              <li key={item.id} className={`is-${item.status}`}>
+                <img src={item.image.replace(/-800\.webp$/, "-480.webp")} alt="" loading="lazy" />
+                <div className="products-name">
+                  <button type="button" onClick={() => startEditing(item)}>{item.name}</button>
+                  <span>
+                    {MENU_CATEGORIES.find(({ value }) => value === item.category)?.label}
+                    {Boolean(item.bestSeller) && <em>{isShopCategory(item.category) ? "Nổi bật" : "Bán chạy"}</em>}
+                  </span>
+                </div>
+                <PriceCell
+                  item={item}
+                  disabled={updatingId === item.id}
+                  onSave={(price) => quickSave(item, { price }, (saved) => `Giá "${saved.name}" nay là ${formatPrice(saved.price)}.`)}
+                />
+                <span className="products-switch">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={isSelling}
+                    aria-label={`${isSelling ? "Báo hết" : "Bán lại"} ${item.name}`}
+                    disabled={updatingId === item.id}
+                    onClick={() => quickSave(item, { status: isSelling ? "soldout" : "active" }, (saved) =>
+                      saved.status === "soldout"
+                        ? `Đã báo hết "${saved.name}". Khách không đặt được món này nữa.`
+                        : `"${saved.name}" đang bán trở lại.`)}
+                  ><span /></button>
+                  <small>{{ active: "Đang bán", soldout: "Báo hết", hidden: "Đang ẩn" }[item.status]}</small>
+                </span>
+                <div className="products-actions">
+                  <button className="icon-button" type="button" onClick={() => startEditing(item)} aria-label={`Sửa ${item.name}`} title="Sửa"><Icon name="posts" /></button>
+                  <Link className="icon-button" to={getMenuItemPath(item)} aria-label={`Xem trang ${item.name}`} title="Xem trên web"><Icon name="external" /></Link>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      {isFormOpen && (
+        <Drawer wide title={editingProductId ? `Sửa ${product.name || "món"}` : "Thêm món mới"} onClose={cancelEditing}>
+          <form className="admin-product-form" id="admin-product-form" onSubmit={handleSubmit}>
           <label htmlFor="product-name">Tên sản phẩm</label>
           <input
             id="product-name"
@@ -412,7 +504,7 @@ export default function AdminMenuSection() {
           />
 
           <fieldset className="admin-gallery-fields">
-            <legend>Ảnh thật · tối đa 3 ảnh, chưa có thì web dùng hình vẽ</legend>
+            <legend>Ảnh thật, tối đa 3 ảnh. Chưa có thì web dùng ảnh minh hoạ</legend>
             {product.galleryImages.map((image, index) => (
               <div className="admin-gallery-image-fields" key={index}>
                 <span className="admin-gallery-image-number">
@@ -494,127 +586,13 @@ export default function AdminMenuSection() {
                   ? "Lưu thay đổi"
                   : "Đăng sản phẩm"}
             </button>
-            {editingProductId && (
-              <button
-                className="admin-product-cancel"
-                type="button"
-                onClick={cancelEditing}
-                disabled={isSubmitting}
-              >
-                Hủy chỉnh sửa
-              </button>
-            )}
-            {!editingProductId && (
-              <button
-                className="admin-product-cancel"
-                type="button"
-                onClick={cancelEditing}
-                disabled={isSubmitting}
-              >
-                Đóng
-              </button>
-            )}
+            <button className="button button-outline" type="button" onClick={cancelEditing} disabled={isSubmitting}>
+              {editingProductId ? "Bỏ thay đổi" : "Đóng"}
+            </button>
           </div>
-        </form>}
-
-        <div className="admin-product-list">
-          <div className="admin-product-list-heading">
-            <div>
-              <span className="admin-form-step">02</span>
-              <h3>Menu hiện tại</h3>
-            </div>
-            <span>{products.length} sản phẩm</span>
-          </div>
-          {loading && <p className="resource-message">Đang tải sản phẩm…</p>}
-          {error && (
-            <p className="form-message form-message-error" role="alert">
-              {error}
-            </p>
-          )}
-          {!loading && !error && products.length === 0 && (
-            <p className="resource-message">Chưa có sản phẩm nào.</p>
-          )}
-          {!loading &&
-            !error &&
-            <div className="admin-product-category-groups">
-              {MENU_CATEGORIES.map((category) => {
-                const categoryProducts = products.filter(
-                  (item) => item.category === category.value,
-                );
-                return (
-                  <section
-                    className="admin-product-category-group"
-                    key={category.value}
-                    aria-label={`Danh mục ${category.label}`}
-                  >
-                    <div className="admin-product-category-heading">
-                      <h4>{category.label}</h4>
-                      <span>{categoryProducts.length} sản phẩm</span>
-                    </div>
-                    {categoryProducts.length === 0 ? (
-                      <p className="admin-product-category-empty">
-                        Chưa có sản phẩm trong danh mục này.
-                      </p>
-                    ) : (
-                      categoryProducts.map((item) => (
-                        <article className="admin-product-row" key={item.id}>
-                          <img src={item.image} alt={item.imageAlt} loading="lazy" />
-                          <div>
-                            <div className="admin-product-row-title">
-                              <strong>{item.name}</strong>
-                              {Boolean(item.bestSeller) && (
-                                <span className="best-seller-badge">
-                                  {isShopCategory(item.category) ? "Nổi bật" : "Bán chạy"}
-                                </span>
-                              )}
-                            </div>
-                            <span className="price">
-                              {item.price.toLocaleString("vi-VN")}đ
-                            </span>
-                            {item.status !== "active" && (
-                              <span className={`admin-product-status is-${item.status}`}>
-                                {item.status === "soldout" ? "Tạm hết" : "Đang ẩn"}
-                              </span>
-                            )}
-                          </div>
-                          <div className="admin-product-row-actions">
-                            <button
-                              className="admin-product-edit"
-                              type="button"
-                              disabled={updatingId === item.id}
-                              onClick={() =>
-                                changeStatus(item, item.status === "active" ? "soldout" : "active")
-                              }
-                              aria-label={`${item.status === "active" ? "Báo hết" : "Bán lại"} ${item.name}`}
-                            >
-                              {item.status === "active" ? "Báo hết" : "Bán lại"}
-                            </button>
-                            <button
-                              className="admin-product-edit"
-                              type="button"
-                              onClick={() => startEditing(item)}
-                              aria-label={`Chỉnh sửa ${item.name}`}
-                            >
-                              Sửa
-                            </button>
-                            <Link
-                              className="admin-product-view"
-                              to={getMenuItemPath(item)}
-                              aria-label={`Xem trang ${item.name}`}
-                            >
-                              ↗
-                            </Link>
-                          </div>
-                        </article>
-                      ))
-                    )}
-                  </section>
-                );
-              })}
-            </div>
-          }
-        </div>
-      </div>
+          </form>
+        </Drawer>
+      )}
     </section>
   );
 }

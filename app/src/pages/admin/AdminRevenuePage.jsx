@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { fetchApi } from "../../api.js";
+import { formatDateTime } from "../../format.js";
+import { ColumnsChart, useCountUp } from "./dashboard/charts.jsx";
 
 const MONTH_NAMES = [
   "Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6",
@@ -14,6 +16,8 @@ function getCurrentMonth() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
+
+const CountUp = ({ value }) => formatPrice(useCountUp(value));
 
 export default function AdminRevenuePage() {
   const [month, setMonth] = useState(getCurrentMonth);
@@ -81,7 +85,13 @@ export default function AdminRevenuePage() {
 
   const total = rows.reduce((sum, item) => sum + item.total, 0);
   const orderCount = rows.reduce((sum, item) => sum + item.orderCount, 0);
+  const best = rows.reduce((top, item) => (item.total > (top?.total ?? 0) ? item : top), null);
   const maxRevenue = Math.max(1, ...rows.map((item) => item.total));
+  const labels = rows.map((item) => ({
+    short: view === "daily" ? String(Number(item.period.slice(8))) : `T${Number(item.period.slice(5))}`,
+    long: item.label,
+  }));
+  const [showAll, setShowAll] = useState(false);
 
   return (
     <section className="admin-revenue-page" id="bao-cao-doanh-thu" data-section-label="Báo cáo doanh thu">
@@ -89,7 +99,7 @@ export default function AdminRevenuePage() {
         <div>
           <span className="eyebrow">Báo cáo kinh doanh</span>
           <h2>Doanh thu</h2>
-          <p>Chỉ tính các đơn hàng đã hoàn tất · theo múi giờ Việt Nam.</p>
+          <p>Chỉ tính đơn đặt trên web và đã giao, theo giờ Việt Nam.</p>
         </div>
       </header>
 
@@ -147,11 +157,16 @@ export default function AdminRevenuePage() {
           <div className="revenue-report-summary">
             <article>
               <span>{view === "daily" ? "Doanh thu trong tháng" : `Doanh thu năm ${report.year}`}</span>
-              <strong>{formatPrice(total)}</strong>
+              <strong><CountUp value={total} /></strong>
             </article>
             <article>
-              <span>Đơn hoàn tất</span>
+              <span>Đơn đã giao</span>
               <strong>{orderCount.toLocaleString("vi-VN")}</strong>
+            </article>
+            <article>
+              <span>{view === "daily" ? "Ngày cao nhất" : "Tháng cao nhất"}</span>
+              <strong>{best ? formatPrice(best.total) : "–"}</strong>
+              {best && <small>{best.label}</small>}
             </article>
           </div>
 
@@ -167,10 +182,13 @@ export default function AdminRevenuePage() {
                 <p>{view === "daily" ? month : report.year}</p>
               </div>
             </div>
-            <div className="revenue-report-table-wrap">
+            <ColumnsChart series={rows.map((item) => ({ key: item.period, total: item.total, orders: item.orderCount }))} labels={labels} currentName={view === "daily" ? "từng ngày" : "từng tháng"} />
+            <details className="number-table">
+            <summary>Xem bảng số</summary>
+            <div className="table-scroll">
               <table className="revenue-report-table">
                 <thead>
-                  <tr><th>Thời gian</th><th>Đơn hoàn tất</th><th>Doanh thu</th><th>So sánh</th></tr>
+                  <tr><th>Thời gian</th><th>Đơn đã giao</th><th>Doanh thu</th><th>So sánh</th></tr>
                 </thead>
                 <tbody>
                   {rows.map((item) => (
@@ -191,36 +209,37 @@ export default function AdminRevenuePage() {
                 </tbody>
               </table>
             </div>
+            </details>
           </section>
         </>
       )}
 
       <section className="order-revenue-transactions" id="giao-dich-hoan-tat" data-section-label="Giao dịch hoàn tất">
-        <h3>Giao dịch đã hoàn tất gần đây</h3>
+        <h3>Đơn đã giao gần đây</h3>
         {transactionsError && (
           <p className="form-message form-message-error" role="alert">{transactionsError}</p>
         )}
         {loadingTransactions && <p className="resource-message">Đang tải giao dịch…</p>}
         {!loadingTransactions && !transactionsError && transactions.length === 0 ? (
-          <p className="resource-message">Chưa có giao dịch hoàn tất.</p>
+          <p className="resource-message">Chưa giao đơn nào.</p>
         ) : !loadingTransactions && !transactionsError ? (
-          <div className="order-revenue-table-wrap">
+          <div className="table-scroll">
             <table className="order-revenue-table">
               <thead>
                 <tr><th>Mã đơn</th><th>Thời gian</th><th>Khách hàng</th><th>Hình thức</th><th>Doanh thu</th></tr>
               </thead>
               <tbody>
-                {transactions.map((transaction) => (
+                {transactions.slice(0, showAll ? undefined : 12).map((transaction) => (
                   <tr key={transaction.id}>
                     <td>#{transaction.id}</td>
-                    <td>{new Date(transaction.createdAt).toLocaleString("vi-VN")}</td>
+                    <td>{formatDateTime(transaction.createdAt)}</td>
                     <td>
                       <strong>{transaction.customerName}</strong>
                       {transaction.customerPhone && <small>{transaction.customerPhone}</small>}
                     </td>
                     <td>
                       {transaction.fulfillment === "dine_in"
-                        ? `Tại quán · Bàn ${transaction.tableNumber}`
+                        ? `Tại quán, bàn ${transaction.tableNumber}`
                         : "Mang đi"}
                     </td>
                     <td>{formatPrice(transaction.total)}</td>
@@ -228,6 +247,9 @@ export default function AdminRevenuePage() {
                 ))}
               </tbody>
             </table>
+            {!showAll && transactions.length > 12 && (
+              <button className="button button-outline button-small" type="button" onClick={() => setShowAll(true)}>Xem cả {transactions.length} giao dịch</button>
+            )}
           </div>
         ) : null}
       </section>

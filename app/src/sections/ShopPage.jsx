@@ -30,7 +30,7 @@ function ShopProductCard({ item, onAdd }) {
         <p>{item.description}</p>
         <div className="shop-product-actions">
           <Link className="text-link" to={getMenuItemPath(item)}>
-            Chi tiết <span aria-hidden="true">↗</span>
+            Chi tiết
           </Link>
           <button className="button" type="button" disabled={item.status === "soldout"} onClick={() => onAdd(item, true)}>
             {item.status === "soldout" ? "Tạm hết" : "Thêm vào giỏ"}
@@ -130,7 +130,7 @@ export default function ShopPage() {
             <div className="shop-empty-state">
               <span className="eyebrow">Chưa có sản phẩm</span>
               <p>Nhóm này chưa có sản phẩm. Bạn xem menu đồ uống trong lúc chờ nhé.</p>
-              <Link className="text-link" to="/menu">Xem menu →</Link>
+              <Link className="text-link" to="/menu">Xem menu</Link>
             </div>
           )}
         </div>
@@ -150,7 +150,7 @@ export default function ShopPage() {
           </p>
           <div className="shop-pickup-actions">
             <Link className="button" to="/visit">Xem đường đến quán</Link>
-            <Link className="text-link" to="/chinh-sach">Cách đặt và nhận →</Link>
+            <Link className="text-link" to="/chinh-sach">Cách đặt và nhận</Link>
           </div>
         </div>
       </section>

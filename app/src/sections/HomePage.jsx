@@ -1,185 +1,212 @@
 import { Link } from "react-router-dom";
 import { useApiResource } from "../api.js";
-import { ADDRESS, FACEBOOK_URL, HOURS_LABEL, MAPS_URL, PHONE, PHONE_TEL, STREET } from "../cafe.js";
+import { ADDRESS, FACEBOOK_URL, HOURS_LABEL, MAPS_URL, PHONE, PHONE_TEL, TOPPING_NOTE } from "../cafe.js";
 import BlogCard from "../components/BlogCard.jsx";
-import MenuBoard from "../components/MenuBoard.jsx";
+import DrinkCard, { AddButton } from "../components/DrinkCard.jsx";
+import Icon from "../components/Icon.jsx";
 import { Photo } from "../components/Photo.jsx";
 import ResourceStatus from "../components/ResourceStatus.jsx";
+import { DrinkPhoto, StockPhoto } from "../components/StockPhoto.jsx";
 import { useSite } from "../context/SiteContext.jsx";
 import { formatPrice } from "../format.js";
-import { isShopCategory } from "../menuCategories.js";
+import { BEVERAGE_CATEGORIES, isShopCategory } from "../menuCategories.js";
+import { getMenuItemPath } from "../menuSlug.js";
 import { PHOTOS } from "../photos.js";
 
-const CAFE_CORNERS = [
-  { label: "Mặt tiền", title: "Tìm biển Café 448", text: "Biển gỗ sáng đèn, dây đèn vàng trước cửa kính ở số 448 Tây Sơn.", photo: PHOTOS.front, layout: "tall" },
-  { label: "Tầng 1", title: "Quầy bar chữ U", text: "Có ghế ngồi quầy, ngồi đó là thấy pha từng ly.", photo: PHOTOS.bar, layout: "wide" },
-  { label: "Quầy pha chế", title: "Kệ búp bê lật đật", text: "Kệ trắng trên tường gỗ, ngay cạnh quầy.", photo: PHOTOS.dolls, layout: "square" },
-  { label: "Tầng 2", title: "Sofa cho cả nhóm", text: "Sofa xanh, bàn gỗ và bàn dài khi bạn đi đông.", photo: PHOTOS.sofa, layout: "square" },
-  { label: "Tầng 2 · ban công", title: "Cây hoa đào", text: "Tường gạch, hoa đào và cửa kính lùa ra ban công nhìn xuống phố.", photo: PHOTOS.blossom, layout: "tall" },
+const CORNERS = [
+  { title: "Tầng 2, dưới cây hoa đào", text: "Tường gạch, sofa xanh và cửa kính lùa ra ban công.", photo: PHOTOS.blossom },
+  { title: "Quầy bar chữ U", text: "Ngồi đây là thấy pha từng ly.", photo: PHOTOS.bar },
+  { title: "Kệ búp bê lật đật", text: "Ngay cạnh quầy, tầng 1.", photo: PHOTOS.dolls },
+  { title: "Sofa cho cả nhóm", text: "Tầng 2, có cả bàn dài.", photo: PHOTOS.sofa },
 ];
+const STEPS = [
+  { title: "Chọn món", text: "Bấm dấu cộng để thêm vào giỏ." },
+  { title: "Để lại tên và số điện thoại", text: "Không cần tạo tài khoản." },
+  { title: "Ghé quầy nhận món", text: "Đọc mã đơn, trả tiền tại quán." },
+];
+const TICKET = ["Cà phê muối", "Trà đào cam sả", "Sinh tố xoài"];
 
-function OpenStatus() {
-  const { isKnown, isOpenNow } = useSite();
-  if (!isKnown) return <span>{`Mỗi ngày ${HOURS_LABEL}`}</span>;
+/** Mỗi nhóm một món, món bán chạy lên trước, để khách thấy đủ kiểu đồ uống. */
+function pickDrinks(items, count) {
+  const groups = BEVERAGE_CATEGORIES.map(({ value }) =>
+    items.filter((item) => item.category === value && item.status === "active")
+      .sort((a, b) => Number(b.bestSeller) - Number(a.bestSeller)));
+  const picked = [];
+  for (let row = 0; picked.length < count && groups.some((group) => group[row]); row += 1) {
+    for (const group of groups) if (group[row] && picked.length < count) picked.push(group[row]);
+  }
+  return picked;
+}
+
+function HeroTicket({ items }) {
+  const chosen = TICKET.map((name) => items.find((item) => item.name === name)).filter((item) => item?.status === "active");
+  const drinks = chosen.length === TICKET.length ? chosen : pickDrinks(items, 3);
+  if (drinks.length === 0) return null;
   return (
-    <>
-      <span className={`open-status${isOpenNow ? " is-open" : ""}`}>
-        {isOpenNow ? "Đang mở cửa" : "Đang nghỉ"}
-      </span>
-      <span>{`Mỗi ngày ${HOURS_LABEL}`}</span>
-    </>
+    <aside className="ticket" aria-label="Đặt nhanh">
+      <div>
+      <p>Đặt trước, ghé là có</p>
+      <ul>
+        {drinks.map((item) => (
+          <li key={item.id}>
+            <DrinkPhoto item={item} sizes="56px" alt="" />
+            <span><Link to={getMenuItemPath(item)}>{item.name}</Link><b>{formatPrice(item.price)}</b></span>
+            <AddButton item={item} />
+          </li>
+        ))}
+      </ul>
+      </div>
+    </aside>
   );
 }
 
 export default function HomePage() {
   const { data: items, loading, error } = useApiResource("/menu");
   const { data: posts } = useApiResource("/blog");
-  const { hasShop } = useSite();
+  const { isKnown, isOpenNow } = useSite();
   const drinks = items.filter((item) => !isShopCategory(item.category));
-  const prices = drinks.map((item) => item.price);
-  const discoverCards = [
-    { to: "/menu", tone: "is-menu", kicker: "Đồ uống", icon: "☕", title: `${drinks.length || ""} món trong menu`.trim(), text: prices.length ? `Cà phê, nước ép, sinh tố, trà. Từ ${formatPrice(Math.min(...prices))} đến ${formatPrice(Math.max(...prices))}.` : "Cà phê, nước ép, sinh tố và trà.", link: "Xem và đặt món", photo: PHOTOS.grinder },
-    { to: "/space", tone: "is-space", kicker: "Chỗ ngồi", icon: "⌂", title: "Hai tầng và ban công", text: "Ngồi quầy ở tầng 1, sofa và bàn dài ở tầng 2.", link: "Xem không gian", photo: PHOTOS.floorTwo },
-    hasShop
-      ? { to: "/shop", tone: "is-shop", kicker: "Mang về", icon: "◌", title: "Cửa hàng của quán", text: "Đặt trước trên web, ghé quán nhận.", link: "Xem cửa hàng", photo: PHOTOS.dolls }
-      : { to: "/blog", tone: "is-shop", kicker: "Bài viết", icon: "✎", title: "Chuyện từ quầy bar", text: "Về cà phê, trái cây và những chỗ ngồi trong quán.", link: "Đọc blog", photo: PHOTOS.dolls },
-    { to: "/visit", tone: "is-visit", kicker: "Đường đi", icon: "⌖", title: STREET, text: `Đống Đa, Hà Nội. Mở cửa ${HOURS_LABEL} mỗi ngày.`, link: "Tìm đường đến quán", photo: PHOTOS.sign },
-  ];
+  const groups = BEVERAGE_CATEGORIES
+    .map((category) => ({ ...category, items: drinks.filter((item) => item.category === category.value) }))
+    .filter((group) => group.items.length > 0);
 
   return (
     <>
-      <section className="hero container" id="trang-chu" data-section-label="Cafe 448">
-        <div className="hero-copy">
-          <span className="eyebrow">{ADDRESS}</span>
-          <h1>
-            Cafe 448, <em>hai tầng cà phê trên phố Tây Sơn.</em>
-          </h1>
+      <section className="hero-448" id="trang-chu">
+        <div className="hero-448-copy">
+          <h1>Cafe 448, {"hai\u00a0tầng"} {"cà\u00a0phê"} trên phố {"Tây\u00a0Sơn"}</h1>
           <p>
-            Cà phê, nước ép, sinh tố và trà ở số 448 phố Tây Sơn. Đặt món
-            trước trên web rồi ghé lấy, hoặc ngồi lại ở quầy bar tầng 1, sofa
-            tầng 2.
+            Cà phê, nước ép, sinh tố và trà. Đặt trước trên web rồi ghé lấy,
+            hoặc ngồi lại ở quầy bar tầng 1, sofa tầng 2.
           </p>
-          <div className="hero-actions">
-            <Link className="button" to="/menu">
-              Xem menu, đặt món <span aria-hidden="true">→</span>
-            </Link>
+          <div className="hero-448-actions">
+            <Link className="button" to="/menu"><Icon name="cup" /> Xem menu, đặt món</Link>
             <a className="button button-outline" href={MAPS_URL} target="_blank" rel="noopener noreferrer">
-              Chỉ đường
+              <Icon name="pin" /> Chỉ đường
             </a>
           </div>
-          <div className="hero-note">
-            <OpenStatus />
-          </div>
+          <dl className="hero-448-facts">
+            <div><dt>Địa chỉ</dt><dd>{ADDRESS}</dd></div>
+            <div>
+              <dt>Giờ mở cửa</dt>
+              <dd>{HOURS_LABEL} mỗi ngày{isKnown && <span className={`open-now${isOpenNow ? " is-open" : ""}`}>{isOpenNow ? "Đang mở" : "Đang nghỉ"}</span>}</dd>
+            </div>
+          </dl>
         </div>
-        <div className="hero-visual">
+        <div className="hero-448-stage">
           <Photo
-            className="hero-image"
+            className="hero-448-photo"
             photo={PHOTOS.floorTwo}
-            sizes="(max-width: 576px) calc(100vw - 54px), (max-width: 760px) 522px, (max-width: 1168px) 50vw, 560px"
+            sizes="(max-width: 960px) 100vw, 56vw"
             loading="eager"
             fetchPriority="high"
           />
-          <aside className="winter-feature-card">
-            <span className="winter-feature-icon" aria-hidden="true">☕</span>
-            <div className="winter-feature-copy">
-              <span>ĐẶT TRƯỚC TRÊN WEB</span>
-              <strong>Gọi món, ghé là có</strong>
-              <p>Chọn món, để lại tên và số điện thoại. Trả tiền tại quán.</p>
-              <Link to="/menu">Chọn món <span aria-hidden="true">→</span></Link>
-            </div>
-          </aside>
+          <span className="plate hero-448-plate" aria-hidden="true">448</span>
+          <HeroTicket items={drinks} />
         </div>
       </section>
-      <section className="home-discover-section" id="kham-pha" data-section-label="Khám phá">
+
+      <section className="home-block" id="menu" aria-labelledby="home-groups">
         <div className="container">
-          <header className="home-discover-heading">
-            <span className="eyebrow">Ghé uống gì, ngồi đâu</span>
-            <h2>Bạn muốn xem gì trước?</h2>
+          <header className="block-head" data-reveal>
+            <h2 id="home-groups">Hôm nay uống gì?</h2>
+            <Link className="text-link" to="/menu">Xem cả {drinks.length || ""} món</Link>
           </header>
-          <div className="home-discover-grid">
-            {discoverCards.map((card) => (
-              <Link className={`home-discover-card ${card.tone}`} to={card.to} key={card.to}>
-                <Photo className="home-discover-photo" photo={card.photo} sizes="(max-width: 760px) 100vw, 25vw" width={800} alt="" />
-                <span className="home-discover-number">{card.kicker}</span>
-                <span className="home-discover-icon" aria-hidden="true">{card.icon}</span>
-                <strong>{card.title}</strong>
-                <span>{card.text}</span>
-                <span className="home-discover-link">{card.link} <b aria-hidden="true">↗</b></span>
+          <ResourceStatus loading={loading} error={error} />
+          <div className="group-tiles">
+            {groups.map((group, index) => (
+              <Link className={`group-tile is-${group.value}`} to={`/menu#nhom-${group.value}`} key={group.value} data-reveal style={{ "--order": index }}>
+                <StockPhoto name={`nhom-${group.value}`} sizes="(max-width: 760px) 100vw, 600px" alt="" />
+                <span>
+                  <strong>{group.label}</strong>
+                  {group.items.length} món, từ {formatPrice(Math.min(...group.items.map((item) => item.price)))}
+                </span>
               </Link>
             ))}
           </div>
         </div>
       </section>
-      <section className="home-menu-section" id="menu" data-section-label="Menu và giá" aria-labelledby="home-menu-heading">
-        <div className="container">
-          <header className="home-journal-heading">
-            <div>
-              <span className="eyebrow">Menu và bảng giá</span>
-              <h2 id="home-menu-heading">Menu của quán.</h2>
+
+      {drinks.length > 0 && (
+        <section className="home-block is-mist" id="chon-nhanh" aria-labelledby="home-picks">
+          <div className="container">
+            <header className="block-head" data-reveal>
+              <h2 id="home-picks">Chọn nhanh vài món</h2>
+              <p>Bấm dấu cộng là món vào giỏ. {TOPPING_NOTE}.</p>
+            </header>
+            <div className="drink-rail">
+              {pickDrinks(drinks, 10).map((item, index) => (
+                <DrinkCard item={item} key={item.id} order={index} sizes="(max-width: 760px) 62vw, 260px" />
+              ))}
             </div>
-            <Link className="text-link" to="/menu">Đặt món trên web →</Link>
-          </header>
-          <ResourceStatus loading={loading} error={error} />
-          {drinks.length > 0 && <MenuBoard items={drinks} />}
-        </div>
-      </section>
-      <section className="home-day-section" id="khong-gian" data-section-label="Không gian" aria-labelledby="home-space-heading">
+          </div>
+        </section>
+      )}
+
+      <section className="home-block" id="khong-gian" aria-labelledby="home-space">
         <div className="container">
-          <header className="home-day-heading">
-            <div>
-              <span className="eyebrow">Từ cửa vào đến ban công</span>
-              <h2 id="home-space-heading">Một vòng quanh quán.</h2>
-            </div>
-            <p>
-              Một căn nhà nhỏ hai tầng. Tầng 1 có quầy bar chữ U, tầng 2 có
-              sofa, bàn dài cho nhóm và ban công nhìn xuống phố.
-            </p>
+          <header className="block-head" data-reveal>
+            <h2 id="home-space">Một căn nhà nhỏ hai tầng</h2>
+            <Link className="text-link" to="/space">Xem các góc ngồi</Link>
           </header>
-          <div className="home-day-grid">
-            {CAFE_CORNERS.map((corner) => (
-              <figure className={`home-day-card is-${corner.layout}`} key={corner.title}>
-                <Photo photo={corner.photo} sizes="(max-width: 760px) 100vw, 40vw" width={800} />
-                <figcaption>
-                  <span>{corner.label}</span>
-                  <strong>{corner.title}</strong>
-                  <p>{corner.text}</p>
-                </figcaption>
+          <div className="corners">
+            {CORNERS.map((corner, index) => (
+              <figure key={corner.title} data-reveal style={{ "--order": index }}>
+                <Photo photo={corner.photo} sizes={index === 0 ? "(max-width: 760px) 100vw, 600px" : "(max-width: 760px) 100vw, 300px"} width={800} />
+                <figcaption><strong>{corner.title}</strong><span>{corner.text}</span></figcaption>
               </figure>
             ))}
           </div>
         </div>
       </section>
+
+      <section className="home-steps" id="dat-truoc" aria-labelledby="home-steps">
+        <div className="container">
+          <div className="home-steps-photo" data-reveal>
+            <StockPhoto name="rot-sua" sizes="(max-width: 860px) 100vw, 420px" />
+          </div>
+          <div>
+            <h2 id="home-steps">Đặt trên web, ghé là lấy</h2>
+            <ol>
+              {STEPS.map((step, index) => (
+                <li key={step.title} data-reveal style={{ "--order": index }}>
+                  <strong>{step.title}</strong>
+                  <span>{step.text}</span>
+                </li>
+              ))}
+            </ol>
+            <Link className="button" to="/menu">Bắt đầu chọn món</Link>
+          </div>
+        </div>
+      </section>
+
       {posts.length > 0 && (
-        <section className="home-journal-section" id="bai-viet" data-section-label="Bài viết mới" aria-labelledby="home-journal-heading">
+        <section className="home-block" id="bai-viet" aria-labelledby="home-posts">
           <div className="container">
-            <header className="home-journal-heading">
-              <div>
-                <span className="eyebrow">Từ blog của quán</span>
-                <h2 id="home-journal-heading">Bài viết mới.</h2>
-              </div>
-              <Link className="text-link" to="/blog">Đọc tất cả bài viết →</Link>
+            <header className="block-head" data-reveal>
+              <h2 id="home-posts">Đọc trước khi ghé</h2>
+              <Link className="text-link" to="/blog">Tất cả bài viết</Link>
             </header>
-            <div className="home-journal-grid">
-              {posts.slice(0, 2).map((post) => <BlogCard post={post} key={post.slug} />)}
+            <div className="story-grid">
+              {posts.slice(0, 3).map((post, index) => <BlogCard post={post} key={post.slug} order={index} />)}
             </div>
           </div>
         </section>
       )}
-      <section className="home-pickup-section" id="ghe-quan" data-section-label="Ghé quán" aria-labelledby="home-pickup-heading">
-        <div className="home-pickup-content container">
-          <span className="eyebrow">{`Mỗi ngày ${HOURS_LABEL}`}</span>
-          <h2 id="home-pickup-heading">{ADDRESS}.</h2>
-          <p>
-            Cần hỏi quán, gọi <a href={`tel:${PHONE_TEL}`}>{PHONE}</a> hoặc
-            nhắn qua{" "}
-            <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">Facebook</a>.
-            Ghé rồi, <Link to="/gop-y">góp ý</Link> để quán làm tốt hơn.
-          </p>
-          <div className="hero-actions">
-            <a className="button" href={MAPS_URL} target="_blank" rel="noopener noreferrer">Mở Google Maps</a>
-            <Link className="button button-outline" to="/chinh-sach">
-              Cách đặt và nhận món
-            </Link>
+
+      <section className="home-visit" id="ghe-quan" aria-labelledby="home-visit">
+        <Photo photo={PHOTOS.front} sizes="100vw" alt="" />
+        <div className="container">
+          <div className="home-visit-card" data-reveal>
+            <h2 id="home-visit">Tìm biển gỗ sáng đèn ở số 448 Tây Sơn</h2>
+            <p>
+              Quán mở {HOURS_LABEL} mỗi ngày. Cần hỏi gì, gọi{" "}
+              <a href={`tel:${PHONE_TEL}`}>{PHONE}</a> hoặc nhắn qua{" "}
+              <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">Facebook</a>.
+            </p>
+            <div className="hero-448-actions">
+              <a className="button" href={MAPS_URL} target="_blank" rel="noopener noreferrer"><Icon name="pin" /> Mở Google Maps</a>
+              <Link className="button button-outline" to="/gop-y">Gửi góp ý</Link>
+            </div>
           </div>
         </div>
       </section>

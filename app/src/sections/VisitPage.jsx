@@ -33,7 +33,7 @@ export default function VisitPage() {
               target="_blank"
               rel="noreferrer"
             >
-              Xem đường đến quán <span aria-hidden="true">↗</span>
+              Xem đường đến quán
             </a>
           </div>
           <div className="visit-info">
@@ -95,7 +95,7 @@ export default function VisitPage() {
             <article><span>02</span><h3>Gửi thông tin</h3><p>Để lại tên và số điện thoại. Quán thấy đơn ngay khi bạn gửi.</p></article>
             <article><span>03</span><h3>Ghé nhận</h3><p>Đọc mã đơn ở quầy, trả tiền và nhận món.</p></article>
           </div>
-          <Link className="text-link" to="/chinh-sach">Đọc thêm về đặt và nhận món →</Link>
+          <Link className="text-link" to="/chinh-sach">Đọc thêm về đặt và nhận món</Link>
         </div>
       </section>
       <section

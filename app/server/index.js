@@ -18,6 +18,7 @@ import {
   SHOP_CATEGORIES,
 } from "../src/menuCategories.js";
 import { SITE_URL } from "../src/cafe.js";
+import { displayImage } from "../src/stockPhotos.js";
 import { now, vietnamDate, vietnamDateTime } from "./clock.js";
 import { importLegacy } from "./content/legacyImport.js";
 import { loadStore } from "./content/store.js";
@@ -26,6 +27,7 @@ import { sendOrderMail } from "./mailer.js";
 import { createPages } from "./pages.js";
 import { UPLOADS_DIR } from "./paths.js";
 import { createContentRouter } from "./routes/content.js";
+import { createDashboardRouter } from "./routes/dashboard.js";
 import { createSeoRouter, sitemapEntries } from "./routes/seo.js";
 import { currentCommit } from "./ops.js";
 import { getOrderingState, isOpenNow, setSetting } from "./settings.js";
@@ -169,6 +171,7 @@ app.use("/api", (request, response, next) => {
 });
 app.use(createContentRouter());
 app.use(createSeoRouter({ getMenu: getPublicMenu }));
+app.use(createDashboardRouter());
 app.use(express.json({ limit: "32kb" }));
 
 const loginLimiter = rateLimit({
@@ -307,6 +310,8 @@ function getMainImage(item, existing) {
 function normalizeMenuItem(item) {
   return {
     ...item,
+    image: displayImage(item.image),
+    imageAlt: item.imageAlt.replace(/^Hình minh hoạ/, "Ảnh minh hoạ"),
     bestSeller: Boolean(item.bestSeller),
     galleryImages:
       typeof item.galleryImages === "string"

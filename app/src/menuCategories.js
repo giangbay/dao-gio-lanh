@@ -30,5 +30,5 @@ export function getCategoryIllustration(category) {
 }
 
 export function isIllustration(url) {
-  return typeof url === "string" && url.startsWith("/minh-hoa/");
+  return typeof url === "string" && /^(\/photos)?\/minh-hoa\//.test(url);
 }

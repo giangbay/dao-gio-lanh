@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
 import { fetchApi } from "../../api.js";
+import { formatDate as formatDay } from "../../format.js";
+import { ColumnsChart, useCountUp } from "./dashboard/charts.jsx";
+
+const count = (value) => value.toLocaleString("vi-VN");
+const CountUp = ({ value }) => count(useCountUp(value));
 
 function formatDate(value) {
   return new Date(`${value}T00:00:00`).toLocaleDateString("vi-VN", {
@@ -31,8 +36,6 @@ export default function AdminAnalyticsPage() {
     return () => controller.abort();
   }, [days]);
 
-  const maxViews = Math.max(1, ...(report?.dailyViews.map(({ views }) => views) ?? []));
-
   return (
     <section className="admin-insight-page" id="phan-tich-truy-cap" data-section-label="Phân tích truy cập">
       <header className="admin-section-heading">
@@ -61,11 +64,11 @@ export default function AdminAnalyticsPage() {
           <div className="admin-analytics-totals">
             <article>
               <span>Lượt xem trong {report.days} ngày</span>
-              <strong>{report.totalViews.toLocaleString("vi-VN")}</strong>
+              <strong><CountUp value={report.totalViews} /></strong>
             </article>
             <article>
               <span>Lượt xem hôm nay</span>
-              <strong>{report.todayViews.toLocaleString("vi-VN")}</strong>
+              <strong><CountUp value={report.todayViews} /></strong>
             </article>
           </div>
           <section className="admin-analytics-chart" id="luot-xem-theo-ngay" data-section-label="Lượt xem theo ngày">
@@ -73,28 +76,29 @@ export default function AdminAnalyticsPage() {
               <h3>Lượt xem theo ngày</h3>
               <span>{formatDate(report.startDate)} – {formatDate(report.endDate)}</span>
             </header>
-            <ol>
-              {report.dailyViews.map(({ date, views }) => (
-                <li key={date}>
-                  <time dateTime={date}>{formatDate(date)}</time>
-                  <span className="admin-analytics-bar">
-                    <span style={{ width: `${(views / maxViews) * 100}%` }} />
-                  </span>
-                  <strong>{views.toLocaleString("vi-VN")}</strong>
-                </li>
-              ))}
-            </ol>
+            <ColumnsChart
+              title="Lượt xem"
+              currentName="theo ngày"
+              series={report.dailyViews.map(({ date, views }) => ({ key: date, total: views }))}
+              labels={report.dailyViews.map(({ date }) => ({
+                short: formatDay(date, { day: "numeric", month: "numeric" }),
+                long: formatDay(date, { weekday: "long", day: "numeric", month: "numeric" }),
+              }))}
+              formatTick={count}
+              describe={({ total }) => `${count(total)} lượt xem`}
+            />
           </section>
           <section className="admin-analytics-pages" id="trang-pho-bien" data-section-label="Trang được xem nhiều">
             <h3>Trang được xem nhiều</h3>
             {report.popularPages.length === 0 ? (
               <p className="resource-message">Chưa có lượt xem được ghi nhận.</p>
             ) : (
-              <ol>
+              <ol className="popular-pages">
                 {report.popularPages.map(({ path, views }) => (
                   <li key={path}>
-                    <code>{path}</code>
-                    <strong>{views.toLocaleString("vi-VN")}</strong>
+                    <a href={path} target="_blank" rel="noopener">{path === "/" ? "Trang chủ" : path}</a>
+                    <span className="top-items-bar"><i style={{ width: `${(views / report.popularPages[0].views) * 100}%` }} /></span>
+                    <strong>{count(views)}</strong>
                   </li>
                 ))}
               </ol>

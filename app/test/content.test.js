@@ -1,8 +1,10 @@
-// Không còn thương hiệu cũ, ảnh mượn hay thông tin quán không có trong cafe-data.json.
+// Không còn thương hiệu cũ hay thông tin quán không có trong cafe-data.json; ảnh minh hoạ phải ghi rõ nguồn.
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { test } from "node:test";
+import { buildSeedMenu } from "../server/seedMenu.js";
+import { displayImage, STOCK_PHOTOS, stockPhotoOf, stockSrc } from "../src/stockPhotos.js";
 import { appRoot } from "./helpers.js";
 
 const files = ["src", "server", "index.html", "styles.css", "cafe.css"].flatMap((entry) =>
@@ -14,10 +16,22 @@ const files = ["src", "server", "index.html", "styles.css", "cafe.css"].flatMap(
 
 test("không sót chữ của dự án cũ và điều chưa xác minh về quán", () => {
   const found = files.flatMap((file) => {
-    const match = readFileSync(file, "utf8").match(/Mộc|unsplash|Wi-?fi|ngoài trời|★★★★★/i);
+    const match = readFileSync(file, "utf8").match(/Mộc|images\.unsplash\.com|Wi-?fi|ngoài trời|★★★★★/i);
     return match ? [`${relative(appRoot, file)}: ${match[0]}`] : [];
   });
   assert.deepEqual(found, []);
+});
+
+test("món nào cũng có ảnh minh hoạ riêng; ảnh nào cũng lưu trên máy chủ, có tên tác giả và liên kết", () => {
+  for (const [key, photo] of Object.entries(STOCK_PHOTOS)) {
+    for (const width of photo.widths) assert.ok(existsSync(join(appRoot, "public", stockSrc(key, width))), `${key} ${width}`);
+    assert.ok(photo.by && photo.alt, key);
+    assert.match(photo.link, /^https:\/\/unsplash\.com\/photos\//, key);
+  }
+  const images = buildSeedMenu().map((item) => displayImage(item.image));
+  assert.equal(new Set(images).size, 32);
+  assert.ok(images.every(stockPhotoOf));
+  assert.equal(displayImage("/uploads/2026-12/anh-that.webp"), "/uploads/2026-12/anh-that.webp");
 });
 
 test("các liên kết #menu, #khong-gian, #ghe-quan của trang cũ vẫn có chỗ đến ở trang chủ", () => {

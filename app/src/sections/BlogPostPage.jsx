@@ -2,7 +2,10 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useApiResource } from "../api.js";
 import { SITE_URL } from "../cafe.js";
 import BlogCard from "../components/BlogCard.jsx";
+import DrinkCard from "../components/DrinkCard.jsx";
+import Icon from "../components/Icon.jsx";
 import ResourceStatus from "../components/ResourceStatus.jsx";
+import ScrollProgress from "../components/ScrollProgress.jsx";
 import SeoMetadata from "../components/SeoMetadata.jsx";
 import { formatDate } from "../format.js";
 import { postMeta } from "../seo.js";
@@ -24,53 +27,64 @@ function ArticleBody({ html }) {
   }
 
   return (
-    <div className="blog-article-content" onClick={followLink} dangerouslySetInnerHTML={{ __html: html }} />
+    <div className="post-body" onClick={followLink} dangerouslySetInnerHTML={{ __html: html }} />
   );
 }
 
 export default function BlogPostPage() {
   const { slug } = useParams();
   const { data, loading, error, status } = useApiResource(`/blog/${slug}`);
+  const { data: menu } = useApiResource("/menu");
   const { post, related = [] } = data;
 
   if (status === 404) return <NotFoundPage />;
   if (!post) {
     return (
-      <section className="blog-page">
-        <div className="blog-container"><ResourceStatus loading={loading} error={error} /></div>
-      </section>
+      <section className="post"><div className="container"><ResourceStatus loading={loading} error={error} /></div></section>
     );
   }
+
+  const text = post.html.toLowerCase();
+  const drinks = menu.filter((item) => text.includes(item.name.toLowerCase())).slice(0, 8);
 
   return (
     <>
       <SeoMetadata meta={postMeta(post)} />
-      <article className="blog-article-page" id="bai-viet" data-section-label="Bài viết">
-        <div className="blog-container">
-          <nav className="menu-breadcrumb" aria-label="Điều hướng">
-            <Link to="/">Trang chủ</Link>
-            <span aria-hidden="true">/</span>
+      <ScrollProgress />
+      <article className="post" id="bai-viet">
+        <header className="post-head container">
+          <nav className="crumbs" aria-label="Điều hướng">
             <Link to="/blog">Blog</Link>
+            {post.tag && <><Icon name="chevron" /><span>{post.tag}</span></>}
           </nav>
-          <header className="blog-article-heading">
-            <h1>{post.title}</h1>
-            <p className="blog-article-meta">
-              {post.tag ? `${post.tag} · ` : ""}
-              <time dateTime={post.date}>{formatDate(post.date)}</time>
-              {` · ${post.minutes} phút đọc`}
-              {post.updated && <> · Cập nhật <time dateTime={post.updated}>{formatDate(post.updated)}</time></>}
-            </p>
-          </header>
-          <img className="blog-article-cover" src={post.cover} alt={post.coverAlt} width="1200" height="675" fetchPriority="high" />
-          <ArticleBody html={post.html} />
+          <h1>{post.title}</h1>
+          <p>
+            <time dateTime={post.date}>{formatDate(post.date)}</time>
+            <span>{post.minutes} phút đọc</span>
+            {post.updated && <span>Cập nhật <time dateTime={post.updated}>{formatDate(post.updated)}</time></span>}
+          </p>
+        </header>
+        <div className="post-cover container">
+          <img src={post.cover.replace(/-800\.webp$/, "-1200.webp")} alt={post.coverAlt} width="1200" height="675" fetchPriority="high" />
         </div>
+        <ArticleBody html={post.html} />
       </article>
+      {drinks.length > 0 && (
+        <section className="home-block is-mist" aria-labelledby="mon-trong-bai">
+          <div className="container">
+            <header className="block-head"><h2 id="mon-trong-bai">Món nhắc trong bài</h2><Link className="text-link" to="/menu">Xem cả menu</Link></header>
+            <div className="drink-rail">
+              {drinks.map((item, index) => <DrinkCard item={item} order={index} key={item.id} sizes="(max-width: 760px) 62vw, 260px" />)}
+            </div>
+          </div>
+        </section>
+      )}
       {related.length > 0 && (
-        <section className="blog-page blog-more" id="doc-tiep" data-section-label="Đọc tiếp" aria-labelledby="blog-more-heading">
-          <div className="blog-container">
-            <h2 id="blog-more-heading">Đọc tiếp</h2>
-            <div className="blog-list">
-              {related.map((entry) => <BlogCard post={entry} key={entry.slug} />)}
+        <section className="home-block" id="doc-tiep" aria-labelledby="blog-more-heading">
+          <div className="container">
+            <header className="block-head"><h2 id="blog-more-heading">Đọc tiếp</h2><Link className="text-link" to="/blog">Tất cả bài viết</Link></header>
+            <div className="story-grid">
+              {related.slice(0, 3).map((entry, index) => <BlogCard post={entry} order={index} key={entry.slug} />)}
             </div>
           </div>
         </section>

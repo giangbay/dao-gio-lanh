@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ADDRESS, HOURS_LABEL, PHONE, PHONE_TEL } from "../cafe.js";
+import { STOCK_PHOTOS } from "../stockPhotos.js";
 
 const policies = [
   {
@@ -49,7 +50,6 @@ export default function ShopPoliciesPage() {
           aria-labelledby={`${policy.id}-heading`}
         >
           <div className="policy-section-inner container">
-            <span className="policy-index">0{index + 1}</span>
             <div>
               <span className="eyebrow">{policy.label}</span>
               <h2 id={`${policy.id}-heading`}>{policy.title}</h2>
@@ -67,8 +67,22 @@ export default function ShopPoliciesPage() {
           <p>{`Quán nghe máy trong giờ mở cửa, ${HOURS_LABEL}.`}</p>
           <div className="policy-contact-actions">
             <a className="button" href={`tel:${PHONE_TEL}`}>Gọi {PHONE}</a>
-            <Link className="text-link" to="/visit">Xem đường đến quán →</Link>
+            <Link className="text-link" to="/visit">Xem đường đến quán</Link>
           </div>
+        </div>
+      </section>
+      <section className="photo-credits" id="nguon-anh" aria-labelledby="nguon-anh-heading">
+        <div className="container">
+          <h2 id="nguon-anh-heading">Nguồn ảnh minh hoạ</h2>
+          <p>
+            Ảnh trong quán chụp tại Cafe 448. Ảnh đồ uống và ảnh bìa bài viết dưới đây lấy từ Unsplash, cảm ơn các tác giả.
+            Ly thật ở quán có thể khác ảnh đôi chút.
+          </p>
+          <ul>
+            {Object.values(STOCK_PHOTOS).map(({ key, alt, by, link }) => (
+              <li key={key}>{alt.replace("Ảnh minh hoạ ", "")}: <a href={link} target="_blank" rel="noopener noreferrer">{by}</a></li>
+            ))}
+          </ul>
         </div>
       </section>
     </>

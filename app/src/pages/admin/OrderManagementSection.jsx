@@ -1,166 +1,138 @@
 import { useState } from "react";
+import Icon from "../../components/Icon.jsx";
 import { fetchApi } from "../../api.js";
 import { useSite } from "../../context/SiteContext.jsx";
 import { useStaffOrders } from "../../context/StaffOrdersContext.jsx";
-import { formatDateTime, formatPrice } from "../../format.js";
+import { formatDate, formatDateTime, formatPrice } from "../../format.js";
+import { NEXT_STEPS, ORDER_STATUS_LABELS, useOrderActions } from "./orderActions.js";
 
-const ORDER_STATUS_LABELS = {
-  awaiting_payment: "Chờ thanh toán",
-  pending: "Đơn mới",
-  preparing: "Đang làm",
-  completed: "Đã xong",
-  cancelled: "Đã huỷ",
-};
-const NEXT_STEPS = {
-  awaiting_payment: { status: "pending", label: "Xác nhận thanh toán" },
-  pending: { status: "preparing", label: "Bắt đầu làm" },
-  preparing: { status: "completed", label: "Đã giao và thu tiền" },
-};
+const COLUMNS = [
+  { key: "new", title: "Đơn mới", statuses: ["awaiting_payment", "pending"], empty: "Chưa có đơn mới." },
+  { key: "making", title: "Đang làm", statuses: ["preparing"], empty: "Bấm “Bắt đầu làm” ở đơn mới để chuyển sang đây." },
+  { key: "done", title: "Đã giao hôm nay", statuses: ["completed"], todayOnly: true, empty: "Hôm nay chưa giao đơn nào." },
+];
+const isToday = (value) => formatDate(value) === formatDate(new Date().toISOString());
+
+function OrderCard({ order, actions }) {
+  const next = NEXT_STEPS[order.status];
+  const isUpdating = actions.updatingId === order.id;
+  return (
+    <article className={`order-card is-${order.status}`} id={`don-${order.id}`}>
+      <header>
+        <strong>#{order.id}</strong>
+        <span className="order-way">{order.fulfillment === "dine_in" ? `Bàn ${order.tableNumber}` : "Mang đi"}</span>
+        <time dateTime={order.createdAt}>{formatDateTime(order.createdAt)}</time>
+      </header>
+      <p className="order-customer">
+        <strong>{order.customerName}</strong>
+        {order.customerPhone && <a href={`tel:${order.customerPhone.replace(/[^\d+]/g, "")}`}><Icon name="phone" />{order.customerPhone}</a>}
+      </p>
+      <ul>
+        {order.items.map((item, index) => (
+          <li key={`${item.name}-${index}`}><b>{item.quantity}</b><span>{item.name}</span><span>{formatPrice(item.unitPrice * item.quantity)}</span></li>
+        ))}
+      </ul>
+      {order.note && <p className="order-note">{order.note}</p>}
+      <footer>
+        <strong>{formatPrice(order.total)}</strong>
+        {next && (
+          <>
+            <button className="order-cancel" type="button" onClick={() => actions.cancel(order)} disabled={isUpdating}>Huỷ đơn</button>
+            <button className="button button-small" type="button" onClick={() => actions.advance(order)} disabled={isUpdating}>
+              {isUpdating ? "Đang lưu…" : next.label}
+            </button>
+          </>
+        )}
+      </footer>
+    </article>
+  );
+}
 
 export default function OrderManagementSection({ id = "orders" }) {
-  const { orders, loading, error: loadError, connected, reload, soundOn, toggleSound } = useStaffOrders();
+  const { orders, loading, error: loadError, connected } = useStaffOrders();
   const { orderingEnabled, orderingOpen, orderingMessage, refreshSite } = useSite();
-  const [error, setError] = useState("");
-  const [updatingOrderId, setUpdatingOrderId] = useState(null);
+  const actions = useOrderActions();
+  const [column, setColumn] = useState("new");
   const [isSwitching, setIsSwitching] = useState(false);
-
-  async function updateOrderStatus(order, status) {
-    if (status === "cancelled" && !window.confirm(`Huỷ đơn #${order.id} của ${order.customerName}?`)) return;
-    setError("");
-    setUpdatingOrderId(order.id);
-    try {
-      await fetchApi(`/orders/${order.id}/status`, {
-        method: "PATCH",
-        body: JSON.stringify({ status }),
-      });
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      await reload();
-      setUpdatingOrderId(null);
-    }
-  }
+  // Đơn chờ lâu nhất đứng trên cùng; đơn đã giao thì mới nhất đứng trên.
+  const inColumn = ({ statuses, todayOnly }) =>
+    orders.filter((order) => statuses.includes(order.status) && (!todayOnly || isToday(order.createdAt)))
+      .sort((a, b) => (todayOnly ? b.id - a.id : a.id - b.id));
+  const history = orders.filter((order) => order.status === "cancelled" || (order.status === "completed" && !isToday(order.createdAt)));
 
   async function switchOrdering() {
-    setError("");
+    actions.setError("");
     setIsSwitching(true);
     try {
-      await fetchApi("/admin/ordering", {
-        method: "PUT",
-        body: JSON.stringify({ enabled: !orderingEnabled }),
-      });
+      await fetchApi("/admin/ordering", { method: "PUT", body: JSON.stringify({ enabled: !orderingEnabled }) });
       await refreshSite();
     } catch (requestError) {
-      setError(requestError.message);
+      actions.setError(requestError.message);
     } finally {
       setIsSwitching(false);
     }
   }
 
   return (
-    <section className="order-management" id={id}>
-      <div className="order-management-heading">
+    <section className="orders-board" id={id}>
+      <header className="page-head">
         <div>
-          <h2>Đơn hàng</h2>
+          <h1>Đơn hàng</h1>
           <p>
             {orderingOpen
-              ? "Web đang nhận đơn. Đơn mới tự hiện ở đây."
-              : orderingEnabled
-                ? "Quán ngoài giờ mở cửa nên web chưa nhận đơn."
-                : `Khách đang thấy: “${orderingMessage}”`}
+              ? "Web đang nhận đơn. Đơn mới tự hiện ở cột đầu tiên."
+              : orderingEnabled ? "Quán ngoài giờ mở cửa nên web chưa nhận đơn." : `Khách đang thấy: “${orderingMessage}”`}
           </p>
         </div>
-        <div className="order-management-actions">
-          <button className="button button-outline" type="button" aria-pressed={soundOn} onClick={toggleSound}>
-            {soundOn ? "Tắt chuông" : "Bật chuông"}
+        <button className={`button${orderingEnabled ? " button-outline" : ""}`} type="button" onClick={switchOrdering} disabled={isSwitching}>
+          <Icon name={orderingEnabled ? "pause" : "play"} /> {orderingEnabled ? "Tạm ngừng nhận đơn" : "Nhận đơn trở lại"}
+        </button>
+      </header>
+
+      {!connected && <p className="form-message form-message-error" role="alert">Mất kết nối, đơn mới có thể chưa hiện. Trang đang tự nối lại.</p>}
+      {(actions.error || loadError) && <p className="form-message form-message-error" role="alert">{actions.error || loadError}</p>}
+
+      <div className="segmented board-tabs" role="group" aria-label="Chọn cột">
+        {COLUMNS.map((entry) => (
+          <button key={entry.key} type="button" aria-pressed={column === entry.key} onClick={() => setColumn(entry.key)}>
+            {entry.title.replace(" hôm nay", "")} <b>{inColumn(entry).length}</b>
           </button>
-          <button className="button button-outline" type="button" onClick={switchOrdering} disabled={isSwitching}>
-            {orderingEnabled ? "Tạm ngừng nhận đơn" : "Nhận đơn trở lại"}
-          </button>
-        </div>
+        ))}
+      </div>
+      <div className="board">
+        {COLUMNS.map((entry) => {
+          const list = inColumn(entry);
+          return (
+            <section key={entry.key} className={`board-column is-${entry.key}${column === entry.key ? " is-shown" : ""}`} aria-label={entry.title}>
+              <h2>{entry.title} <b>{list.length}</b></h2>
+              {loading && <div className="skeleton-rows" aria-hidden="true"><i /><i /></div>}
+              {!loading && list.length === 0 && <p className="board-empty">{entry.empty}</p>}
+              {list.map((order) => <OrderCard key={order.id} order={order} actions={actions} />)}
+            </section>
+          );
+        })}
       </div>
 
-      {!connected && (
-        <p className="form-message form-message-error" role="alert">
-          Mất kết nối, đơn mới có thể chưa hiện. Trang đang tự nối lại.
-        </p>
-      )}
-      {(error || loadError) && (
-        <p className="form-message form-message-error" role="alert">
-          {error || loadError}
-        </p>
-      )}
-      {loading && <p className="resource-message">Đang tải đơn hàng…</p>}
-      {!loading && !loadError && orders.length === 0 && (
-        <p className="resource-message">Chưa có đơn hàng nào.</p>
-      )}
-      {!loading && orders.length > 0 && (
-        <div className="order-management-list">
-          {orders.map((order) => {
-            const next = NEXT_STEPS[order.status];
-            const isUpdating = updatingOrderId === order.id;
-            return (
-              <article className="staff-order-card" key={order.id}>
-                <div className="staff-order-heading">
-                  <div>
-                    <strong>Đơn #{order.id}</strong>
-                    <span className={`staff-order-status is-${order.status}`}>
-                      {ORDER_STATUS_LABELS[order.status]}
-                    </span>
-                  </div>
-                  <time dateTime={order.createdAt}>{formatDateTime(order.createdAt)}</time>
-                </div>
-                <div className="staff-order-customer">
-                  <strong>{order.customerName}</strong>
-                  {order.customerPhone ? (
-                    <a href={`tel:${order.customerPhone.replace(/[^\d+]/g, "")}`}>
-                      {order.customerPhone}
-                    </a>
-                  ) : (
-                    <span>Chưa có số điện thoại</span>
-                  )}
-                  <span>
-                    {order.fulfillment === "dine_in" ? `Tại quán, bàn ${order.tableNumber}` : "Mang đi"}
-                  </span>
-                </div>
-                <ul className="staff-order-items">
-                  {order.items.map((item, index) => (
-                    <li key={`${item.name}-${index}`}>
-                      <span>{item.name} × {item.quantity}</span>
-                      <span>{formatPrice(item.unitPrice * item.quantity)}</span>
-                    </li>
-                  ))}
-                </ul>
-                {order.note && (
-                  <p className="staff-order-note"><strong>Ghi chú:</strong> {order.note}</p>
-                )}
-                <div className="staff-order-footer">
-                  <strong>Tổng {formatPrice(order.total)}</strong>
-                  {next && (
-                    <div className="staff-order-buttons">
-                      <button
-                        className="staff-order-cancel"
-                        type="button"
-                        onClick={() => updateOrderStatus(order, "cancelled")}
-                        disabled={isUpdating}
-                      >
-                        Huỷ đơn
-                      </button>
-                      <button
-                        className="button"
-                        type="button"
-                        onClick={() => updateOrderStatus(order, next.status)}
-                        disabled={isUpdating}
-                      >
-                        {isUpdating ? "Đang cập nhật…" : next.label}
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
+      {history.length > 0 && (
+        <details className="panel history">
+          <summary>Đơn cũ và đơn huỷ <b>{history.length}</b></summary>
+          <div className="table-scroll">
+            <table>
+              <thead><tr><th>Đơn</th><th>Khách</th><th>Món</th><th>Trạng thái</th><th>Tổng</th></tr></thead>
+              <tbody>
+                {history.map((order) => (
+                  <tr key={order.id} id={`don-${order.id}`}>
+                    <td><strong>#{order.id}</strong><small>{formatDateTime(order.createdAt)}</small></td>
+                    <td>{order.customerName}<small>{order.customerPhone}</small></td>
+                    <td>{order.items.map(({ name, quantity }) => `${quantity} ${name}`).join(", ")}</td>
+                    <td><span className={`status is-${order.status}`}>{ORDER_STATUS_LABELS[order.status]}</span></td>
+                    <td>{formatPrice(order.total)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       )}
     </section>
   );

@@ -40,7 +40,7 @@ export default function AdminStaffPage() {
           <h2>Tạo tài khoản nhân viên</h2>
           <p>Tài khoản mới có thể đăng ký ca, chấm công và xem đơn hàng.</p>
         </div>
-        <Link to="/admin/accounts">Xem danh sách tài khoản <span aria-hidden="true">↗</span></Link>
+        <Link to="/admin/accounts">Xem danh sách tài khoản</Link>
       </header>
       <form className="admin-staff-form" onSubmit={handleSubmit}>
         <div>

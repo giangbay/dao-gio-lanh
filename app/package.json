@@ -17,6 +17,7 @@
     "start": "node server/index.js --production",
     "test": "node --test --test-force-exit --test-timeout=60000",
     "photos": "bash scripts/make-photos.sh",
+    "stock-photos": "node scripts/make-stock-photos.mjs",
     "illustrations": "node scripts/make-illustrations.mjs"
   },
   "dependencies": {
@@ -32,8 +33,8 @@
     "socket.io": "^4.8.4"
   },
   "devDependencies": {
-    "@fontsource-variable/playfair-display": "^5.3.1",
-    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@tiptap/core": "^2.27.3",
     "@tiptap/extension-character-count": "^2.27.3",
     "@tiptap/extension-image": "^2.27.3",

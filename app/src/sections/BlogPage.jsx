@@ -1,19 +1,24 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApiResource } from "../api.js";
-import { ADDRESS } from "../cafe.js";
 import BlogCard from "../components/BlogCard.jsx";
+import Icon from "../components/Icon.jsx";
+import { Photo } from "../components/Photo.jsx";
 import ResourceStatus from "../components/ResourceStatus.jsx";
+import { PHOTOS } from "../photos.js";
 
 export function BlogNextSteps() {
   return (
-    <section className="blog-related-section" id="blog-ghe-quan" data-section-label="Ghé quán">
-      <div className="blog-related-content container">
-        <span className="eyebrow">{ADDRESS}</span>
-        <h2>Đọc xong, ghé quán uống gì đó.</h2>
-        <div className="blog-related-links">
-          <Link to="/menu">Xem menu và giá <span aria-hidden="true">↗</span></Link>
-          <Link to="/space">Xem chỗ ngồi <span aria-hidden="true">↗</span></Link>
-          <Link to="/visit">Đường đến quán <span aria-hidden="true">↗</span></Link>
+    <section className="blog-next">
+      <div className="container">
+        <Photo photo={PHOTOS.sofa} sizes="(max-width: 760px) 100vw, 480px" width={800} />
+        <div>
+          <h2>Đọc xong, ghé quán uống gì đó</h2>
+          <p>Hai tầng ở số 448 Tây Sơn, có quầy bar, sofa và ban công nhìn xuống phố.</p>
+          <div className="hero-448-actions">
+            <Link className="button" to="/menu"><Icon name="cup" /> Xem menu</Link>
+            <Link className="button button-outline" to="/visit"><Icon name="pin" /> Đường đến quán</Link>
+          </div>
         </div>
       </div>
     </section>
@@ -22,23 +27,31 @@ export function BlogNextSteps() {
 
 export default function BlogPage() {
   const { data: posts, loading, error } = useApiResource("/blog");
+  const [tag, setTag] = useState("");
+  const tags = [...new Set(posts.map((post) => post.tag).filter(Boolean))];
+  const visible = tag ? posts.filter((post) => post.tag === tag) : posts;
+  const [first, ...rest] = visible;
 
   return (
     <>
-      <section className="blog-page" id="blog-bai-moi" data-section-label="Bài viết">
-        <div className="blog-container">
-          <header className="blog-heading">
+      <section className="blog-index" id="blog-bai-moi">
+        <div className="container">
+          <header className="blog-index-head">
             <h1>Blog Cafe 448</h1>
             <p>Chuyện đồ uống, menu và những chỗ ngồi trong quán.</p>
+            {tags.length > 1 && (
+              <div className="tag-filter" role="group" aria-label="Lọc theo chủ đề">
+                {["", ...tags].map((name) => (
+                  <button key={name || "tat-ca"} type="button" aria-pressed={tag === name} onClick={() => setTag(name)}>{name || "Tất cả"}</button>
+                ))}
+              </div>
+            )}
           </header>
           <ResourceStatus loading={loading} error={error} />
-          {!loading && !error && posts.length === 0 && (
-            <p className="blog-empty">Quán chưa đăng bài nào. Bạn quay lại sau nhé.</p>
-          )}
-          <div className="blog-list">
-            {posts.map((post) => (
-              <BlogCard post={post} headingLevel="h2" key={post.slug} />
-            ))}
+          {!loading && !error && posts.length === 0 && <p>Quán chưa đăng bài nào. Bạn quay lại sau nhé.</p>}
+          {first && <BlogCard post={first} headingLevel="h2" featured key={first.slug} />}
+          <div className="story-grid">
+            {rest.map((post, index) => <BlogCard post={post} headingLevel="h2" order={index} key={post.slug} />)}
           </div>
         </div>
       </section>

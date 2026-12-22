@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import CommentsSection from "./CommentsSection.jsx";
+import Icon from "../components/Icon.jsx";
 import { Photo } from "../components/Photo.jsx";
+import { StockPhoto } from "../components/StockPhoto.jsx";
 import { PHOTOS } from "../photos.js";
 
 const SPACE_CORNERS = [
@@ -25,7 +27,7 @@ export default function SpacePage() {
             </p>
             <p>Đi hết tầng 2 là cửa kính lùa ra ban công nhìn xuống phố.</p>
             <Link className="text-link" to="/visit">
-              Tìm đường đến quán <span aria-hidden="true">→</span>
+              Tìm đường đến quán
             </Link>
           </div>
           <div className="intro-photo-wrap">
@@ -47,6 +49,18 @@ export default function SpacePage() {
                 <p>{corner.text}</p>
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+      <section className="blog-next" aria-labelledby="space-order-heading">
+        <div className="container">
+          <StockPhoto name="nhom-tea" sizes="(max-width: 900px) 100vw, 520px" />
+          <div>
+            <h2 id="space-order-heading">Chọn được chỗ rồi, gọi món trước</h2>
+            <p>Đặt trên web, chọn dùng tại quán và ghi số bàn. Bạn chưa có bàn thì gọi ở quầy tầng 1 rồi mang lên tầng 2.</p>
+            <div className="hero-448-actions">
+              <Link className="button" to="/menu"><Icon name="cup" /> Xem menu, đặt món</Link>
+            </div>
           </div>
         </div>
       </section>

@@ -299,7 +299,6 @@ function StaffScheduleContent({ user }) {
             to="/shifts#bang-cong"
           >
             {user.role === "admin" ? "Theo dõi bảng công" : "Xem bảng công"}
-            <span aria-hidden="true">↗</span>
           </Link>
         </header>
 

@@ -1,8 +1,3 @@
-import "@fontsource/be-vietnam-pro/400.css";
-import "@fontsource/be-vietnam-pro/500.css";
-import "@fontsource/be-vietnam-pro/600.css";
-import "@fontsource/be-vietnam-pro/700.css";
-import "@fontsource-variable/playfair-display/index.css";
-import "@fontsource-variable/playfair-display/wght-italic.css";
-import "../styles.css";
-import "../cafe.css";
+import "@fontsource-variable/bricolage-grotesque/index.css";
+import "@fontsource-variable/hanken-grotesk/index.css";
+import "./styles/index.css";

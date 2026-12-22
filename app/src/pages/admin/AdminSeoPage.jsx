@@ -68,7 +68,7 @@ export default function AdminSeoPage() {
                 <p>{check.detail}</p>
                 {check.href && (
                   <a href={check.href} target="_blank" rel="noreferrer">
-                    Mở {check.label} <span aria-hidden="true">↗</span>
+                    Mở {check.label}
                   </a>
                 )}
               </article>

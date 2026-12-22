@@ -33,7 +33,7 @@ export default function StoryPage() {
               {`Menu có ${drinks.length ? `${drinks.length} món` : "đủ món"} chia thành các nhóm ${groupNames}. Tầng 1 là quầy bar chữ U, tầng 2 là sofa, bàn dài và ban công.`}
             </p>
             <Link className="text-link" to="/visit">
-              Tìm đường đến quán <span aria-hidden="true">→</span>
+              Tìm đường đến quán
             </Link>
           </div>
           <div className="intro-photo-wrap">
@@ -76,7 +76,7 @@ export default function StoryPage() {
               chọn dùng tại quán và để lại số bàn.
             </p>
             <Link className="button" to="/menu">Xem menu</Link>
-            {hasShop && <Link className="text-link" to="/shop">Xem cửa hàng →</Link>}
+            {hasShop && <Link className="text-link" to="/shop">Xem cửa hàng</Link>}
           </div>
         </div>
       </section>

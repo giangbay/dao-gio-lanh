@@ -54,6 +54,7 @@ test("trang riêng của quán không cho Google lập chỉ mục và không g�
     assert.match(headers.get("x-robots-tag"), /noindex/);
   }
   assert.match((await get("/gop-y")).html, /Góp ý cho Cafe 448/);
+  assert.match((await get("/chinh-sach")).html, /Nguồn ảnh minh hoạ/);
 });
 
 test("địa chỉ không có thì 404, địa chỉ cũ của trang quản trị và game được chuyển hướng", async () => {

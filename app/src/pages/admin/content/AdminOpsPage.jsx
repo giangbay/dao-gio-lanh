@@ -81,7 +81,7 @@ export default function AdminOpsPage() {
                 <div>
                   <strong>{connection.name}</strong>
                   <span>{[connection.desc, connection.note].filter(Boolean).join(" · ")}</span>
-                  {isLink(connection.href) && <a href={connection.href} target="_blank" rel="noopener">{connection.action || "Mở"} ↗</a>}
+                  {isLink(connection.href) && <a href={connection.href} target="_blank" rel="noopener">{connection.action || "Mở"}</a>}
                 </div>
                 <Status value={connection.status} label={connection.label} />
               </li>

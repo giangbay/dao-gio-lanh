@@ -46,31 +46,31 @@
 }
 
 .admin-insight-page .admin-status-pill {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .admin-status-pill.is-info {
-  background: #e3ebf5;
-  color: #1f4e99;
+  background: #e0e9f8;
+  color: #285090;
 }
 
 .admin-status-pill.is-muted {
-  background: #eee7dc;
-  color: #665b50;
+  background: #e4e9f1;
+  color: #3a517c;
 }
 
 .content-message {
   margin: 0;
   padding: 11px 16px;
   border-left: 3px solid var(--green);
-  background: #e7efe6;
+  background: #e4e9f1;
   font-size: 14px;
   line-height: 1.6;
 }
 
 .content-message.is-error {
   border-color: #a23d2b;
-  background: #f7e5df;
+  background: #e4ebf7;
 }
 
 .content-message button,
@@ -123,9 +123,9 @@
   width: 100%;
   min-height: 44px;
   padding: 9px 12px;
-  border: 1px solid #cfc2b0;
+  border: 1px solid #b0bbcf;
   border-radius: 3px;
-  background: #fff;
+  background: #ffffff;
   color: var(--ink);
   font: inherit;
   font-size: 16px;
@@ -151,7 +151,7 @@
 
 .content-field small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
@@ -214,7 +214,7 @@
 .content-list-blank {
   display: grid;
   place-items: center;
-  background: #efe3d2;
+  background: #dbe3f0;
   color: var(--muted);
   font-weight: 700;
 }
@@ -234,7 +234,7 @@
 .content-list-copy > span,
 .content-list-side {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -259,7 +259,7 @@
 
 .post-form-saved {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .post-form {
@@ -330,18 +330,18 @@
   gap: 3px;
   padding: 12px;
   border-radius: 3px;
-  background: #fff;
+  background: #ffffff;
   font-family: Arial, sans-serif;
   overflow-wrap: anywhere;
 }
 
 .post-form-google span {
-  color: #4d5156;
-  font-size: 12px;
+  color: #464e5d;
+  font-size: 14px;
 }
 
 .post-form-google strong {
-  color: #1a0dab;
+  color: #285090;
   font-size: 17px;
   font-weight: 400;
   line-height: 1.35;
@@ -349,8 +349,8 @@
 
 .post-form-google p {
   margin: 0;
-  color: #4d5156;
-  font-size: 13px;
+  color: #464e5d;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -375,14 +375,14 @@
   gap: 2px;
   padding: 6px 8px;
   border-bottom: 1px solid var(--line);
-  background: #f3ebdf;
+  background: #e4eaf4;
 }
 
 .post-editor-toolbar > span {
   width: 1px;
   height: 22px;
   margin: 0 4px;
-  background: #d6c8b4;
+  background: #b7c1d3;
 }
 
 .post-editor-toolbar button {
@@ -398,19 +398,19 @@
 }
 
 .post-editor-toolbar button:hover {
-  background: #e5d9ca;
+  background: #d2dae7;
 }
 
 .post-editor-toolbar button.is-active {
   background: var(--green);
-  color: #fff;
+  color: #ffffff;
 }
 
 .post-editor-toolbar button.post-editor-alt {
   width: auto;
   padding: 0 12px;
   background: var(--green);
-  color: #fff;
+  color: #ffffff;
   font: inherit;
   font-size: 14px;
 }
@@ -428,9 +428,9 @@
 .post-editor-toolbar select {
   height: 38px;
   padding: 0 8px;
-  border: 1px solid #d6c8b4;
+  border: 1px solid #b7c1d3;
   border-radius: 3px;
-  background: #fff;
+  background: #ffffff;
   color: var(--ink);
   font: inherit;
   font-size: 15px;
@@ -443,7 +443,7 @@
   gap: 8px;
   padding: 12px;
   border-bottom: 1px solid var(--line);
-  background: #fff;
+  background: #ffffff;
 }
 
 .post-editor-prompt label {
@@ -464,7 +464,7 @@
   margin: 0;
   padding: 10px 16px;
   background: var(--ink);
-  color: #fff;
+  color: #ffffff;
   font-size: 14px;
 }
 
@@ -481,7 +481,7 @@
 .post-editor-content p.is-editor-empty:first-child::before {
   float: left;
   height: 0;
-  color: #8d8174;
+  color: #62779f;
   content: attr(data-placeholder);
   pointer-events: none;
 }
@@ -500,7 +500,7 @@
   padding: 9px 16px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .post-library {
@@ -514,7 +514,7 @@
 }
 
 .post-library::backdrop {
-  background: rgb(30 24 18 / 55%);
+  background: rgb(15 21 33 / 55%);
 }
 
 .post-library header {
@@ -546,7 +546,7 @@
   padding: 0;
   border: 2px solid transparent;
   border-radius: 3px;
-  background: #efe3d2;
+  background: #dbe3f0;
   cursor: pointer;
 }
 
@@ -617,7 +617,7 @@
 .review-thread li > span {
   margin-left: 8px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .review-thread p {
@@ -661,7 +661,7 @@
 
 .feedback-list time {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .feedback-list li > p {
@@ -700,7 +700,7 @@
 
 .content-stats :is(span, small) {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -803,7 +803,7 @@
 .ops-rows li > div > span,
 .ops-reports span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .ops-rows .admin-status-pill,

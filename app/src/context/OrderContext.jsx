@@ -10,12 +10,14 @@ import { fetchApi } from "../api.js";
 import { STREET } from "../cafe.js";
 import { formatPrice } from "../format.js";
 import { isShopCategory } from "../menuCategories.js";
+import Drawer from "../components/Drawer.jsx";
+import Icon from "../components/Icon.jsx";
 import { useAuth } from "./AuthContext.jsx";
 import { useSite } from "./SiteContext.jsx";
+import { WORK_PAGES } from "../workPages.js";
 
 const OrderContext = createContext(null);
 const STORAGE_KEY = "cafe448:don-hang";
-const WORK_PAGES = /^\/(admin|shifts|orders|payroll)(\/|$)/;
 const FINISHED_STATUSES = ["completed", "cancelled"];
 const STATUS_MESSAGES = {
   pending: "Quán đã nhận đơn.",
@@ -231,6 +233,8 @@ export function OrderProvider({ children }) {
     <OrderContext.Provider
       value={{
         addToOrder,
+        cartCount,
+        activeOrder: orderResult,
         isOrderPanelOpen,
         setIsOrderPanelOpen,
       }}
@@ -240,26 +244,14 @@ export function OrderProvider({ children }) {
       {(cartCount > 0 || orderResult) && !WORK_PAGES.test(pathname) && (
         <>
           {isOrderPanelOpen && (
-            <aside className="customer-order" aria-label="Đơn hàng của bạn">
-              <div className="customer-order-heading">
-                <div>
-                  <span className="eyebrow">
-                    {orderResult ? "Đơn hàng đã gửi" : "Đơn của bạn"}
-                  </span>
-                  <h2>{orderResult ? `Đơn #${orderResult.id}` : "Giỏ hàng của bạn"}</h2>
-                </div>
-                <button
-                  className="customer-order-close"
-                  type="button"
-                  aria-label="Đóng thẻ đơn hàng"
-                  onClick={() => setIsOrderPanelOpen(false)}
-                >
-                  ×
-                </button>
-              </div>
+            <Drawer
+              className="cart"
+              title={orderResult ? `Đơn #${orderResult.id}` : "Giỏ hàng của bạn"}
+              onClose={() => setIsOrderPanelOpen(false)}
+            >
               {orderResult ? (
                 <div className="customer-order-thank-you" role="status">
-                  <span className="order-confirmation-mark" aria-hidden="true">✓</span>
+                  <span className="order-confirmation-mark" aria-hidden="true"><Icon name="check" /></span>
                   <h3>
                     {orderIncludesProducts
                       ? "Cảm ơn bạn đã đặt hàng!"
@@ -400,17 +392,19 @@ export function OrderProvider({ children }) {
                   </form>
                 </>
               )}
-            </aside>
+            </Drawer>
           )}
           <button
             className="customer-order-toggle"
+            key={cartCount}
             type="button"
             aria-expanded={isOrderPanelOpen}
-            onClick={() => setIsOrderPanelOpen((open) => !open)}
+            onClick={() => setIsOrderPanelOpen(true)}
           >
+            <Icon name="bag" />
             {orderResult
               ? `Đơn #${orderResult.id}: ${SHORT_STATUS[orderResult.status] ?? "đã gửi"}`
-              : `Giỏ hàng: ${cartCount} món, ${formatPrice(cartTotal)}`}
+              : `Xem giỏ: ${cartCount} món, ${formatPrice(cartTotal)}`}
           </button>
         </>
       )}

@@ -19,7 +19,9 @@ const api = {
 export default defineConfig({
   plugins: [react()],
   // Máy chủ phát thẳng thư mục public/, không cần chép thêm một bản vào build/.
-  build: { copyPublicDir: false, chunkSizeWarningLimit: 700 },
+  build: {
+    // Font nhúng thẳng vào CSS sẽ bị Content-Security-Policy chặn.
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined), copyPublicDir: false, chunkSizeWarningLimit: 700 },
   // Gói cả thư viện vào bản dựng HTML để máy chủ không phải cài React.
   ssr: { noExternal: true },
   server: {

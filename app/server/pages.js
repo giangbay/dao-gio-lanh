@@ -30,7 +30,7 @@ export async function createPages({ getMenu, getSite }) {
     if (slug?.[1] === "blog") {
       const detail = postDetail(slug[2]);
       if (!detail) return { status: 404, meta: notFoundMeta(path), data };
-      return { status: 200, meta: postMeta(detail.post), data: { ...data, [path]: detail } };
+      return { status: 200, meta: postMeta(detail.post), data: { ...data, [path]: detail, "/menu": await getMenu() } };
     }
     if (slug) {
       data["/menu"] = await getMenu();
