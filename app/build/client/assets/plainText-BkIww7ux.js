@@ -1,0 +1,1 @@
+const r=e=>e.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"d").toLowerCase();function s(e){const t=r(e).split(/\s+/).filter(Boolean);return n=>{const o=r(n);return t.every(a=>o.includes(a))}}export{s as m,r as p};

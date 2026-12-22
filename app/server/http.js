@@ -14,6 +14,6 @@ export const asyncRoute = (handler) => (request, response, next) => {
   Promise.resolve(handler(request, response, next)).catch(next);
 };
 
-/** Lỗi có câu giải thích dành cho người dùng; bộ xử lý lỗi chung sẽ trả nguyên câu đó. */
-export const userError = (status, userMessage) =>
-  Object.assign(new Error(userMessage), { status, userMessage });
+/** Lỗi có câu giải thích dành cho người dùng; bộ xử lý lỗi chung trả nguyên câu đó, kèm dữ liệu thêm nếu có. */
+export const userError = (status, userMessage, data) =>
+  Object.assign(new Error(userMessage), { status, userMessage, data });

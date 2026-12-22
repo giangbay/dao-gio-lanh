@@ -99,7 +99,7 @@ export default function AdminRevenuePage() {
         <div>
           <span className="eyebrow">Báo cáo kinh doanh</span>
           <h2>Doanh thu</h2>
-          <p>Chỉ tính đơn đặt trên web và đã giao, theo giờ Việt Nam.</p>
+          <p>Tính các đơn đã giao, cả trên web và tại quầy, theo giờ Việt Nam.</p>
         </div>
       </header>
 

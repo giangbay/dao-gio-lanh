@@ -24,7 +24,7 @@ npm run build            # tạo lại app/build
 npm test                 # cần MySQL thử ở cổng 3399, xem dưới
 ```
 
-- **Kiểu dáng**: `src/styles/base.css` (màu, chữ, nút, chuyển động dùng chung), `site.css` (trang khách), `work.css` (quản trị, nhân viên; khách không tải). `styles.css` và `cafe.css` là bộ kiểu gốc, nằm ở lớp dưới nên kiểu mới luôn thắng.
+- **Kiểu dáng**: `src/styles/base.css` (màu, chữ, nút, chuyển động dùng chung), `site.css` (trang khách), `work.css` (quản trị, nhân viên; khách không tải), `shifts.css` (lịch ca), `counter.css` (tạo đơn tại quầy). `styles.css` và `cafe.css` là bộ kiểu gốc, nằm ở lớp dưới nên kiểu mới luôn thắng.
 - **Khung trang**: khách dùng `SiteHeader`; quản trị và nhân viên dùng `WorkShell` (cột điều hướng, tìm nhanh Ctrl K, thanh dưới trên điện thoại). Danh sách trang làm việc ở `src/workNav.js`.
 - **Dashboard**: `/admin`, số liệu từ `server/routes/dashboard.js`, biểu đồ ở `src/pages/admin/dashboard/charts.jsx`.
 - **Ảnh minh hoạ** (Unsplash): khai báo ở `src/stockPhotos.json`, tải về bằng `npm run stock-photos`. Mỗi ảnh phải có tên tác giả và liên kết; trang `/chinh-sach#nguon-anh` tự liệt kê. Món nào quán tải ảnh thật lên thì dùng ảnh thật.
@@ -45,6 +45,7 @@ docker run -d --name cafe448-test -p 127.0.0.1:3399:3306 -e MYSQL_ROOT_PASSWORD=
 | `src/pages/` | Trang khách; `admin/` là quản trị, `admin/content/` là bài viết, duyệt bài, góp ý, số liệu, lịch trình |
 | `src/cafe.js` | Tên, địa chỉ, hotline, liên hệ (đọc từ `../cafe-data.json`) |
 | `server/index.js` | API tài khoản, menu, đơn hàng, ca làm, bảng tin |
+| `server/orders.js`, `server/routes/counter.js` | Tính giá và lưu đơn (dùng chung cho web và quầy), API tạo đơn tại quầy |
 | `server/routes/content.js`, `server/content/` | Blog, duyệt bài, nhập dữ liệu cũ |
 | `server/pages.js`, `server/routes/seo.js` | Chữ và thẻ có sẵn trong HTML, sitemap, RSS, robots, đường dẫn cũ |
 | `server/feedback.js`, `media.js`, `mailer.js` | Góp ý, ảnh và video tải lên, gửi thư |
@@ -65,10 +66,27 @@ Không bịa thông tin quán: giá, món, giờ mở cửa và khuyến mãi ch
 
 - `/admin`: việc cần làm hôm nay, đơn hàng, menu, doanh thu, bài viết, góp ý, nhân sự, tài khoản. `/quan-tri` cũ chuyển về đây.
 - Tạm ngừng nhận đơn: công tắc ở trang đơn hàng. Ngoài giờ mở cửa website tự báo khách.
-- Tài khoản nhân viên do quản trị viên tạo ở `/admin/staff`. Nhân viên dùng `/orders` (đơn), `/shifts` (đăng ký ca), `/payroll` (bảng công).
+- Tài khoản nhân viên do quản trị viên tạo ở `/admin/staff`. Nhân viên dùng `/orders` (đơn), `/orders/new` (tạo đơn tại quầy), `/shifts` (đăng ký ca), `/payroll` (bảng công).
 - Lương tạm tính: 20.000đ/giờ cho 5 giờ đầu của ca, 30.000đ/giờ cho phần vượt. Chỉ tính ca có đủ giờ vào, giờ ra và đã được quản trị viên xác nhận.
-- Doanh thu chỉ tính đơn đã hoàn tất.
+- Doanh thu chỉ tính đơn đã hoàn tất, gồm đơn trên web (`channel = web`) và đơn tạo tại quầy (`channel = counter`).
 - `/shop` ẩn cho tới khi có sản phẩm thật đang bán.
+
+## API tạo đơn tại quầy
+
+Màn hình `/orders/new` và phần mềm bán hàng trên máy POS sau này dùng chung `POST /api/staff/orders`. Cần đăng nhập bằng tài khoản nhân viên hoặc quản trị viên (cookie phiên) và gửi kèm header `X-Requested-With: XMLHttpRequest`.
+
+```json
+{
+  "clientKey": "UUID mới cho mỗi đơn; gửi lại cùng khoá thì vẫn chỉ có một đơn",
+  "items": [{ "menuItemId": 4, "quantity": 2 }],
+  "toppings": 1,
+  "fulfillment": "dine_in hoặc takeaway",
+  "payment": "cash, transfer hoặc null khi chưa thu tiền",
+  "tableNumber": "4", "customerName": "", "customerPhone": "", "note": ""
+}
+```
+
+Trả về `{ id, status, total, payment }`. Giá luôn lấy từ menu trên máy chủ. Đơn vào thẳng trạng thái `preparing`, không phụ thuộc giờ mở cửa hay công tắc nhận đơn trên web. Món hết thì trả lỗi 409 kèm `unavailable`. Đổi trạng thái bằng `PATCH /api/orders/:id/status`; máy khác nhận tin `orders:changed` qua Socket.IO.
 
 ## Đưa lên mạng
 

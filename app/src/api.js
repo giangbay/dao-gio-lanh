@@ -20,6 +20,7 @@ export async function fetchApi(path, options = {}) {
     throw Object.assign(new Error(payload?.error ?? "Chưa kết nối được máy chủ. Bạn thử lại sau ít phút nhé."), {
       status: response.status,
       details: payload?.errors,
+      unavailable: payload?.unavailable,
     });
   }
 

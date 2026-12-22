@@ -5,7 +5,7 @@ import { fetchApi } from "../api.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useStaffOrders } from "../context/StaffOrdersContext.jsx";
 import AppRoutes from "../routes/AppRoutes.jsx";
-import { ADMIN_NAV, isCurrent, STAFF_NAV } from "../workNav.js";
+import { ADMIN_NAV, ADMIN_TABS, isCurrent, MAIN_TAB, STAFF_NAV, STAFF_TABS } from "../workNav.js";
 import CommandPalette from "./CommandPalette.jsx";
 import Icon from "./Icon.jsx";
 import ScrollToLocation from "./ScrollToLocation.jsx";
@@ -32,7 +32,7 @@ function NavLinkRow({ link, badges, pathname, hash }) {
   const current = isCurrent(link, pathname, hash);
   const count = badges[link.badge];
   return (
-    <Link to={link.to} aria-current={current ? "page" : undefined}>
+    <Link to={link.to} className={link.to === MAIN_TAB ? "is-main" : undefined} aria-current={current ? "page" : undefined}>
       <Icon name={link.icon} />
       <span>{link.label}</span>
       {count > 0 && <b aria-label={`${count} việc đang chờ`}>{count}</b>}
@@ -49,6 +49,8 @@ export default function WorkShell() {
   const isAdmin = user?.role === "admin";
   const isReady = isAdmin || user?.role === "staff";
   const groups = isAdmin ? ADMIN_NAV : STAFF_NAV;
+  const links = groups.flatMap((group) => group.links);
+  const tabs = (isAdmin ? ADMIN_TABS : STAFF_TABS).map((to) => links.find((link) => link.to === to));
   const badges = useWorkBadges(isAdmin, pathname);
   const row = { badges, pathname, hash };
 
@@ -109,7 +111,7 @@ export default function WorkShell() {
       </div>
       {isReady && (
         <nav className="work-tabs" aria-label="Trang chính">
-          {groups[0].links.slice(0, 4).map((link) => <NavLinkRow key={link.to} link={link} {...row} />)}
+          {tabs.map((link) => <NavLinkRow key={link.to} link={link} {...row} />)}
           <button type="button" aria-expanded={isSheetOpen} onClick={() => setIsSheetOpen((open) => !open)}>
             <Icon name={isSheetOpen ? "close" : "more"} />
             <span>Thêm</span>

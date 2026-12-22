@@ -3,10 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { fetchApi } from "../api.js";
 import { useStaffOrders } from "../context/StaffOrdersContext.jsx";
 import { formatPrice } from "../format.js";
+import { plain } from "../plainText.js";
 import { QUICK_ACTIONS } from "../workNav.js";
 import Icon from "./Icon.jsx";
 
-const plain = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 
 /** Ô tìm nhanh (Ctrl K): gõ vài chữ để mở trang, tìm món hoặc tìm đơn theo tên, số điện thoại. */
 export default function CommandPalette({ groups, isAdmin, onClose }) {

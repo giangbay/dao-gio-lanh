@@ -7,7 +7,7 @@ import { useSite } from "../../context/SiteContext.jsx";
 import { useStaffOrders } from "../../context/StaffOrdersContext.jsx";
 import { formatDate, formatPrice } from "../../format.js";
 import { OrderRhythm, ColumnsChart, Sparkline, useCountUp } from "./dashboard/charts.jsx";
-import { NEXT_STEPS, useOrderActions } from "./orderActions.js";
+import { getNextStep, getOrderPlace, NEXT_STEPS, useOrderActions } from "./orderActions.js";
 
 const RANGES = {
   today: { label: "Hôm nay", name: "hôm nay", before: "hôm qua", versus: "so với hôm qua, cùng giờ" },
@@ -128,10 +128,10 @@ function LiveOrders() {
             <div>
               <strong>#{order.id} {order.customerName}</strong>
               <span>{order.items.map(({ name, quantity }) => `${quantity} ${name}`).join(", ")}</span>
-              <small>{formatPrice(order.total)}, {order.fulfillment === "dine_in" ? `bàn ${order.tableNumber}` : "mang đi"}</small>
+              <small>{formatPrice(order.total)}, {getOrderPlace(order).toLowerCase()}</small>
             </div>
             <button className="button button-small" type="button" disabled={updatingId === order.id} onClick={() => advance(order)}>
-              {NEXT_STEPS[order.status].short}
+              {getNextStep(order).short}
             </button>
           </li>
         ))}
@@ -215,6 +215,7 @@ function Todo({ data }) {
 }
 
 const SHORTCUTS = [
+  { to: "/orders/new", icon: "receipt", label: "Tạo đơn", isMain: true },
   { to: "/admin/menu?them=1", icon: "plus", label: "Thêm món" },
   { to: "/admin/menu", icon: "cup", label: "Báo hết món" },
   { to: "/admin/posts/new", icon: "posts", label: "Viết bài" },
@@ -263,7 +264,7 @@ export default function AdminDashboardPage() {
           ))}
         </div>
         <nav className="shortcuts" aria-label="Thao tác nhanh">
-          {SHORTCUTS.map(({ to, icon, label }) => <Link key={label} to={to}><Icon name={icon} />{label}</Link>)}
+          {SHORTCUTS.map(({ to, icon, label, isMain }) => <Link key={label} to={to} className={isMain ? "is-main" : undefined}><Icon name={icon} />{label}</Link>)}
         </nav>
       </div>
 
@@ -278,7 +279,10 @@ export default function AdminDashboardPage() {
             </Kpi>
             <Kpi label="Đơn đã giao" value={data.current.orders} order={1} to="/admin/orders">
               <Change now={data.current.orders} before={data.previous.orders} versus={words.versus} />
-              <p className="kpi-note">{data.current.cancelled ? `${data.current.cancelled} đơn đã huỷ` : "Không có đơn huỷ"}</p>
+              <p className="kpi-note">{[
+                data.current.orders > 0 && `${data.channels.counter} tại quầy, ${data.channels.web} trên web`,
+                data.current.cancelled > 0 && `${data.current.cancelled} đơn đã huỷ`,
+              ].filter(Boolean).join(". ") || "Không có đơn huỷ"}</p>
             </Kpi>
             <Kpi label="Trung bình mỗi đơn" value={data.current.average} format={formatPrice} order={2}>
               <Change now={data.current.average} before={data.previous.average} versus={words.versus} />
@@ -294,7 +298,7 @@ export default function AdminDashboardPage() {
             <section className="panel" aria-labelledby="bieu-do-doanh-thu">
               <header><h2 id="bieu-do-doanh-thu">Doanh thu theo {data.range === "today" ? "giờ" : "ngày"}</h2><Link to="/admin/revenue">Xem bảng số</Link></header>
               <ColumnsChart series={data.series} labels={labels} currentName={words.name} previousName={words.before} />
-              <p className="panel-note">Chỉ tính đơn khách đặt trên web và đã giao. Đơn gọi thẳng ở quầy chưa có trong số này.</p>
+              <p className="panel-note">Tính các đơn đã giao, gồm đơn khách đặt trên web và đơn tạo tại quầy.</p>
             </section>
             <LiveOrders />
           </div>

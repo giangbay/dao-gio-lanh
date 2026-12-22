@@ -4,6 +4,7 @@ import { fetchApi, uploadMedia, useApiResource } from "../../api.js";
 import Drawer from "../../components/Drawer.jsx";
 import Icon from "../../components/Icon.jsx";
 import { formatPrice } from "../../format.js";
+import { plain } from "../../plainText.js";
 import { toWebImage } from "../../shrinkImage.js";
 import { displayImage } from "../../stockPhotos.js";
 import RichTextEditor, {
@@ -44,7 +45,6 @@ const FILTERS = [
   { value: "soldout", label: "Báo hết" },
   { value: "hidden", label: "Đang ẩn" },
 ];
-const plain = (value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 
 /** Giá sửa ngay trong danh sách: bấm vào giá, gõ số mới rồi Enter. */
 function PriceCell({ item, disabled, onSave }) {

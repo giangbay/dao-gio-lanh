@@ -14,6 +14,8 @@ export const HOURS_LABEL = `${OPENS} – ${CLOSES}`;
 export const MAPS_URL = `https://maps.google.com/?cid=${cafe.mapsCid}`;
 export const FACEBOOK_URL = cafe.social.facebook;
 export const TOPPING_NOTE = cafe.topping;
+export const TOPPING_NAME = "Topping";
+export const TOPPING_PRICE = Number(/\+(\d+)k/i.exec(cafe.topping)[1]) * 1000;
 export const REAL_PHOTOS = Object.fromEntries(
   cafe.photos.map(({ key, src, alt, width, height }) => [key, { key, src, alt, width, height }]),
 );

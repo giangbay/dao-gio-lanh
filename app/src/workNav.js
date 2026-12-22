@@ -4,6 +4,7 @@ export const ADMIN_NAV = [
     links: [
       { to: "/admin", label: "Tổng quan", icon: "home", end: true },
       { to: "/admin/orders", label: "Đơn hàng", icon: "orders", badge: "orders", also: ["/orders"] },
+      { to: "/orders/new", label: "Tạo đơn", icon: "receipt" },
       { to: "/admin/menu", label: "Sản phẩm", icon: "cup" },
       { to: "/admin/revenue", label: "Doanh thu", icon: "revenue" },
     ],
@@ -40,13 +41,19 @@ export const ADMIN_NAV = [
 export const STAFF_NAV = [
   {
     links: [
-      { to: "/orders", label: "Đơn hàng", icon: "orders", badge: "orders" },
+      { to: "/orders", label: "Đơn hàng", icon: "orders", badge: "orders", end: true },
+      { to: "/orders/new", label: "Tạo đơn", icon: "receipt" },
       { to: "/shifts", label: "Đăng ký ca", icon: "calendar", end: true },
       { to: "/shifts#bang-cong", label: "Bảng công", icon: "payroll" },
       { to: "/chat", label: "Cộng đồng", icon: "chat" },
     ],
   },
 ];
+
+// Thanh dưới trên điện thoại: bốn trang hay dùng nhất, "Tạo đơn" nằm giữa.
+export const MAIN_TAB = "/orders/new";
+export const ADMIN_TABS = ["/admin", "/admin/orders", MAIN_TAB, "/admin/menu"];
+export const STAFF_TABS = ["/orders", "/shifts", MAIN_TAB, "/shifts#bang-cong"];
 
 export const QUICK_ACTIONS = [
   { to: "/admin/menu?them=1", label: "Thêm món mới", icon: "plus" },
@@ -58,5 +65,6 @@ export function isCurrent({ to, end, also = [] }, pathname, hash) {
   const [path, anchor] = to.split("#");
   if (anchor) return pathname === path && hash === `#${anchor}`;
   if (also.includes(pathname)) return true;
-  return end ? pathname === path && !hash : pathname === path || pathname.startsWith(`${path}/`);
+  if (end) return pathname === path && (!hash || hash.startsWith("#don-"));
+  return pathname === path || pathname.startsWith(`${path}/`);
 }

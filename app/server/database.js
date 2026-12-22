@@ -319,6 +319,20 @@ export async function initializeDatabase() {
       "ALTER TABLE orders ADD COLUMN mail_status ENUM('pending', 'sent', 'failed', 'off') NOT NULL DEFAULT 'off' AFTER client_key",
     );
   }
+  // Đơn tạo tại quầy: nơi tạo đơn (web, counter), cách trả tiền và nhân viên tạo đơn.
+  if (!orderColumnNames.has("channel")) {
+    await database.query("ALTER TABLE orders ADD COLUMN channel VARCHAR(16) NOT NULL DEFAULT 'web' AFTER id");
+  }
+  if (!orderColumnNames.has("payment")) {
+    await database.query("ALTER TABLE orders ADD COLUMN payment VARCHAR(16) NULL AFTER total");
+  }
+  if (!orderColumnNames.has("created_by")) {
+    await database.query(`
+      ALTER TABLE orders
+      ADD COLUMN created_by BIGINT UNSIGNED NULL AFTER user_id,
+      ADD CONSTRAINT orders_creator_fk FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
+    `);
+  }
   await database.query(`
     UPDATE orders
     JOIN users ON users.id = orders.user_id

@@ -2,14 +2,17 @@ import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { io } from "socket.io-client";
 import { fetchApi, useApiResource } from "../../api.js";
+import "../../styles/shifts.css";
+import DayCarousel from "../../components/DayCarousel.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useShiftNotifications } from "../../context/ShiftNotificationContext.jsx";
+import ShiftSlot from "./ShiftSlot.jsx";
 import StaffPayrollSection from "./StaffPayrollSection.jsx";
 
 const SHIFT_OPTIONS = [
-  { name: "Sáng", tone: "morning", startTime: "07:00", endTime: "12:00" },
-  { name: "Chiều", tone: "afternoon", startTime: "12:00", endTime: "17:00" },
-  { name: "Tối", tone: "evening", startTime: "17:00", endTime: "22:00" },
+  { name: "Sáng", tone: "morning", icon: "sunrise", startTime: "07:00", endTime: "12:00" },
+  { name: "Chiều", tone: "afternoon", icon: "sun", startTime: "12:00", endTime: "17:00" },
+  { name: "Tối", tone: "evening", icon: "moon", startTime: "17:00", endTime: "22:00" },
 ];
 
 const VIETNAM_OFFSET = "+07:00";
@@ -61,6 +64,8 @@ function formatDayMonth(date) {
   }).format(date);
 }
 
+const showDate = (dateKey) => formatDayMonth(new Date(`${dateKey}T12:00:00`));
+
 function getScheduleDates(today) {
   const monday = new Date(today);
   monday.setDate(today.getDate() - ((today.getDay() + 6) % 7));
@@ -109,7 +114,6 @@ function StaffScheduleContent({ user }) {
   const [submittingSlot, setSubmittingSlot] = useState("");
   const [cancellingShiftId, setCancellingShiftId] = useState("");
   const [approvingShiftId, setApprovingShiftId] = useState("");
-  const [activeDayIndex, setActiveDayIndex] = useState(0);
   const [liveNow, setLiveNow] = useState(() => new Date());
 
   useEffect(() => {
@@ -175,7 +179,7 @@ function StaffScheduleContent({ user }) {
       setActiveRegistrationSlot("");
       setRegistrationNote("");
       notify(
-        `Đã gửi đăng ký ca ${shift.startTime}–${shift.endTime} ngày ${shift.shiftDate}.`,
+        `Đã gửi đăng ký ca ${shift.startTime}–${shift.endTime} ngày ${showDate(shift.shiftDate)}.`,
       );
     } catch (requestError) {
       setSubmitError(requestError.message);
@@ -187,7 +191,7 @@ function StaffScheduleContent({ user }) {
   async function cancelShift(shift) {
     if (
       !window.confirm(
-        `Bạn có chắc muốn hủy ca ${shift.startTime}–${shift.endTime} ngày ${shift.shiftDate}?`,
+        `Bạn có chắc muốn huỷ ca ${shift.startTime}–${shift.endTime} ngày ${showDate(shift.shiftDate)}?`,
       )
     ) {
       return;
@@ -235,7 +239,7 @@ function StaffScheduleContent({ user }) {
         ),
       );
       notify(
-        `Đã xác nhận ca ${shift.startTime}–${shift.endTime} ngày ${shift.shiftDate} của ${shift.staffName}.`,
+        `Đã xác nhận ca ${shift.startTime}–${shift.endTime} ngày ${showDate(shift.shiftDate)} của ${shift.staffName}.`,
       );
     } catch (requestError) {
       setShifts((existing) =>
@@ -273,6 +277,74 @@ function StaffScheduleContent({ user }) {
     today.getMinutes(),
   ).padStart(2, "0")}`;
 
+  const scheduleDays = scheduleDates.map((date) => {
+    const key = formatDateKey(date);
+    const dayShifts = visibleShifts.filter((shift) => shift.shiftDate === key);
+    const weekday = formatWeekday(date);
+    const dayMonth = formatDayMonth(date);
+    const waiting = dayShifts.filter((shift) => !shift.isApproved).length;
+    return {
+      key,
+      weekday,
+      dayMonth,
+      shifts: dayShifts,
+      short: date.getDay() === 0 ? "CN" : `T${date.getDay() + 1}`,
+      number: date.getDate(),
+      isToday: key === todayKey,
+      isPast: key < todayKey,
+      mark: waiting > 0 ? "pending" : dayShifts.length > 0 ? "busy" : "",
+      label: `${weekday} ${dayMonth}, ${dayShifts.length} lượt đăng ký${waiting ? `, ${waiting} ca chờ duyệt` : ""}`,
+    };
+  });
+
+  function renderSlot(day, option) {
+    const slotKey = `${day.key}:${option.startTime}`;
+    const isStarted = day.isPast || (day.isToday && todayTime >= option.startTime);
+    const slotShifts = day.shifts.filter(
+      (shift) => shift.startTime === option.startTime && shift.endTime === option.endTime,
+    );
+    return (
+      <ShiftSlot
+        key={option.startTime}
+        option={option}
+        isMine={slotShifts.some((shift) => String(shift.userId) === String(user.id))}
+        isPast={day.isPast || (day.isToday && todayTime >= option.endTime)}
+        isLoading={loading}
+        people={slotShifts.map((shift) => {
+          const isUntouched = !shift.isCompleted && !shift.checkInAt && !shift.checkOutAt;
+          return {
+            shift,
+            status: getApprovalStatus(shift, liveNow),
+            canApprove: user.role === "admin" && !shift.isApproved && !shift.checkInAt && !shift.checkOutAt,
+            canCancel:
+              isUntouched &&
+              (user.role === "admin" || (!isStarted && String(shift.userId) === String(user.id))),
+            isApproving: approvingShiftId === String(shift.id),
+            isCancelling: cancellingShiftId === String(shift.id),
+            onApprove: () => approveShift(shift),
+            onCancel: () => cancelShift(shift),
+          };
+        })}
+        onOpen={() => {
+          setSubmitError("");
+          setRegistrationNote("");
+          setActiveRegistrationSlot(slotKey);
+        }}
+        form={
+          activeRegistrationSlot === slotKey
+            ? {
+                note: registrationNote,
+                onNote: setRegistrationNote,
+                isSaving: submittingSlot === slotKey,
+                onSubmit: () => registerShift(day.key, option, registrationNote),
+                onClose: () => setActiveRegistrationSlot(""),
+              }
+            : null
+        }
+      />
+    );
+  }
+
   return (
     <section
       className="staff-shifts"
@@ -291,11 +363,11 @@ function StaffScheduleContent({ user }) {
             <p>
               {user.role === "admin"
                 ? "Duyệt đăng ký ca và theo dõi lịch làm việc trong tuần."
-                : "Chọn ca trống trong tuần, mỗi ca tối đa 2 nhân viên."}
+                : "Chọn ca trống trong tuần, mỗi ca tối đa 2 người."}
             </p>
           </div>
           <Link
-            className="button button-outline shift-payroll-link"
+            className="button button-outline button-small"
             to="/shifts#bang-cong"
           >
             {user.role === "admin" ? "Theo dõi bảng công" : "Xem bảng công"}
@@ -319,10 +391,6 @@ function StaffScheduleContent({ user }) {
               </span>
             </div>
             <div className="shift-week-summary" aria-label="Tóm tắt lịch tuần">
-              <span>
-                <strong>7</strong> ngày
-              </span>
-              <span>Ca làm 07:00–22:00</span>
               <span>
                 <strong>{registrationWindowShifts.length}</strong> lượt đăng ký
               </span>
@@ -351,262 +419,26 @@ function StaffScheduleContent({ user }) {
             )}
 
             {!error && (
-              <div
-                className="shift-week-grid"
-                role="region"
-                aria-label="Lịch làm việc từ thứ Hai đến Chủ nhật, cuộn ngang để xem từng ngày"
-                tabIndex={0}
-                onScroll={(event) => {
-                  const grid = event.currentTarget;
-                  const gridLeft = grid.getBoundingClientRect().left;
-                  let closestIndex = 0;
-                  let closestDistance = Infinity;
-
-                  Array.from(grid.children).forEach((day, index) => {
-                    const distance = Math.abs(
-                      day.getBoundingClientRect().left - gridLeft,
-                    );
-                    if (distance < closestDistance) {
-                      closestIndex = index;
-                      closestDistance = distance;
-                    }
-                  });
-                  setActiveDayIndex(closestIndex);
-                }}
+              <DayCarousel
+                days={scheduleDays}
+                start={scheduleDays.findIndex((day) => day.isToday)}
+                label="Lịch làm việc từ thứ Hai đến Chủ nhật, vuốt ngang để xem từng ngày"
               >
-                {scheduleDates.map((date) => {
-                  const dateKey = formatDateKey(date);
-                  const dayShifts = visibleShifts.filter(
-                    (shift) => shift.shiftDate === dateKey,
-                  );
-                  return (
-                    <article
-                      className={`shift-week-day${dateKey === todayKey ? " is-today" : ""}${dateKey < todayKey ? " is-past" : ""}`}
-                      key={dateKey}
-                    >
-                      <header className="shift-week-day-heading">
-                        <span>
-                          {dateKey === todayKey
-                            ? "Hôm nay"
-                            : formatWeekday(date)}
-                        </span>
-                        <strong>{formatDayMonth(date)}</strong>
-                      </header>
-                      <div className="shift-week-day-slots">
-                        {SHIFT_OPTIONS.map((shiftOption) => {
-                          const slotShifts = dayShifts.filter(
-                            (shift) =>
-                              shift.startTime === shiftOption.startTime &&
-                              shift.endTime === shiftOption.endTime,
-                          );
-                          const alreadyRegistered = slotShifts.some(
-                            (shift) => String(shift.userId) === String(user.id),
-                          );
-                          const isFull = slotShifts.length >= 2;
-                          const isPastShift =
-                            dateKey < todayKey ||
-                            (dateKey === todayKey &&
-                              todayTime >= shiftOption.endTime);
-                          const isStartedShift =
-                            dateKey < todayKey ||
-                            (dateKey === todayKey &&
-                              todayTime >= shiftOption.startTime);
-                          const slotKey = `${dateKey}:${shiftOption.startTime}`;
-                          const noteInputId = `shift-note-${dateKey}-${shiftOption.startTime.replace(":", "")}`;
-                          const isRegistering =
-                            activeRegistrationSlot === slotKey;
-
-                          return (
-                            <article
-                              className={`shift-slot shift-slot-${shiftOption.tone}${isFull ? " is-full" : ""}${isRegistering ? " is-registering" : ""}`}
-                              key={shiftOption.startTime}
-                            >
-                              <div className="shift-slot-time">
-                                <span>{shiftOption.name}</span>
-                                <time
-                                  dateTime={`${shiftOption.startTime}/${shiftOption.endTime}`}
-                                >
-                                  {shiftOption.startTime}–{shiftOption.endTime}
-                                </time>
-                              </div>
-                              <div className="shift-slot-staff">
-                                {slotShifts.map((registeredShift) => {
-                                  const canCancel =
-                                    !registeredShift.isCompleted &&
-                                    !registeredShift.checkInAt &&
-                                    !registeredShift.checkOutAt &&
-                                    (user.role === "admin" ||
-                                      (user.role === "staff" &&
-                                        !isStartedShift &&
-                                        String(registeredShift.userId) ===
-                                          String(user.id)));
-                                  return (
-                                    <div
-                                      className="shift-slot-person"
-                                      key={registeredShift.id}
-                                    >
-                                      <strong>
-                                        {registeredShift.staffName}
-                                      </strong>
-                                      <span
-                                        className={`shift-approval-badge${registeredShift.isApproved ? " is-approved" : ""}`}
-                                      >
-                                        {getApprovalStatus(
-                                          registeredShift,
-                                          liveNow,
-                                        )}
-                                      </span>
-                                      {registeredShift.note && (
-                                        <span>{registeredShift.note}</span>
-                                      )}
-                                      {user.role === "admin" &&
-                                        !registeredShift.isApproved &&
-                                        !registeredShift.checkInAt &&
-                                        !registeredShift.checkOutAt && (
-                                          <button
-                                            className="shift-approve-button"
-                                            type="button"
-                                            disabled={
-                                              approvingShiftId ===
-                                              String(registeredShift.id)
-                                            }
-                                            aria-label={`Xác nhận ca của ${registeredShift.staffName}`}
-                                            onClick={() =>
-                                              approveShift(registeredShift)
-                                            }
-                                          >
-                                            {approvingShiftId ===
-                                            String(registeredShift.id)
-                                              ? "Đang duyệt…"
-                                              : "Xác nhận"}
-                                          </button>
-                                        )}
-                                      {canCancel && (
-                                        <button
-                                          className="shift-cancel-button"
-                                          type="button"
-                                          disabled={
-                                            cancellingShiftId ===
-                                            String(registeredShift.id)
-                                          }
-                                          onClick={() =>
-                                            cancelShift(registeredShift)
-                                          }
-                                        >
-                                          {cancellingShiftId ===
-                                          String(registeredShift.id)
-                                            ? "Đang hủy…"
-                                            : "Hủy ca"}
-                                        </button>
-                                      )}
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                              <div className="shift-slot-action">
-                                <span>{slotShifts.length}/2 người</span>
-                                {!isRegistering && (
-                                  <button
-                                    className="shift-register-button"
-                                    type="button"
-                                    disabled={
-                                      loading ||
-                                      isPastShift ||
-                                      isFull ||
-                                      alreadyRegistered ||
-                                      submittingSlot === slotKey
-                                    }
-                                    onClick={() => {
-                                      setSubmitError("");
-                                      setRegistrationNote("");
-                                      setActiveRegistrationSlot(slotKey);
-                                    }}
-                                  >
-                                    {alreadyRegistered
-                                      ? "Đã đăng ký"
-                                      : isFull
-                                        ? "Đã đủ người"
-                                        : isPastShift
-                                          ? "Đã qua"
-                                          : "Đăng ký"}
-                                  </button>
-                                )}
-                              </div>
-                              {isRegistering && (
-                                <div className="shift-register-note">
-                                  <label htmlFor={noteInputId}>
-                                    Ghi chú cho ca này (không bắt buộc)
-                                  </label>
-                                  <textarea
-                                    id={noteInputId}
-                                    value={registrationNote}
-                                    onChange={(event) =>
-                                      setRegistrationNote(event.target.value)
-                                    }
-                                    maxLength={300}
-                                    rows={2}
-                                  />
-                                  <div className="shift-register-note-actions">
-                                    <button
-                                      className="shift-register-button"
-                                      type="button"
-                                      disabled={
-                                        loading ||
-                                        isPastShift ||
-                                        isFull ||
-                                        alreadyRegistered ||
-                                        submittingSlot === slotKey
-                                      }
-                                      onClick={() =>
-                                        registerShift(
-                                          dateKey,
-                                          shiftOption,
-                                          registrationNote,
-                                        )
-                                      }
-                                    >
-                                      {submittingSlot === slotKey
-                                        ? "Đang lưu…"
-                                        : "Xác nhận đăng ký"}
-                                    </button>
-                                    <button
-                                      className="shift-note-dismiss-button"
-                                      type="button"
-                                      disabled={submittingSlot === slotKey}
-                                      onClick={() => {
-                                        setActiveRegistrationSlot("");
-                                        setRegistrationNote("");
-                                      }}
-                                    >
-                                      Đóng
-                                    </button>
-                                  </div>
-                                </div>
-                              )}
-                            </article>
-                          );
-                        })}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-            {!error && !loading && (
-              <div className="shift-swipe-hint">
-                <span aria-live="polite" aria-atomic="true">
-                  Ngày {activeDayIndex + 1}/7 · Vuốt để chuyển từng ngày
-                </span>
-                <span className="shift-swipe-progress" aria-hidden="true">
-                  {scheduleDates.map((date, index) => (
-                    <span
-                      className={index === activeDayIndex ? "is-active" : ""}
-                      key={formatDateKey(date)}
-                    />
-                  ))}
-                </span>
-                <span aria-hidden="true">← · →</span>
-              </div>
+                {scheduleDays.map((day) => (
+                  <article
+                    className={`shift-day${day.isToday ? " is-today" : ""}${day.isPast ? " is-past" : ""}`}
+                    key={day.key}
+                  >
+                    <div className="shift-day-card">
+                      <h3>
+                        {day.isToday ? "Hôm nay" : day.weekday}
+                        <span>{day.dayMonth}</span>
+                      </h3>
+                      {SHIFT_OPTIONS.map((option) => renderSlot(day, option))}
+                    </div>
+                  </article>
+                ))}
+              </DayCarousel>
             )}
           </section>
 

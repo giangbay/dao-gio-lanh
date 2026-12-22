@@ -7,6 +7,7 @@ import {
 } from "react";
 import { useLocation } from "react-router-dom";
 import { fetchApi } from "../api.js";
+import { createClientKey } from "../clientKey.js";
 import { STREET } from "../cafe.js";
 import { formatPrice } from "../format.js";
 import { isShopCategory } from "../menuCategories.js";
@@ -47,15 +48,6 @@ function save(value) {
   } catch {
     // Trình duyệt chặn lưu trữ thì giỏ hàng chỉ sống trong lần mở trang này.
   }
-}
-
-// crypto.randomUUID chỉ có trên HTTPS; bản chạy thử qua địa chỉ mạng nội bộ dùng cách này.
-function createClientKey() {
-  if (window.crypto.randomUUID) return window.crypto.randomUUID();
-  const hex = [...window.crypto.getRandomValues(new Uint8Array(16))]
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("");
-  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
 }
 
 export function OrderProvider({ children }) {

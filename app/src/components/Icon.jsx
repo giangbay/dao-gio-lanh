@@ -25,7 +25,7 @@ const PATHS = {
   minus: <path d="M5 12h14" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   chevron: <path d="m9 6 6 6-6 6" />,
-  phone: <path d="M6.5 3.5 9 4l1 4-2 1.5a12 12 0 0 0 6.5 6.5L16 14l4 1 .5 2.5c0 1.5-1.2 3-3 3C10 20.5 3.5 14 3.5 6.5c0-1.800 1.5-3 3-3Z" />,
+  phone: <path d="M6.5 3.5 9 4l1 4-2 1.5a12 12 0 0 0 6.5 6.5L16 14l4 1 .5 2.5c0 1.5-1.2 3-3 3C10 20.5 3.5 14 3.5 6.5c0-1.8 1.5-3 3-3Z" />,
   external: <><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 14v6H4V6h6" /></>,
   logout: <><path d="M14 4H5v16h9" /><path d="M10 12h11m-4-4 4 4-4 4" /></>,
   up: <path d="M12 19V5m-6 6 6-6 6 6" />,
@@ -34,6 +34,12 @@ const PATHS = {
   mute: <><path d="M8 6.5A6 6 0 0 1 18 11v4M6 11v5l-1.5 2H16M10 21h4M4 4l16 16" /></>,
   pause: <path d="M9 5v14M15 5v14" />,
   play: <path d="M8 5v14l11-7z" />,
+  sunrise: <><path d="M7 17a5 5 0 0 1 10 0M2.5 17h19M12 4v4m0-4L9.5 6.5M12 4l2.5 2.5M4.8 10l1.7 1.6M19.2 10l-1.7 1.6M7 21h10" /></>,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" /></>,
+  moon: <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10Z" />,
+  cash: <><rect x="3" y="6" width="18" height="12" rx="2.5" /><circle cx="12" cy="12" r="2.6" /><path d="M6.5 9.5v.01m11 4.99v.01" /></>,
+  transfer: <><path d="M4 9h15m-4-4 4 4-4 4" /><path d="M20 16H8m3-3-3 3 3 3" /></>,
+  receipt: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M12 8v6m-3-3h6" /></>,
   seat: <><path d="M6 12V5h12v7M4 12h16v4H4zM6 16v4m12-4v4" /></>,
 };
 

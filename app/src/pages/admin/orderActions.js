@@ -16,6 +16,18 @@ export const NEXT_STEPS = {
   preparing: { status: "completed", label: "Đã giao và thu tiền", short: "Đã giao" },
 };
 
+export const PAYMENT_LABELS = { cash: "Đã thu tiền mặt", transfer: "Đã chuyển khoản" };
+
+/** Bước tiếp theo của đơn. Đơn đã thu tiền lúc tạo thì chỉ còn việc giao món. */
+export function getNextStep(order) {
+  const step = NEXT_STEPS[order.status];
+  return step?.status === "completed" && order.payment ? { ...step, label: "Đã giao" } : step;
+}
+
+/** "Bàn 4", "Tại quán" hoặc "Mang đi" */
+export const getOrderPlace = ({ fulfillment, tableNumber }) =>
+  fulfillment !== "dine_in" ? "Mang đi" : tableNumber ? `Bàn ${tableNumber}` : "Tại quán";
+
 /** Đổi trạng thái đơn, dùng chung cho trang tổng quan và bảng đơn. */
 export function useOrderActions() {
   const { reload } = useStaffOrders();
@@ -40,6 +52,6 @@ export function useOrderActions() {
     error,
     setError,
     advance: (order) => setStatus(order, NEXT_STEPS[order.status].status),
-    cancel: (order) => window.confirm(`Huỷ đơn #${order.id} của ${order.customerName}?`) && setStatus(order, "cancelled"),
+    cancel: (order) => window.confirm(`Huỷ đơn #${order.id} của ${order.customerName}?${order.payment ? " Đơn này đã thu tiền, bạn nhớ trả lại cho khách." : ""}`) && setStatus(order, "cancelled"),
   };
 }

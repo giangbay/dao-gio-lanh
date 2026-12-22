@@ -18,6 +18,7 @@ import VisitPage from "../sections/VisitPage.jsx";
 
 // Khu nhân viên và quản trị tải riêng khi mở, để khách xem website không phải tải.
 const ChatPage = lazy(() => import("../pages/ChatPage.jsx"));
+const CounterPage = lazy(() => import("../pages/counter/CounterPage.jsx"));
 const OrdersPage = lazy(() => import("../pages/OrdersPage.jsx"));
 const StaffPayrollPage = lazy(() => import("../pages/staff/StaffPayrollPage.jsx"));
 const StaffSchedulePage = lazy(() => import("../pages/staff/StaffSchedulePage.jsx"));
@@ -78,6 +79,7 @@ export default function AppRoutes() {
           <Route path="accounts" element={<AdminAccountsPage />} />
         </Route>
         <Route path="/orders" element={<OrdersPage />} />
+        <Route path="/orders/new" element={<CounterPage />} />
         <Route path="/payroll" element={<StaffPayrollPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

@@ -27,6 +27,8 @@ import { sendOrderMail } from "./mailer.js";
 import { createPages } from "./pages.js";
 import { UPLOADS_DIR } from "./paths.js";
 import { createContentRouter } from "./routes/content.js";
+import { CLIENT_KEY, getOrderByClientKey, priceItems, saveOrder } from "./orders.js";
+import { createCounterRouter } from "./routes/counter.js";
 import { createDashboardRouter } from "./routes/dashboard.js";
 import { createSeoRouter, sitemapEntries } from "./routes/seo.js";
 import { currentCommit } from "./ops.js";
@@ -173,6 +175,7 @@ app.use(createContentRouter());
 app.use(createSeoRouter({ getMenu: getPublicMenu }));
 app.use(createDashboardRouter());
 app.use(express.json({ limit: "32kb" }));
+app.use(createCounterRouter({ announceOrder }));
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -221,6 +224,8 @@ const menuItemSelect = `
     gallery_images AS galleryImages, best_seller AS bestSeller, status
   FROM menu_items
 `;
+/** "2026-12-25" thành "25/12" cho các câu thông báo. */
+const shortDate = (date) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
 const MENU_STATUSES = ["active", "soldout", "hidden"];
 
 function validateMenuItem(body) {
@@ -667,24 +672,9 @@ app.put(
   }),
 );
 
-const CLIENT_KEY = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-
-function getOrderByClientKey(clientKey) {
-  return one("SELECT id, status, total FROM orders WHERE client_key = ?", [
-    clientKey,
-  ]);
-}
-
-function sendExistingOrder(response, order) {
-  response.json({
-    id: Number(order.id),
-    status: order.status,
-    total: Number(order.total),
-  });
-}
-
 function announceOrder(id, reason) {
   // Chỉ báo mã đơn. Trang quản lý tự tải chi tiết bằng tài khoản của mình.
+  // reason "created" là khách đặt trên web (máy nhân viên reo chuông), "counter" là đơn tạo tại quầy.
   io.to("orders:staff").emit("orders:changed", { id, reason });
 }
 
@@ -699,7 +689,7 @@ app.get(
       response.status(404).json({ error: "Không tìm thấy đơn hàng." });
       return;
     }
-    sendExistingOrder(response, order);
+    response.json({ id: order.id, status: order.status, total: order.total });
   }),
 );
 
@@ -722,7 +712,6 @@ app.post(
       typeof request.body?.tableNumber === "string"
         ? request.body.tableNumber.trim()
         : "";
-    const requestedItems = request.body?.items;
     const note =
       typeof request.body?.note === "string" ? request.body.note.trim() : "";
     const clientKey = request.body?.clientKey ?? null;
@@ -734,7 +723,7 @@ app.post(
     // Khách bấm hai lần hoặc gửi lại sau khi rớt mạng: trả về đúng đơn đã nhận.
     const sentOrder = clientKey ? await getOrderByClientKey(clientKey) : null;
     if (sentOrder) {
-      sendExistingOrder(response, sentOrder);
+      response.json({ id: sentOrder.id, status: sentOrder.status, total: sentOrder.total });
       return;
     }
     const ordering = await getOrderingState();
@@ -774,136 +763,28 @@ app.post(
         .json({ error: "Vui lòng nhập số bàn từ 1 đến 20 ký tự." });
       return;
     }
-    if (
-      !Array.isArray(requestedItems) ||
-      requestedItems.length < 1 ||
-      requestedItems.length > 30
-    ) {
-      response.status(400).json({ error: "Đơn hàng cần có từ 1 đến 30 món." });
-      return;
-    }
-
-    const quantities = new Map();
-    for (const requestedItem of requestedItems) {
-      const menuItemId = requestedItem?.menuItemId;
-      const quantity = requestedItem?.quantity;
-      if (
-        !Number.isSafeInteger(menuItemId) ||
-        menuItemId < 1 ||
-        !Number.isSafeInteger(quantity) ||
-        quantity < 1 ||
-        quantity > 20 ||
-        quantities.has(menuItemId)
-      ) {
-        response
-          .status(400)
-          .json({ error: "Danh sách món trong đơn không hợp lệ." });
-        return;
-      }
-      quantities.set(menuItemId, quantity);
-    }
-
-    const menuItemIds = [...quantities.keys()];
-    const placeholders = menuItemIds.map(() => "?").join(", ");
-    const menuItems = await many(
-      `SELECT id, name, price, status FROM menu_items WHERE id IN (${placeholders})`,
-      menuItemIds,
-    );
-    const available = new Set(
-      menuItems.filter((item) => item.status === "active").map((item) => Number(item.id)),
-    );
-    const unavailable = menuItemIds.filter((id) => !available.has(id));
-    if (unavailable.length > 0) {
-      const names = menuItems
-        .filter((item) => !available.has(Number(item.id)))
-        .map((item) => item.name);
-      response.status(409).json({
-        error: names.length
-          ? `Quán vừa hết ${names.join(", ")}. Bạn bỏ món này hoặc chọn món khác nhé.`
-          : "Một món trong giỏ không còn trong menu. Bạn bỏ món đó rồi gửi lại nhé.",
-        unavailable,
-      });
-      return;
-    }
-
-    const orderItems = menuItems.map((menuItem) => ({
-      name: menuItem.name,
-      quantity: quantities.get(Number(menuItem.id)),
-      unitPrice: Number(menuItem.price),
-    }));
-    const total = orderItems.reduce(
-      (sum, item) => sum + item.quantity * item.unitPrice,
-      0,
-    );
-    if (!Number.isSafeInteger(total) || total < 1 || total > 4_294_967_295) {
-      response
-        .status(400)
-        .json({ error: "Tổng giá trị đơn hàng không hợp lệ." });
-      return;
-    }
-
-    const connection = await database.getConnection();
-    try {
-      await connection.beginTransaction();
-      const [result] = await connection.execute(
-        `INSERT INTO orders
-          (user_id, customer_name, customer_phone, fulfillment, table_number,
-            status, total, note, client_key)
-          VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?)`,
-        [
-          sessionUser?.id ?? null,
-          customerName,
-          customerPhone,
-          fulfillment,
-          fulfillment === "dine_in" ? tableNumber : null,
-          total,
-          note,
-          clientKey,
-        ],
-      );
-      for (const item of orderItems) {
-        await connection.execute(
-          `INSERT INTO order_items (order_id, item_name, quantity, unit_price)
-           VALUES (?, ?, ?, ?)`,
-          [result.insertId, item.name, item.quantity, item.unitPrice],
-        );
-      }
-      await connection.commit();
-      const orderId = Number(result.insertId);
-      response.status(201).json({ id: orderId, status: "pending", total });
-      announceOrder(orderId, "created");
-      // Gửi mail sau khi đã trả lời khách; mail lỗi không được làm hỏng đơn.
-      sendOrderMail({
-        id: orderId,
-        customerName,
-        customerPhone,
-        fulfillment,
-        tableNumber,
-        note,
-        total,
-        items: orderItems,
-      })
-        .then((mailStatus) =>
-          execute("UPDATE orders SET mail_status = ? WHERE id = ?", [
-            mailStatus,
-            orderId,
-          ]),
-        )
-        .catch((error) => console.error("Không ghi được trạng thái mail.", error));
-    } catch (error) {
-      await connection.rollback();
-      const duplicate =
-        error.code === "ER_DUP_ENTRY" && clientKey
-          ? await getOrderByClientKey(clientKey)
-          : null;
-      if (duplicate) {
-        sendExistingOrder(response, duplicate);
-        return;
-      }
-      throw error;
-    } finally {
-      connection.release();
-    }
+    const { items, total } = await priceItems(request.body.items);
+    const { isNew, payment: _payment, ...order } = await saveOrder({
+      userId: sessionUser?.id,
+      channel: "web",
+      customerName,
+      customerPhone,
+      fulfillment,
+      tableNumber: fulfillment === "dine_in" ? tableNumber : "",
+      status: "pending",
+      note,
+      clientKey,
+      items,
+      total,
+    });
+    response.status(isNew ? 201 : 200).json(order);
+    if (!isNew) return;
+    const { id } = order;
+    announceOrder(id, "created");
+    // Gửi mail sau khi đã trả lời khách; mail lỗi không được làm hỏng đơn.
+    sendOrderMail({ id, customerName, customerPhone, fulfillment, tableNumber, note, total, items })
+      .then((mailStatus) => execute("UPDATE orders SET mail_status = ? WHERE id = ?", [mailStatus, id]))
+      .catch((error) => console.error("Không ghi được trạng thái mail.", error));
   }),
 );
 
@@ -913,13 +794,13 @@ app.get(
   requireStaffOrAdmin,
   asyncRoute(async (request, response) => {
     const orders = await many(`
-      SELECT id, customer_name AS customerName, customer_phone AS customerPhone,
-        fulfillment, table_number AS tableNumber, status, total, note,
-        mail_status AS mailStatus, created_at AS createdAt
+      SELECT orders.id, channel, customer_name AS customerName, customer_phone AS customerPhone,
+        fulfillment, table_number AS tableNumber, status, total, payment, note,
+        mail_status AS mailStatus, creators.name AS createdBy, orders.created_at AS createdAt
       FROM orders
-      ORDER BY FIELD(status, 'awaiting_payment', 'pending', 'preparing', 'completed', 'cancelled'),
-        created_at DESC, id DESC
-      LIMIT 100
+      LEFT JOIN users AS creators ON creators.id = orders.created_by
+      ORDER BY status IN ('completed', 'cancelled'), orders.created_at DESC, orders.id DESC
+      LIMIT 300
     `);
     const orderIds = orders.map((order) => Number(order.id));
     const orderItems = orderIds.length
@@ -1686,7 +1567,7 @@ app.post(
       io.to("staff-shift:schedule").emit("staff-shift:created", shift);
       io.to("staff-shift:admins").emit("staff-shift:notification", {
         actorId: request.user.id,
-        message: `${shift.staffName} vừa đăng ký ca ${shift.startTime}–${shift.endTime} ngày ${shift.shiftDate}.`,
+        message: `${shift.staffName} vừa đăng ký ca ${shift.startTime}–${shift.endTime} ngày ${shortDate(shift.shiftDate)}.`,
       });
       io.to("staff-shift:schedule").emit("staff-shift:history-updated");
       response.status(201).json(shift);
@@ -1820,7 +1701,7 @@ app.patch(
     }
 
     io.to("staff-shift:schedule").emit("staff-shift:approval-updated", { id: shiftId, isApproved: true });
-    const approvalMessage = `Ca ${shift.startTime}–${shift.endTime} ngày ${shift.shiftDate} của ${shift.staffName} đã được xác nhận.`;
+    const approvalMessage = `Ca ${shift.startTime}–${shift.endTime} ngày ${shortDate(shift.shiftDate)} của ${shift.staffName} đã được xác nhận.`;
     io.to(`staff-shift:user:${shift.userId}`).emit("staff-shift:notification", {
       actorId: request.user.id,
       message: approvalMessage,
@@ -2611,7 +2492,7 @@ app.use((error, _request, response, _next) => {
   }
 
   if (error.userMessage) {
-    response.status(error.status).json({ error: error.userMessage });
+    response.status(error.status).json({ error: error.userMessage, ...error.data });
     return;
   }
 

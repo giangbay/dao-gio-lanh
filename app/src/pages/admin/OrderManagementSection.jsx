@@ -1,26 +1,28 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Icon from "../../components/Icon.jsx";
 import { fetchApi } from "../../api.js";
 import { useSite } from "../../context/SiteContext.jsx";
 import { useStaffOrders } from "../../context/StaffOrdersContext.jsx";
 import { formatDate, formatDateTime, formatPrice } from "../../format.js";
-import { NEXT_STEPS, ORDER_STATUS_LABELS, useOrderActions } from "./orderActions.js";
+import { getNextStep, getOrderPlace, ORDER_STATUS_LABELS, PAYMENT_LABELS, useOrderActions } from "./orderActions.js";
 
 const COLUMNS = [
   { key: "new", title: "Đơn mới", statuses: ["awaiting_payment", "pending"], empty: "Chưa có đơn mới." },
   { key: "making", title: "Đang làm", statuses: ["preparing"], empty: "Bấm “Bắt đầu làm” ở đơn mới để chuyển sang đây." },
   { key: "done", title: "Đã giao hôm nay", statuses: ["completed"], todayOnly: true, empty: "Hôm nay chưa giao đơn nào." },
 ];
+const PAGE_SIZE = 30;
 const isToday = (value) => formatDate(value) === formatDate(new Date().toISOString());
 
 function OrderCard({ order, actions }) {
-  const next = NEXT_STEPS[order.status];
+  const next = getNextStep(order);
   const isUpdating = actions.updatingId === order.id;
   return (
     <article className={`order-card is-${order.status}`} id={`don-${order.id}`}>
       <header>
         <strong>#{order.id}</strong>
-        <span className="order-way">{order.fulfillment === "dine_in" ? `Bàn ${order.tableNumber}` : "Mang đi"}</span>
+        <span className="order-way">{getOrderPlace(order)}</span>
         <time dateTime={order.createdAt}>{formatDateTime(order.createdAt)}</time>
       </header>
       <p className="order-customer">
@@ -33,6 +35,12 @@ function OrderCard({ order, actions }) {
         ))}
       </ul>
       {order.note && <p className="order-note">{order.note}</p>}
+      {order.channel === "counter" && (
+        <p className="order-source">
+          <span>{order.createdBy ?? "Nhân viên"} tạo tại quầy</span>
+          {(order.payment || next) && <em className={order.payment ? "is-paid" : undefined}>{PAYMENT_LABELS[order.payment] ?? "Chưa thu tiền"}</em>}
+        </p>
+      )}
       <footer>
         <strong>{formatPrice(order.total)}</strong>
         {next && (
@@ -53,12 +61,13 @@ export default function OrderManagementSection({ id = "orders" }) {
   const { orderingEnabled, orderingOpen, orderingMessage, refreshSite } = useSite();
   const actions = useOrderActions();
   const [column, setColumn] = useState("new");
+  const [limit, setLimit] = useState(PAGE_SIZE);
   const [isSwitching, setIsSwitching] = useState(false);
   // Đơn chờ lâu nhất đứng trên cùng; đơn đã giao thì mới nhất đứng trên.
   const inColumn = ({ statuses, todayOnly }) =>
     orders.filter((order) => statuses.includes(order.status) && (!todayOnly || isToday(order.createdAt)))
       .sort((a, b) => (todayOnly ? b.id - a.id : a.id - b.id));
-  const history = orders.filter((order) => order.status === "cancelled" || (order.status === "completed" && !isToday(order.createdAt)));
+  const history = orders.filter((order) => order.status === "cancelled" || (order.status === "completed" && !isToday(order.createdAt))).slice(0, 100);
 
   async function switchOrdering() {
     actions.setError("");
@@ -84,9 +93,12 @@ export default function OrderManagementSection({ id = "orders" }) {
               : orderingEnabled ? "Quán ngoài giờ mở cửa nên web chưa nhận đơn." : `Khách đang thấy: “${orderingMessage}”`}
           </p>
         </div>
-        <button className={`button${orderingEnabled ? " button-outline" : ""}`} type="button" onClick={switchOrdering} disabled={isSwitching}>
-          <Icon name={orderingEnabled ? "pause" : "play"} /> {orderingEnabled ? "Tạm ngừng nhận đơn" : "Nhận đơn trở lại"}
-        </button>
+        <div className="page-head-actions">
+          <button className="button button-outline" type="button" onClick={switchOrdering} disabled={isSwitching}>
+            <Icon name={orderingEnabled ? "pause" : "play"} />{orderingEnabled ? "Ngừng đơn web" : "Nhận đơn web"}
+          </button>
+          <Link className="button" to="/orders/new"><Icon name="plus" />Tạo đơn</Link>
+        </div>
       </header>
 
       {!connected && <p className="form-message form-message-error" role="alert">Mất kết nối, đơn mới có thể chưa hiện. Trang đang tự nối lại.</p>}
@@ -107,7 +119,10 @@ export default function OrderManagementSection({ id = "orders" }) {
               <h2>{entry.title} <b>{list.length}</b></h2>
               {loading && <div className="skeleton-rows" aria-hidden="true"><i /><i /></div>}
               {!loading && list.length === 0 && <p className="board-empty">{entry.empty}</p>}
-              {list.map((order) => <OrderCard key={order.id} order={order} actions={actions} />)}
+              {list.slice(0, limit).map((order) => <OrderCard key={order.id} order={order} actions={actions} />)}
+              {list.length > limit && (
+                <button className="button button-outline button-small" type="button" onClick={() => setLimit(limit + PAGE_SIZE)}>Xem thêm {Math.min(PAGE_SIZE, list.length - limit)} đơn</button>
+              )}
             </section>
           );
         })}
@@ -123,7 +138,7 @@ export default function OrderManagementSection({ id = "orders" }) {
                 {history.map((order) => (
                   <tr key={order.id} id={`don-${order.id}`}>
                     <td><strong>#{order.id}</strong><small>{formatDateTime(order.createdAt)}</small></td>
-                    <td>{order.customerName}<small>{order.customerPhone}</small></td>
+                    <td>{order.customerName}<small>{order.customerPhone || (order.channel === "counter" ? "Tại quầy" : "")}</small></td>
                     <td>{order.items.map(({ name, quantity }) => `${quantity} ${name}`).join(", ")}</td>
                     <td><span className={`status is-${order.status}`}>{ORDER_STATUS_LABELS[order.status]}</span></td>
                     <td>{formatPrice(order.total)}</td>

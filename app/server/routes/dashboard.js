@@ -1,6 +1,6 @@
 // Số liệu cho trang tổng quan của quản trị viên. Mọi mốc ngày, giờ đều theo giờ Việt Nam.
 import express from "express";
-import { CLOSES, OPENS } from "../../src/cafe.js";
+import { CLOSES, OPENS, TOPPING_NAME } from "../../src/cafe.js";
 import { displayImage } from "../../src/stockPhotos.js";
 import { requireAdmin, requireAuth } from "../auth.js";
 import { vietnamDate, vietnamDateTime } from "../clock.js";
@@ -93,7 +93,7 @@ export function createDashboardRouter() {
     const period = readPeriod(range, today);
     const { from, previousFrom, previousTo } = period;
 
-    const [current, previous, views, previousViews, series, topItems, fulfillment, rhythm, shifts, waiting, soldOut] = await Promise.all([
+    const [current, previous, views, previousViews, series, topItems, fulfillment, rhythm, shifts, waiting, soldOut, channels] = await Promise.all([
       sumOrders(from, `${today} 23:59:59`),
       sumOrders(previousFrom, `${previousTo} ${clock}:59`),
       sumViews(from, today),
@@ -106,9 +106,9 @@ export function createDashboardRouter() {
          FROM order_items
          JOIN orders ON orders.id = order_items.order_id
          LEFT JOIN menu_items ON menu_items.name = order_items.item_name
-         WHERE orders.status = 'completed' AND ${LOCAL} >= ?
+         WHERE orders.status = 'completed' AND ${LOCAL} >= ? AND order_items.item_name <> ?
          GROUP BY order_items.item_name ORDER BY quantity DESC, total DESC LIMIT 6`,
-        [from],
+        [from, TOPPING_NAME],
       ),
       many(`SELECT fulfillment, COUNT(*) AS orderCount FROM orders WHERE status = 'completed' AND ${LOCAL} >= ? GROUP BY fulfillment`, [from]),
       many(
@@ -125,7 +125,9 @@ export function createDashboardRouter() {
       ),
       one("SELECT COUNT(*) AS total FROM staff_shifts WHERE is_approved = 0 AND shift_date >= ?", [today]),
       many("SELECT id, name FROM menu_items WHERE status = 'soldout' ORDER BY sort_order, id"),
+      many(`SELECT channel, COUNT(*) AS orderCount FROM orders WHERE status = 'completed' AND ${LOCAL} >= ? GROUP BY channel`, [from]),
     ]);
+    const places = Object.fromEntries(channels.map((row) => [row.channel, Number(row.orderCount)]));
     const ways = Object.fromEntries(fulfillment.map((row) => [row.fulfillment, Number(row.orderCount)]));
     const content = contentOverview();
 
@@ -148,6 +150,7 @@ export function createDashboardRouter() {
         image: row.image ? displayImage(row.image, 480) : null,
       })),
       fulfillment: { takeaway: ways.takeaway ?? 0, dineIn: ways.dine_in ?? 0 },
+      channels: { counter: places.counter ?? 0, web: places.web ?? 0 },
       rhythm: { days: RHYTHM_DAYS, cells: rhythm.map((row) => [Number(row.weekday), Number(row.hour), Number(row.orderCount)]) },
       shifts: {
         today: shifts.map((row) => ({
