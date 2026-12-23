@@ -1,16 +1,18 @@
-// Đơn đặt trên web mà 3 phút chưa ai nhận thì nhắc lại một lần.
+// Đơn đặt trên web mà vài phút (mặc định 3, chỉnh ở /admin/object) chưa ai nhận thì nhắc lại một lần.
 import { execute, many } from "./database.js";
 import { pushToWorkers } from "./push.js";
+import { readObjectParams } from "./routes/object.js";
 
-const WAIT_MINUTES = 3;
 const FORGET_AFTER_MINUTES = 60;
 
 export function startOrderReminders({ announceOrder }) {
   async function check() {
+    // Đọc mỗi lượt để đổi ở trang tham số là có hiệu lực ngay; ép về số nguyên vì được ghép vào câu SQL.
+    const wait = Math.min(15, Math.max(1, Math.round(Number((await readObjectParams()).reminderMinutes) || 3)));
     const waiting = await many(
       `SELECT id FROM orders
        WHERE channel = 'web' AND status = 'pending' AND reminded_at IS NULL
-         AND created_at <= DATE_SUB(NOW(), INTERVAL ${WAIT_MINUTES} MINUTE)
+         AND created_at <= DATE_SUB(NOW(), INTERVAL ${wait} MINUTE)
          AND created_at > DATE_SUB(NOW(), INTERVAL ${FORGET_AFTER_MINUTES} MINUTE)`,
     );
     for (const { id } of waiting) {
@@ -19,7 +21,7 @@ export function startOrderReminders({ announceOrder }) {
       if (affectedRows !== 1) continue;
       announceOrder(Number(id), "waiting");
       await pushToWorkers({
-        title: `Đơn #${id} chưa ai nhận`, body: `Khách đã chờ hơn ${WAIT_MINUTES} phút.`, url: `/orders#don-${id}`, tag: `don-${id}`,
+        title: `Đơn #${id} chưa ai nhận`, body: `Khách đã chờ hơn ${wait} phút.`, url: `/orders#don-${id}`, tag: `don-${id}`,
       });
     }
   }

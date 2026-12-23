@@ -75,6 +75,21 @@ test("đơn chờ quá 3 phút chưa ai nhận thì nhắc đúng một lần; �
   assert.ok(sent().every(({ message }) => message.title.includes(`#${waiting}`) && /chưa ai nhận/.test(message.title)));
 });
 
+test("đổi thời gian nhắc ở /admin/object thì lượt kiểm tra sau dùng ngay số mới", async () => {
+  const set = (minutes) => app.api("/api/admin/object", { method: "PUT", cookie: admin, body: { values: { reminderMinutes: minutes } } });
+  assert.equal((await set(10)).status, 200);
+  const id = (await order()).data.id;
+  await waitFor(() => sent().some(({ message }) => message.title.includes(`#${id}`)), "chưa báo đơn mới");
+  clear();
+  await app.query("UPDATE orders SET created_at = DATE_SUB(NOW(), INTERVAL 4 MINUTE) WHERE id = ?", [id]);
+  await new Promise((done) => setTimeout(done, 600));
+  assert.equal(sent().length, 0); // mới chờ 4 phút, chưa tới 10 phút
+  await app.query("UPDATE orders SET created_at = DATE_SUB(NOW(), INTERVAL 11 MINUTE) WHERE id = ?", [id]);
+  await waitFor(() => sent().length === 2, "không nhắc sau 10 phút"); // hai máy đã đăng ký ở trên
+  assert.ok(sent().every(({ message }) => message.title.includes(`#${id}`) && /hơn 10 phút/.test(message.body)));
+  assert.equal((await set(3)).status, 200);
+});
+
 test("quản trị viên xếp ca thay nhân viên: ca được duyệt sẵn và báo cho đúng người", async () => {
   clear();
   const { status, data } = await app.api("/api/staff-shifts", { method: "POST", cookie: admin, body: { shiftDate: "2026-12-24", startTime: "07:00", endTime: "12:00", userId: staffId } });

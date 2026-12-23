@@ -54,6 +54,9 @@ const PATHS = {
   shrink: <path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5" />,
   receipt: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M12 8v6m-3-3h6" /></>,
   seat: <><path d="M6 12V5h12v7M4 12h16v4H4zM6 16v4m12-4v4" /></>,
+  sliders: <><path d="M4 7h9m4 0h3M4 17h3m4 0h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>,
+  database: <><ellipse cx="12" cy="5.5" rx="7.5" ry="2.5" /><path d="M4.5 5.5v13c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5v-13M4.5 12c0 1.4 3.4 2.5 7.5 2.5s7.5-1.1 7.5-2.5" /></>,
+  arrowRight: <path d="M4 12h15m-5-5 5 5-5 5" />,
 };
 
 /** Biểu tượng nét mảnh dùng chung cho cả website. */
