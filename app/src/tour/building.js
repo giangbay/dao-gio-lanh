@@ -159,7 +159,27 @@ function signCanvas() {
   return canvas;
 }
 
-/** Dựng cả căn nhà vào scene. Trả về bốn tầng, các cánh cửa, đồ vật dời được, tường trái và mái. */
+/** Phần chắn lối đi của một món đồ, theo toạ độ của chính nó: [trái, phải, sau, trước]. Bỏ qua ghế và thứ treo cao. */
+function solidsOf(item) {
+  item.updateWorldMatrix(true, true);
+  const toItem = item.matrixWorld.clone().invert();
+  const solids = [];
+  (function visit(part) {
+    if (part.userData.light) return;
+    if (part.isMesh) {
+      part.geometry.computeBoundingBox();
+      const { min, max } = part.geometry.boundingBox.clone().applyMatrix4(part.matrixWorld.clone().premultiply(toItem));
+      if (max.y > 0.12 && min.y < 1.3) solids.push([min.x, max.x, min.z, max.z]);
+    }
+    part.children.forEach(visit);
+  })(item);
+  return solids;
+}
+
+/**
+ * Dựng cả căn nhà vào scene, chia theo tầng để ẩn, hiện từng phần.
+ * walls: tường từng tầng theo phía; fronts: mặt tiền từng tầng; items: đồ dời được; roof chưa nằm trong scene.
+ */
 export function buildShop(scene) {
   // ---------- textures ----------
   const tWood = drawTexture(256, 256, (c, w, h) => {
@@ -280,17 +300,17 @@ export function buildShop(scene) {
   sc.far = 80;
   scene.add(sun);
   scene.add(sun.target);
-  const gnd = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), matte(0x9d988c, 1));
+  const gnd = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), matte(0xb7c3d4, 1));
   gnd.rotation.x = -Math.PI / 2;
   gnd.position.y = -0.42;
   gnd.receiveShadow = true;
   scene.add(gnd);
-  const st = new THREE.Mesh(new THREE.PlaneGeometry(500, 15), matte(0x4e5256, 0.95));
+  const st = new THREE.Mesh(new THREE.PlaneGeometry(500, 15), matte(0x808c9e, 0.95));
   st.rotation.x = -Math.PI / 2;
   st.position.set(0, -0.4, 14);
   st.receiveShadow = true;
   scene.add(st);
-  box(scene, 40, 0.34, 3.4, matte(0xb8b2a6, 0.9), 0, -0.27, 5.6);
+  box(scene, 40, 0.34, 3.4, matte(0xc8c6bf, 0.9), 0, -0.27, 5.6);
   function tree(x, z) {
     const g = group(scene, x, -0.1, z);
     cyl(g, 0.15, 0.2, 1.8, matte(0x6b4a30), 0, 0.9, 0, 8);
@@ -322,26 +342,25 @@ export function buildShop(scene) {
     }
     return sh;
   }
-  function slab(top, hole, finish) {
+  function slab(i, hole, finish) {
     const sh = outline(hole);
     const g = new THREE.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: false });
     g.rotateX(-Math.PI / 2);
     const m = new THREE.Mesh(g, matte(0xd8d0c2, 0.9));
-    m.position.y = top - 0.2;
+    m.position.y = -0.2;
     m.castShadow = true;
     m.receiveShadow = true;
-    scene.add(m);
+    floors[i].add(m);
     if (finish) {
       const fg = new THREE.ShapeGeometry(sh);
       fg.rotateX(-Math.PI / 2);
       const f = new THREE.Mesh(fg, finish);
-      f.position.y = top + 0.006;
+      f.position.y = 0.006;
       f.receiveShadow = true;
-      scene.add(f);
+      floors[i].add(f);
     }
-    return m;
   }
-  function balconyTile(top) {
+  function balconyTile(i) {
     const sh = new THREE.Shape();
     sh.moveTo(-HW, -ZF0);
     sh.lineTo(HW, -ZF1);
@@ -351,17 +370,17 @@ export function buildShop(scene) {
     const g = new THREE.ShapeGeometry(sh);
     g.rotateX(-Math.PI / 2);
     const m = new THREE.Mesh(g, textured(tTile, 1, 1, { roughness: 0.6 }));
-    m.position.y = top + 0.014;
+    m.position.y = 0.014;
     m.receiveShadow = true;
-    scene.add(m);
+    floors[i].add(m);
   }
   slab(0, false, textured(tFloorL, 1, 1, { roughness: 0.55 }));
-  slab(FH, HOLE, textured(tFloorD, 1, 1, { roughness: 0.3 }));
-  balconyTile(FH);
-  slab(2 * FH, HOLE_B, matte(0x9aa5a8, 0.95));
-  balconyTile(2 * FH);
-  slab(3 * FH, HOLE_B, matte(0xaaa69d, 0.95));
-  function wall(g, x1, z1, x2, z2, h, t, kind, y0) {
+  slab(1, HOLE, textured(tFloorD, 1, 1, { roughness: 0.3 }));
+  balconyTile(1);
+  slab(2, HOLE_B, matte(0x9aa5a8, 0.95));
+  balconyTile(2);
+  slab(3, HOLE_B, matte(0xaaa69d, 0.95));
+  function wall(g, x1, z1, x2, z2, h, t, kind, y0 = 0) {
     const dx = x2 - x1;
     const dz = z2 - z1;
     const L = Math.hypot(dx, dz);
@@ -373,31 +392,39 @@ export function buildShop(scene) {
     const inward = (0 - mx) * nx + (0 - mz) * nz > 0;
     const mi = kinds[kind](L, h);
     const me = matte(0xe3d8c2, 0.9);
-    const m = new THREE.Mesh(new THREE.BoxGeometry(L, h, t), [me, me, me, me, inward ? mi : me, inward ? me : mi]);
-    m.position.set(mx, y0 + h / 2, mz);
+    const shape = new THREE.BoxGeometry(L, h, t).translate(0, h / 2, 0);
+    const m = new THREE.Mesh(shape, [me, me, me, me, inward ? mi : me, inward ? me : mi]);
+    m.position.set(mx, y0, mz);
     m.rotation.y = th;
     m.castShadow = true;
     m.receiveShadow = true;
     g.add(m);
     return m;
   }
-  // Tường trái và mái không nằm trong scene: khách bật lên khi muốn xem căn nhà kín.
-  const leftWall = new THREE.Group();
+  // Mỗi bức tường là một khối riêng, để hạ xuống khi nó che mất bên trong.
   const roof = new THREE.Group();
+  const walls = [];
   const kl = ["wood", "terra", "cream", "plaster"];
   const kr = ["wood", "brick", "cream", "plaster"];
   const kb = ["wood", "brick", "teal", "plaster"];
-  for (let i = 0; i < 4; i++) {
-    const y0 = i * FH;
-    wall(leftWall, -HW + 0.1, ZB, -HW + 0.1, ZF0, FH, 0.2, kl[i], y0);
-    wall(scene, HW - 0.1, ZB, HW - 0.1, ZF1, FH, 0.2, kr[i], y0);
-    wall(scene, -HW + 0.2, ZB + 0.1, HW - 0.2, ZB + 0.1, FH, 0.2, kb[i], y0);
+  floors.forEach((floor, i) => {
+    walls.push({ floor: i, side: "left", mesh: wall(floor, -HW + 0.1, ZB, -HW + 0.1, ZF0, FH, 0.2, kl[i]) });
+    walls.push({ floor: i, side: "right", mesh: wall(floor, HW - 0.1, ZB, HW - 0.1, ZF1, FH, 0.2, kr[i]) });
+    walls.push({ floor: i, side: "back", mesh: wall(floor, -HW + 0.2, ZB + 0.1, HW - 0.2, ZB + 0.1, FH, 0.2, kb[i]) });
+  });
+  const fronts = floors.map((floor) => group(floor, 0, 0, 0));
+  const lights = [];
+  function lamp(i, color, power, reach, x, y, z) {
+    const light = new THREE.PointLight(color, power, reach);
+    light.position.set(x, i * FH + y, z);
+    scene.add(light);
+    lights.push({ floor: i, light, power });
   }
 
   // ---------- facade tầng 1 (cửa chính ở mặt tiền, vát chéo) ----------
   const glassM = matte(0xbfe3ea, 0.1, { transparent: true, opacity: 0.28, depthWrite: false });
   const frameM = matte(0x2a2e33, 0.5);
-  const fac = group(scene, 0, 0, (ZF0 + ZF1) / 2, TH);
+  const fac = group(fronts[0], 0, 0, (ZF0 + ZF1) / 2, TH);
   const LF = Math.hypot(2 * HW, ZF0 - ZF1);
   const doors = [];
   [-1, 1].forEach((s) => {
@@ -451,14 +478,11 @@ export function buildShop(scene) {
     add(fac, new THREE.SphereGeometry(0.035, 8, 6), bulbM, -1.7 + b * 0.31, 2.18 - 0.04 * Math.sin(b * 0.9), 0.3).castShadow =
       false;
   }
-  const doorL = new THREE.PointLight(0xffc880, 0.5, 6);
-  doorL.position.set(0, 2, 0.8);
-  fac.add(doorL);
+  lamp(0, 0xffc880, 0.5, 6, 0.15, 2, 4.63);
 
   // ---------- facade tầng 2, 3: cửa lùa kính + ban công ----------
   function balconyFront(i) {
-    const y = i * FH;
-    const g = group(scene, 0, y, (ZF0 + ZF1) / 2 - 1.27, TH);
+    const g = group(fronts[i], 0, 0, (ZF0 + ZF1) / 2 - 1.27, TH);
     [-1, 1].forEach((s) => {
       box(g, 0.2, FH, 0.2, matte(0xe3d8c2, 0.9), s * (LF / 2 - 0.1), FH / 2, 0);
     });
@@ -466,8 +490,11 @@ export function buildShop(scene) {
     box(g, LF - 0.4, 0.08, 0.1, frameM, 0, 2.25, 0);
     box(g, LF - 0.4, 0.08, 0.1, frameM, 0, FH - 0.04, 0);
     for (let k = -2; k <= 2; k++) box(g, 0.06, FH - 0.1, 0.08, frameM, k * 0.72, FH / 2, 0);
-    seeThrough(box(g, LF - 0.4, FH - 0.1, 0.03, glassM, 0, FH / 2, 0));
-    const rl = group(scene, 0, y, (ZF0 + ZF1) / 2 - 0.08, TH);
+    // Ô kính giữa các thanh đứng. Ô [0; 0,72] là cửa lùa ra ban công, để mở sang ô bên cạnh.
+    [[-1.6, 0.33], [-1.08, 0.7], [-0.36, 0.7], [1.08, 0.7], [1.6, 0.33], [1.08, 0.7, 0.05]].forEach(([x, width, z = 0]) => {
+      seeThrough(box(g, width, FH - 0.1, 0.03, glassM, x, FH / 2, z));
+    });
+    const rl = group(fronts[i], 0, 0, (ZF0 + ZF1) / 2 - 0.08, TH);
     box(rl, LF - 0.3, 0.05, 0.06, frameM, 0, 1.0, 0);
     box(rl, LF - 0.3, 0.04, 0.05, frameM, 0, 0.12, 0);
     for (let k = 0; k <= 30; k++) box(rl, 0.02, 0.9, 0.02, frameM, -LF / 2 + 0.15 + k * ((LF - 0.3) / 30), 0.55, 0);
@@ -609,6 +636,7 @@ export function buildShop(scene) {
   }
   function stool(p, x, z, h, col) {
     const g = group(p, x, 0, z);
+    g.userData.light = true;
     cyl(g, 0.19, 0.19, 0.05, matte(col || 0x3a2a22, 0.6), 0, h, 0, 16);
     cyl(g, 0.02, 0.02, h, matte(0x2a2a2a), 0, h / 2, 0, 6);
     cyl(g, 0.17, 0.17, 0.03, matte(0x2a2a2a), 0, 0.02, 0, 12);
@@ -617,6 +645,7 @@ export function buildShop(scene) {
   }
   function chair(p, x, z, ry, col) {
     const g = group(p, x, 0, z, ry);
+    g.userData.light = true;
     const m = matte(col || 0x4a2e22, 0.7);
     const d = matte(0x2b1c14, 0.6);
     box(g, 0.42, 0.04, 0.42, m, 0, 0.45, 0);
@@ -899,9 +928,7 @@ export function buildShop(scene) {
   ].forEach((q) => {
     pendant(f0, q[0], q[1], 2.5);
   });
-  const pl0 = new THREE.PointLight(0xffd9a0, 1.0, 11);
-  pl0.position.set(0, 2.8, 0.5);
-  f0.add(pl0);
+  lamp(0, 0xffd9a0, 1.0, 11, 0, 2.8, 0.5);
   plant(f0, 1.5, 0.35, 1.0);
   // nhà vệ sinh (sau cầu thang, bên phải)
   (function () {
@@ -1047,15 +1074,15 @@ export function buildShop(scene) {
     for (let k = 0; k < 22; k++) {
       const a = r() * 6.28;
       const rad = 0.2 + r() * 0.55;
-      sph(g, 0.28 + r() * 0.22, matte(pk[k % 3], 0.9), Math.cos(a) * rad - 0.3, 1.9 + r() * 0.8, Math.sin(a) * rad, 1, 0.8, 1);
+      const size = 0.28 + r() * 0.22;
+      // Cây đứng sát tường phải: tán lệch vào phòng, không đâm xuyên tường.
+      sph(g, size, matte(pk[k % 3], 0.9), Math.min(Math.cos(a) * rad - 0.3, 0.24 - size), 1.9 + r() * 0.8, Math.sin(a) * rad, 1, 0.8, 1);
     }
   })();
   [P(1600, 2500), P(2900, 5200)].forEach((q) => {
     pendant(f1, q[0], q[1], 2.5);
   });
-  const pl1 = new THREE.PointLight(0xffc890, 0.9, 11);
-  pl1.position.set(0, 2.8, 0.5);
-  f1.add(pl1);
+  lamp(1, 0xffc890, 0.9, 11, 0, 2.8, 0.5);
 
   // ban công tầng 2: quầy tựa lan can + 5 ghế đẩu
   (function () {
@@ -1066,14 +1093,11 @@ export function buildShop(scene) {
   })();
 
   // ----- tầng 3: văn phòng thu gọn -----
-  const f2 = floors[2];
-  const pl2 = new THREE.PointLight(0xffe7c0, 0.9, 11);
-  pl2.position.set(0, 2.8, -0.5);
-  f2.add(pl2);
+  lamp(2, 0xffe7c0, 0.9, 11, 0, 2.8, -0.5);
   // ----- tầng 4: kho hàng -----
   const f3 = floors[3];
   (function () {
-    const g = group(scene, 0, 3 * FH, (ZF0 + ZF1) / 2 - 0.1, TH);
+    const g = group(fronts[3], 0, 0, (ZF0 + ZF1) / 2 - 0.1, TH);
     box(g, LF, FH, 0.2, matte(0xe3d8c2, 0.9), 0, FH / 2, 0);
     const gy = matte(0xa9b0b5, 0.5);
     const dg = matte(0x6e757b, 0.5);
@@ -1151,9 +1175,7 @@ export function buildShop(scene) {
       box(f3, 1.5, 0.03, 0.14, matte(0xcfd3d6, 0.5), 0, FH - 0.17, z);
     });
   })();
-  const pl3 = new THREE.PointLight(0xf4f8ff, 0.9, 11);
-  pl3.position.set(0, 2.8, 0.2);
-  f3.add(pl3);
+  lamp(3, 0xf4f8ff, 0.9, 11, 0, 2.8, 0.2);
 
   // ---------- mái ----------
   roof.position.y = 4 * FH;
@@ -1166,5 +1188,6 @@ export function buildShop(scene) {
   box(group(roof, 0, 0.2, (ZF0 + ZF1) / 2 - 0.1, TH), LF, 0.5, 0.2, matte(0xe3d8c2, 0.9), 0, 0.25, 0);
 
   const items = floors.flatMap((floor) => floor.children.filter((child) => child.userData.item));
-  return { floors, doors, items, leftWall, roof };
+  items.forEach((item) => (item.userData.solids = solidsOf(item)));
+  return { floors, doors, items, walls, fronts, roof, lights };
 }

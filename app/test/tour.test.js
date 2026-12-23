@@ -4,7 +4,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import * as THREE from "three";
-import { TOUR_VIEWS, viewRadius } from "../src/tour/floors.js";
+import { FLOORS, fromSide, intoFloor, SIDES, wholeHouse } from "../src/tour/floors.js";
+import { createFollower, createGlide } from "../src/tour/motion.js";
+import { FH } from "../src/tour/plan.js";
 import { appRoot } from "./helpers.js";
 
 /** Canvas giả: đủ để vẽ hoa văn trong Node và ghi lại mọi chữ được viết lên biển. */
@@ -16,22 +18,41 @@ function fakeCanvas(words) {
   return { width: 0, height: 0, getContext: () => context };
 }
 
-test("có toàn cảnh và đủ bốn tầng, nói rõ tầng nào không dành cho khách", () => {
-  assert.deepEqual(TOUR_VIEWS.map((view) => view.id), ["all", "1", "2", "3", "4"]);
-  assert.deepEqual(TOUR_VIEWS.map((view) => view.label), ["Toàn cảnh", "Tầng 1", "Tầng 2", "Tầng 3", "Tầng 4"]);
-  const note = (id) => TOUR_VIEWS.find((view) => view.id === id).note;
-  assert.match(note("all"), /tầng 1 và tầng 2/);
-  assert.match(note("3"), /khu riêng của quán/i);
-  assert.match(note("4"), /kho/i);
-  const heights = TOUR_VIEWS.slice(1).map((view) => view.target[1]);
-  assert.deepEqual(heights, [...heights].sort((a, b) => a - b), "tầng cao hơn thì nhìn cao hơn");
+test("đủ bốn tầng, nói rõ tầng nào không dành cho khách; đủ năm mặt, không có mặt đất", () => {
+  assert.deepEqual(FLOORS.map(({ label }) => label), ["Tầng 1", "Tầng 2", "Tầng 3", "Tầng 4"]);
+  assert.match(FLOORS[2].note, /khu riêng của quán/i);
+  assert.match(FLOORS[3].note, /kho/i);
+  assert.deepEqual(SIDES.map(({ label }) => label), ["Trước", "Phải", "Sau", "Trái", "Trên"]);
+  assert.equal(new Set(SIDES.filter(({ id }) => id !== "top").map(({ theta }) => Math.round(Math.sin(theta) * 2) + Math.round(Math.cos(theta) * 9))).size, 4, "bốn hướng khác nhau");
 });
 
 test("khung hẹp như điện thoại thì lùi máy quay ra xa để không cắt mất hai bên", () => {
-  for (const view of TOUR_VIEWS) {
-    assert.equal(viewRadius(view, 16 / 9), view.radius);
-    assert.ok(viewRadius(view, 0.8) > view.radius, view.id);
-    assert.ok(viewRadius(view, 0.8) < view.radius * 2.2, view.id);
+  for (const pose of [wholeHouse, (aspect) => intoFloor(2, aspect), ...SIDES.map((side) => (aspect) => fromSide(side, aspect))]) {
+    assert.ok(pose(0.55).radius >= pose(1.8).radius);
+    assert.ok(pose(0.55).radius < 45, `${pose(0.55).radius}`);
+  }
+  assert.ok(fromSide(SIDES[0], 1.8, 0, FH).radius < fromSide(SIDES[0], 1.8).radius, "chỉ còn một tầng thì nhìn gần hơn");
+});
+
+test("chuyển động bắt đầu và kết thúc chậm; đổi ý giữa chừng thì đi tiếp từ chỗ đang đứng", () => {
+  const glide = createGlide(0);
+  glide.to(1, 0, { duration: 1000 });
+  const at = (time) => { glide.step(time); return glide.value; };
+  assert.ok(at(100) < 0.02 && Math.abs(at(500) - 0.5) < 1e-9 && at(900) > 0.98);
+  at(600);
+  const middle = glide.value;
+  glide.to(0, 600, { duration: 1000 });
+  assert.ok(Math.abs(at(610) - middle) < 0.01, "không giật");
+  assert.equal(at(1600), 0);
+  assert.equal(glide.step(1700), false, "tới nơi thì thôi vẽ");
+
+  for (const seconds of [1 / 60, 0.2]) {
+    const eye = createFollower({ x: 0 });
+    eye.goal.x = 10;
+    let steps = 0;
+    while (eye.step(seconds, 0.4) && steps < 2000) { steps += 1; assert.ok(eye.now.x <= 10.01, "không vọt quá đích"); }
+    assert.equal(eye.now.x, 10);
+    assert.ok(steps * seconds < 6);
   }
 });
 
@@ -41,13 +62,20 @@ test("mô hình có bốn tầng, cửa mở được, biển ghi Café 448 Tây
   try {
     const { buildShop } = await import("../src/tour/building.js");
     const scene = new THREE.Scene();
-    const { floors, doors, items, leftWall, roof } = buildShop(scene);
+    const { floors, doors, items, walls, fronts, roof } = buildShop(scene);
     assert.equal(floors.length, 4);
     const names = items.map((item) => item.userData.item.name);
     for (const name of ["Quầy bar", "Cây hoa đào", "Robot", "Bàn cao trước quầy", "Tủ đông 2", "Pallet hàng đi Nga"]) assert.ok(names.includes(name), name);
     assert.ok(names.every(Boolean), "món nào cũng có tên");
-    assert.ok(leftWall.children.length === 4 && roof.children.length === 5);
-    assert.ok(!leftWall.parent && !roof.parent, "mặc định ẩn tường trái và mái như ứng dụng");
+    assert.deepEqual(walls.map(({ floor, side }) => `${floor}${side}`).sort(), [0, 1, 2, 3].flatMap((floor) => ["back", "left", "right"].map((side) => `${floor}${side}`)));
+    assert.equal(fronts.length, 4);
+    // Phần của tầng nào nằm trong tầng đó, thì ẩn tầng mới không sót lại mảng nào lơ lửng.
+    scene.updateMatrixWorld(true);
+    floors.forEach((floor, index) => {
+      const { min, max } = new THREE.Box3().setFromObject(floor);
+      assert.ok(min.y > index * FH - 0.3 && max.y < (index + 1) * FH + 1.3, `tầng ${index + 1}: ${min.y.toFixed(2)} tới ${max.y.toFixed(2)}`);
+    });
+    assert.ok(!roof.parent);
     assert.ok(floors[0].children.length > 10 && floors[1].children.length > 10 && floors[3].children.length > 3);
     assert.equal(doors.length, 3, "hai cánh cửa chính và cửa nhà vệ sinh");
     assert.ok(words.includes("Café") && words.includes("448") && words.includes("Tây Sơn"), words.join(" | "));
@@ -90,6 +118,44 @@ test("gộp khối cho nhẹ máy: ít lượt vẽ hơn hẳn, hình không đ�
     assert.equal(after.triangles, before.triangles);
     assert.deepEqual(after.size, before.size);
     assert.deepEqual(doors.map((door) => door.children.length), doorParts);
+  } finally {
+    delete globalThis.document;
+  }
+});
+
+test("tường che tầm nhìn thì hạ, đồ treo trên đó ẩn theo; ẩn tầng thì chỉ tầng đó biến mất", async () => {
+  globalThis.document = { createElement: () => fakeCanvas([]) };
+  try {
+    const { buildShop } = await import("../src/tour/building.js");
+    const { createShell } = await import("../src/tour/shell.js");
+    const scene = new THREE.Scene();
+    const shop = buildShop(scene);
+    scene.add(shop.roof);
+    const shell = createShell(shop);
+    let clock = 0;
+    const settle = (side) => { let steps = 0; const { theta, phi } = SIDES.find(({ id }) => id === side); while (shell.step((clock += 40), { theta, phi, calm: false }) && steps < 200) steps += 1; assert.ok(steps < 100, "phải dừng lại"); };
+    const height = (side, floor = 0) => shop.walls.find((wall) => wall.side === side && wall.floor === floor).mesh.scale.y;
+    settle("right");
+    assert.ok(height("right") === 1 && shop.roof.visible, "nhà còn đóng kín thì tường nào cũng đứng");
+    shell.settings.closed = false;
+    settle("right");
+    assert.ok(height("right") < 0.1 && height("left") === 1 && height("back") === 1 && !shop.roof.visible);
+    const shelf = shop.items.find((item) => item.userData.item.name === "Kệ ly");
+    assert.equal(shelf.visible, false);
+    settle("left");
+    assert.ok(height("left") < 0.1 && height("right") === 1 && shelf.visible);
+    settle("top");
+    assert.ok(["left", "right", "back"].every((side) => height(side) === 1), "nhìn từ trên thì không tường nào che");
+    shell.settings.shown = [true, true, false, true];
+    settle("front");
+    assert.deepEqual(shop.floors.map((floor) => floor.visible), [true, true, false, true]);
+    shell.settings.walls = "none";
+    settle("front");
+    assert.ok(["left", "right", "back"].every((side) => height(side) < 0.1));
+    shell.settings.walls = "all";
+    shell.settings.shown = [true, true, true, true];
+    settle("back");
+    assert.ok(height("back") === 1 && shop.roof.visible);
   } finally {
     delete globalThis.document;
   }

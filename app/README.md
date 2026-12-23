@@ -41,7 +41,10 @@ npm test                 # cần MySQL thử ở cổng 3399, xem dưới
 - **Nguồn hàng của quán** (`sourcing` trong `src/menuStories.json`): chỉ ghi điều Giang đã kể trong `../web/content/seo/chuyen-quan.md`.
 - **Ảnh minh hoạ**: khai báo ở `src/stockPhotos.json`, tải về bằng `npm run stock-photos` (cần ImageMagick). Lấy từ nhiều kho cho dùng thương mại (Unsplash, Burst, freestocks, Foodiesfeed), không lấy ảnh do AI tạo. Không dùng một ảnh hai lần trên cùng trang; ảnh bìa chọn riêng cho một bài đặt tên `bia-<đường dẫn bài>`, bài không có thì tự nhận ảnh chưa bài nào dùng (`server/content/covers.js`). Mỗi ảnh phải có nguồn và liên kết; trang `/chinh-sach#nguon-anh` tự liệt kê. Món nào quán tải ảnh thật lên thì dùng ảnh thật.
 - **Ảnh chia sẻ** Facebook, Zalo: `node scripts/make-og-image.mjs`.
-- **Tham quan quán 3D** (`/space#tham-quan-3d`): mô hình ở `src/tour/building.js`, góc nhìn và lời giới thiệu từng tầng ở `src/tour/floors.js`. Chỉ tải khi khách bấm "Xem 3D". "Toàn màn hình" mở bản đầy đủ như ứng dụng Windows của Giang: menu, hiện tường và mái, tự xoay, sắp xếp đồ (`src/tour/furniture.js`; bố trí chỉ lưu trên máy người xem, thêm hay bớt đồ thì đổi `STORAGE_KEY`). Sửa mô hình xong thì chụp lại ảnh tĩnh: `node scripts/make-tour-poster.mjs`. Giữ `three` ở bản 0.128: bản mới tính ánh sáng khác, màu sẽ lệch.
+- **Tham quan quán 3D** (`/space#tham-quan-3d`, `src/tour/`): cuộn gần tới thì tải, cuộn tới thì nhà tự mở.
+  - `building.js` mô hình; `shell.js` ẩn hiện tầng, tường, mái; `floors.js` lời giới thiệu tầng và năm mặt; `furniture.js` sắp xếp đồ (bố trí chỉ lưu trên máy người xem, thêm hay bớt đồ thì đổi `STORAGE_KEY`).
+  - `nav.js` lối đi, cầu thang và chỗ robot biết dẫn tới; `walker.js` đi lại; `robotTalk.js` lời robot, chỉ lấy từ menu và `cafe-data.json`, không dùng AI. Thêm câu trả lời thì thêm cả kiểm thử ở `test/robot.test.js`.
+  - Sửa mô hình xong thì chụp lại ảnh tĩnh: `node scripts/make-tour-poster.mjs`. Giữ `three` ở bản 0.128: bản mới tính ánh sáng khác, màu sẽ lệch.
 
 **Phải commit cả `build/`**: máy chủ không có bước build. `npm test` báo lỗi nếu quên build lại.
 

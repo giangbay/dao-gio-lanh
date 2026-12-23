@@ -1,44 +1,38 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { TOUR_VIEWS } from "../tour/floors.js";
+import { FLOORS } from "../tour/floors.js";
 import Icon from "./Icon.jsx";
-import { TourMenu, TourSelection } from "./TourMenu.jsx";
+import { FloorPanel, FurniturePanel, ViewBar } from "./TourControls.jsx";
+import TourWalk from "./TourWalk.jsx";
 
 // Máy chủ chỉ dựng phần chữ và ảnh tĩnh, nên bản dựng của máy chủ không kéo theo three.
 const loadTour = import.meta.env.SSR ? null : () => import("../tour/tour.js");
 const MODEL_LABEL = "Mô hình 3D căn nhà bốn tầng của Cafe 448";
-const PLAIN = { auto: false, wall: false, roof: false, editing: false };
+const FIRST_VIEW = { mode: "look", open: false, focus: null, side: null, auto: false, shown: [true, true, true, true], walls: "auto" };
 const NO_ITEMS = { selected: null, removed: 0, allLocked: false };
-const isNarrow = () => window.innerWidth < 640;
+const NO_WALK = { floor: 1, up: false, down: false, robot: "away", following: false, nearRobot: false };
+const isNarrow = () => window.innerWidth <= 760;
 
-/** Khoá phần còn lại của trang khi mô hình phủ kín màn hình. Trả về hàm mở lại. */
-function isolate(element) {
-  const locked = [];
-  for (let node = element; node.parentElement && node !== document.body; node = node.parentElement) {
-    for (const sibling of node.parentElement.children) {
-      if (sibling === node || sibling.inert) continue;
-      sibling.inert = true;
-      locked.push(sibling);
-    }
-  }
-  return () => locked.forEach((sibling) => { sibling.inert = false; });
-}
-
-/** Mục "Tham quan quán 3D". Phần 3D khá nặng nên chỉ tải khi khách bấm. */
+/**
+ * Mục "Tham quan quán 3D". Cuộn gần tới thì tải, cuộn tới thì khung nở kín màn hình, máy quay tự tiến vào và nhà tự mở ra.
+ * Khách bật tiết kiệm dữ liệu thì phải bấm mới tải.
+ */
 export default function ShopTour() {
   const [status, setStatus] = useState("idle"); // idle, loading, running, failed
-  const [viewId, setViewId] = useState("all");
-  const [full, setFull] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [options, setOptions] = useState(PLAIN);
+  const [entered, setEntered] = useState(false);
+  const [view, setView] = useState(FIRST_VIEW);
   const [items, setItems] = useState(NO_ITEMS);
+  const [walk, setWalk] = useState(NO_WALK);
+  const [chatOpen, setChatOpen] = useState(false);
   const [toast, setToast] = useState({ text: "", on: false });
+  const track = useRef(null);
   const stage = useRef(null);
   const canvasBox = useRef(null);
+  const bubble = useRef(null);
   const tour = useRef(null);
-  // Lần mở đang có hiệu lực. Rời trang hay mở lại thì lần cũ tải xong cũng bị bỏ.
+  // Lần mở đang có hiệu lực. Rời trang thì lần cũ tải xong cũng bị bỏ.
   const visit = useRef(null);
-  const wanted = useRef("all");
+  const isIn = useRef(false);
   const toastTimer = useRef(0);
 
   function close() {
@@ -46,16 +40,16 @@ export default function ShopTour() {
     tour.current?.destroy();
     tour.current = null;
   }
-  useEffect(() => () => {
-    close();
-    window.clearTimeout(toastTimer.current);
-  }, []);
-
   function say(text) {
     window.clearTimeout(toastTimer.current);
     setToast({ text, on: true });
     // Giữ chữ lại trong lúc mờ dần, không thì còn trơ một ô trống.
     toastTimer.current = window.setTimeout(() => setToast({ text, on: false }), 2600);
+  }
+  function placeBubble(x, y, visible) {
+    if (!bubble.current) return;
+    bubble.current.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+    bubble.current.style.opacity = visible ? 1 : 0;
   }
 
   async function open() {
@@ -66,163 +60,159 @@ export default function ShopTour() {
     const fail = () => {
       if (visit.current !== mine) return;
       close();
-      setFull(false);
+      visit.current = mine; // hỏng thì thôi, không tự thử lại mỗi lần cuộn
       setStatus("failed");
     };
     try {
       const { startTour } = await loadTour();
       if (visit.current !== mine) return;
       const opened = await startTour({
-        container: canvasBox.current, viewId: wanted.current, label: MODEL_LABEL, onLost: fail, onSay: say, onFurniture: setItems,
+        container: canvasBox.current, label: MODEL_LABEL, onLost: fail, onSay: say, onFurniture: setItems, onChange: setView, onWalk: setWalk, onRobotAt: placeBubble,
       });
       if (visit.current !== mine) {
         opened.destroy();
         return;
       }
       tour.current = opened;
-      opened.show(wanted.current);
       setStatus("running");
-      canvasBox.current.focus({ preventScroll: true });
+      if (isIn.current) opened.enter();
     } catch (error) {
       console.error("Không mở được mô hình 3D.", error);
       fail();
     }
   }
 
-  function choose(id) {
-    wanted.current = id;
-    setViewId(id);
-    if (tour.current) tour.current.show(id);
-    else open();
-  }
-
-  function setOption(name, value) {
-    setOptions((current) => ({ ...current, [name]: value }));
-    const setters = { auto: "setAuto", wall: "setWall", roof: "setRoof", editing: "setEditing" };
-    tour.current[setters[name]](value);
-    if (name === "editing" && value) {
-      say("Bấm vào đồ vật để chọn, kéo để dời");
-      if (isNarrow()) setMenuOpen(false);
+  useEffect(() => {
+    const main = track.current.closest(".app-main");
+    const savesData = navigator.connection?.saveData;
+    let frame = 0;
+    function check() {
+      frame = 0;
+      const screen = main.getBoundingClientRect();
+      const box = track.current.getBoundingClientRect();
+      const top = box.top - screen.top;
+      const bottom = box.bottom - screen.top;
+      if (!savesData && top < screen.height * 1.1 && bottom > 0) open();
+      // Vào khi khung chiếm phần lớn màn hình, ra khi đã cuộn ngược lên hẳn; hai mốc cách xa nhau để không giật qua lại.
+      const next = isIn.current ? top < screen.height * 0.72 : top < screen.height * 0.38 && bottom > screen.height * 0.3;
+      if (next === isIn.current) return;
+      isIn.current = next;
+      setEntered(next);
+      if (next) tour.current?.enter();
+      else {
+        tour.current?.leave();
+        setChatOpen(false);
+      }
     }
-  }
-
-  // Toàn màn hình: phủ kín cửa sổ, có menu và phím tắt như ứng dụng. Đóng lại thì khung trong trang trở về như cũ.
-  useEffect(() => {
-    const model = tour.current;
-    if (!full || !model) return undefined;
-    model.setFull(true);
-    const release = isolate(stage.current);
-    canvasBox.current.focus({ preventScroll: true });
+    const later = () => { frame ||= requestAnimationFrame(check); };
+    check();
+    main.addEventListener("scroll", later, { passive: true });
+    window.addEventListener("resize", later);
     return () => {
-      release();
-      setMenuOpen(false);
-      setOptions(PLAIN);
-      if (tour.current !== model) return;
-      model.setFull(false);
-      model.setAuto(false);
-      model.setWall(false);
-      model.setRoof(false);
-      model.setEditing(false);
+      cancelAnimationFrame(frame);
+      main.removeEventListener("scroll", later);
+      window.removeEventListener("resize", later);
+      window.clearTimeout(toastTimer.current);
+      close();
     };
-  }, [full]);
+  }, []);
+
+  /** Đưa khung vào đúng giữa màn hình trước khi khách đi dạo hay sắp xếp đồ. */
+  function centre() {
+    const main = track.current.closest(".app-main");
+    const top = main.scrollTop + track.current.getBoundingClientRect().top - main.getBoundingClientRect().top;
+    if (main.scrollTop < top || main.scrollTop > top + track.current.offsetHeight - stage.current.offsetHeight) main.scrollTo({ top, behavior: "smooth" });
+  }
+  const running = status === "running";
+  const { mode } = view;
+  const callRobot = () => {
+    centre();
+    tour.current.callRobot();
+    setChatOpen(true);
+  };
 
   useEffect(() => {
-    if (!full) return undefined;
+    if (mode !== "walk") setChatOpen(false);
+  }, [mode]);
+
+  // Nút và khung trò chuyện che mất phần đáy: đẩy hình lên cho dễ thấy.
+  useEffect(() => {
+    if (!running || !entered) return;
+    const bar = stage.current.querySelector(".tour-viewbar");
+    if (bar) tour.current.setCovered(stage.current.clientHeight - bar.offsetTop);
+    else if (isNarrow()) tour.current.setCovered(chatOpen ? stage.current.clientHeight * 0.4 : 90);
+    else tour.current.setCovered(40, chatOpen ? 380 : 0);
+  }, [running, entered, chatOpen, mode]);
+
+  useEffect(() => {
+    if (mode !== "edit") return undefined;
     const press = (event) => {
-      const model = tour.current;
-      if (!model || event.ctrlKey || event.metaKey || event.altKey) return;
-      const actions = {
-        Escape: () => (menuOpen ? setMenuOpen(false) : setFull(false)),
-        ArrowLeft: () => model.turn(-0.12),
-        ArrowRight: () => model.turn(0.12),
-        ArrowUp: () => model.tilt(-0.08),
-        ArrowDown: () => model.tilt(0.08),
-        "+": () => model.zoom(0.9),
-        "=": () => model.zoom(0.9),
-        "-": () => model.zoom(1.1),
-        ...(options.editing && { r: () => model.furniture.rotate(), Delete: () => model.furniture.remove(), Backspace: () => model.furniture.remove() }),
-      };
-      const action = actions[event.key.length === 1 ? event.key.toLowerCase() : event.key];
-      if (!action) return;
+      if (event.target.closest?.("input, textarea")) return;
+      const { furniture, setEditing } = tour.current;
+      const action = { Escape: () => setEditing(false), r: () => furniture.rotate(), Delete: () => furniture.remove(), Backspace: () => furniture.remove() }[event.key.length === 1 ? event.key.toLowerCase() : event.key];
+      if (!action || event.ctrlKey || event.metaKey) return;
       event.preventDefault();
       action();
     };
     document.addEventListener("keydown", press);
     return () => document.removeEventListener("keydown", press);
-  }, [full, menuOpen, options.editing]);
+  }, [mode]);
 
-  const running = status === "running";
+  const controls = running && entered;
   return (
     <section className="tour" id="tham-quan-3d" data-section-label="Tham quan 3D" aria-labelledby="tour-heading">
-      <div className="container">
-        <header className="tour-head">
-          <h2 id="tour-heading">Tham quan quán 3D</h2>
-          <p>Xoay căn nhà, ghé từng tầng trước khi tới. Khách ngồi ở tầng 1 và tầng 2. Tầng 3 và tầng 4 là khu riêng của quán.</p>
-        </header>
+      <header className="container tour-head">
+        <h2 id="tour-heading">Tham quan quán 3D</h2>
+        <p>Cuộn xuống là căn nhà tự mở ra. Xem từng tầng, nhìn từ năm phía, đi dạo trong quán hoặc gọi robot ra hỏi món.</p>
+      </header>
 
-        <div className="tour-slot">
-          <div className={`tour-stage is-${status}${full ? " is-full" : ""}`} ref={stage} {...(full && { role: "dialog", "aria-modal": true, "aria-label": MODEL_LABEL })}>
-            <div className="tour-canvas" ref={canvasBox} tabIndex={-1} onPointerDown={() => menuOpen && isNarrow() && setMenuOpen(false)} />
-            {!running && (
-              <div className="tour-cover">
-                <img
-                  src="/minh-hoa/tham-quan-3d.webp"
-                  width="1600"
-                  height="730"
-                  alt={`${MODEL_LABEL}, nhìn từ phía phố`}
-                  loading="lazy"
-                  decoding="async"
-                />
-                {status === "failed" ? (
-                  <p className="tour-message" role="alert">Máy này chưa mở được hình 3D. Bạn xem ảnh thật của quán ở bên dưới nhé.</p>
-                ) : (
-                  <button className="button tour-open" type="button" onClick={open} disabled={status === "loading"}>
-                    <Icon name="play" /> {status === "loading" ? "Đang mở…" : "Xem 3D"}
-                  </button>
-                )}
-              </div>
+      <div className="tour-track" ref={track}>
+        <div className={`tour-stage is-${status} is-${mode}${entered ? " is-entered" : ""}${chatOpen ? " is-talking" : ""}`} ref={stage}>
+          <div className="tour-canvas" ref={canvasBox} />
+          <div className="tour-cover" aria-hidden={running}>
+            <img src="/minh-hoa/tham-quan-3d.webp" width="1600" height="800" alt={`${MODEL_LABEL}, nhìn từ phía phố`} loading="lazy" decoding="async" />
+            {status === "failed" && <p className="tour-message" role="alert">Máy này chưa mở được hình 3D. Bạn xem ảnh thật của quán ở bên dưới nhé.</p>}
+            {(status === "idle" || status === "loading") && (
+              <button className="button tour-open" type="button" onClick={open} disabled={status === "loading"}>
+                <Icon name="play" /> {status === "loading" ? "Đang mở…" : "Xem 3D"}
+              </button>
             )}
-            {running && !full && (
-              <>
-                <button className="tour-expand" type="button" onClick={() => setFull(true)}><Icon name="expand" /> Toàn màn hình</button>
-                <div className="tour-tools">
-                  <button type="button" aria-label="Xoay sang trái" onClick={() => tour.current?.turn(-0.4)}><Icon name="chevron" className="is-left" /></button>
-                  <button type="button" aria-label="Xoay sang phải" onClick={() => tour.current?.turn(0.4)}><Icon name="chevron" /></button>
-                  <button type="button" aria-label="Phóng to" onClick={() => tour.current?.zoom(0.78)}><Icon name="plus" /></button>
-                  <button type="button" aria-label="Thu nhỏ" onClick={() => tour.current?.zoom(1.28)}><Icon name="minus" /></button>
-                </div>
-              </>
-            )}
-            {running && full && (
-              <>
-                <div className="tour-title">
-                  <strong>Cafe 448</strong>
-                  {!menuOpen && !options.editing && <span>Kéo để xoay, mở menu để chọn tầng và sắp xếp đồ</span>}
-                </div>
-                <div className="tour-corner">
-                  <button type="button" aria-label={menuOpen ? "Đóng menu" : "Mở menu"} aria-expanded={menuOpen} aria-controls="tour-menu" onClick={() => setMenuOpen(!menuOpen)}><Icon name="more" /></button>
-                  <button type="button" aria-label="Thoát toàn màn hình" onClick={() => setFull(false)}><Icon name="close" /></button>
-                </div>
-                {menuOpen && <TourMenu tour={tour.current} viewId={viewId} onView={choose} options={options} onOption={setOption} items={items} />}
-                {options.editing && items.selected && <TourSelection tour={tour.current} selected={items.selected} />}
-              </>
-            )}
-            <div className={`tour-toast${toast.on ? " is-on" : ""}`} role="status">{toast.text}</div>
           </div>
-        </div>
 
-        <div className="tour-floors" role="group" aria-label="Chọn tầng để xem">
-          {TOUR_VIEWS.map(({ id, label }) => (
-            <button key={id} type="button" aria-pressed={viewId === id} onClick={() => choose(id)} disabled={status === "failed"}>{label}</button>
-          ))}
+          {controls && mode !== "walk" && <FloorPanel tour={tour.current} view={view} />}
+          {controls && mode === "look" && <ViewBar tour={tour.current} view={view} />}
+          {controls && mode === "edit" && <FurniturePanel tour={tour.current} items={items} />}
+          {controls && mode === "walk" && <TourWalk tour={tour.current} walk={walk} chatOpen={chatOpen} onChat={setChatOpen} />}
+          {controls && (
+            <div className="tour-actions">
+              {mode === "look" && (
+                <>
+                  <button type="button" className="is-main" onClick={() => { centre(); tour.current.startWalk(); }}><Icon name="walk" /> Đi dạo</button>
+                  <button type="button" onClick={callRobot}><Icon name="robot" /> Gọi robot</button>
+                  <button type="button" onClick={() => { centre(); tour.current.setEditing(true); }}><Icon name="sofa" /> Sắp xếp đồ</button>
+                </>
+              )}
+              {mode === "walk" && <button type="button" onClick={() => tour.current.endWalk()}><Icon name="close" /> Thôi đi dạo</button>}
+              {mode === "edit" && <button type="button" className="is-main" onClick={() => tour.current.setEditing(false)}><Icon name="check" /> Xong</button>}
+              <span>
+                {mode === "look" && <button type="button" aria-label="Tự động xoay" aria-pressed={view.auto} onClick={() => tour.current.setAuto(!view.auto)}><Icon name="turn" /></button>}
+                <button type="button" aria-label="Phóng to" onClick={() => tour.current.zoom(0.8)}><Icon name="plus" /></button>
+                <button type="button" aria-label="Thu nhỏ" onClick={() => tour.current.zoom(1.25)}><Icon name="minus" /></button>
+              </span>
+            </div>
+          )}
+          <div className="tour-bubble" ref={bubble} aria-hidden="true">{walk.robot === "coming" ? "Mình tới đây!" : walk.robot === "leading" ? "Theo mình nhé!" : "Chào bạn!"}</div>
+          <div className={`tour-toast${toast.on ? " is-on" : ""}`} role="status">{toast.text}</div>
         </div>
+      </div>
 
-        <div className="tour-foot">
-          <div>
-            <p className="tour-note" aria-live="polite">{TOUR_VIEWS.find(({ id }) => id === viewId).note}</p>
-            <p className="tour-hint">{running ? "Kéo để xoay, bấm vào cửa để mở. " : ""}Mô hình 3D minh hoạ, đồ đạc ngoài thực tế có thể khác đôi chút.</p>
-          </div>
+      <div className="container tour-foot">
+        <dl>
+          {FLOORS.map(({ id, label, note }) => <div key={id}><dt>{label}</dt><dd>{note}</dd></div>)}
+        </dl>
+        <div>
           <Link className="button" to="/menu"><Icon name="cup" /> Xem menu, đặt món</Link>
+          <p>Mô hình 3D minh hoạ, đồ đạc ngoài thực tế có thể khác đôi chút.</p>
         </div>
       </div>
     </section>
