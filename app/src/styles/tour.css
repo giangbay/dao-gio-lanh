@@ -418,12 +418,13 @@
   display: flex;
   overflow: hidden;
   width: min(390px, calc(100% - 48px));
-  max-height: min(520px, calc(100% - var(--chat-lift, var(--lift)) - 140px));
+  max-height: min(520px, calc(100% - var(--chat-lift, var(--lift)) - 84px));
   flex-direction: column;
 }
 
 .site .tour-chat header {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: space-between;
   padding: 8px 8px 8px 18px;
@@ -451,7 +452,7 @@
 .site .tour-chat ol {
   display: flex;
   overflow-y: auto;
-  min-height: 92px;
+  min-height: 64px;
   flex: 1 1 auto;
   flex-direction: column;
   gap: 8px;
@@ -552,6 +553,23 @@
 
 .site .tour-toast.is-on {
   opacity: 1;
+}
+
+/* Đang trò chuyện thì cất nút phóng to, thu nhỏ để nhường chỗ (lăn chuột hoặc chụm hai ngón vẫn phóng được). */
+.site .is-talking .tour-actions > span {
+  display: none;
+}
+
+/* Cửa sổ thấp, như laptop nhỏ: gợi ý nằm một hàng, vuốt ngang để xem thêm. */
+@media (max-height: 760px) {
+  .site .tour-chips {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+
+  .site .tour-stage .tour-chips > * {
+    flex: none;
+  }
 }
 
 /* ---------- Dưới khung ---------- */
