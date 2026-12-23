@@ -47,6 +47,7 @@ const FACTS = [
   "Bạn có biết: phần ta gọi là củ gừng thật ra là thân ngầm, không phải rễ.",
   "Bạn có biết: hoa hướng dương gốc ở Bắc Mỹ, vòng qua Nga mới thành hạt để cắn.",
 ];
+const NO_MENU = { text: "Mình chưa lấy được menu lúc này. Bạn mở trang Menu của quán giúp mình nhé.", chips: [{ label: "Mở trang Menu", link: "/menu" }, ...FIRST_CHIPS] };
 const NUMBERS = { mot: 1, hai: 2, ba: 3, bon: 4, nam: 5, sau: 6 };
 const slugOf = (item) => slugifyMenuName(item.name);
 const firstSentence = (text) => /^.*?[.!?](?=\s|$)/.exec(text)?.[0] ?? text;
@@ -270,7 +271,7 @@ export function robotReply(question, { menu, isOpenNow, last, turn = 0 }) {
   const group = groupNamed || BEVERAGE_CATEGORIES.find(({ value }) => value === GROUPS.find(([, pattern]) => has(pattern))?.[0]);
   const isCheap = has(/duoi|khong qua|toi da|\bre\b|re nhat|tam \d|khoang \d/);
   const isDear = has(/dat nhat|mac nhat/);
-  if (!onSale.length && (group || isCheap || isDear || has(/mon|menu|uong|goi y/))) return { text: "Mình chưa lấy được menu lúc này. Bạn mở trang Menu của quán giúp mình nhé.", chips: [{ label: "Mở trang Menu", link: "/menu" }, ...FIRST_CHIPS] };
+  if (!onSale.length && (group || isCheap || isDear || has(/mon|menu|uong|goi y/))) return NO_MENU;
   if (isCheap || isDear) {
     const prices = onSale.map(({ price }) => Number(price));
     if (isDear) {
@@ -303,5 +304,7 @@ export function robotReply(question, { menu, isOpenNow, last, turn = 0 }) {
   if (has(/\bbuon\b|\bchan\b|stress|cang thang|ap luc/)) return { text: "Vậy bạn ngồi nghỉ một lát đã. Chọn một ly mình thích, lên sofa tầng 2, uống chậm thôi.", chips: [...pick(["tra-hoa-cuc", "bac-xiu", "sinh-to-xoai"]), say("Dẫn mình lên tầng 2")] };
   if (has(/haha|hihi|\bkk+\b|vui qua|gioi qua|thong minh|de thuong/)) return { text: "Cảm ơn bạn, mình vui lắm. Bạn muốn nghe thêm chuyện gì nữa không?", chips: [say("Kể chuyện khác đi"), say("Hỏi chuyện pha chế"), say("Gợi ý món")] };
   if (has(/chao|hello|\bhi\b|\balo\b|(ban|em|may|robot) (la ai|ten (la )?gi)|ten (cua )?(ban|em)|robot/)) return GREETING;
+  // Chưa có menu thì không nhận ra tên món nào cả, nên đừng nói là không hiểu khách.
+  if (!menu.length) return NO_MENU;
   return { text: `Mình chưa hiểu ý bạn. Bạn hỏi tên món, cách pha hay chỗ ngồi thì mình rành hơn, còn chuyện khác thì gọi quán ${PHONE} nhé.`, chips: FIRST_CHIPS };
 }

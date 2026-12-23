@@ -69,7 +69,7 @@ test("điều quán chưa công bố thì không đoán, đưa số điện tho�
 
 test("câu rỗng hoặc menu chưa tải được thì vẫn trả lời tử tế", () => {
   assert.ok(robotReply("  ", { menu: [], isOpenNow: false }).text);
-  assert.match(robotReply("cà phê muối", { menu: [], isOpenNow: false }).text, /menu/i);
+  for (const question of ["cà phê muối", "2 ly bạc xỉu", "coldbrew"]) assert.match(robotReply(question, { menu: [], isOpenNow: false }).text, /chưa lấy được menu/, question);
 });
 
 const KHONG_BIET = /chưa có thông tin|chưa hiểu/;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useOrder } from "../context/OrderContext.jsx";
 import { useSite } from "../context/SiteContext.jsx";
@@ -91,25 +91,34 @@ function Joystick({ onSteer }) {
 
 /** Khung trò chuyện với robot. Trả lời ngay trên máy khách, từ menu và thông tin thật của quán. */
 function RobotChat({ tour, onClose }) {
-  const { menu } = useMenu();
+  const { menu, loading } = useMenu();
   const { isOpenNow } = useSite();
   const { addToOrder } = useOrder();
   const [lines, setLines] = useState([{ from: "robot", ...GREETING }]);
   const [draft, setDraft] = useState("");
+  const [question, setQuestion] = useState(null); // câu đang chờ trả lời
   const list = useRef(null);
   const last = lines.at(-1);
 
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
-  }, [lines]);
+  }, [lines, question]);
 
-  function ask(question, label = question) {
+  function ask(text, label = text) {
+    setLines((current) => [...current.slice(-20), { from: "me", text: label }]);
+    setQuestion(text);
+  }
+  // Khách hỏi ngay khi menu chưa tải xong thì chờ menu về rồi mới trả lời, không thì robot chẳng nhận ra món nào.
+  // Đã có menu thì trả lời ngay trước khi vẽ, để dòng "Chờ mình" không nháy lên.
+  useLayoutEffect(() => {
+    if (question === null || loading) return;
     const about = lines.findLast((line) => line.about)?.about;
     const reply = robotReply(question, { menu, isOpenNow, last: about, turn: lines.length });
     if (reply.action?.lead && !tour.lead(reply.action.lead)) reply.text = "Lối đó đang bị đồ đạc chắn, mình chưa đi qua được.";
     if (reply.action && "follow" in reply.action) tour.follow(reply.action.follow);
-    setLines((current) => [...current.slice(-20), { from: "me", text: label }, { from: "robot", ...reply }]);
-  }
+    setLines((current) => [...current.slice(-20), { from: "robot", ...reply }]);
+    setQuestion(null);
+  }, [question, loading]);
   function add(item, count = 1) {
     addToOrder(item, false, count);
     const what = count > 1 ? `${count} phần ${item.name}` : item.name;
@@ -126,6 +135,7 @@ function RobotChat({ tour, onClose }) {
       </header>
       <ol ref={list} aria-live="polite">
         {lines.map((line, index) => <li key={index} className={`is-${line.from}`}>{line.text}</li>)}
+        {question !== null && <li className="is-robot">Chờ mình một chút…</li>}
       </ol>
       <div className="tour-chips">
         {last.chips?.map((chip) => (chip.link ? (
