@@ -55,7 +55,7 @@ export default function ProductGallery({ photos, label }) {
           ))}
         </ul>
       )}
-      <div className="gallery-stage">
+      <div className="gallery-stage hero-photo">
         <ul className="gallery-track" ref={trackRef} onScroll={onScroll} onPointerDown={() => setIsPlaying(false)}>
           {photos.map((photo, index) => (
             <li key={photo.url} data-active={index === active || undefined} aria-hidden={index !== active || undefined}>

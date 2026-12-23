@@ -51,11 +51,12 @@ export function productNeighbours(item, items) {
   return [group.at(at - 1), group[(at + 1) % group.length]];
 }
 
-export function similarProducts(item, items) {
+/** skip: món đã hiện ở chỗ khác trên trang (món trước, món sau), để không món nào hiện hai lần. */
+export function similarProducts(item, items, skip = []) {
   const guide = productGuide(item);
   const bySlug = (slug) => items.find((entry) => slugifyMenuName(entry.name) === slug);
-  const chosen = (guide?.similar ?? []).map(bySlug).filter(Boolean);
-  const group = items.filter((entry) => entry.category === item.category && entry.id !== item.id);
+  const chosen = (guide?.similar ?? []).map(bySlug).filter((entry) => entry && !skip.includes(entry));
+  const group = items.filter((entry) => entry.category === item.category && entry.id !== item.id && !skip.includes(entry));
   return chosen.length
     ? { title: guide.similarTitle, items: chosen }
     : { title: `Cùng nhóm ${getMenuCategory(item.category)?.label.toLowerCase() ?? "món"}`, items: group.slice(0, 3) };

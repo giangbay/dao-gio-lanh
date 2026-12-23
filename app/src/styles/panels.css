@@ -1,0 +1,137 @@
+/* Trang chia thành từng phần vừa một màn hình. Số đo ở @media phải khớp với src/usePanels.js. */
+.panel {
+  --panel-h: calc(100dvh - var(--app-chrome-height));
+
+  position: relative;
+  padding: 24px 0 48px;
+}
+
+.panel.is-mist {
+  background: linear-gradient(170deg, #dfeafb, var(--mist) 60%);
+}
+
+.panel.is-white {
+  background: var(--paper);
+}
+
+.panel.is-blossom {
+  background: linear-gradient(200deg, #fbdfe6, var(--blossom-soft) 62%);
+}
+
+.panel.is-night {
+  background: radial-gradient(60% 90% at 84% 0%, rgb(255 201 77 / 18%), transparent 70%), var(--night);
+  color: #fff;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 12px 28px;
+}
+
+.panel-head h2 {
+  font-size: clamp(1.55rem, 2.2vw, 2rem);
+  line-height: 1.25;
+}
+
+.panel-head > .text-link {
+  margin-left: auto;
+}
+
+.is-night .text-link {
+  color: var(--bulb);
+}
+
+.panel-next {
+  display: none;
+}
+
+@media (min-width: 1000px) and (min-height: 560px) {
+  .panel {
+    display: grid;
+    height: var(--panel-h);
+    align-items: center;
+    padding: 20px 0 54px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel > * {
+    min-height: 0;
+  }
+
+  .panel-body {
+    display: flex;
+    height: calc(var(--panel-h) - 74px);
+    max-height: 960px;
+    flex-direction: column;
+  }
+
+  .panel-next {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    gap: 7px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 19px;
+    background: rgb(255 255 255 / 78%);
+    box-shadow: var(--shadow-1);
+    color: var(--plate-dark);
+    cursor: pointer;
+    font: 600 14.5px/1 var(--sans);
+    translate: -50% 0;
+    transition: background 0.2s, box-shadow 0.25s;
+  }
+
+  .panel-next:hover {
+    background: #fff;
+    box-shadow: var(--shadow-2);
+  }
+
+  .panel-next .icon {
+    width: 17px;
+    height: 17px;
+    animation: nudge 2.4s ease-in-out infinite;
+  }
+
+  /* Đang chờ tới lượt: hơi lùi và mờ, tới nơi thì trồi lên. Chỉ áp dụng khi mã cuộn từng phần đã chạy. */
+  [data-paged] .panel-body {
+    transition: opacity 0.7s var(--ease), transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  [data-paged] .panel:not([data-on]) .panel-body {
+    opacity: 0;
+    transform: translateY(70px) scale(0.975);
+  }
+
+  [data-paged] .panel .tile {
+    transition: opacity 0.6s var(--ease), translate 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s;
+    transition-delay: calc(var(--i, 0) * 60ms), calc(var(--i, 0) * 60ms), 0s;
+  }
+
+  [data-paged] .panel:not([data-on]) .tile {
+    opacity: 0;
+    translate: 0 40px;
+  }
+}
+
+/* Chạm tay: trình duyệt tự bắt dính từng phần. */
+@media (min-width: 1000px) and (min-height: 560px) and (pointer: coarse) {
+  .app-main:has(.panel) {
+    scroll-snap-type: y mandatory;
+  }
+
+  .panel {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
+@keyframes nudge {
+  50% { transform: translateY(4px); }
+}

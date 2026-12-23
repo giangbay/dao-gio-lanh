@@ -150,7 +150,7 @@ export function postDetail(slug) {
     (families(post).some((family) => families(entry).includes(family)) ? 2 : 0) +
     (isShop(post) && isShop(entry) ? 2 : 0) +
     (entry.tag && entry.tag === post.tag ? 1 : 0);
-  const related = [...others].sort((a, b) => closeness(b) - closeness(a)).slice(0, 3);
+  const related = [...others].sort((a, b) => closeness(b) - closeness(a)).slice(0, 5);
   return {
     post: {
       ...toCard(post),

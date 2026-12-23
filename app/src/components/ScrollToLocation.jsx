@@ -1,5 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
+import { pageSettled } from "../pageMotion.js";
+import { glideTo } from "../usePagedWheel.js";
 
 const FOLLOW_FOR = 2500;
 
@@ -11,10 +13,13 @@ function followTarget(main, id) {
     const target = document.getElementById(id);
     if (target) {
       const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 12;
-      const top = Math.round(main.scrollTop + target.getBoundingClientRect().top - main.getBoundingClientRect().top - margin);
+      // Bài viết trên màn hình rộng nằm trong khung cuộn riêng.
+      const box = target.closest("[data-scroll-box]");
+      const root = box && getComputedStyle(box).overflowY === "auto" ? box : main;
+      const top = Math.round(root.scrollTop + target.getBoundingClientRect().top - root.getBoundingClientRect().top - margin);
       if (aim === null || Math.abs(top - aim) > 8) {
         aim = top;
-        main.scrollTo({ top, behavior: "smooth" });
+        glideTo(root, top, 620);
       }
     }
     if (Date.now() > deadline) stop();
@@ -35,16 +40,18 @@ export default function ScrollToLocation() {
   const { pathname, hash, key } = useLocation();
   const lastPath = useRef(null);
 
-  useEffect(() => {
+  // Về đầu trang trước khi trình duyệt vẽ, để lúc chuyển trang không thấy trang mới ở giữa chừng.
+  useLayoutEffect(() => {
     // Chỉ về đầu trang khi sang trang khác; đổi bộ lọc hay mở biểu mẫu thì giữ nguyên chỗ đang xem.
     const isNewPage = lastPath.current !== pathname;
     lastPath.current = pathname;
     const main = document.querySelector(".app-main");
     if (!main) return undefined;
     if (hash) return followTarget(main, hash.slice(1));
-    if (isNewPage) main.scrollTo({ top: 0 });
+    if (isNewPage) main.scrollTo({ top: 0, behavior: "instant" });
     return undefined;
   }, [pathname, hash, key]);
+  useEffect(() => pageSettled(), [pathname]);
 
   return null;
 }

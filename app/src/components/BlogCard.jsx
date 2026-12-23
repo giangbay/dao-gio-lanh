@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { formatDate } from "../format.js";
 import { stockPhotoOf } from "../stockPhotos.js";
+import { TopicChip } from "./StoryTile.jsx";
 
 const localSrcSet = (cover) => {
   const [, base] = /^(\/photos\/.+)-\d+\.webp$/.exec(cover) ?? [];
@@ -12,7 +13,7 @@ const localSrcSet = (cover) => {
 export default function BlogCard({ post, headingLevel: Heading = "h3", order = 0 }) {
   return (
     <article className="story-card" data-reveal style={{ "--order": order % 3 }}>
-      <div className="story-card-photo">
+      <div className="story-card-photo" data-morph>
         <img
           src={post.cover}
           srcSet={localSrcSet(post.cover)}
@@ -25,7 +26,7 @@ export default function BlogCard({ post, headingLevel: Heading = "h3", order = 0
         />
       </div>
       <div className="story-card-copy">
-        {post.tag && <span className="tag">{post.tag}</span>}
+        <TopicChip post={post} />
         <Heading><Link to={`/blog/${post.slug}`}>{post.title}</Link></Heading>
         <p>{post.description}</p>
         <small>

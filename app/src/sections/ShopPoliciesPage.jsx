@@ -17,8 +17,9 @@ const policies = [
     title: `Web nhận đơn ${HOURS_TOGETHER} mỗi ngày.`,
     paragraphs: [
       "Chọn món, chọn mang đi hoặc dùng tại quán, để lại tên và số điện thoại rồi gửi đơn. Bạn không cần tạo tài khoản.",
-      "Quán thấy đơn ngay khi bạn gửi. Nếu cần hỏi lại, quán gọi theo số bạn để lại.",
+      "Nếu cần hỏi lại, quán gọi theo số bạn để lại.",
     ],
+    note: "Chiếc điện thoại này đặt được thật: gửi đơn là quán nhận được ngay.",
   },
   {
     id: "nhan-mon",
@@ -57,12 +58,13 @@ export default function ShopPoliciesPage() {
           <JourneyScene />
         </div>
       </section>
-      {policies.map(({ id, label, title, paragraphs, Scene }, index) => (
+      {policies.map(({ id, label, title, paragraphs, note, Scene }, index) => (
         <section className={`policy-section${index % 2 ? " is-tinted" : ""}`} id={id} data-section-label={label} key={id} aria-labelledby={`${id}-heading`}>
           <div className={`container policy-row${index % 2 ? " is-flipped" : ""}`}>
             <div>
               <h2 id={`${id}-heading`}>{title}</h2>
               {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              {note && <p className="policy-note"><Icon name="check" />{note}</p>}
             </div>
             <Scene />
           </div>

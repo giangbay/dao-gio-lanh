@@ -9,7 +9,7 @@ import { getMenuCategory, MENU_CATEGORIES } from "../../menuCategories.js";
 import { matcher } from "../../plainText.js";
 import { flyToTicket } from "./flyToTicket.js";
 import { useClosePopup } from "./popupContext.js";
-import { usePagedWheel } from "./usePagedWheel.js";
+import { usePagedWheel } from "../../usePagedWheel.js";
 
 /** Nhóm đang xem: nhóm cuối cùng đã lên tới phần trên của vùng cuộn. Tính theo vị trí cuộn nên nhóm ngắn cũng đúng. */
 function useCurrentGroup(scrollRef, groups, isGrouped) {
@@ -115,7 +115,7 @@ function Dish({ item, order, quantity, onAdd, onQuantity }) {
  * Khung hẹp thì nhóm món thành hàng ngang, còn đơn là tờ giấy trượt từ dưới lên.
  * Khách và nhân viên dùng chung khung này, chỉ khác phần đơn (children).
  */
-export default function StationLayout({ menu, loading, error, quantityOf, onAdd, onQuantity, heading, status, title, count, total, isDone, action, children }) {
+export default function StationLayout({ menu, loading, error, quantityOf, onAdd, onQuantity, heading, status, title, count, total, isDone, action, children, isEmbedded = false }) {
   const closePopup = useClosePopup();
   const scrollRef = useRef(null);
   const groupsRef = useRef(null);
@@ -140,7 +140,7 @@ export default function StationLayout({ menu, loading, error, quantityOf, onAdd,
     return menu.filter((item) => matches(`${item.name} ${item.englishName}`));
   }, [menu, query]);
   const current = useCurrentGroup(scrollRef, groups, !isSearching);
-  usePagedWheel(scrollRef, !isSearching);
+  usePagedWheel(scrollRef, !isSearching, { passThrough: isEmbedded });
   useSlidingMark(groupsRef, isSearching ? "" : `${groups.length}${current}`);
 
   function add(item, button) {
@@ -166,6 +166,8 @@ export default function StationLayout({ menu, loading, error, quantityOf, onAdd,
   }
 
   const brand = <span className="plate">448</span>;
+  // Trong khung điện thoại thì trang bên ngoài đã có tiêu đề và vùng nội dung chính.
+  const [Title, Menu] = isEmbedded ? ["div", "div"] : ["h1", "main"];
   return (
     <div className="station-box" onKeyDown={onKeyDown}>
       <div className="station" data-ticket={isTicketOpen ? "open" : undefined}>
@@ -173,16 +175,16 @@ export default function StationLayout({ menu, loading, error, quantityOf, onAdd,
           <div className="station-scene" aria-hidden="true">
             {groups.map(({ value }) => <StockPhoto key={value} name={photoOf(value)} sizes="760px" alt="" loading="eager" fetchPriority="low" data-on={value === current || undefined} />)}
           </div>
-          <h1>{heading}</h1>
+          <Title className="station-title">{heading}</Title>
           <label className="search-box">
             <Icon name="search" />
             <span className="visually-hidden">Tìm món</span>
             <input type="search" placeholder="Tìm món" value={query} onChange={(event) => setQuery(event.target.value)} />
           </label>
           <div className="station-status">{status}</div>
-          {closePopup
+          {!isEmbedded && (closePopup
             ? <button className="icon-button station-leave" type="button" aria-label="Đóng màn hình gọi món" onClick={closePopup}><Icon name="close" /></button>
-            : <Link className="icon-button station-leave" to="/" aria-label="Về trang chủ Cafe 448"><Icon name="home" /></Link>}
+            : <Link className="icon-button station-leave" to="/" aria-label="Về trang chủ Cafe 448"><Icon name="home" /></Link>)}
         </header>
 
         <nav className="station-rail" aria-label="Nhóm món">
@@ -200,7 +202,7 @@ export default function StationLayout({ menu, loading, error, quantityOf, onAdd,
           <FullscreenButton />
         </nav>
 
-        <main className="station-menu" ref={scrollRef}>
+        <Menu className="station-menu" ref={scrollRef}>
           {error && <p className="form-message form-message-error" role="alert">{error}</p>}
           {loading && (
             <div className="dishes" role="status" aria-label="Đang mở menu">
@@ -228,7 +230,7 @@ export default function StationLayout({ menu, loading, error, quantityOf, onAdd,
               </section>
             );
           })}
-        </main>
+        </Menu>
 
         <aside className="station-ticket" aria-label={title}>
           <header>

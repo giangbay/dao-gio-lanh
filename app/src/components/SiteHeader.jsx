@@ -122,6 +122,7 @@ export default function SiteHeader() {
           <Link
             className={`button button-small site-order${hasCart ? " has-cart" : ""}`}
             to="/menu"
+            data-plain=""
             onPointerEnter={loadStationPopup}
             onClick={openStation}
           >

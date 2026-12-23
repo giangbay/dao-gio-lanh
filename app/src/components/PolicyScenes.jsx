@@ -1,6 +1,7 @@
 import { formatPrice } from "../format.js";
 import { PHONE } from "../cafe.js";
 import Icon from "./Icon.jsx";
+import OrderPhone from "./OrderPhone.jsx";
 import { StockPhoto } from "./StockPhoto.jsx";
 
 // Hình minh hoạ của trang Cách đặt món. Đơn, tên và số điện thoại trong hình là ví dụ.
@@ -23,8 +24,8 @@ export function JourneyScene() {
 /** Màn hình điện thoại lúc gửi đơn. */
 export function OrderScene() {
   return (
-    <figure className="scene scene-order" role="img" aria-label="Minh hoạ điện thoại đang gửi đơn hai món cho quán">
-      <div className="phone">
+    <OrderPhone>
+      <div className="phone" aria-hidden="true">
         <header><span className="plate">448</span><b>Đơn của bạn</b></header>
         {SAMPLE.map(([photo, name, price]) => (
           <p key={photo}><StockPhoto name={photo} sizes="60px" alt="" /><span>{name}<small>{formatPrice(price)}</small></span><b>1</b></p>
@@ -33,8 +34,7 @@ export function OrderScene() {
         <p className="phone-total"><span>Tạm tính</span><strong>{formatPrice(TOTAL)}</strong></p>
         <span className="phone-send">Gửi đơn cho quán</span>
       </div>
-      <figcaption className="scene-tag"><Icon name="check" />Quán thấy đơn ngay</figcaption>
-    </figure>
+    </OrderPhone>
   );
 }
 

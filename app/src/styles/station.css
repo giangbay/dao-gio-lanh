@@ -285,7 +285,7 @@
   position: relative;
 }
 
-.station-head h1 {
+.station-title {
   font-size: 30px;
   white-space: nowrap;
 }
@@ -823,7 +823,7 @@ body:has(.station) .shift-notification:not(:last-child) {
     gap: 16px;
   }
 
-  .station-head h1 {
+  .station-title {
     font-size: 25px;
   }
 
@@ -845,7 +845,7 @@ body:has(.station) .shift-notification:not(:last-child) {
     gap: 8px 12px;
   }
 
-  .station-head h1 {
+  .station-title {
     font-size: 21px;
   }
 
@@ -977,7 +977,7 @@ body:has(.station) .shift-notification:not(:last-child) {
     padding-block: calc(10px + env(safe-area-inset-top)) 10px;
   }
 
-  .station-head h1 {
+  .station-title {
     flex: 1;
     font-size: 22px;
   }

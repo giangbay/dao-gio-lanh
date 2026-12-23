@@ -13,6 +13,9 @@ import { BEVERAGE_CATEGORIES, isIllustration } from "../menuCategories.js";
 import { guideOf } from "../menuGuides.js";
 import { getMenuItemPath } from "../menuSlug.js";
 
+/** Nhóm đang làm mẫu thẻ ảnh xoè quạt; duyệt xong thì bỏ điều kiện này để mọi nhóm cùng dùng. */
+const FAN_SAMPLE = "tea";
+
 /** Trang riêng của một nhóm món, ví dụ /menu/tra. */
 export default function MenuGroupPage({ category }) {
   const { data: menu, loading, error } = useApiResource("/menu");
@@ -56,8 +59,8 @@ export default function MenuGroupPage({ category }) {
           {!loading && !error && items.length === 0 && (
             <p className="menu-empty">Nhóm này đang tạm nghỉ. <Link className="text-link" to="/menu">Xem các món khác</Link></p>
           )}
-          <div className="drink-grid">
-            {items.map((item, index) => <DrinkCard item={item} headingLevel="h2" note={guide.noteOf(item)} order={index} key={item.id} loading={index < 4 ? "eager" : "lazy"} />)}
+          <div className={`drink-grid${category.value === FAN_SAMPLE ? " is-fans" : ""}`}>
+            {items.map((item, index) => <DrinkCard item={item} isFan={category.value === FAN_SAMPLE} headingLevel="h2" note={guide.noteOf(item)} order={index} key={item.id} loading={index < 4 ? "eager" : "lazy"} />)}
           </div>
           {items.some((item) => isIllustration(item.image)) && <p className="menu-photo-note">Ảnh món là ảnh minh hoạ, ly thật ở quán có thể khác đôi chút.</p>}
         </div>

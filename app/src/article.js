@@ -55,14 +55,12 @@ export function splitArticle(html) {
 
 /** Ảnh thật cho bài về quán: ảnh thứ hai ở đầu bài, và ảnh đặt cạnh đúng phần đang nói tới (theo số thứ tự phần). */
 const SHOP_PHOTOS = {
-  "cafe-448-tay-son-o-dau": { second: "bien-hieu", beside: { 2: "quay-pha-che", 3: "tang-1" } },
+  "cafe-448-tay-son-o-dau": { second: "bien-hieu", beside: { 2: "may-xay", 3: "tang-1" } },
   "khong-gian-cafe-448-tay-son": { second: "tang-1", beside: { 0: "quay-bar", 1: "sofa" } },
-  "menu-bang-gia-cafe-448": { second: "may-xay", beside: {} },
+  "menu-bang-gia-cafe-448": { second: "may-xay", beside: { 5: "quay-bar" } },
 };
 export const shopPhoto = (key) => Object.values(PHOTOS).find((photo) => photo.key === key);
 export const shopPhotosOf = (slug) => SHOP_PHOTOS[slug] ?? { beside: {} };
-/** Ảnh ở dải mời ghé quán cuối trang, tránh ảnh bài đã dùng. */
-export const closingPhotoOf = (slug) => shopPhoto(Object.values(shopPhotosOf(slug).beside).includes("sofa") ? "may-xay" : "sofa");
 
 /**
  * Ba khuôn đầu bài:
@@ -75,22 +73,29 @@ export function layoutOf(post) {
   return post.items?.length === 1 ? "mon" : "cam-nang";
 }
 
-/** Phần nào nhận câu trích, phần nào có ảnh lớn đứng trước. Phần có bảng cần cả bề ngang nên không đặt gì ở lề. */
-export function arrange(post, { sections }, hasDrinks = false) {
+/**
+ * Xếp ảnh và câu trích vào bài. Mỗi bài có ít nhất ba ảnh: ảnh đầu bài, một ảnh đứng cạnh đoạn chữ, một ảnh ngang giữa bài.
+ * Phần có bảng cần cả bề ngang nên không đặt ảnh cạnh chữ.
+ */
+export function arrange(post, { sections }) {
   const body = sections.filter((section) => !section.isSources);
   const beside = shopPhotosOf(post.slug).beside;
-  // Món của bài chiếm lề đầu bài và thường cao hơn đoạn mở đầu, nên phần đầu tiên đứng chung hàng để không hở khoảng trống.
-  const opensWithFirst = hasDrinks && body.length > 0 && !beside[0];
-  const isFree = (index) => body[index] && !(index === 0 && opensWithFirst) && !body[index].isWide && !body[index].isCare && !beside[index];
-  const near = (index) => [0, 1, -1, 2, -2, 3, -3].map((step) => index + step).find(isFree);
+  const wide = STOCK_PHOTOS[`giua-${post.slug}`];
+  const small = STOCK_PHOTOS[`them-${post.slug}`];
+  const isPlain = (index) => body[index] && !body[index].isCare && !beside[index];
 
-  const quoted = post.quote ? body.findIndex((section) => section.text.includes(post.quote)) : -1;
-  const quoteAt = quoted < 0 ? undefined : near(quoted);
-  const photo = STOCK_PHOTOS[`giua-${post.slug}`];
-  // Ảnh lớn nằm khoảng giữa bài, tránh dính vào bảng rộng ngay trên hoặc dưới nó.
+  // Ảnh ngang đứng trước một phần ở khoảng giữa bài, tránh dính vào bảng ngay trên hoặc dưới nó.
   const middle = Math.max(1, Math.round(body.length / 2));
-  const photoAt = photo && body.length > 2
-    ? [middle, middle + 1, middle - 1].find((index) => index > 0 && body[index] && !body[index].isWide && !body[index - 1].isWide) ?? middle
+  const wideAt = wide && body.length > 1
+    ? [middle, middle + 1, middle - 1].find((index) => index > 0 && body[index] && !body[index].isWide && !body[index - 1].isWide) ?? Math.min(middle, body.length - 1)
     : undefined;
-  return { opensWithFirst, quoteAt, photo: photoAt === undefined ? undefined : photo, photoAt, beside };
+  // Ảnh đứng nằm cạnh phần đủ chữ để ôm lấy ảnh, ưu tiên phần đầu bài và không sát ảnh ngang.
+  const roomy = body.map((section, index) => index).filter((index) => isPlain(index) && !body[index].isWide);
+  const smallAt = small
+    ? roomy.find((index) => body[index].text.length > 420 && index !== wideAt) ?? roomy.toSorted((a, b) => body[b].text.length - body[a].text.length)[0] ?? 0
+    : undefined;
+  // Câu trích đứng ngay sau phần có câu đó.
+  const quoted = post.quote ? body.findIndex((section) => section.text.includes(post.quote)) : -1;
+  const quoteAt = !post.quote ? undefined : quoted < 0 ? 0 : quoted;
+  return { beside, quoteAt, wide: wideAt === undefined ? undefined : wide, wideAt, small, smallAt };
 }

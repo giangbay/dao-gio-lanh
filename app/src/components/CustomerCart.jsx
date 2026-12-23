@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { STREET, TOPPING_PRICE } from "../cafe.js";
 import { useOrder } from "../context/OrderContext.jsx";
 import { formatPrice } from "../format.js";
@@ -51,13 +52,13 @@ function OrderSent({ cart, anotherLabel }) {
   );
 }
 
-function ContactFields({ cart }) {
+function ContactFields({ cart, id }) {
   return (
     <>
-      <label htmlFor="order-customer-name">Tên người nhận</label>
-      <input id="order-customer-name" value={cart.customerName} onChange={(event) => cart.setCustomerName(event.target.value)} minLength={2} maxLength={120} autoComplete="name" required />
-      <label htmlFor="order-customer-phone">Số điện thoại</label>
-      <input id="order-customer-phone" type="tel" value={cart.customerPhone} onChange={(event) => cart.setCustomerPhone(event.target.value)} maxLength={40} autoComplete="tel" required />
+      <label htmlFor={`${id}-name`}>Tên người nhận</label>
+      <input id={`${id}-name`} value={cart.customerName} onChange={(event) => cart.setCustomerName(event.target.value)} minLength={2} maxLength={120} autoComplete="name" required />
+      <label htmlFor={`${id}-phone`}>Số điện thoại</label>
+      <input id={`${id}-phone`} type="tel" value={cart.customerPhone} onChange={(event) => cart.setCustomerPhone(event.target.value)} maxLength={40} autoComplete="tel" required />
       {!cart.isOnlyShopOrder && (
         <div className="segmented" role="group" aria-label="Nhận món">
           <button type="button" aria-pressed={cart.fulfillment === "takeaway"} onClick={() => cart.setFulfillment("takeaway")}>{cart.hasShopProducts ? "Nhận tại quán" : "Mang đi"}</button>
@@ -66,8 +67,8 @@ function ContactFields({ cart }) {
       )}
       {cart.fulfillment === "dine_in" && (
         <>
-          <label htmlFor="order-table-number">Số bàn</label>
-          <input id="order-table-number" value={cart.tableNumber} onChange={(event) => cart.setTableNumber(event.target.value)} maxLength={20} required />
+          <label htmlFor={`${id}-table`}>Số bàn</label>
+          <input id={`${id}-table`} value={cart.tableNumber} onChange={(event) => cart.setTableNumber(event.target.value)} maxLength={20} required />
         </>
       )}
     </>
@@ -77,6 +78,7 @@ function ContactFields({ cart }) {
 /** Giỏ hàng của khách: dùng trong ngăn kéo trên website và ở cột phải của màn hình gọi món. */
 export default function CustomerCart({ anotherLabel }) {
   const { cart, table, leaveTable } = useOrder();
+  const id = useId(); // giỏ có thể hiện ở hai chỗ cùng lúc: ngăn kéo và điện thoại ở trang Cách đặt món
   if (cart.result) return <OrderSent cart={cart} anotherLabel={anotherLabel} />;
 
   return (
@@ -107,10 +109,10 @@ export default function CustomerCart({ anotherLabel }) {
             <span><strong>Gọi cho {tableLabel(table.name)}</strong>Quán mang ra tận bàn.</span>
             <button className="text-link" type="button" onClick={leaveTable}>Đổi</button>
           </p>
-        ) : <ContactFields cart={cart} />}
-        <label htmlFor="order-note">Ghi chú (không bắt buộc)</label>
+        ) : <ContactFields cart={cart} id={id} />}
+        <label htmlFor={`${id}-note`}>Ghi chú (không bắt buộc)</label>
         <textarea
-          id="order-note"
+          id={`${id}-note`}
           value={cart.note}
           onChange={(event) => cart.setNote(event.target.value)}
           maxLength={300}

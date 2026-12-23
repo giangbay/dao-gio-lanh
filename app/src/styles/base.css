@@ -1,10 +1,10 @@
 /* Nền chung: màu lấy từ biển số nhà men xanh 448, hoa đào tầng 2 và dây đèn vàng trước cửa. */
 :root {
   --ink: #15233f;
-  --muted: #55627b;
-  --line: #dde5f1;
+  --muted: #46536c;
+  --line: #d5dfee;
   --paper: #ffffff;
-  --mist: #f3f6fb;
+  --mist: #edf3fc;
   --plate: #1d4fa3;
   --plate-dark: #153c80;
   --plate-soft: #e6eefb;
@@ -20,14 +20,15 @@
   --danger: #b3261e;
   --danger-soft: #fdecea;
 
-  --display: "Bricolage Grotesque Variable", "Arial Narrow", Arial, sans-serif;
-  --sans: "Hanken Grotesk Variable", Arial, sans-serif;
+  --display: "Be Vietnam Pro", Arial, sans-serif;
+  --sans: "Be Vietnam Pro", Arial, sans-serif;
+  --plate-font: "Bricolage Grotesque Variable", "Arial Narrow", Arial, sans-serif;
 
   --r-control: 12px;
   --r-card: 20px;
   --r-large: 32px;
-  --shadow-1: 0 1px 2px rgb(14 29 60 / 6%), 0 6px 18px -6px rgb(14 29 60 / 12%);
-  --shadow-2: 0 2px 6px rgb(14 29 60 / 6%), 0 18px 40px -14px rgb(14 29 60 / 24%);
+  --shadow-1: 0 1px 3px rgb(14 29 60 / 9%), 0 8px 20px -8px rgb(14 29 60 / 18%);
+  --shadow-2: 0 2px 6px rgb(14 29 60 / 9%), 0 20px 42px -14px rgb(14 29 60 / 30%);
   --shadow-3: 0 4px 10px rgb(14 29 60 / 8%), 0 34px 70px -22px rgb(14 29 60 / 38%);
   --spring: cubic-bezier(0.22, 1.2, 0.36, 1);
   --ease: cubic-bezier(0.22, 0.8, 0.26, 1);
@@ -50,6 +51,19 @@ body {
   font-family: var(--sans);
   font-size: 16px;
   line-height: 1.6;
+}
+
+/* Khu quản trị và nhân viên giữ bộ chữ gọn hơn vì có nhiều bảng và số. */
+.work {
+  --display: "Bricolage Grotesque Variable", "Arial Narrow", Arial, sans-serif;
+  --sans: "Hanken Grotesk Variable", Arial, sans-serif;
+
+  font-family: var(--sans);
+}
+
+.work :is(h1, h2, h3, h4) {
+  letter-spacing: -0.022em;
+  line-height: 1.14;
 }
 
 /* Bọc trang đang xem để khoá lại khi có cửa sổ nổi lên trên; không tạo thêm khung. */
@@ -75,8 +89,8 @@ h1, h2, h3, h4 {
   color: inherit;
   font-family: var(--display);
   font-weight: 720;
-  letter-spacing: -0.022em;
-  line-height: 1.14;
+  letter-spacing: -0.018em;
+  line-height: 1.24;
   text-wrap: balance;
 }
 
@@ -121,7 +135,7 @@ p {
     inset 0 0 0 0.105em #fff,
     0 0.08em 0.22em rgb(14 29 60 / 32%);
   color: #fff;
-  font-family: var(--display);
+  font-family: var(--plate-font);
   font-weight: 800;
   letter-spacing: 0.01em;
   line-height: 1;
@@ -419,6 +433,52 @@ button.text-link {
 .is-revealed {
   transition: opacity 0.7s var(--ease), transform 0.8s var(--ease);
   transition-delay: calc(var(--order, 0) * 70ms);
+}
+
+/* Bấm liên kết: trang cũ mờ đi, trang mới trồi nhẹ lên, ảnh vừa bấm phóng thành ảnh đầu trang (src/pageMotion.js). */
+@keyframes page-out {
+  to { opacity: 0; }
+}
+
+@keyframes page-in {
+  from { transform: translateY(22px); opacity: 0; }
+}
+
+.site-head {
+  view-transition-name: dau-trang;
+}
+
+.hero-photo {
+  view-transition-name: anh-chinh;
+}
+
+[data-leaving] .hero-photo {
+  view-transition-name: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.52s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+::view-transition-old(root) {
+  animation: page-out 0.2s ease both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 0.46s 0.06s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+::view-transition-image-pair(anh-chinh) {
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+::view-transition-old(anh-chinh),
+::view-transition-new(anh-chinh) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 @media (prefers-reduced-motion: reduce) {

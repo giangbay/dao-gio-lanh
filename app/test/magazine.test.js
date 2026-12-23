@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { arrange, layoutOf, splitArticle, textOf } from "../src/article.js";
+import ADS from "../src/ads.json" with { type: "json" };
+import { topicOf, TOPICS } from "../src/blogTopics.js";
 import STORIES from "../src/menuStories.json" with { type: "json" };
 import { STOCK_PHOTOS } from "../src/stockPhotos.js";
 import { startApp } from "./helpers.js";
@@ -35,18 +37,20 @@ test("đề mục nằm trong trích dẫn hay khung không bị cắt đôi; b�
   assert.deepEqual(splitArticle("<p>Chỉ có chữ.</p>"), { lead: "<p>Chỉ có chữ.</p>", sections: [] });
 });
 
-test("câu trích là câu có thật trong bài và luôn có chỗ hiện", () => {
+test("câu trích là câu có thật trong bài và đứng ngay sau phần có câu đó", () => {
   let quoted = 0;
   for (const [slug, post] of posts) {
     if (!post.quote) continue;
     quoted += 1;
-    assert.ok(textOf(post.html).replace(/\s+/g, " ").includes(post.quote), `${slug}: câu trích không có trong bài`);
-    assert.notEqual(arrange(post, splitArticle(post.html), true).quoteAt, undefined, slug);
+    const article = splitArticle(post.html);
+    assert.ok(textOf(post.html).includes(post.quote), `${slug}: câu trích không có trong bài`);
+    const { quoteAt } = arrange(post, article);
+    assert.ok(article.lead.includes("<p") && Number.isInteger(quoteAt), slug);
   }
   assert.ok(quoted >= 50, `mới có ${quoted} câu trích`);
 });
 
-test("ba khuôn đầu bài theo loại bài; ảnh giữa bài không dùng lại ảnh khác", () => {
+test("ba khuôn đầu bài theo loại bài; không ảnh gốc nào khai báo hai lần", () => {
   const layout = (slug) => layoutOf(posts.get(slug));
   assert.equal(layout("tra-gung-cong-dung"), "mon");
   assert.equal(layout("vitamin-c-trong-nuoc-ep"), "cam-nang");
@@ -56,30 +60,71 @@ test("ba khuôn đầu bài theo loại bài; ảnh giữa bài không dùng l�
   assert.equal(new Set(links).size, links.length);
 });
 
-test("trang bài: một tiêu đề, có mục lục, món để gọi, nguồn tham khảo và lời nhắc; không ảnh nào hiện hai lần", async () => {
-  for (const slug of ["tra-gung-cong-dung", "vitamin-c-trong-nuoc-ep", "khong-gian-cafe-448-tay-son", "cafe-448-tay-son-o-dau", "menu-bang-gia-cafe-448"]) {
+test("mỗi bài có ít nhất ba ảnh xen với nội dung, không ảnh nào hiện hai lần trên trang", async () => {
+  for (const slug of posts.keys()) {
     const html = await page(`/blog/${slug}`);
-    assert.equal(html.match(/<h1/g).length, 1, slug);
-    assert.match(html, /class="mag-toc"/, slug);
+    const reader = html.slice(html.indexOf('class="reader-box"'), html.indexOf('class="reader-right"'));
+    const inArticle = [...reader.slice(0, reader.includes('class="reader-drinks"') ? reader.indexOf('class="reader-drinks"') : undefined).matchAll(/<img/g)].length;
+    assert.ok(inArticle >= 3, `${slug} mới có ${inArticle} ảnh`);
     const photos = [...html.matchAll(/<img[^>]*? src="([^"]+?)-\d+\.webp"/g)].map(([, src]) => src);
     assert.deepEqual(photos.filter((src, index) => photos.indexOf(src) !== index), [], slug);
   }
+});
+
+test("trang bài: khung cuộn, mục lục, món để gọi, chỗ quảng cáo, nguồn tham khảo và lời nhắc", async () => {
   const html = await page("/blog/tra-gung-cong-dung");
+  assert.equal(html.match(/<h1/g).length, 1);
+  assert.match(html, /class="reader-box" data-scroll-box="" tabindex="0"/i);
+  assert.match(html, /class="mag-toc"/);
   assert.match(html, /class="mag-hero is-mon"/);
   assert.match(html, /<blockquote class="mag-quote">Gừng cũng không phải nguồn vitamin/);
   assert.match(html, /aria-label="Thêm Trà gừng vào giỏ"/);
+  assert.match(html, /class="ad-slot" aria-label="Giới thiệu của quán"/);
   assert.match(html, /mag-sources[\s\S]*Nguồn tham khảo[\s\S]*không thay lời khuyên của bác sĩ/);
+  assert.doesNotMatch(await page("/blog/khong-gian-cafe-448-tay-son"), /không thay lời khuyên của bác sĩ/);
 });
 
-test("trang Blog: mỗi bài hiện một lần, có đủ chuyên mục và năm loại đồ uống", async () => {
+test("quảng cáo khai báo đủ thông tin; còn trống thì không ghi chữ Quảng cáo", async () => {
+  for (const ad of Object.values(ADS).flat()) {
+    for (const key of ["image", "alt", "link", "sponsor"]) assert.ok(ad[key], key);
+    assert.match(ad.link, /^https:\/\//);
+  }
+  if (ADS["bai-viet"].length === 0) assert.doesNotMatch(await page("/blog/tra-gung-cong-dung"), /Quảng cáo của/);
+});
+
+test("ba danh mục: nhãn cũ được xếp đúng chỗ", () => {
+  const name = (tag) => topicOf({ tag }).name;
+  assert.deepEqual(["Công dụng", "Dinh dưỡng", "Đồ uống", "Menu", "", "Quán", "Không gian", "Sự kiện", "Cộng đồng"].map(name),
+    ["Dinh dưỡng", "Dinh dưỡng", "Bài đọc", "Bài đọc", "Bài đọc", "Cộng đồng", "Cộng đồng", "Cộng đồng", "Cộng đồng"]);
+  for (const { slug } of TOPICS) assert.ok([...posts.values()].some((post) => topicOf(post).slug === slug), slug);
+});
+
+test("trang Blog: vào là thấy bài, mỗi bài hiện một lần, bài nhỏ nào cũng có ảnh và danh mục", async () => {
   const html = await page("/blog");
-  const main = html.slice(html.indexOf('class="mag-front"'), html.indexOf('class="blog-next"'));
+  const main = html.slice(html.indexOf('class="blog-front"'), html.indexOf('class="site-foot"'));
+  assert.match(main, /<h1 class="visually-hidden">Blog Cafe 448<\/h1>/);
+  assert.ok(main.match(/data-panel/g).length >= 4);
   const links = [...main.matchAll(/href="(\/blog\/[^"]+)"/g)].map(([, href]) => href);
-  assert.ok(links.length >= 30);
+  assert.ok(links.length >= 20);
   assert.equal(new Set(links).size, links.length);
-  for (const name of ["Cà phê", "Nước ép", "Sinh tố", "Trà", "Sữa chua và hạt"]) assert.match(main, new RegExp(`<h3>${name}</h3>`));
-  for (const tag of ["Công dụng", "Đồ uống", "Menu"]) assert.ok(main.includes(`/blog?chu-de=${encodeURIComponent(tag)}`), tag);
+  const rows = main.split('class="tile is-row"').slice(1).map((part) => part.slice(0, part.indexOf("</article>")));
+  assert.ok(rows.length >= 10);
+  for (const row of rows) {
+    assert.match(row, /<img/);
+    assert.match(row, /topic-chip is-(?:bai-doc|dinh-duong|cong-dong)"/);
+  }
+  for (const { slug } of TOPICS) assert.ok(main.includes(`/blog?chu-de=${slug}`), slug);
   assert.match(html, /<link rel="canonical" href="https:\/\/cafe448\.com\/blog"/);
+});
+
+test("trang món: món trước và món sau là thẻ có ảnh, tên, giá; nhóm trà làm mẫu thẻ ảnh xoè quạt", async () => {
+  const tea = await page("/menu/tra");
+  assert.equal(tea.match(/<ul class="fan"/g).length, 7);
+  assert.doesNotMatch(await page("/menu/ca-phe"), /<ul class="fan"/);
+  const turn = await page(/href="(\/menu\/tra-gung-\d+)"/.exec(tea)[1]);
+  const cards = turn.slice(turn.indexOf('class="product-turn"')).split("</nav>")[0];
+  assert.match(cards, /Món trước<\/small><a[^>]*>Trà dâu<\/a><b>25\.000đ[\s\S]*Món sau<\/small><a[^>]*>Trà Thái xanh<\/a><b>35\.000đ/);
+  assert.equal(cards.match(/<img/g).length, 2);
 });
 
 test("nguồn hàng chỉ ghi điều chủ quán đã kể", async () => {

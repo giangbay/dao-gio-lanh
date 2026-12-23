@@ -1,24 +1,127 @@
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useApiResource } from "../api.js";
-import { topicPath } from "../components/ArticleHero.jsx";
+import { familiesOf, familyOf, topicOf, topicPath, TOPICS } from "../blogTopics.js";
+import { MAPS_URL } from "../cafe.js";
 import Icon from "../components/Icon.jsx";
-import { Photo } from "../components/Photo.jsx";
 import ResourceStatus from "../components/ResourceStatus.jsx";
-import StoryTile from "../components/StoryTile.jsx";
-import { PHOTOS } from "../photos.js";
+import { LeadStory, ShelfStory, StoryRow } from "../components/StoryTile.jsx";
+import { goToPanel, usePanels } from "../usePanels.js";
 
-export function BlogNextSteps({ photo = PHOTOS.sofa }) {
+const ofTopic = (posts, slug) => posts.filter((post) => topicOf(post).slug === slug);
+
+/** Mấy bài mới nhất, ưu tiên bài khác loại đồ uống và khác danh mục để màn hình đầu không na ná nhau. */
+function pickVaried(posts, count) {
+  const seen = new Set();
+  const varied = posts.filter((post) => {
+    const kind = familyOf(post) ?? topicOf(post).slug;
+    return !seen.has(kind) && seen.add(kind);
+  });
+  return [...varied, ...posts.filter((post) => !varied.includes(post))].slice(0, count);
+}
+
+const chunk = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, index) => list.slice(index * size, (index + 1) * size));
+
+function TopicTabs({ posts, current }) {
+  const toTop = () => document.querySelector(".app-main")?.scrollTo({ top: 0 });
   return (
-    <section className="blog-next">
-      <div className="container">
-        <Photo photo={photo} sizes="(max-width: 860px) 100vw, 620px" width={800} />
-        <div>
-          <h2>Đọc xong, ghé quán uống gì đó</h2>
-          <p>Hai tầng ở số 448 Tây Sơn, có quầy bar, sofa và ban công nhìn xuống phố.</p>
-          <div className="hero-448-actions">
-            <Link className="button" to="/menu"><Icon name="cup" /> Xem menu</Link>
-            <Link className="button button-outline" to="/visit"><Icon name="pin" /> Đường đến quán</Link>
+    <nav className="topic-tabs" aria-label="Danh mục bài viết">
+      <Link to="/blog" aria-current={current ? undefined : "page"} onClick={toTop}>Mới nhất</Link>
+      {TOPICS.map((topic) => (
+        <Link key={topic.slug} to={topicPath(topic)} aria-current={current === topic ? "page" : undefined} onClick={toTop}>
+          {topic.name}<small>{ofTopic(posts, topic.slug).length}</small>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+/** Nút nhỏ ở đáy mỗi phần: cho biết phần kế là gì, bấm là lướt xuống. */
+function NextPanel({ children }) {
+  return (
+    <button className="panel-next" type="button" onClick={(event) => goToPanel(event.currentTarget.closest("[data-panel]").nextElementSibling)}>
+      {children}<Icon name="down" />
+    </button>
+  );
+}
+
+function PanelHead({ id, title, topic, count, children }) {
+  return (
+    <header className="panel-head">
+      <h2 id={id}>{title}</h2>
+      {children}
+      {topic && <Link className="text-link" to={topicPath(topic)} onClick={() => document.querySelector(".app-main")?.scrollTo({ top: 0 })}>Xem cả {count} bài</Link>}
+    </header>
+  );
+}
+
+/** Dinh dưỡng: chọn loại đồ uống, các bài của loại đó đổi ngay tại chỗ. */
+function NutritionPanel({ posts, total }) {
+  const families = familiesOf(posts);
+  const [chosen, setChosen] = useState(families[0]?.name);
+  const family = families.find(({ name }) => name === chosen) ?? families[0];
+  if (!family) return null;
+  const [first, ...rest] = family.posts;
+  return (
+    <section className="panel is-white" data-panel aria-labelledby="muc-dinh-duong">
+      <div className="mag-container panel-body">
+        <PanelHead id="muc-dinh-duong" title="Trong ly có gì tốt" topic={TOPICS[1]} count={total}>
+          <div className="family-tabs" role="group" aria-label="Loại đồ uống">
+            {families.map(({ name }) => (
+              <button key={name} type="button" aria-pressed={name === family.name} onClick={() => setChosen(name)}>{name}</button>
+            ))}
+          </div>
+        </PanelHead>
+        <div className="front is-swap" key={family.name}>
+          <LeadStory post={first} headingLevel="h3" />
+          <div className="row-grid">{rest.slice(0, 6).map((post, index) => <StoryRow post={post} order={index} key={post.slug} />)}</div>
+        </div>
+      </div>
+      <NextPanel>Bài đọc</NextPanel>
+    </section>
+  );
+}
+
+/** Bài đọc: kệ kéo ngang. */
+function ShelfPanel({ posts, total }) {
+  const shelfRef = useRef(null);
+  const slide = (way) => {
+    const shelf = shelfRef.current;
+    shelf.scrollBy({ left: way * shelf.clientWidth * 0.8, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  };
+  return (
+    <section className="panel is-blossom" data-panel aria-labelledby="muc-bai-doc">
+      <div className="mag-container panel-body">
+        <PanelHead id="muc-bai-doc" title="Hiểu món trước khi gọi" topic={TOPICS[0]} count={total}>
+          <span className="shelf-turn">
+            <button className="icon-button is-back" type="button" aria-label="Lùi lại" onClick={() => slide(-1)}><Icon name="chevron" /></button>
+            <button className="icon-button" type="button" aria-label="Xem tiếp" onClick={() => slide(1)}><Icon name="chevron" /></button>
+          </span>
+        </PanelHead>
+        <div className="shelf" ref={shelfRef}>{posts.map((post, index) => <ShelfStory post={post} order={index} key={post.slug} />)}</div>
+      </div>
+      <NextPanel>Cộng đồng</NextPanel>
+    </section>
+  );
+}
+
+/** Cộng đồng: chuyện ở quán, và chỗ để khách góp lời. */
+function CommunityPanel({ posts }) {
+  // Bài có ảnh thật của quán lên trước.
+  const [first, ...rest] = [...posts].sort((a, b) => b.cover.startsWith("/photos/web/") - a.cover.startsWith("/photos/web/"));
+  return (
+    <section className="panel is-night" data-panel aria-labelledby="muc-cong-dong">
+      <div className="mag-container panel-body">
+        <PanelHead id="muc-cong-dong" title="Gặp nhau ở 448" />
+        <div className="front">
+          <LeadStory post={first} headingLevel="h3" />
+          <div className="front-side">
+            {rest.slice(0, 3).map((post, index) => <StoryRow post={post} order={index} key={post.slug} />)}
+            <div className="front-talk">
+              <p>Bạn từng ghé quán? Kể cho quán nghe chỗ nào ổn, chỗ nào cần sửa.</p>
+              <Link className="button button-small" to="/gop-y">Gửi góp ý</Link>
+              <a className="button button-small button-outline" href={MAPS_URL} target="_blank" rel="noopener noreferrer">Xem trên Google Maps</a>
+            </div>
           </div>
         </div>
       </div>
@@ -26,175 +129,65 @@ export function BlogNextSteps({ photo = PHOTOS.sofa }) {
   );
 }
 
-/** Số bài hiện mỗi lần trong một chuyên mục, để trang nhiều bài vẫn mở nhanh. Google đọc đủ bài từ sitemap. */
-const PAGE = 13;
-
-/** Bài về công dụng xếp theo loại đồ uống mà bài nói tới đầu tiên. */
-const FAMILIES = [
-  ["Cà phê", /^(?:ca-phe|bac-xiu|coldbrew)/],
-  ["Nước ép", /^nuoc-/],
-  ["Sinh tố", /^(?:sinh-to|chanh-tuyet)/],
-  ["Trà", /^tra-/],
-  ["Sữa chua và hạt", /^(?:sua-chua|huong-duong)/],
-];
-const familyOf = (post) => FAMILIES.find(([, pattern]) => pattern.test(post.items?.[0] ?? ""))?.[0];
-
-/** Mấy bài mới nhất, ưu tiên bài khác loại đồ uống và khác chuyên mục để trang nhất không na ná nhau. */
-function pickVaried(posts, count) {
-  const seen = new Set();
-  const varied = posts.filter((post) => {
-    const kind = familyOf(post) ?? post.tag;
-    return !seen.has(kind) && seen.add(kind);
-  });
-  return [...varied, ...posts.filter((post) => !varied.includes(post))].slice(0, count);
-}
-
-function SectionHead({ id, title, children, tag, count, onOpen }) {
-  return (
-    <header className="block-head">
-      <div><h2 id={id}>{title}</h2><p>{children}</p></div>
-      {count > 0 && <Link className="text-link" to={topicPath(tag)} onClick={onOpen}>Xem cả {count} bài</Link>}
-    </header>
-  );
-}
-
-function FrontPage({ posts, onOpen }) {
+function FrontPage({ posts }) {
   const top = pickVaried(posts, 5);
   const [lead, ...latest] = top;
   const rest = posts.filter((post) => !top.includes(post));
-  const of = (...tags) => rest.filter((post) => tags.includes(post.tag));
-  const total = (tag) => posts.filter((post) => post.tag === tag).length;
-
-  const benefits = of("Công dụng");
-  const families = FAMILIES.map(([name]) => [name, benefits.filter((post) => familyOf(post) === name)]).filter(([, list]) => list.length > 0);
-  const [drink, ...drinks] = of("Đồ uống");
-  const shop = of("Không gian", "Quán").sort((a, b) => b.cover.startsWith("/photos/web/") - a.cover.startsWith("/photos/web/"));
-  const menu = of("Menu");
-  const known = ["Công dụng", "Đồ uống", "Không gian", "Quán", "Menu"];
-  const otherTags = [...new Set(rest.map((post) => post.tag))].filter((tag) => !known.includes(tag));
-
+  const count = (slug) => ofTopic(posts, slug).length;
+  const [reading, nutrition, community] = TOPICS.map(({ slug }) => ofTopic(rest, slug));
   return (
     <>
-      <section className="mag-container mag-lead" aria-label="Bài mới">
-        <StoryTile post={lead} size="lead" headingLevel="h2" eager showTag />
-        {latest.length > 0 && (
-          <div>
-            <h2>Mới đăng</h2>
-            {latest.map((post) => <StoryTile post={post} size="side" showTag key={post.slug} />)}
+      <section className="panel is-mist" data-panel aria-label="Bài mới">
+        <div className="mag-container panel-body">
+          <TopicTabs posts={posts} />
+          <div className="front">
+            <LeadStory post={lead} eager />
+            <div className="front-side">{latest.map((post, index) => <StoryRow post={post} headingLevel="h2" order={index} eager key={post.slug} />)}</div>
           </div>
-        )}
+        </div>
+        <NextPanel>Dinh dưỡng</NextPanel>
       </section>
-
-      {families.length > 0 && (
-        <section className="mag-section is-mist" aria-labelledby="muc-cong-dung">
-          <div className="mag-container">
-            <SectionHead id="muc-cong-dung" title="Mỗi ly có gì tốt" tag="Công dụng" count={total("Công dụng")} onOpen={onOpen}>
-              Chọn loại bạn hay uống, đọc phần được và phần nên để ý.
-            </SectionHead>
-            <div className="mag-families">
-              {families.map(([name, [first, ...more]]) => (
-                <div key={name}>
-                  <h3>{name}</h3>
-                  <StoryTile post={first} headingLevel="h4" />
-                  <ul>{more.slice(0, 3).map((post) => <li key={post.slug}><StoryTile post={post} size="text" headingLevel="h4" /></li>)}</ul>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {drink && (
-        <section className="mag-section" aria-labelledby="muc-do-uong">
-          <div className="mag-container">
-            <SectionHead id="muc-do-uong" title="Hiểu món trước khi gọi" tag="Đồ uống" count={total("Đồ uống")} onOpen={onOpen}>
-              Tên gọi, cách pha và vị của từng món.
-            </SectionHead>
-            <div className="mag-feature">
-              <StoryTile post={drink} size="tall" />
-              <div>{drinks.slice(0, 4).map((post) => <StoryTile post={post} key={post.slug} />)}</div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {shop.length > 0 && (
-        <section className="mag-section is-night" aria-labelledby="muc-quan">
-          <div className="mag-container">
-            <SectionHead id="muc-quan" title="Ở số 448 Tây Sơn">Ngồi đâu, đi đường nào, giờ nào uống gì.</SectionHead>
-            <div className="mag-row-3">{shop.slice(0, 3).map((post) => <StoryTile post={post} key={post.slug} />)}</div>
-          </div>
-        </section>
-      )}
-
-      {menu.length > 0 && (
-        <section className="mag-section" aria-labelledby="muc-menu">
-          <div className="mag-container">
-            <SectionHead id="muc-menu" title="Gọi gì, hết bao nhiêu" tag="Menu" count={total("Menu")} onOpen={onOpen}>Bảng giá và vài cách gọi cho một người, cho cả nhóm.</SectionHead>
-            <div className="mag-row-4">{menu.slice(0, 4).map((post) => <StoryTile post={post} key={post.slug} />)}</div>
-          </div>
-        </section>
-      )}
-
-      {otherTags.map((tag) => (
-        <section className="mag-section is-mist" aria-label={tag || "Bài khác"} key={tag || "khac"}>
-          <div className="mag-container">
-            <SectionHead title={tag || "Bài khác"} tag={tag} count={tag ? total(tag) : 0} onOpen={onOpen} />
-            <div className="mag-row-4">{of(tag).slice(0, 4).map((post) => <StoryTile post={post} key={post.slug} />)}</div>
-          </div>
-        </section>
-      ))}
+      {nutrition.length > 0 && <NutritionPanel posts={nutrition} total={count("dinh-duong")} />}
+      {reading.length > 0 && <ShelfPanel posts={reading} total={count("bai-doc")} />}
+      {community.length > 0 && <CommunityPanel posts={community} />}
     </>
   );
 }
 
-function TopicView({ posts }) {
-  const [shown, setShown] = useState(PAGE);
-  const [first, ...rest] = posts.slice(0, shown);
-  return (
-    <div className="mag-container mag-topic-view">
-      <StoryTile post={first} size="lead" headingLevel="h2" eager />
-      <div className="mag-row-4">{rest.map((post) => <StoryTile post={post} key={post.slug} />)}</div>
-      {posts.length > shown && (
-        <p className="blog-more"><button className="button button-outline" type="button" onClick={() => setShown(shown + PAGE - 1)}>Xem thêm, còn {posts.length - shown} bài</button></p>
-      )}
-    </div>
-  );
+/** Một danh mục: mỗi màn hình chín bài. */
+function TopicPage({ topic, posts, all }) {
+  return chunk(posts, 9).map((part, index, parts) => (
+    <section className={`panel ${index % 2 ? "is-white" : "is-mist"}`} data-panel aria-label={`${topic.name}, phần ${index + 1}`} key={part[0].slug}>
+      <div className="mag-container panel-body">
+        {index === 0 ? <TopicTabs posts={all} current={topic} /> : <PanelHead title={`${topic.name}, phần ${index + 1}`} />}
+        <div className="row-grid is-three">{part.map((post, order) => <StoryRow post={post} headingLevel="h2" order={order} eager={index === 0} key={post.slug} />)}</div>
+      </div>
+      {index < parts.length - 1 && <NextPanel>Còn {posts.length - (index + 1) * 9} bài</NextPanel>}
+    </section>
+  ));
 }
 
-const toTop = () => document.querySelector(".app-main")?.scrollTo({ top: 0 });
 const never = () => () => {};
 
 export default function BlogPage() {
   const { data: posts, loading, error } = useApiResource("/blog");
-  const [params, setParams] = useSearchParams();
-  // Máy chủ dựng sẵn trang nhất cho mọi địa chỉ /blog, nên chuyên mục trong địa chỉ chỉ áp dụng sau khi trang đã nối tiếp xong.
+  const [params] = useSearchParams();
+  // Máy chủ dựng sẵn trang đầu cho mọi địa chỉ /blog, nên danh mục trong địa chỉ chỉ áp dụng sau khi trang đã nối tiếp xong.
   const wanted = useSyncExternalStore(never, () => params.get("chu-de") ?? "", () => "");
-  const tags = [...new Set(posts.map((post) => post.tag).filter(Boolean))];
-  const topic = tags.includes(wanted) ? wanted : "";
-  const visible = topic ? posts.filter((post) => post.tag === topic) : posts;
+  const topic = wanted ? TOPICS.find(({ slug }) => slug === wanted) ?? topicOf({ tag: wanted }) : undefined;
+  const visible = topic ? ofTopic(posts, topic.slug) : posts;
+  usePanels(`${topic?.slug ?? "moi-nhat"} ${posts.length > 0}`);
 
   return (
-    <>
-      <div className="mag-front" id="blog-bai-moi">
-        <header className="mag-container mag-masthead">
-          <h1>Blog Cafe <span className="plate">448</span></h1>
-          <p>Chuyện đồ uống, menu và những chỗ ngồi trong quán.</p>
-        </header>
-        {tags.length > 1 && (
-          <nav className="mag-topics" aria-label="Chuyên mục">
-            <div className="mag-container">
-              {["", ...tags].map((name) => (
-                <button key={name || "trang-nhat"} type="button" aria-pressed={topic === name} onClick={() => { setParams(name ? { "chu-de": name } : {}); toTop(); }}>{name || "Trang nhất"}</button>
-              ))}
-            </div>
-          </nav>
-        )}
-        <div className="mag-container"><ResourceStatus loading={loading} error={error} /></div>
-        {!loading && !error && posts.length === 0 && <p className="mag-container">Quán chưa đăng bài nào. Bạn quay lại sau nhé.</p>}
-        {visible.length > 0 && (topic ? <TopicView posts={visible} key={topic} /> : <FrontPage posts={posts} onOpen={toTop} />)}
-      </div>
-      <BlogNextSteps />
-    </>
+    <div className="blog-front" id="blog-bai-moi">
+      <h1 className="visually-hidden">Blog Cafe 448{topic ? `, ${topic.name}` : ""}</h1>
+      {(loading || error || posts.length === 0) && (
+        <div className="mag-container panel-body">
+          <ResourceStatus loading={loading} error={error} />
+          {!loading && !error && <p>Quán chưa đăng bài nào. Bạn quay lại sau nhé.</p>}
+        </div>
+      )}
+      {visible.length > 0 && (topic ? <TopicPage topic={topic} posts={visible} all={posts} key={topic.slug} /> : <FrontPage posts={posts} />)}
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { shopPhoto } from "../article.js";
-import { formatDate } from "../format.js";
+import { topicOf } from "../blogTopics.js";
 import { photoSrcSet } from "../photos.js";
 import { stockPhotoOf, stockSrc } from "../stockPhotos.js";
 
@@ -11,37 +11,59 @@ const srcSetOf = (cover) => {
   return shop ? photoSrcSet(shop) : undefined;
 };
 
-const SIZES = {
-  lead: "(max-width: 860px) 100vw, 860px",
-  tall: "(max-width: 860px) 100vw, 560px",
-  mid: "(max-width: 700px) 100vw, 340px",
-  side: "(max-width: 700px) 34vw, 160px",
-};
+export function TopicChip({ post }) {
+  const topic = topicOf(post);
+  return <span className={`topic-chip is-${topic.slug}`}>{topic.name}</span>;
+}
 
-/**
- * Một bài trong trang tạp chí. size: "lead" bài chính, "tall" ảnh đứng, "mid" ảnh trên chữ dưới,
- * "side" ảnh nhỏ bên trái, "text" chỉ có chữ.
- */
-export default function StoryTile({ post, size = "mid", headingLevel: Heading = "h3", eager = false, showTag = false }) {
-  const isBig = size === "lead" || size === "tall";
+function Cover({ post, sizes, eager }) {
   return (
-    <article className={`tile is-${size}`}>
-      {size !== "text" && (
-        <div className="tile-photo">
-          <img src={post.cover} srcSet={srcSetOf(post.cover)} sizes={SIZES[size]} alt={post.coverAlt} width="800" height="534"
-            loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />
-        </div>
-      )}
+    <span className="tile-photo" data-morph>
+      <img src={post.cover} srcSet={srcSetOf(post.cover)} sizes={sizes} alt={post.coverAlt} width="800" height="534"
+        loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />
+    </span>
+  );
+}
+
+const Minutes = ({ post }) => (post.minutes ? <span>{post.minutes} phút đọc</span> : null);
+
+/** Bài nổi bật: ảnh phủ cả ô, chữ nằm trên ảnh. */
+export function LeadStory({ post, headingLevel: Heading = "h2", eager = false }) {
+  return (
+    <article className="tile is-lead">
+      <Cover post={post} sizes="(max-width: 860px) 100vw, 860px" eager={eager} />
+      <div className="tile-copy">
+        <TopicChip post={post} />
+        <Heading><Link to={`/blog/${post.slug}`}>{post.title}</Link></Heading>
+        <p>{post.description}</p>
+        <small><Minutes post={post} /></small>
+      </div>
+    </article>
+  );
+}
+
+/** Bài nhỏ: ảnh vuông bên cạnh, tên bài và danh mục. */
+export function StoryRow({ post, headingLevel: Heading = "h3", order = 0, eager = false }) {
+  return (
+    <article className="tile is-row" style={{ "--i": order }}>
+      <Cover post={post} sizes="132px" eager={eager} />
       <div className="tile-copy">
         <Heading><Link to={`/blog/${post.slug}`}>{post.title}</Link></Heading>
-        {isBig && <p>{post.description}</p>}
-        {size !== "text" && (
-          <small>
-            {showTag && post.tag && <span>{post.tag}</span>}
-            {isBig && <time dateTime={post.date}>{formatDate(post.date)}</time>}
-            {post.minutes ? <span>{post.minutes} phút đọc</span> : null}
-          </small>
-        )}
+        <small><TopicChip post={post} /><Minutes post={post} /></small>
+      </div>
+    </article>
+  );
+}
+
+/** Bài trên kệ kéo ngang: ảnh trên, chữ dưới. */
+export function ShelfStory({ post, headingLevel: Heading = "h3", order = 0 }) {
+  return (
+    <article className="tile is-shelf" style={{ "--i": order }}>
+      <Cover post={post} sizes="280px" />
+      <div className="tile-copy">
+        <TopicChip post={post} />
+        <Heading><Link to={`/blog/${post.slug}`}>{post.title}</Link></Heading>
+        <small><Minutes post={post} /></small>
       </div>
     </article>
   );

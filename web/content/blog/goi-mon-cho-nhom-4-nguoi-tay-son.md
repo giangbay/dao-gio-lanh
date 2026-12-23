@@ -2,7 +2,7 @@
 title: Đi cafe nhóm 4 người ở Tây Sơn: gọi gì, hết bao nhiêu?
 description: Ba cách gọi món cho nhóm 4 người ở Cafe 448, 448 Tây Sơn, kèm tổng tiền tính từ menu: gọn 112k, nhiều trái cây 145k, mỗi người một kiểu 155k.
 date: 2026-12-21
-tag: Menu
+tag: Cộng đồng
 keywords: cafe nhóm tây sơn, quán cafe đi nhóm đống đa, đi cafe hết bao nhiêu tiền, cafe hẹn bạn bè tây sơn, quán cafe tụ tập đống đa
 trich: Quán có hai tầng, mỗi tầng hợp một kiểu ngồi khác nhau.
 ---

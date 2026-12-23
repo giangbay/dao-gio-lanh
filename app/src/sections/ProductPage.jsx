@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ADDRESS, HOURS_LABEL, TOPPING_PRICE } from "../cafe.js";
 import Icon from "../components/Icon.jsx";
+import MiniDrink from "../components/MiniDrink.jsx";
 import MenuReviews from "../components/MenuReviews.jsx";
 import ProductGallery from "../components/ProductGallery.jsx";
 import { RichTextContent } from "../components/RichTextEditor.jsx";
@@ -78,7 +79,7 @@ export default function ProductPage({ item, items, posts }) {
   const category = getMenuCategory(item.category);
   const guide = productGuide(item);
   const [before, after] = productNeighbours(item, items);
-  const similar = similarProducts(item, items);
+  const similar = similarProducts(item, items, [before, after]);
   const reading = isShopItem ? [] : postsAbout(item, posts);
   const lead = item.description || guide?.lead;
 
@@ -95,8 +96,8 @@ export default function ProductPage({ item, items, posts }) {
             </nav>
             {before && (
               <nav className="product-turn" aria-label="Món khác trong nhóm">
-                <Link to={getMenuItemPath(before)} aria-label={`Món trước: ${before.name}`}><Icon name="chevron" /><span>{before.name}</span></Link>
-                <Link to={getMenuItemPath(after)} aria-label={`Món sau: ${after.name}`}><span>{after.name}</span><Icon name="chevron" /></Link>
+                <MiniDrink item={before} hint="Món trước" />
+                <MiniDrink item={after} hint="Món sau" />
               </nav>
             )}
           </div>

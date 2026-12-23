@@ -1,20 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
-/** Phần đang đọc: phần cuối cùng có đề mục đã lên tới nửa trên màn hình. */
+/** Phần đang đọc: phần cuối cùng có đề mục đã lên tới nửa trên màn hình. Bài cuộn trong khung hay cuộn cả trang đều đúng. */
 function useCurrentSection(sections) {
   const [current, setCurrent] = useState("");
   useEffect(() => {
-    const main = document.querySelector(".app-main");
-    if (!main) return undefined;
     const update = () => {
-      const line = main.getBoundingClientRect().top + main.clientHeight * 0.34;
+      const line = window.innerHeight * 0.4;
       const passed = sections.filter(({ id }) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= line);
       setCurrent(passed.at(-1)?.id ?? "");
     };
-    main.addEventListener("scroll", update, { passive: true });
+    document.addEventListener("scroll", update, { passive: true, capture: true });
     update();
-    return () => main.removeEventListener("scroll", update);
+    return () => document.removeEventListener("scroll", update, { capture: true });
   }, [sections]);
   return current;
 }

@@ -20,7 +20,8 @@ export default function OrderStation() {
   return isWorker(user) ? <StaffStation user={user} /> : <GuestStation />;
 }
 
-function GuestStation() {
+/** isEmbedded: nằm trong khung điện thoại ở trang Cách đặt món, không phải cả trang hay cửa sổ. */
+export function GuestStation({ isEmbedded = false }) {
   const { menu, loading, error } = useMenu();
   const { addToOrder, cart, cartCount } = useOrder();
   const { isKnown, isOpenNow } = useSite();
@@ -28,6 +29,7 @@ function GuestStation() {
 
   return (
     <StationLayout
+      isEmbedded={isEmbedded}
       menu={menu}
       loading={loading}
       error={error}
@@ -41,7 +43,7 @@ function GuestStation() {
       status={(
         <>
           {isKnown && <span className={`open-now${isOpenNow ? " is-open" : ""}`}>{isOpenNow ? "Đang mở cửa" : "Đang nghỉ"}</span>}
-          <Link className="icon-button" to="/login" state={{ from: "/dat-mon" }} aria-label="Nhân viên đăng nhập" title="Nhân viên đăng nhập"><Icon name="user" /></Link>
+          {!isEmbedded && <Link className="icon-button" to="/login" state={{ from: "/dat-mon" }} aria-label="Nhân viên đăng nhập" title="Nhân viên đăng nhập"><Icon name="user" /></Link>}
         </>
       )}
       title={result ? `Đơn #${result.id}` : "Đơn của bạn"}

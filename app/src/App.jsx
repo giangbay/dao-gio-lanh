@@ -10,6 +10,7 @@ import { OrderProvider } from "./context/OrderContext.jsx";
 import { ShiftNotificationProvider } from "./context/ShiftNotificationContext.jsx";
 import { SiteProvider } from "./context/SiteContext.jsx";
 import { StaffOrdersProvider } from "./context/StaffOrdersContext.jsx";
+import { useSmoothLinks } from "./pageMotion.js";
 import AppRoutes from "./routes/AppRoutes.jsx";
 import { STATION_PATH, useStationPopup, useStationPopupView } from "./stationPopup.js";
 import { useReveal } from "./useReveal.js";
@@ -62,6 +63,7 @@ function Page({ user, isCounted }) {
 
 function PublicShell({ isHome }) {
   useReveal();
+  useSmoothLinks();
   return (
     <div className="app-shell site">
       <SiteHeader />

@@ -243,7 +243,7 @@
   font-size: clamp(2.5rem, 4.25vw, 4rem);
   font-weight: 760;
   letter-spacing: -0.038em;
-  line-height: 1.06;
+  line-height: 1.22;
 }
 
 .hero-448-copy > p {
@@ -917,16 +917,6 @@
   padding: 20px 22px 22px;
 }
 
-.tag {
-  padding: 4px 11px;
-  border-radius: 9px;
-  background: var(--blossom-soft);
-  color: #9b2348;
-  font-size: 13px;
-  font-weight: 650;
-  line-height: 1.4;
-}
-
 .story-card :is(h2, h3) {
   margin: 12px 0 8px;
   font-size: 21px;
@@ -1033,7 +1023,7 @@
   max-width: 15ch;
   font-size: clamp(2.3rem, 4.4vw, 3.7rem);
   letter-spacing: -0.034em;
-  line-height: 1.08;
+  line-height: 1.22;
 }
 
 .menu-head p {
@@ -1297,12 +1287,6 @@
 .blog-next p {
   margin: 14px 0 24px;
   color: #c4d2ea;
-}
-
-.scroll-progress {
-  z-index: 30;
-  top: calc(var(--app-chrome-height) - 3px);
-  background: var(--rose);
 }
 
 /* ---------- Giỏ hàng ---------- */
@@ -1625,7 +1609,7 @@
   max-width: 14ch;
   font-size: clamp(2.4rem, 4.6vw, 3.9rem);
   letter-spacing: -0.036em;
-  line-height: 1.08;
+  line-height: 1.22;
 }
 
 .site :is(.space-moments-section, .story-values-section, .story-shop-section, .visit-pickup-section, .visit-faq-section, .policy-section, .policy-contact-section, .comments-section, .photo-credits) h2 {

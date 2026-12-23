@@ -109,25 +109,156 @@
   border-top: 4px dotted #a9bfe2;
 }
 
-/* Điện thoại gửi đơn */
+/* Điện thoại đặt món thật: màn hình gọi món nằm trong khung máy */
+.site .policy-section:has(.phone-frame) {
+  padding-block: 18px;
+  background: linear-gradient(200deg, #dfeafb, var(--mist) 60%);
+}
+
+.policy-section:has(.phone-frame) .policy-row {
+  gap: clamp(28px, 4vw, 64px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+}
+
 .scene-order {
   display: grid;
-  padding: 34px 20px 0;
-  border-radius: var(--r-large);
-  background: radial-gradient(90% 70% at 70% 10%, #4a80d8, transparent), var(--plate);
+  padding: 16px 20px;
+  border-radius: 36px;
+  background: radial-gradient(90% 70% at 70% 0%, #5c91e6, transparent), var(--plate);
   justify-items: center;
+}
+
+.phone-frame {
+  position: relative;
+  width: min(410px, 100%);
+  height: clamp(540px, calc(100dvh - var(--app-chrome-height) - 68px), 800px);
+  padding: 9px;
+  border-radius: 48px;
+  background: #0a1430;
+  box-shadow:
+    inset 0 0 0 2px #33456f,
+    0 34px 70px -20px rgb(6 14 36 / 80%),
+    0 10px 26px rgb(6 14 36 / 45%);
+}
+
+/* Nút nguồn và nút âm lượng bên hông */
+.phone-frame::before,
+.phone-frame::after {
+  position: absolute;
+  z-index: -1;
+  top: 150px;
+  right: -3px;
+  width: 6px;
+  height: 74px;
+  border-radius: 3px;
+  background: #0a1430;
+  content: "";
+}
+
+.phone-frame::after {
+  top: 120px;
+  right: auto;
+  left: -3px;
+  height: 110px;
+}
+
+.phone-notch {
+  position: absolute;
+  z-index: 8;
+  top: 17px;
+  left: 50%;
+  width: 96px;
+  height: 22px;
+  border-radius: 12px;
+  background: #0a1430;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.phone-screen {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  padding-top: 38px;
+  border-radius: 40px;
+  background: var(--night);
+  isolation: isolate;
+}
+
+.phone-screen .station-box {
+  height: 100%;
+  animation: fade-in 0.5s ease;
+}
+
+.phone-screen .station-title {
+  display: none;
+}
+
+.phone-screen .station .search-box {
+  min-width: 0;
+  flex: 1;
+  order: 0;
+}
+
+/* Chữ của trang bên ngoài không được phóng to chữ trong điện thoại. */
+.site .phone-screen p {
+  max-width: none;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.site .phone-screen .station-menu h2 {
+  font-size: 23px;
+}
+
+.site .phone-screen .station-ticket h2 {
+  font-size: 19px;
+}
+
+.site .phone-screen .station-ticket {
+  inset: 12px 0 0;
+}
+
+.site .phone-screen .cart-pay {
+  padding: 18px 16px 12px;
+}
+
+.site .phone-screen .station-ticket .customer-order-item {
+  padding-block: 9px;
+}
+
+.site .policy-note {
+  display: flex;
+  max-width: 460px;
+  align-items: center;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+  color: var(--ink);
+  font-weight: 600;
+  gap: 13px;
+}
+
+.policy-note .icon {
+  flex: none;
+  padding: 4px;
+  border-radius: 9px;
+  background: var(--leaf);
+  color: #fff;
+}
+
+.phone-screen .station-menu {
+  overscroll-behavior: auto;
 }
 
 .phone {
   display: grid;
-  width: min(290px, 100%);
+  height: 100%;
+  align-content: start;
   gap: 12px;
   padding: 18px 16px 26px;
-  border: 8px solid var(--night);
-  border-bottom: 0;
-  border-radius: 38px 38px 0 0;
   background: var(--paper);
-  box-shadow: 0 -6px 50px rgb(8 18 44 / 40%);
 }
 
 .phone header {
@@ -393,8 +524,12 @@
     right: 8px;
   }
 
-  .scene-order {
-    padding-top: 74px;
+  .policy-section:has(.phone-frame) .policy-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .phone-frame {
+    height: min(720px, calc(100dvh - var(--app-chrome-height) - 24px));
   }
 
   .scene-slip {
@@ -403,6 +538,20 @@
 }
 
 @media (max-width: 480px) {
+  .scene-order {
+    padding: 12px 8px;
+    border-radius: 44px;
+  }
+
+  .phone-frame {
+    padding: 6px;
+    border-radius: 38px;
+  }
+
+  .phone-screen {
+    border-radius: 33px;
+  }
+
   .scene-journey div {
     width: 98px;
   }

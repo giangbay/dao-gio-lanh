@@ -36,10 +36,12 @@ tag: Đồ uống
 keywords: từ khoá 1, từ khoá 2
 cover: /uploads/2026-12/... (không bắt buộc; không có thì dùng hình minh hoạ theo tag)
 ---
-Hai dòng không bắt buộc, giúp bài đẹp hơn ở khuôn tạp chí:
+`tag` ghi một trong ba danh mục: `Bài đọc` (món, cách pha, giá), `Dinh dưỡng` (công dụng, có nguồn tham khảo) hoặc `Cộng đồng` (chuyện ở quán, đi nhóm, sự kiện).
 
-- `mon: tra-gung, tra-hoa-cuc`: món bài nói tới (tên món trong đường dẫn). Món hiện ở lề đầu bài để khách gọi luôn, và bài hiện cạnh món đó ở trang món. Bài về đúng một món có khuôn riêng, ảnh lớn cạnh tiêu đề.
-- `trich: Buổi sáng là giờ của cà phê.`: câu trích in lớn ở lề. Chép đúng nguyên văn **một câu có trong bài**, dài 40 tới 120 ký tự, đứng một mình vẫn hiểu.
+Hai dòng không bắt buộc, giúp bài đẹp hơn:
+
+- `mon: tra-gung, tra-hoa-cuc`: món bài nói tới (tên món trong đường dẫn). Món hiện ở cột bên phải để khách gọi luôn, và bài hiện cạnh món đó ở trang món. Bài về đúng một món có khuôn riêng, ảnh lớn cạnh tiêu đề.
+- `trich: Buổi sáng là giờ của cà phê.`: câu trích in lớn trong bài. Chép đúng nguyên văn **một câu có trong bài**, dài 40 tới 120 ký tự, đứng một mình vẫn hiểu.
 
 Nên có một đoạn mở đầu trước đề mục đầu tiên: chữ cái đầu của đoạn này nằm trong biển số nhà xanh. Đề mục "Nguồn tham khảo" tự chuyển xuống cuối với chữ nhỏ.
 

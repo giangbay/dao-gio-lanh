@@ -223,6 +223,8 @@ export function OrderProvider({ children }) {
 
   async function submitOrder(event) {
     event.preventDefault();
+    // Màn hình gọi món và điện thoại ở trang Cách đặt món hiện đơn vừa gửi ngay tại chỗ, không cần mở ngăn giỏ hàng.
+    const showsOwnCart = BARE_PAGES.test(pathname) || Boolean(event.currentTarget.closest("[data-own-cart]"));
     setIsSubmittingOrder(true);
     setOrderError("");
     try {
@@ -250,8 +252,7 @@ export function OrderProvider({ children }) {
       setToppings(0);
       setNote("");
       setClientKey(null);
-      // Ở màn hình gọi món, đơn vừa gửi đã hiện ngay trong cột bên phải.
-      if (!BARE_PAGES.test(pathname)) setIsOrderPanelOpen(true);
+      if (!showsOwnCart) setIsOrderPanelOpen(true);
     } catch (requestError) {
       setOrderError(requestError.message);
       if (requestError.status === 409) refreshSite();
