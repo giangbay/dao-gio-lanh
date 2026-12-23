@@ -15,6 +15,7 @@ Mỗi bài giữ một từ khoá chính riêng để các bài không tranh nha
 | /blog/khong-gian-cafe-448-tay-son | quán cafe tây sơn có ban công | quán cafe đống đa ngồi nhóm, cafe quầy bar hà nội |
 | /blog/tra-dao-cam-sa-tra-thai-tay-son | trà đào cam sả tây sơn | quán trà đống đa, trà thái xanh hà nội, trà thái đỏ, trà gừng, trà hoa cúc |
 | /blog/ca-phe-muoi-la-gi | cà phê muối là gì | cách uống cà phê muối, nguồn gốc cà phê muối, cà phê muối huế |
+| /blog/bac-xiu-la-gi | bạc xỉu là gì | nguồn gốc bạc xỉu, bạc xỉu khác cà phê sữa, bạc tẩy xỉu, bạc xỉu hà nội |
 
 ### Chờ viết (ưu tiên từ trên xuống)
 
@@ -58,6 +59,7 @@ Thông tin trang đứng đầu (21/12/2026): tìm "quán cafe Tây Sơn", "cafe
 
 | Ngày | Bài | Từ khoá chính |
 |---|---|---|
+| 2026-12-23 | bac-xiu-la-gi (lượt tối, đăng ngay; + link từ bài so sánh cà phê; GBP 2026-12-23-toi) | bạc xỉu là gì |
 | 2026-12-23 | ca-phe-muoi-la-gi (đăng ngay 23/12 theo yêu cầu của Giang: bỏ duyệt, viết xong là đăng; + link từ bài so sánh cà phê) | cà phê muối là gì |
 | 2026-12-21 | 10 bài Claude đăng thẳng theo yêu cầu của Giang: nuoc-ep-trai-cay-tay-son, sinh-to-tay-son-cafe-448, cold-brew-cafe-448, tra-gung-tra-hoa-cuc-ngay-lanh, do-uong-it-caffeine-buoi-toi, do-uong-tu-30k-tro-xuong-dong-da, sua-chua-huong-duong-nham-nhi, cafe-tay-son-uong-gi-theo-gio, goi-mon-cho-nhom-4-nguoi-tay-son, cafe-448-tay-son-o-dau | nước ép tây sơn, sinh tố tây sơn, cold brew tây sơn, trà gừng tây sơn, đi cafe buổi tối uống gì, đồ uống giá rẻ đống đa, sữa chua tây sơn, cafe mở 7h đống đa, cafe nhóm tây sơn, cafe 448 ở đâu |
 | 2026-12-21 | tra-dao-cam-sa-tra-thai-tay-son (+ link từ bài cà phê và bài menu; GBP 2026-12-21) | trà đào cam sả tây sơn |

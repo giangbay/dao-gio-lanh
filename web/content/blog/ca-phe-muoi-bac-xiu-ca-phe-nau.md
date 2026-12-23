@@ -21,7 +21,7 @@ Cà phê đen là lựa chọn đậm nhất. Cà phê nâu là cà phê pha v�
 
 ## Bạc xỉu
 
-Bạc xỉu có nhiều sữa hơn hẳn cà phê nâu, nên vị ngọt và béo hơn, hợp với người mới uống cà phê.
+Bạc xỉu có nhiều sữa hơn hẳn cà phê nâu, nên vị ngọt và béo hơn, hợp với người mới uống cà phê. Tên gọi lạ tai này từ đâu ra, xem bài [bạc xỉu là gì](/blog/bac-xiu-la-gi).
 
 ## Cà phê muối
 
