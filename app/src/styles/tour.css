@@ -68,7 +68,8 @@
   cursor: grabbing;
 }
 
-.site .tour-stage:is(.is-walk, .is-edit) canvas {
+/* Đang ở trong 3D: một ngón xoay mọi hướng, muốn cuộn trang thì bấm Thoát. */
+.site .tour-stage:is(.is-walk, .is-edit, .is-engaged) canvas {
   touch-action: none;
 }
 
@@ -121,7 +122,7 @@
   from { opacity: 0; translate: 0 10px; }
 }
 
-.site :is(.tour-floors, .tour-viewbar, .tour-actions, .tour-panel, .tour-chat, .tour-here, .tour-prompts, .tour-stick) {
+.site :is(.tour-exit, .tour-back, .tour-intro, .tour-floors, .tour-viewbar, .tour-actions, .tour-panel, .tour-chat, .tour-here, .tour-prompts, .tour-stick) {
   position: absolute;
   z-index: 1;
   animation: tour-in 0.5s 0.15s var(--ease) backwards;
@@ -200,10 +201,10 @@
   top: 50%;
   left: 24px;
   display: grid;
-  width: 158px;
+  width: 176px;
   gap: 2px;
   padding: 6px;
-  margin-top: -128px;
+  translate: 0 -50%;
 }
 
 .site .tour-floors > div {
@@ -778,15 +779,131 @@ body:has(.app-main[data-tour-full]) .customer-order-toggle {
   }
 }
 
-/* Đang xoay hoặc phóng bằng ngón tay: cất hết nút. */
-.site .is-small :is(.tour-dock, .tour-actions, .tour-floors, .tour-panel) {
-  transition: opacity 0.25s, translate 0.35s var(--ease);
+/* Nút Thoát và khung lời chào của robot luôn ở một chỗ. */
+.site .tour-stage :is(.tour-exit, .tour-back) {
+  border-radius: 16px;
+  background: var(--night);
+  box-shadow: var(--shadow-2);
+  color: #fff;
 }
 
-.site .is-held.is-small:not(.is-walk) :is(.tour-dock, .tour-actions, .tour-floors, .tour-panel) {
-  opacity: 0;
-  pointer-events: none;
-  translate: 0 10px;
+.site .tour-stage :is(.tour-exit, .tour-back):hover {
+  background: var(--plate-dark);
+}
+
+.site .tour-exit {
+  z-index: 2;
+  top: 20px;
+  left: 24px;
+}
+
+.site .is-small .tour-exit {
+  top: 10px;
+  right: 10px;
+  left: auto;
+}
+
+.site .tour-stage .tour-back {
+  bottom: 28px;
+  left: 50%;
+  min-height: 52px;
+  padding-inline: 22px;
+  translate: -50% 0;
+}
+
+.site .tour-intro {
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  left: 50%;
+  width: min(600px, calc(100% - 28px));
+  box-sizing: border-box;
+  padding: 18px 18px 14px 22px;
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: var(--shadow-3);
+  translate: -50% 0;
+}
+
+.site .tour-intro p {
+  display: grid;
+  align-items: center;
+  margin: 0 0 12px;
+  gap: 15px;
+  animation: line-in 0.5s var(--ease);
+  font: 640 19px/1.45 var(--display);
+  grid-template-columns: 52px 1fr;
+}
+
+@keyframes line-in {
+  from { opacity: 0; transform: translateX(14px); }
+}
+
+.site .tour-stage .tour-intro p .icon {
+  width: 52px;
+  height: 52px;
+  box-sizing: border-box;
+  padding: 11px;
+  border-radius: 17px;
+  background: var(--bulb);
+}
+
+.site .tour-intro > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.site .tour-intro > div > span {
+  display: flex;
+  margin-right: auto;
+  gap: 6px;
+}
+
+.site .tour-intro i {
+  width: 24px;
+  height: 6px;
+  border-radius: 3px;
+  background: #d3deef;
+  transition: background 0.4s;
+}
+
+.site .tour-intro i[data-on] {
+  background: var(--plate);
+}
+
+.site .tour-stage .tour-dive {
+  justify-content: flex-start;
+  margin-top: 4px;
+  padding-inline: 10px;
+  background: var(--bulb);
+  font-size: 14px;
+}
+
+.site .tour-stage .tour-dive:hover {
+  background: #ffbb24;
+}
+
+.site .tour-tray .tour-floors .tour-dive {
+  justify-content: center;
+  margin: 2px 0 0;
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+  .site .tour-intro {
+    padding: 14px;
+  }
+
+  .site .tour-intro p {
+    gap: 12px;
+    font-size: 17px;
+    grid-template-columns: 44px 1fr;
+  }
+
+  .site .tour-stage .tour-intro p .icon {
+    width: 44px;
+    height: 44px;
+    padding: 9px;
+  }
 }
 
 /* Đi dạo và xếp đồ: chỉ còn tên tầng, nút thoát và phần cần dùng. */

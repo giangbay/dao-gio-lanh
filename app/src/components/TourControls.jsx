@@ -25,6 +25,7 @@ export function FloorPanel({ tour, view, isShort = false, onPick }) {
           </div>
         );
       })}
+      {!isShort && <button type="button" className="tour-dive" aria-pressed={view.diving} onClick={pick(() => tour.dive())}><Icon name="down" /> Bay xuyên tầng</button>}
     </div>
   );
 }
@@ -53,10 +54,11 @@ function WallGroup({ tour, view }) {
   );
 }
 
-/** Tự xoay, phóng to, thu nhỏ. */
+/** Xem lại màn chào, tự xoay, phóng to, thu nhỏ. */
 export function ZoomGroup({ tour, view, canTurn }) {
   return (
     <span className="tour-zoom">
+      {canTurn && <button type="button" aria-label="Xem lại màn chào" onClick={() => tour.greet()}><Icon name="robot" /></button>}
       {canTurn && <button type="button" aria-label="Tự động xoay" aria-pressed={view.auto} onClick={() => tour.setAuto(!view.auto)}><Icon name="turn" /></button>}
       <button type="button" aria-label="Phóng to" onClick={() => tour.zoom(0.8)}><Icon name="plus" /></button>
       <button type="button" aria-label="Thu nhỏ" onClick={() => tour.zoom(1.25)}><Icon name="minus" /></button>

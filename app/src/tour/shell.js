@@ -31,7 +31,7 @@ export function makeFadable(root, amount, apart = new Set()) {
 }
 
 export function createShell({ floors, items, walls, fronts, roof, lights }) {
-  const storeys = floors.map((group, index) => ({ group, index, glide: createGlide(1), amount: { value: 1 } }));
+  const storeys = floors.map((group, index) => ({ group, index, glide: createGlide(1), amount: { value: 1 }, value: 1 }));
   const top = { group: roof, glide: createGlide(1), amount: { value: 1 } };
   const sheets = walls.map((wall) => ({ ...wall, glide: createGlide(1), maps: [wall.mesh.material].flat().map(({ map }) => map).filter(Boolean).map((map) => ({ map, full: map.repeat.y })) }));
   const faces = fronts.map((group, floor) => ({ group, floor, glide: createGlide(1), amount: { value: 1 } }));
@@ -44,7 +44,9 @@ export function createShell({ floors, items, walls, fronts, roof, lights }) {
   makeFadable(roof, top.amount);
   roof.position.y = 4 * FH;
 
-  const settings = { closed: true, shown: [true, true, true, true], walls: "auto", openFront: false };
+  // cut: các tầng cao hơn số này đã tan đi, số lẻ là đang tan dở (dive.js).
+  const settings = { closed: true, shown: [true, true, true, true], walls: "auto", openFront: false, cut: 4 };
+  let lastCut = 4;
   const lowered = { left: false, right: false, back: false, front: false };
 
   /** Bức tường nào đang chắn giữa máy quay và căn phòng. Có khoảng đệm để không bật tắt liên tục ở góc giao. */
@@ -71,16 +73,19 @@ export function createShell({ floors, items, walls, fronts, roof, lights }) {
     step(now, { theta, phi, calm }) {
       look(theta, phi);
       const pace = (delay, duration) => (calm ? { duration: 0 } : { delay, duration });
-      let moving = false;
-      for (const { group, index, glide, amount } of storeys) {
+      let moving = settings.cut !== lastCut;
+      lastCut = settings.cut;
+      for (const storey of storeys) {
+        const { group, index, glide, amount } = storey;
         const shown = settings.closed || settings.shown[index];
         glide.to(shown ? 1 : 0, now, pace(shown ? index * 70 : (3 - index) * 70, 750));
         moving = glide.step(now) || moving;
-        amount.value = glide.value;
-        group.position.y = index * FH + (1 - glide.value) * 1.8;
-        group.visible = glide.value > 0.004;
+        storey.value = glide.value * (settings.closed ? 1 : Math.min(1, Math.max(0, settings.cut - index)));
+        amount.value = storey.value;
+        group.position.y = index * FH + (1 - storey.value) * 1.8;
+        group.visible = storey.value > 0.004;
       }
-      const covered = settings.closed || (settings.walls === "all" && settings.shown[3]);
+      const covered = settings.closed || (settings.walls === "all" && settings.shown[3] && settings.cut > 3.5);
       top.glide.to(covered ? 1 : 0, now, pace(0, 900));
       moving = top.glide.step(now) || moving;
       top.amount.value = top.glide.value;
@@ -98,8 +103,8 @@ export function createShell({ floors, items, walls, fronts, roof, lights }) {
       for (const { group, floor, glide, amount } of faces) {
         glide.to(frontUp() ? 1 : 0, now, pace(floor * 60, 700));
         moving = glide.step(now) || moving;
-        amount.value = glide.value * storeys[floor].glide.value;
-        group.visible = glide.value > 0.004;
+        amount.value = glide.value * storeys[floor].value;
+        group.visible = amount.value > 0.004;
       }
       for (const { item, amount } of things) {
         const { hung } = item.userData.item;
@@ -108,10 +113,10 @@ export function createShell({ floors, items, walls, fronts, roof, lights }) {
         const wall = hung && sheets.find((sheet) => sheet.floor === floor && sheet.side === (Math.abs(item.rotation.y) < 0.1 ? "back" : item.position.x < 0 ? "left" : "right"));
         // Đồ treo tường tan đi trước khi tường kịp lún, và chỉ hiện lại khi tường đã đứng lên.
         const held = wall ? Math.max(0, wall.glide.value * 2 - 1) : 1;
-        amount.value = storeys[floor].glide.value * held;
+        amount.value = storeys[floor].value * held;
         item.visible = amount.value > 0.004;
       }
-      for (const { light, floor, power } of lights) light.intensity = power * storeys[floor].glide.value;
+      for (const { light, floor, power } of lights) light.intensity = power * storeys[floor].value;
       return moving;
     },
   };

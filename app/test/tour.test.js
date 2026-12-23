@@ -1,4 +1,5 @@
 // Mô hình 3D của quán: đủ bốn tầng, đúng biển hiệu, và khách không xem 3D thì không phải tải.
+import { DEEPEST, depthOf, diveAngles, diveView, floorAt, HIGHEST } from "../src/tour/dive.js";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -54,6 +55,27 @@ test("chuyển động bắt đầu và kết thúc chậm; đổi ý giữa ch�
     assert.equal(eye.now.x, 10);
     assert.ok(steps * seconds < 6);
   }
+});
+
+test("phóng to là bay từ cả nhà xuống tầng 4, 3, 2 rồi 1; tầng đã qua tan dần, khoảng cách không nhảy", () => {
+  for (const aspect of [0.5, 1.8]) {
+    const seen = [];
+    let last = diveView(HIGHEST, aspect);
+    for (let depth = HIGHEST; depth <= DEEPEST; depth += 0.01) {
+      const view = diveView(depth, aspect);
+      assert.ok(view.cut <= last.cut + 1e-9 && view.y <= last.y + 1e-9 + (depth < 0.62 ? 9 : 0), "chỉ đi xuống");
+      assert.ok(Math.abs(view.radius - last.radius) < 0.6 && Math.abs(view.y - last.y) < 0.3 && last.cut - view.cut < 0.1, "đi êm, không nhảy");
+      if (seen.at(-1) !== floorAt(depth)) seen.push(floorAt(depth));
+      last = view;
+    }
+    assert.deepEqual(seen, [null, 4, 3, 2, 1]);
+    assert.equal(last.cut, 1, "tầng 1 không bao giờ tan");
+    for (const floor of [4, 3, 2, 1]) assert.deepEqual([floorAt(depthOf(floor)), Math.round(diveView(depthOf(floor), aspect).cut)], [floor, floor]);
+  }
+  // Đang nhìn ngang mà bay xuống hết thì gần như nhìn thẳng từ trên, đi theo vòng xoay gần nhất.
+  let angles = { theta: 6, phi: 1.14 };
+  for (let depth = 0.05; depth < 2; depth += 0.05) angles = diveAngles(angles, 0.05, depth, 0.5);
+  assert.ok(angles.phi < 0.4 && Math.abs(angles.theta - 2 * Math.PI) < 0.1);
 });
 
 test("mô hình có bốn tầng, cửa mở được, biển ghi Café 448 Tây Sơn", async () => {
@@ -149,6 +171,12 @@ test("tường che tầm nhìn thì hạ, đồ treo trên đó ẩn theo; ẩn 
     shell.settings.shown = [true, true, false, true];
     settle("front");
     assert.deepEqual(shop.floors.map((floor) => floor.visible), [true, true, false, true]);
+    shell.settings.shown = [true, true, true, true];
+    shell.settings.cut = 2.5;
+    settle("front");
+    assert.deepEqual(shop.floors.map((floor) => floor.visible), [true, true, true, false], "đang bay qua tầng 3");
+    assert.ok(shop.floors[2].position.y > 2 * 3.3 + 0.5, "tầng đang tan thì nhấc lên");
+    shell.settings.cut = 4;
     shell.settings.walls = "none";
     settle("front");
     assert.ok(["left", "right", "back"].every((side) => height(side) < 0.1));
