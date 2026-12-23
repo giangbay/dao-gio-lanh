@@ -12,9 +12,11 @@ import { ShiftNotificationProvider } from "./context/ShiftNotificationContext.js
 import { SiteProvider } from "./context/SiteContext.jsx";
 import { StaffOrdersProvider } from "./context/StaffOrdersContext.jsx";
 import { useSmoothLinks } from "./pageMotion.js";
+import { useSmartFocus } from "./photoFocus.js";
 import AppRoutes from "./routes/AppRoutes.jsx";
 import { STATION_PATH, useStationPopup, useStationPopupView } from "./stationPopup.js";
 import { useReveal } from "./useReveal.js";
+import { useSwipePages } from "./useSwipePages.js";
 import { BARE_PAGES, usesWorkShell } from "./workPages.js";
 
 // Khung làm việc có bộ kiểu riêng, chỉ nhân viên và quản trị viên tải.
@@ -22,6 +24,7 @@ const WorkShell = lazy(() => import("./components/WorkShell.jsx"));
 
 export default function App() {
   const { user } = useAuth();
+  useSmartFocus();
   const station = useStationPopup(useLocation());
   const StationPopup = useStationPopupView(station.isMounted);
 
@@ -64,7 +67,7 @@ function Page({ user, isCounted }) {
 
 function PublicShell({ isHome }) {
   useReveal();
-  useSmoothLinks();
+  useSwipePages(useSmoothLinks());
   return (
     <div className="app-shell site">
       <SiteHeader />

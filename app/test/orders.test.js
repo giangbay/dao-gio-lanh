@@ -88,6 +88,8 @@ test("khách không xem được đơn; nhân viên đổi trạng thái và hu�
   const done = (await place(order())).data.id;
   assert.equal((await patch(done, "completed")).status, 409);
   assert.equal((await patch(done, "preparing")).status, 200);
+  assert.equal((await patch(done, "completed")).status, 409, "chưa thu tiền");
+  await app.api(`/api/orders/${done}/payment`, { method: "POST", cookie, body: { method: "cash", received: true } });
   assert.equal((await patch(done, "completed")).status, 200);
   assert.equal((await patch(done, "cancelled")).status, 409);
   const cancelled = (await place(order())).data.id;
@@ -116,8 +118,12 @@ test("món xong thì báo khách ra lấy trước khi giao: đang làm, xong, r
   assert.equal(await revenue(), before);
   assert.equal((await patch(id, "ready")).status, 409);
   assert.equal((await patch(id, "preparing")).status, 409);
-  assert.equal((await patch(id, "completed")).status, 200);
+  // Giao món trước rồi khách mới trả tiền: khách thấy đã giao, quán vẫn thấy đơn chờ thu, thu xong mới tính doanh thu.
+  assert.equal((await patch(id, "served")).status, 200);
   assert.equal(await tracked(), "completed");
+  assert.equal(await revenue(), before);
+  const paid = await app.api(`/api/orders/${id}/payment`, { method: "POST", cookie, body: { method: "transfer", received: true } });
+  assert.equal(paid.data.status, "completed");
   assert.equal(await revenue(), before + 70000);
   // Đơn đã xong mà khách không tới thì vẫn huỷ được.
   const late = (await place(order())).data.id;

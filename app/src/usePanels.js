@@ -4,7 +4,7 @@ import { glideTo, usePagedWheel } from "./usePagedWheel.js";
 /** Màn hình đủ rộng và cao để mỗi phần chiếm trọn một màn hình. Phải khớp với @media trong panels.css. */
 const ROOMY = "(min-width: 1000px) and (min-height: 560px)";
 export const PAGES = "[data-panel], .site-foot";
-const GLIDE = 780;
+const GLIDE = 720;
 
 /** Cuộn êm tới một phần của trang. */
 export function goToPanel(panel) {
@@ -31,7 +31,7 @@ export function usePanels(key) {
     };
     const observer = new IntersectionObserver(
       (entries) => entries.forEach(({ isIntersecting, target }) => isIntersecting && target.setAttribute("data-on", "")),
-      { root, threshold: 0.35 },
+      { root, threshold: 0.08 },
     );
     root.querySelectorAll("[data-panel]").forEach((panel, index) => {
       if (index === 0) panel.setAttribute("data-on", "");

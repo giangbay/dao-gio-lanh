@@ -3,6 +3,7 @@ import { shopPhoto } from "../article.js";
 import { topicOf } from "../blogTopics.js";
 import { photoSrcSet } from "../photos.js";
 import { stockPhotoOf, stockSrc } from "../stockPhotos.js";
+import { focusStyle } from "../photoFocus.js";
 
 const srcSetOf = (cover) => {
   const stock = stockPhotoOf(cover);
@@ -19,7 +20,7 @@ export function TopicChip({ post }) {
 function Cover({ post, sizes, eager }) {
   return (
     <span className="tile-photo" data-morph>
-      <img src={post.cover} srcSet={srcSetOf(post.cover)} sizes={sizes} alt={post.coverAlt} width="800" height="534"
+      <img style={focusStyle(post.cover)} src={post.cover} srcSet={srcSetOf(post.cover)} sizes={sizes} alt={post.coverAlt} width="800" height="534"
         loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} decoding="async" />
     </span>
   );

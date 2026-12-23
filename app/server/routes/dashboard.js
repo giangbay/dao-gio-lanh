@@ -8,10 +8,11 @@ import { contentOverview } from "../content/posts.js";
 import { many, one } from "../database.js";
 import { listFeedback } from "../feedback.js";
 import { asyncRoute, userError } from "../http.js";
+import { countVisitors } from "../visitors.js";
 
-/** Ca đã vào làm mà quản trị viên chưa xác nhận công: đã bấm ra, hoặc quên bấm ra ở ngày trước. */
-export const UNCONFIRMED_SHIFTS = `staff_shifts.is_completed = 0 AND staff_shifts.check_in_at IS NOT NULL
-  AND (staff_shifts.check_out_at IS NOT NULL OR staff_shifts.shift_date < ?)`;
+/** Ca chờ quản trị viên xác nhận công: nhân viên đã khai giờ, đã bấm ra, hoặc quên bấm ra ở ngày trước. */
+export const UNCONFIRMED_SHIFTS = `staff_shifts.is_completed = 0 AND (staff_shifts.claimed_in_at IS NOT NULL
+  OR (staff_shifts.check_in_at IS NOT NULL AND (staff_shifts.check_out_at IS NOT NULL OR staff_shifts.shift_date < ?)))`;
 
 const RHYTHM_DAYS = 28;
 const LOCAL = "DATE_ADD(orders.created_at, INTERVAL 7 HOUR)";
@@ -97,7 +98,7 @@ export function createDashboardRouter() {
     const period = readPeriod(range, today);
     const { from, previousFrom, previousTo } = period;
 
-    const [current, previous, views, previousViews, series, topItems, fulfillment, rhythm, shifts, waiting, soldOut, channels, unconfirmed] = await Promise.all([
+    const [current, previous, views, previousViews, series, topItems, fulfillment, rhythm, shifts, waiting, soldOut, channels, unconfirmed, visitors] = await Promise.all([
       sumOrders(from, `${today} 23:59:59`),
       sumOrders(previousFrom, `${previousTo} ${clock}:59`),
       sumViews(from, today),
@@ -131,6 +132,7 @@ export function createDashboardRouter() {
       many("SELECT id, name FROM menu_items WHERE status = 'soldout' ORDER BY sort_order, id"),
       many(`SELECT channel, COUNT(*) AS orderCount FROM orders WHERE status = 'completed' AND ${LOCAL} >= ? GROUP BY channel`, [from]),
       one(`SELECT COUNT(*) AS total FROM staff_shifts WHERE ${UNCONFIRMED_SHIFTS}`, [today]),
+      countVisitors(from, today),
     ]);
     const places = Object.fromEntries(channels.map((row) => [row.channel, Number(row.orderCount)]));
     const ways = Object.fromEntries(fulfillment.map((row) => [row.fulfillment, Number(row.orderCount)]));
@@ -147,6 +149,7 @@ export function createDashboardRouter() {
       current: { ...current, views },
       // Lượt xem chỉ đếm theo ngày, nên hôm nay chưa hết ngày thì không so với hôm qua.
       previous: { ...previous, views: range === "today" ? null : previousViews },
+      visitors,
       series,
       topItems: topItems.map((row) => ({
         name: row.name,

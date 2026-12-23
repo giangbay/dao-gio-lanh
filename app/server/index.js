@@ -20,18 +20,20 @@ import {
 import { hasStory, itemIllustration, MAX_PHOTOS } from "../src/productGuides.js";
 import { SITE_URL } from "../src/cafe.js";
 import { displayImage } from "../src/stockPhotos.js";
-import { now, vietnamDate, vietnamDateTime } from "./clock.js";
+import { now, vietnamDate, vietnamDateTime, shiftVietnamDate } from "./clock.js";
 import { importLegacy } from "./content/legacyImport.js";
 import { loadStore } from "./content/store.js";
-import { asyncRoute, rateLimit } from "./http.js";
+import { asyncRoute, rateLimit, userError } from "./http.js";
 import { sendOrderMail } from "./mailer.js";
 import { createPages } from "./pages.js";
 import { UPLOADS_DIR } from "./paths.js";
 import { createContentRouter } from "./routes/content.js";
-import { CLIENT_KEY, getOrderByClientKey, ORDER_STATUS, priceItems, saveOrder } from "./orders.js";
+import { changeStatus, CLIENT_KEY, CUSTOMER_STATUS, getOrderByClientKey, NEXT_STATUSES, ORDER_STATUS, PAID_AMOUNT, priceItems, recordPayment, saveOrder, undoPayment } from "./orders.js";
 import { createCounterRouter } from "./routes/counter.js";
 import { createDashboardRouter, UNCONFIRMED_SHIFTS } from "./routes/dashboard.js";
 import { createObjectRouter } from "./routes/object.js";
+import { createAccountsRouter } from "./routes/accounts.js";
+import { trackVisitor, visitorReport } from "./visitors.js";
 import { createPushRouter } from "./routes/push.js";
 import { createProfileRouter } from "./routes/profile.js";
 import { createTablesRouter } from "./routes/tables.js";
@@ -80,12 +82,6 @@ await importLegacy();
 const app = express();
 const httpServer = createServer(app);
 const io = new SocketServer(httpServer);
-function shiftVietnamDate(date, offsetDays) {
-  const [year, month, day] = date.split("-").map(Number);
-  const shiftedDate = new Date(Date.UTC(year, month - 1, day));
-  shiftedDate.setUTCDate(shiftedDate.getUTCDate() + offsetDays);
-  return shiftedDate.toISOString().slice(0, 10);
-}
 
 /** Lịch ca gồm tuần này và tuần sau, mỗi tuần từ thứ Hai đến Chủ nhật. */
 function getScheduleRange(today) {
@@ -109,6 +105,9 @@ async function getStaffAttendance(shiftId) {
       TIME_FORMAT(end_time, '%H:%i') AS endTime,
       DATE_FORMAT(check_in_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS checkInAt,
       DATE_FORMAT(check_out_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS checkOutAt,
+      DATE_FORMAT(claimed_in_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS claimedInAt,
+      DATE_FORMAT(claimed_out_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS claimedOutAt,
+      claim_note AS claimNote,
       IF(check_in_at IS NOT NULL AND check_out_at IS NOT NULL,
         TIMESTAMPDIFF(MINUTE, check_in_at, check_out_at), NULL) AS workedMinutes,
       is_approved AS isApproved,
@@ -180,6 +179,7 @@ app.use(createSeoRouter({ getMenu: getPublicMenu }));
 app.use(createDashboardRouter());
 app.use(express.json({ limit: "32kb" }));
 app.use(createObjectRouter());
+app.use(createAccountsRouter({ onRoleChange: (...change) => moveSockets(...change) }));
 app.use(createCounterRouter({ announceOrder }));
 app.use(createPushRouter());
 app.use(createTablesRouter());
@@ -408,8 +408,8 @@ async function authenticateSocket(socket, next) {
 }
 
 io.use(authenticateSocket);
-io.on("connection", (socket) => {
-  // Mỗi người chỉ nhận tin mà họ cũng xem được qua API.
+/** Mỗi người chỉ nhận tin mà họ cũng xem được qua API. */
+function placeSocket(socket) {
   if (socket.data.user) socket.join("chat");
   if (["staff", "admin"].includes(socket.data.user?.role)) {
     socket.join("orders:staff");
@@ -420,7 +420,18 @@ io.on("connection", (socket) => {
   } else if (socket.data.user?.role === "staff") {
     socket.join(`staff-shift:user:${socket.data.user.id}`);
   }
-});
+}
+io.on("connection", placeSocket);
+
+/** Vừa cấp hoặc thu vai trò: người đang mở trang vào đúng nhóm nhận tin ngay, không đợi tải lại. */
+async function moveSockets(userId, role) {
+  for (const socket of await io.fetchSockets()) {
+    if (String(socket.data.user?.id) !== String(userId)) continue;
+    for (const room of socket.rooms) if (room !== socket.id) socket.leave(room);
+    socket.data.user = { ...socket.data.user, role };
+    placeSocket(socket);
+  }
+}
 
 app.post(
   "/api/auth/forgot-password",
@@ -511,6 +522,7 @@ app.post(
     `,
       [vietnamDate(), path],
     );
+    await trackVisitor(request, response, { secure: isProduction });
     response.status(204).end();
   }),
 );
@@ -704,7 +716,7 @@ app.get(
   asyncRoute(async (request, response) => {
     const order = CLIENT_KEY.test(request.params.clientKey)
       ? await one(
-          `SELECT id, ${ORDER_STATUS} AS status, total, payment, fulfillment, table_number AS tableNumber,
+          `SELECT id, ${CUSTOMER_STATUS} AS status, total, payment, ${PAID_AMOUNT} AS paidAmount, fulfillment, table_number AS tableNumber,
              customer_name AS customerName, note, created_at AS createdAt
            FROM orders WHERE client_key = ?`,
           [request.params.clientKey],
@@ -723,6 +735,7 @@ app.get(
       ...order,
       id: Number(order.id),
       total: Number(order.total),
+      paidAmount: Number(order.paidAmount),
       items: items.map((item) => ({ name: item.name, quantity: Number(item.quantity), unitPrice: Number(item.unitPrice) })),
     });
   }),
@@ -850,7 +863,7 @@ app.get(
   asyncRoute(async (request, response) => {
     const orders = await many(`
       SELECT orders.id, client_key AS clientKey, channel, customer_name AS customerName, customer_phone AS customerPhone,
-        fulfillment, table_number AS tableNumber, ${ORDER_STATUS} AS status, total, payment, note,
+        fulfillment, table_number AS tableNumber, ${ORDER_STATUS} AS status, total, payment, ${PAID_AMOUNT} AS paidAmount, note,
         mail_status AS mailStatus, creators.name AS createdBy, orders.created_at AS createdAt
       FROM orders
       LEFT JOIN users AS creators ON creators.id = orders.created_by
@@ -888,6 +901,14 @@ app.get(
           orderIds,
         )
       : [];
+    const receipts = orderIds.length
+      ? await many(
+          `SELECT order_id AS orderId, method, amount, actor_name AS \`by\`, created_at AS at
+           FROM order_payments WHERE order_id IN (${orderIds.map(() => "?").join(", ")}) ORDER BY id`,
+          orderIds,
+        )
+      : [];
+    const lastReceipt = new Map(receipts.map(({ orderId, ...receipt }) => [Number(orderId), receipt]));
     // Đơn sửa nhiều lần thì chỉ cần lần gần nhất trên thẻ đơn.
     const lastChange = new Map(changes.map(({ orderId, ...change }) => [Number(orderId), change]));
     const [revenue, completedTransactions] =
@@ -917,6 +938,8 @@ app.get(
         ...order,
         id: Number(order.id),
         total: Number(order.total),
+        paidAmount: Number(order.paidAmount),
+        receipt: lastReceipt.get(Number(order.id)) ?? null,
         items: itemsByOrder.get(Number(order.id)) ?? [],
         change: lastChange.get(Number(order.id)) ?? null,
       })),
@@ -1003,49 +1026,31 @@ app.patch(
   requireStaffOrAdmin,
   asyncRoute(async (request, response) => {
     const orderId = Number(request.params.orderId);
-    const nextStatus = request.body?.status;
-    if (!Number.isSafeInteger(orderId) || orderId < 1) {
-      response.status(400).json({ error: "Đơn hàng không hợp lệ." });
-      return;
-    }
-    if (!["pending", "preparing", "ready", "completed", "cancelled"].includes(nextStatus)) {
-      response.status(400).json({ error: "Trạng thái đơn hàng không hợp lệ." });
-      return;
-    }
+    if (!NEXT_STATUSES.includes(request.body?.status)) throw userError(400, "Trạng thái đơn hàng không hợp lệ.");
+    response.json(await changeStatus(orderId, request.body.status, request.user));
+    announceOrder(orderId, "updated");
+  }),
+);
 
-    const existing = await one(`SELECT ${ORDER_STATUS} AS status FROM orders WHERE id = ?`, [orderId]);
-    if (!existing) {
-      response.status(404).json({ error: "Không tìm thấy đơn hàng." });
-      return;
-    }
-    // Đưa món tận tay thì giao luôn, không cần qua bước "xong, chờ giao".
-    const nextSteps = {
-      awaiting_payment: ["pending", "cancelled"],
-      pending: ["preparing", "cancelled"],
-      preparing: ["ready", "completed", "cancelled"],
-      ready: ["completed", "cancelled"],
-    }[existing.status];
-    if (!nextSteps?.includes(nextStatus)) {
-      response
-        .status(409)
-        .json({
-          error: "Đơn hàng đã được cập nhật hoặc không thể đổi trạng thái này.",
-        });
-      return;
-    }
+/** Xác nhận đã nhận tiền, hoặc ghi rằng khách sẽ chuyển khoản và đang chờ tiền vào. */
+app.post(
+  "/api/orders/:orderId/payment",
+  requireAuth,
+  requireStaffOrAdmin,
+  asyncRoute(async (request, response) => {
+    const orderId = Number(request.params.orderId);
+    response.json(await recordPayment(orderId, { method: request.body?.method, isReceived: request.body?.received === true }, request.user));
+    announceOrder(orderId, "updated");
+  }),
+);
 
-    const result = await execute(
-      `UPDATE orders SET ${nextStatus === "ready" ? "ready_at = UTC_TIMESTAMP()" : "status = ?"}
-       WHERE id = ? AND ${ORDER_STATUS} = ?`,
-      [...(nextStatus === "ready" ? [] : [nextStatus]), orderId, existing.status],
-    );
-    if (result.affectedRows !== 1) {
-      response
-        .status(409)
-        .json({ error: "Đơn hàng vừa được cập nhật bởi người khác." });
-      return;
-    }
-    response.json({ id: orderId, status: nextStatus });
+app.delete(
+  "/api/orders/:orderId/payment",
+  requireAuth,
+  requireStaffOrAdmin,
+  asyncRoute(async (request, response) => {
+    const orderId = Number(request.params.orderId);
+    response.json(await undoPayment(orderId, request.user));
     announceOrder(orderId, "updated");
   }),
 );
@@ -1454,6 +1459,9 @@ app.get(
         staff_shifts.is_completed AS isCompleted,
         DATE_FORMAT(staff_shifts.check_in_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS checkInAt,
         DATE_FORMAT(staff_shifts.check_out_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS checkOutAt,
+      DATE_FORMAT(staff_shifts.claimed_in_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS claimedInAt,
+      DATE_FORMAT(staff_shifts.claimed_out_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS claimedOutAt,
+      staff_shifts.claim_note AS claimNote,
         IF(staff_shifts.check_in_at IS NOT NULL AND staff_shifts.check_out_at IS NOT NULL,
           TIMESTAMPDIFF(MINUTE, staff_shifts.check_in_at, staff_shifts.check_out_at), NULL)
           AS workedMinutes,
@@ -1962,6 +1970,39 @@ app.post(
   }),
 );
 
+/** Đọc cặp giờ vào, giờ ra của một ca; sai thì báo lỗi cho người dùng. */
+function readHours(shift, { checkInAt, checkOutAt } = {}) {
+  const [checkIn, checkOut] = [new Date(checkInAt ?? NaN), new Date(checkOutAt ?? NaN)];
+  if (!Number.isFinite(checkIn.getTime()) || !Number.isFinite(checkOut.getTime())) throw userError(400, "Bạn nhập đủ giờ vào và giờ ra nhé.");
+  if (vietnamDate(checkIn) !== shift.shiftDate || vietnamDate(checkOut) !== shift.shiftDate || checkOut <= checkIn || checkOut > new Date()) {
+    throw userError(400, "Giờ làm phải trong ngày của ca, giờ ra sau giờ vào và không ở tương lai.");
+  }
+  return [toUtcSqlDateTime(checkIn), toUtcSqlDateTime(checkOut)];
+}
+
+/** Nhân viên tự khai giờ làm của ca mình, ví dụ khi quên bấm giờ. Chỉ là lời khai: quản trị viên xác nhận thì mới vào bảng lương. */
+app.put(
+  "/api/staff-shifts/:shiftId/claim",
+  chatWriteLimiter,
+  requireAuth,
+  requireStaffOrAdmin,
+  asyncRoute(async (request, response) => {
+    const shiftId = Number(request.params.shiftId);
+    const shift = Number.isSafeInteger(shiftId) ? await getStaffAttendance(shiftId) : null;
+    if (!shift) throw userError(404, "Không tìm thấy ca làm này.");
+    if (String(shift.userId) !== String(request.user.id)) throw userError(403, "Bạn chỉ khai được giờ cho ca của mình.");
+    if (shift.isCompleted) throw userError(409, "Ca này đã được xác nhận công. Cần sửa thì bạn báo quản trị viên.");
+    const [claimIn, claimOut] = readHours(shift, request.body);
+    const note = typeof request.body?.note === "string" ? request.body.note.trim() : "";
+    if (note.length > 200) throw userError(400, "Lời nhắn tối đa 200 ký tự.");
+    await execute("UPDATE staff_shifts SET claimed_in_at = ?, claimed_out_at = ?, claim_note = ? WHERE id = ? AND is_completed = 0", [claimIn, claimOut, note, shiftId]);
+    const updatedShift = await getStaffAttendance(shiftId);
+    io.to("staff-shift:schedule").emit("staff-shift:attendance-updated", updatedShift);
+    tellAdmins(request.user, `${request.user.name} khai giờ làm ca ${describeShift(shift)}`);
+    response.json(updatedShift);
+  }),
+);
+
 app.patch(
   "/api/staff-shifts/:shiftId/attendance",
   requireAuth,
@@ -2068,7 +2109,7 @@ app.patch(
     }
     const shift = await one(
       `
-      SELECT check_in_at AS checkInAt, check_out_at AS checkOutAt
+      SELECT check_in_at AS checkInAt, check_out_at AS checkOutAt, claimed_in_at AS claimedInAt, claimed_out_at AS claimedOutAt
       FROM staff_shifts
       WHERE id = ?
     `,
@@ -2079,7 +2120,12 @@ app.patch(
       return;
     }
     if (completed) {
-      if (!shift.checkInAt || !shift.checkOutAt) {
+      // Xác nhận theo giờ nhân viên khai: lấy giờ khai làm giờ công.
+      const usesClaim = request.body?.source === "claim";
+      if (usesClaim) {
+        if (!shift.claimedInAt || !shift.claimedOutAt) throw userError(409, "Ca này chưa có giờ nhân viên khai.");
+        await execute("UPDATE staff_shifts SET check_in_at = claimed_in_at, check_out_at = claimed_out_at WHERE id = ? AND is_completed = 0", [shiftId]);
+      } else if (!shift.checkInAt || !shift.checkOutAt) {
         response.status(409).json({
           error: "Cần có check-in và check-out trước khi xác nhận ca.",
         });
@@ -2107,6 +2153,9 @@ app.patch(
     }
     const updatedShift = await getStaffAttendance(shiftId);
     io.to("staff-shift:schedule").emit("staff-shift:attendance-updated", updatedShift);
+    if (completed && String(updatedShift.userId) !== String(request.user.id)) {
+      tellShiftOwner(request.user, updatedShift.userId, `Giờ làm ca ${describeShift(updatedShift)} của bạn đã được xác nhận`);
+    }
     response.json(updatedShift);
   }),
 );
@@ -2459,6 +2508,7 @@ app.get(
       ),
     ]);
 
+    const visitors = await visitorReport(startDate, endDate, Array.from({ length: days }, (_, index) => shiftVietnamDate(startDate, index)));
     const viewsByDate = new Map(
       dailyRows.map(({ viewDate, views }) => [viewDate, Number(views)]),
     );
@@ -2475,26 +2525,12 @@ app.get(
       totalViews: dailyViews.reduce((total, item) => total + item.views, 0),
       todayViews: viewsByDate.get(endDate) ?? 0,
       dailyViews,
+      visitors,
       popularPages: pageRows.map(({ path, views }) => ({
         path,
         views: Number(views),
       })),
     });
-  }),
-);
-
-app.get(
-  "/api/admin/users",
-  requireAuth,
-  requireAdmin,
-  asyncRoute(async (_request, response) => {
-    response.setHeader("Cache-Control", "no-store");
-    const users = await many(`
-      SELECT id, name, email, role, created_at AS createdAt
-      FROM users
-      ORDER BY id DESC
-    `);
-    response.json(users);
   }),
 );
 

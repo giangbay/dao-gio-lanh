@@ -14,6 +14,7 @@ import { formatPrice } from "../format.js";
 import { BEVERAGE_CATEGORIES, getMenuCategoryLabel, isIllustration, isShopCategory } from "../menuCategories.js";
 import { PHOTOS } from "../photos.js";
 import { tableLabel } from "../tableLabel.js";
+import { useGradual } from "../useGradual.js";
 
 // Bỏ dấu tiếng Việt để "ca phe" vẫn tìm ra "Cà phê".
 function normalizeText(value) {
@@ -81,6 +82,7 @@ export default function MenuPage() {
     if (moved) navigate(moved.path, { replace: true });
   }, [hash, navigate]);
 
+  const shownGroups = useGradual(groups.length, 1);
   return (
     <>
       <MenuBar groups={groups} current={flatList ? null : currentGroup}>
@@ -139,7 +141,7 @@ export default function MenuPage() {
               )}
             </>
           ) : (
-            groups.map((group, groupIndex) => (
+            groups.slice(0, shownGroups).map((group, groupIndex) => (
               <section className="menu-group" id={group.slug} data-group={group.value} key={group.value} aria-labelledby={`ten-${group.slug}`}>
                 <header>
                   <h2 id={`ten-${group.slug}`}><Link to={group.path}>{group.label}</Link></h2>

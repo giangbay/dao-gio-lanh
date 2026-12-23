@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { formatDate } from "../format.js";
 import { stockPhotoOf } from "../stockPhotos.js";
 import { TopicChip } from "./StoryTile.jsx";
+import { focusStyle } from "../photoFocus.js";
 
 const localSrcSet = (cover) => {
   const [, base] = /^(\/photos\/.+)-\d+\.webp$/.exec(cover) ?? [];
@@ -15,6 +16,7 @@ export default function BlogCard({ post, headingLevel: Heading = "h3", order = 0
     <article className="story-card" data-reveal style={{ "--order": order % 3 }}>
       <div className="story-card-photo" data-morph>
         <img
+          style={focusStyle(post.cover)}
           src={post.cover}
           srcSet={localSrcSet(post.cover)}
           sizes="(max-width: 700px) 100vw, 380px"

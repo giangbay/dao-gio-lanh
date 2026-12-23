@@ -729,6 +729,11 @@
   transform: none;
 }
 
+.menu-group {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1100px;
+}
+
 .drink-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

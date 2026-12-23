@@ -5,6 +5,7 @@ import { formatDate } from "../format.js";
 import { creditOf, stockPhotoOf, stockSrc } from "../stockPhotos.js";
 import { Photo } from "./Photo.jsx";
 import Icon from "./Icon.jsx";
+import { focusStyle } from "../photoFocus.js";
 
 /** Dòng chú thích dưới ảnh: trong ảnh có gì, và ảnh minh hoạ lấy từ đâu. */
 export function PhotoCaption({ photo }) {
@@ -21,6 +22,7 @@ function Cover({ post, sizes }) {
   if (shop) return <Photo photo={shop} alt={post.coverAlt} sizes={sizes} loading="eager" fetchPriority="high" />;
   return (
     <img
+      style={focusStyle(post.cover)}
       src={photo ? stockSrc(photo.key, 800) : post.cover}
       srcSet={photo?.widths.map((width) => `${stockSrc(photo.key, width)} ${width}w`).join(", ")}
       sizes={photo ? sizes : undefined}

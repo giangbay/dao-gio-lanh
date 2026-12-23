@@ -3,6 +3,7 @@
  * Bố cục đổi theo bề rộng của chính khung này (container), vì trên máy tính nó nằm trong cửa sổ nổi.
  */
 .station-box {
+  position: relative;
   height: 100dvh;
   container: station / size;
 }
@@ -548,9 +549,11 @@
   width: 44px;
   height: 44px;
   justify-content: center;
+  padding: 0;
+  border: 0;
   background: var(--plate);
   color: #fff;
-  pointer-events: none;
+  cursor: pointer;
 }
 
 .dish-count {
@@ -561,7 +564,7 @@
   justify-content: space-between;
   background: var(--paper);
   animation: count-in 0.3s var(--spring);
-  pointer-events: none; /* bấm vào con số vẫn là bấm vào món, để cộng thêm một ly */
+
 }
 
 @keyframes count-in {
@@ -1166,4 +1169,178 @@ body:has(.station) .shift-notification:not(:last-child) {
   display: grid;
   place-items: center;
   text-decoration: none;
+}
+
+/* ---------- Xem kỹ một món (ItemSheet.jsx) ---------- */
+.item-sheet {
+  position: absolute;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgb(9 20 46 / 52%);
+  inset: 0;
+  animation: fade-in 0.24s ease;
+}
+
+.item-sheet > section {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  width: min(760px, 100%);
+  max-height: 100%;
+  border-radius: 30px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tone, #a9c4f0) 14%, #fff), #fff 320px);
+  box-shadow: 0 40px 90px -20px rgb(9 20 46 / 70%);
+  grid-template-rows: minmax(0, 1fr) auto;
+  animation: sheet-rise 0.46s cubic-bezier(0.2, 1, 0.3, 1);
+}
+
+@keyframes sheet-rise {
+  from { opacity: 0; transform: translateY(46px) scale(0.95); }
+}
+
+.item-sheet.is-closing {
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.item-sheet.is-closing > section {
+  transform: translateY(30px) scale(0.97);
+  transition: transform 0.26s ease;
+}
+
+.item-sheet-scroll {
+  overflow-y: auto;
+  padding: 20px 24px 24px;
+  overscroll-behavior: contain;
+}
+
+.item-sheet-photos {
+  display: flex;
+  overflow-x: auto;
+  padding: 0;
+  margin: 0;
+  gap: 10px;
+  border-radius: 22px;
+  list-style: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.item-sheet-photos li {
+  overflow: hidden;
+  width: clamp(150px, 33%, 230px);
+  flex: 0 0 auto;
+  border-radius: 20px;
+  aspect-ratio: 4 / 4.6;
+  scroll-snap-align: start;
+}
+
+.item-sheet-photos li:first-child {
+  width: clamp(180px, 33%, 230px);
+}
+
+.item-sheet-photos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.item-sheet-scroll > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.item-sheet-scroll > header h2 {
+  margin: 0;
+  font: 740 clamp(1.55rem, 4cqw, 2rem) / 1.25 var(--display);
+}
+
+.item-sheet-scroll > header p {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
+.item-sheet-scroll > header strong {
+  padding-top: 5px;
+  color: var(--plate-dark);
+  font: 740 26px/1 var(--display);
+}
+
+.item-sheet .item-sheet-lead {
+  max-width: 56ch;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.6;
+}
+
+.item-sheet .product-about {
+  padding-top: 18px;
+}
+
+.item-sheet footer:not(.quote footer) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 14px 24px calc(14px + env(safe-area-inset-bottom));
+  background: #fff;
+  box-shadow: 0 -10px 26px -14px rgb(14 29 60 / 30%);
+}
+
+.item-sheet footer .button {
+  min-height: 52px;
+  flex: 1;
+  padding-inline: 12px;
+  font-size: 17px;
+  white-space: nowrap;
+}
+
+.item-sheet footer .button span {
+  padding-left: 12px;
+  margin-left: 4px;
+  border-left: 1px solid rgb(255 255 255 / 40%);
+}
+
+.item-sheet footer small {
+  width: 100%;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.item-sheet .item-sheet-close {
+  position: absolute;
+  z-index: 2;
+  top: 14px;
+  right: 14px;
+  background: #fff;
+  box-shadow: var(--shadow-2);
+}
+
+@container station (max-width: 640px) {
+  .item-sheet {
+    padding: 34px 0 0;
+    place-items: end stretch;
+  }
+
+  .item-sheet > section {
+    height: 100%;
+    border-radius: 28px 28px 0 0;
+  }
+
+  .item-sheet-scroll {
+    padding: 14px 16px 20px;
+  }
+
+  .item-sheet footer:not(.quote footer) {
+    padding-inline: 16px;
+  }
 }

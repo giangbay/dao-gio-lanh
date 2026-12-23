@@ -221,6 +221,20 @@ export async function initializeDatabase() {
         REFERENCES orders(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+    CREATE TABLE IF NOT EXISTS order_payments (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      order_id BIGINT UNSIGNED NOT NULL,
+      method VARCHAR(16) NOT NULL,
+      amount INT NOT NULL,
+      actor_id BIGINT UNSIGNED NULL,
+      actor_name VARCHAR(60) NOT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT order_payments_order_fk FOREIGN KEY (order_id)
+        REFERENCES orders(id) ON DELETE CASCADE,
+      CONSTRAINT order_payments_actor_fk FOREIGN KEY (actor_id)
+        REFERENCES users(id) ON DELETE SET NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
     CREATE TABLE IF NOT EXISTS push_subscriptions (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
       user_id BIGINT UNSIGNED NOT NULL,
@@ -229,6 +243,39 @@ export async function initializeDatabase() {
       created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
       CONSTRAINT push_subscriptions_user_fk FOREIGN KEY (user_id)
         REFERENCES users(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+    CREATE TABLE IF NOT EXISTS account_changes (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      user_id BIGINT UNSIGNED NOT NULL,
+      actor_id BIGINT UNSIGNED NULL,
+      actor_name VARCHAR(60) NOT NULL,
+      summary VARCHAR(200) NOT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT account_changes_user_fk FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE CASCADE,
+      CONSTRAINT account_changes_actor_fk FOREIGN KEY (actor_id)
+        REFERENCES users(id) ON DELETE SET NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+    CREATE TABLE IF NOT EXISTS site_visitors (
+      visitor CHAR(64) NOT NULL PRIMARY KEY,
+      first_date DATE NOT NULL,
+      last_date DATE NOT NULL,
+      user_id BIGINT UNSIGNED NULL,
+      is_staff BOOLEAN NOT NULL DEFAULT FALSE,
+      CONSTRAINT site_visitors_user_fk FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE SET NULL,
+      INDEX site_visitors_last_date_idx (last_date)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+    CREATE TABLE IF NOT EXISTS site_visitor_days (
+      view_date DATE NOT NULL,
+      visitor CHAR(64) NOT NULL,
+      views INT UNSIGNED NOT NULL DEFAULT 0,
+      PRIMARY KEY (view_date, visitor),
+      CONSTRAINT site_visitor_days_visitor_fk FOREIGN KEY (visitor)
+        REFERENCES site_visitors(visitor) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
     CREATE TABLE IF NOT EXISTS locations (
@@ -258,6 +305,9 @@ export async function initializeDatabase() {
   for (const statement of schema.split(";").map((item) => item.trim()).filter(Boolean)) {
     await database.query(statement);
   }
+
+  const [departmentColumn] = await database.query("SHOW COLUMNS FROM users LIKE 'department'");
+  if (departmentColumn.length === 0) await database.query("ALTER TABLE users ADD COLUMN department VARCHAR(40) NULL AFTER role");
 
   const [staffShiftColumns] = await database.query("SHOW COLUMNS FROM staff_shifts");
   const staffShiftColumnNames = new Set(staffShiftColumns.map(({ Field }) => Field));
@@ -291,6 +341,16 @@ export async function initializeDatabase() {
     await database.query(
       "ALTER TABLE staff_shifts ADD COLUMN check_out_at DATETIME(3) NULL AFTER check_in_at",
     );
+  }
+
+  // Giờ do nhân viên tự khai, chờ quản trị viên xác nhận. Tách khỏi giờ bấm thật để hai bên còn đối chiếu.
+  if (!staffShiftColumnNames.has("claimed_in_at")) {
+    await database.query(`
+      ALTER TABLE staff_shifts
+      ADD COLUMN claimed_in_at DATETIME(3) NULL AFTER check_out_at,
+      ADD COLUMN claimed_out_at DATETIME(3) NULL AFTER claimed_in_at,
+      ADD COLUMN claim_note VARCHAR(200) NOT NULL DEFAULT '' AFTER claimed_out_at
+    `);
   }
 
   const [orderColumns] = await database.query("SHOW COLUMNS FROM orders");
@@ -359,6 +419,20 @@ export async function initializeDatabase() {
   if (!orderColumnNames.has("ready_at")) {
     await database.query("ALTER TABLE orders ADD COLUMN ready_at DATETIME NULL AFTER status");
   }
+  // Đã đưa món cho khách mà chưa thu tiền, ví dụ khách ngồi tại bàn trả sau.
+  if (!orderColumnNames.has("served_at")) {
+    await database.query("ALTER TABLE orders ADD COLUMN served_at DATETIME NULL AFTER ready_at");
+  }
+  // Sổ thu tiền có từ 24/12/2026. Đơn cũ đã ghi cách trả tiền hoặc đã giao xong thì coi như đã thu đủ.
+  await database.query(`
+    INSERT INTO order_payments (order_id, method, amount, actor_name, created_at)
+    SELECT orders.id, COALESCE(orders.payment, 'cash'), orders.total, 'Dữ liệu cũ', orders.created_at
+    FROM orders
+    WHERE (orders.payment IS NOT NULL OR orders.status = 'completed') AND orders.status <> 'cancelled'
+      AND NOT EXISTS (SELECT 1 FROM settings WHERE settings.name = 'order_payments_seed')
+      AND NOT EXISTS (SELECT 1 FROM order_payments WHERE order_payments.order_id = orders.id)
+  `);
+  await database.query("INSERT IGNORE INTO settings (name, value) VALUES ('order_payments_seed', JSON_OBJECT('at', UTC_TIMESTAMP()))");
   if (!orderColumnNames.has("reminded_at")) {
     await database.query("ALTER TABLE orders ADD COLUMN reminded_at DATETIME NULL AFTER ready_at");
   }

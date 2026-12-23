@@ -7,13 +7,18 @@ const SLACK = 72; // phần dư chỉ bằng nút "Tiếp theo" thì coi như tr
 const SWIPE_START = 24; // bàn di phải đi chừng này mới tính là muốn sang trang
 const BOX_REST = 320; // vừa cuộn hết khung bên trong thì nghỉ một nhịp rồi mới sang trang
 
+// macOS báo rõ lúc ngón tay đặt xuống và nhấc lên nên trình duyệt bắt dính rất êm; hệ khác không báo thì sẽ dừng lưng chừng.
+const hasTouchpadPhases = () => /Mac/.test(navigator.userAgentData?.platform ?? navigator.platform ?? "");
+
 const isCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const easeInOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+// Đi ngay khi chạm rồi chậm dần: ngón tay thấy trang phản hồi tức thì, không có quãng ì lúc đầu.
+const easeOut = (t) => 1 - (1 - t) ** 3.6;
 const gliding = new WeakMap();
 
 /** Cuộn êm tới một vị trí trong `time` mili giây. Gọi lại giữa chừng thì đi tiếp từ chỗ đang đứng. */
 export function glideTo(root, top, time) {
   cancelAnimationFrame(gliding.get(root));
+  root.removeAttribute("data-snap"); // đang tự lướt thì trình duyệt đừng kéo dính
   const from = root.scrollTop;
   const goal = Math.max(0, Math.min(top, root.scrollHeight - root.clientHeight));
   if (isCalm() || !time) {
@@ -23,7 +28,7 @@ export function glideTo(root, top, time) {
   const start = performance.now();
   const step = (now) => {
     const part = Math.min(1, (now - start) / time);
-    root.scrollTo({ top: from + (goal - from) * easeInOut(part), behavior: "instant" });
+    root.scrollTo({ top: from + (goal - from) * easeOut(part), behavior: "instant" });
     if (part < 1) gliding.set(root, requestAnimationFrame(step));
   };
   gliding.set(root, requestAnimationFrame(step));
@@ -44,6 +49,7 @@ export function usePagedWheel(rootRef, isPaged, { selector = "[data-group]", tim
   useEffect(() => {
     if (!isPaged) return undefined;
     const root = rootRef.current;
+    const isMac = hasTouchpadPhases();
     const turnTime = Math.max(TURN_TIME, time);
     let turnedAt = -turnTime;
     let lastAt = 0;
@@ -73,6 +79,13 @@ export function usePagedWheel(rootRef, isPaged, { selector = "[data-group]", tim
       // Con lăn chuột đi từng nấc lớn và đều nhau; bàn di thì tăng dần rồi tắt dần.
       const isNotch = event.deltaMode !== 0 || (size >= NOTCH_SIZE && (isQuiet || size === lastSize));
       const isNewSwipe = isQuiet || size > lastSize * 1.6 + 8;
+      // Bàn di của MacBook: để hệ điều hành tự cuộn theo ngón tay rồi bắt dính vào từng phần, mượt hơn mọi cách tự viết.
+      if (time && !passThrough && isMac && !isNotch && event.timeStamp - turnedAt > turnTime) {
+        root.setAttribute("data-snap", "");
+        lastAt = event.timeStamp;
+        lastSize = size;
+        return;
+      }
       lastAt = event.timeStamp;
       lastSize = size;
 

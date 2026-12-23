@@ -1,0 +1,1302 @@
+{
+ "ingredients": {
+  "ca-phe": {
+   "name": "Cà phê phin",
+   "unit": "ml",
+   "kcal": 1.0,
+   "sugar": 0.0,
+   "icon": "bean",
+   "color": "#5a3522",
+   "usda": 171890
+  },
+  "cold-brew": {
+   "name": "Cốt cà phê ủ lạnh",
+   "unit": "ml",
+   "kcal": 1.0,
+   "sugar": 0.0,
+   "icon": "bean",
+   "color": "#6a4029",
+   "usda": 171890
+  },
+  "sua-dac": {
+   "name": "Sữa đặc",
+   "unit": "g",
+   "kcal": 321.0,
+   "sugar": 54.4,
+   "icon": "can",
+   "color": "#f6e3b4",
+   "density": 1.3,
+   "sweet": true,
+   "usda": 171275
+  },
+  "sua-tuoi": {
+   "name": "Sữa tươi",
+   "unit": "ml",
+   "kcal": 61.0,
+   "sugar": 5.0,
+   "icon": "milk",
+   "color": "#fdf6e6",
+   "density": 1.03,
+   "usda": 171265
+  },
+  "sua-coc": {
+   "name": "Sữa cô đặc không đường",
+   "unit": "ml",
+   "kcal": 134.0,
+   "sugar": 10.0,
+   "icon": "milk",
+   "color": "#f7ead0",
+   "density": 1.07,
+   "usda": 171276
+  },
+  "kem": {
+   "name": "Kem tươi",
+   "unit": "ml",
+   "kcal": 340.0,
+   "sugar": 2.9,
+   "icon": "cream",
+   "color": "#fff3dc",
+   "usda": 170859
+  },
+  "muoi": {
+   "name": "Muối",
+   "unit": "g",
+   "kcal": 0.0,
+   "sugar": 0.0,
+   "icon": "salt",
+   "color": "#ffffff",
+   "usda": 173468
+  },
+  "duong": {
+   "name": "Đường",
+   "unit": "g",
+   "kcal": 387.0,
+   "sugar": 99.8,
+   "icon": "sweet",
+   "color": "#ffffff",
+   "density": 1.6,
+   "sweet": true,
+   "usda": 169655
+  },
+  "mat-ong": {
+   "name": "Mật ong",
+   "unit": "g",
+   "kcal": 304.0,
+   "sugar": 82.1,
+   "icon": "honey",
+   "color": "#f2b134",
+   "density": 1.42,
+   "sweet": true,
+   "usda": 169640
+  },
+  "sua-chua": {
+   "name": "Sữa chua",
+   "unit": "g",
+   "kcal": 61.0,
+   "sugar": 4.7,
+   "icon": "cream",
+   "color": "#fffaf0",
+   "density": 1.03,
+   "usda": 171284
+  },
+  "nuoc": {
+   "name": "Nước lọc lạnh",
+   "unit": "ml",
+   "kcal": 0,
+   "sugar": 0,
+   "icon": "water",
+   "color": "#d8ecfb"
+  },
+  "da": {
+   "name": "Đá viên",
+   "unit": "g",
+   "kcal": 0,
+   "sugar": 0,
+   "icon": "ice",
+   "color": "#cfe7fb",
+   "density": 0.917
+  },
+  "chanh": {
+   "name": "Nước cốt chanh",
+   "unit": "ml",
+   "kcal": 25.0,
+   "sugar": 1.7,
+   "icon": "lime",
+   "color": "#dbe98a",
+   "usda": 168156
+  },
+  "cam": {
+   "name": "Nước cam vắt",
+   "unit": "ml",
+   "kcal": 45.0,
+   "sugar": 8.4,
+   "icon": "orange",
+   "color": "#ffb143",
+   "density": 1.04,
+   "usda": 169098
+  },
+  "buoi": {
+   "name": "Nước ép bưởi",
+   "unit": "ml",
+   "kcal": 39.0,
+   "sugar": 9.1,
+   "icon": "pomelo",
+   "color": "#f8b0a2",
+   "density": 1.04,
+   "usda": 173039
+  },
+  "chanh-leo": {
+   "name": "Cốt chanh leo",
+   "unit": "ml",
+   "kcal": 51.0,
+   "sugar": 13.4,
+   "icon": "passion",
+   "color": "#f8be36",
+   "density": 1.05,
+   "usda": 169109
+  },
+  "dua": {
+   "name": "Nước ép dứa",
+   "unit": "ml",
+   "kcal": 53.0,
+   "sugar": 10.0,
+   "icon": "pineapple",
+   "color": "#ffdc5c",
+   "density": 1.05,
+   "usda": 169947
+  },
+  "dua-hau": {
+   "name": "Nước ép dưa hấu",
+   "unit": "ml",
+   "kcal": 30.0,
+   "sugar": 6.2,
+   "icon": "watermelon",
+   "color": "#f4717a",
+   "density": 1.03,
+   "usda": 167765
+  },
+  "le": {
+   "name": "Nước ép lê",
+   "unit": "ml",
+   "kcal": 63.0,
+   "sugar": 9.7,
+   "icon": "pear",
+   "color": "#e3e59a",
+   "density": 1.04,
+   "usda": 167776
+  },
+  "luu": {
+   "name": "Nước ép lựu",
+   "unit": "ml",
+   "kcal": 54.0,
+   "sugar": 12.7,
+   "icon": "pomegranate",
+   "color": "#d14a62",
+   "density": 1.05,
+   "usda": 167787
+  },
+  "oi": {
+   "name": "Ổi bỏ hạt",
+   "unit": "g",
+   "kcal": 68.0,
+   "sugar": 8.9,
+   "icon": "guava",
+   "color": "#f7b7ae",
+   "usda": 173044
+  },
+  "tao": {
+   "name": "Nước ép táo",
+   "unit": "ml",
+   "kcal": 46.0,
+   "sugar": 9.6,
+   "icon": "apple",
+   "color": "#ebcb74",
+   "density": 1.05,
+   "usda": 173933
+  },
+  "nuoc-dua": {
+   "name": "Nước dừa tươi",
+   "unit": "ml",
+   "kcal": 19.0,
+   "sugar": 2.6,
+   "icon": "coconut",
+   "color": "#e8f5f6",
+   "usda": 170174
+  },
+  "bo": {
+   "name": "Bơ chín",
+   "unit": "g",
+   "kcal": 160.0,
+   "sugar": 0.7,
+   "icon": "avocado",
+   "color": "#bcd37f",
+   "usda": 171705
+  },
+  "chuoi": {
+   "name": "Chuối chín",
+   "unit": "g",
+   "kcal": 89.0,
+   "sugar": 12.2,
+   "icon": "banana",
+   "color": "#f9e59a",
+   "usda": 173944
+  },
+  "dau": {
+   "name": "Dâu tây",
+   "unit": "g",
+   "kcal": 32.0,
+   "sugar": 4.9,
+   "icon": "strawberry",
+   "color": "#f0697d",
+   "usda": 167762
+  },
+  "viet-quat": {
+   "name": "Việt quất",
+   "unit": "g",
+   "kcal": 57.0,
+   "sugar": 10.0,
+   "icon": "blueberry",
+   "color": "#8f83d4",
+   "usda": 171711
+  },
+  "xoai": {
+   "name": "Xoài chín",
+   "unit": "g",
+   "kcal": 60.0,
+   "sugar": 13.7,
+   "icon": "mango",
+   "color": "#ffc655",
+   "usda": 169910
+  },
+  "tra-den": {
+   "name": "Trà đen",
+   "unit": "ml",
+   "kcal": 1.0,
+   "sugar": 0.0,
+   "icon": "leaf",
+   "color": "#b8642c",
+   "usda": 173227
+  },
+  "tra-nhai": {
+   "name": "Trà nhài",
+   "unit": "ml",
+   "kcal": 1.0,
+   "sugar": 0.0,
+   "icon": "leaf",
+   "color": "#d9b45a",
+   "usda": 171917
+  },
+  "tra-thai": {
+   "name": "Cốt trà Thái",
+   "unit": "ml",
+   "kcal": 1.0,
+   "sugar": 0.0,
+   "icon": "leaf",
+   "color": "#d9632f",
+   "usda": 173227
+  },
+  "tra-thai-xanh": {
+   "name": "Cốt trà xanh Thái",
+   "unit": "ml",
+   "kcal": 1.0,
+   "sugar": 0.0,
+   "icon": "leaf",
+   "color": "#8fbf73",
+   "usda": 171917
+  },
+  "hoa-cuc": {
+   "name": "Trà hoa cúc",
+   "unit": "ml",
+   "kcal": 1.0,
+   "sugar": 0.0,
+   "icon": "chamomile",
+   "color": "#f3d264",
+   "usda": 174156
+  },
+  "nuoc-gung": {
+   "name": "Nước gừng",
+   "unit": "ml",
+   "kcal": 1.0,
+   "sugar": 0.0,
+   "icon": "ginger",
+   "color": "#dd9a43",
+   "usda": 174156
+  },
+  "dao": {
+   "name": "Đào ngâm",
+   "unit": "g",
+   "kcal": 72.0,
+   "sugar": 14.7,
+   "icon": "peach",
+   "color": "#f7a27c",
+   "usda": 168181
+  },
+  "siro-dao": {
+   "name": "Siro đào (65% đường)",
+   "unit": "ml",
+   "kcal": 251.6,
+   "sugar": 64.9,
+   "icon": "syrup",
+   "color": "#f5905a",
+   "density": 1.3,
+   "sweet": true,
+   "usda": 169655
+  },
+  "mut-dau": {
+   "name": "Mứt dâu",
+   "unit": "g",
+   "kcal": 278.0,
+   "sugar": 48.5,
+   "icon": "strawberry",
+   "color": "#d93f59",
+   "density": 1.3,
+   "sweet": true,
+   "usda": 169641
+  },
+  "sa": {
+   "name": "Sả đập dập",
+   "unit": "g",
+   "kcal": 0,
+   "sugar": 0,
+   "icon": "lemongrass",
+   "color": "#dfe9b4"
+  },
+  "hat": {
+   "name": "Nhân hạt hướng dương",
+   "unit": "g",
+   "kcal": 582.0,
+   "sugar": 2.7,
+   "icon": "seed",
+   "color": "#6b6878",
+   "usda": 170563
+  }
+ },
+ "sources": {
+  "nguyen": [
+   "Phin 25 g cà phê, 120 ml nước, 20 g sữa đặc của Sahra Nguyen (Nguyen Coffee Supply)",
+   "https://www.chowhound.com/1724862/how-to-make-vietnamese-coffee/"
+  ],
+  "kasuya": [
+   "Cách chia nước 40/60 của Tetsu Kasuya, vô địch World Brewers Cup 2016",
+   "https://honestcoffeeguide.com/brew-recipes/tetsu-kasuya-4-6-method/"
+  ],
+  "meta": [
+   "Công thức cà phê muối 25 ml sữa đặc, 5 g muối cho 200 ml kem của META",
+   "https://meta.vn/hotro/ca-phe-muoi-18137"
+  ],
+  "breville": [
+   "Tỉ lệ ủ lạnh 1 phần cà phê, 8 phần nước, 12 đến 24 giờ",
+   "https://www.breville.com/en-us/blog/coffee-and-espresso/cold-brew-coffee-ratio"
+  ],
+  "charn": [
+   "Công thức một ly 16 oz của hãng trà Charn, Thái Lan: 20 g trà, 200 ml nước, 30 g sữa đặc, 40 g sữa cô đặc",
+   "https://sites.google.com/view/charnthaitea/brewing-instructions"
+  ],
+  "iso": [
+   "Tiêu chuẩn pha trà quốc tế ISO 3103: 2 g trà cho 100 ml nước sôi",
+   "https://en.wikipedia.org/wiki/ISO_3103"
+  ],
+  "dau": [
+   "Công thức 5/5 điểm từ 125 lượt chấm của Love and Lemons",
+   "https://www.loveandlemons.com/strawberry-banana-smoothie/"
+  ],
+  "xoai": [
+   "Công thức 4,86/5 điểm từ 28 lượt chấm của Love and Lemons",
+   "https://www.loveandlemons.com/mango-smoothie/"
+  ],
+  "vietquat": [
+   "Công thức 5/5 điểm từ 14 lượt chấm của Love and Lemons",
+   "https://www.loveandlemons.com/blueberry-smoothie/"
+  ],
+  "huy": [
+   "Công thức sữa chua Việt 5/5 điểm từ 6 lượt chấm của Hungry Huy",
+   "https://www.hungryhuy.com/vietnamese-yogurt-recipe/"
+  ],
+  "dmx-bo": [
+   "Công thức 1 quả bơ, 70 ml sữa tươi, 40 ml sữa đặc cho 2 ly của Điện máy XANH",
+   "https://www.dienmayxanh.com/vao-bep/cach-lam-sinh-to-bo-ngon-beo-ngot-dung-vi-562"
+  ],
+  "dmx-chanh": [
+   "Trà chanh giã tay 120 ml trà nhài, 30 ml nước đường của Điện máy XANH",
+   "https://www.dienmayxanh.com/vao-bep/cach-lam-tra-chanh-gia-tay-mat-lanh-thom-ngon-hot-trend-mot-22224"
+  ],
+  "fpt-dao": [
+   "Trà đào cam sả 40 ml siro đào, 2 nhánh sả của FPT Shop",
+   "https://fptshop.com.vn/tin-tuc/dien-may/cach-lam-tra-dao-cam-sa-158409"
+  ],
+  "ep": [
+   "Bảng lượng nước ép trên 100 g quả của Miss Vickie",
+   "https://missvickie.com/juice-yield-calculator/"
+  ],
+  "chanh": [
+   "Công thức nước chanh được xem nhiều nhất theo Lemonade Day, hơn 1.500 bình luận, đã bớt ngọt",
+   "https://lemonadeday.org/node/261"
+  ]
+ },
+ "recipes": {
+  "ca-phe-den": {
+   "parts": [
+    [
+     "ca-phe",
+     70
+    ],
+    [
+     "duong",
+     10
+    ],
+    [
+     "da",
+     150
+    ]
+   ],
+   "steps": [
+    "Tráng phin bằng nước sôi, cho 25 g cà phê bột, ép nhẹ. Rót 25 ml nước 93 đến 96°C, ủ 30 giây.",
+    "Rót tiếp phần còn lại của 120 ml nước theo hai đợt, 40% trước, 60% sau. Chờ 4 đến 5 phút, được khoảng 70 ml cốt.",
+    "Khuấy tan 10 g đường khi cà phê còn nóng, rồi đổ lên 150 g đá."
+   ],
+   "sources": [
+    "nguyen",
+    "kasuya"
+   ]
+  },
+  "ca-phe-nau": {
+   "parts": [
+    [
+     "sua-dac",
+     20
+    ],
+    [
+     "ca-phe",
+     70
+    ],
+    [
+     "da",
+     150
+    ]
+   ],
+   "steps": [
+    "Cho 20 g sữa đặc vào ly trước.",
+    "Tráng phin bằng nước sôi, cho 25 g cà phê bột, ép nhẹ. Rót 25 ml nước 93 đến 96°C, ủ 30 giây.",
+    "Rót tiếp phần còn lại của 120 ml nước theo hai đợt, 40% trước, 60% sau. Chờ 4 đến 5 phút, được khoảng 70 ml cốt.",
+    "Khuấy đều từ đáy ly rồi thêm 150 g đá."
+   ],
+   "sources": [
+    "nguyen",
+    "kasuya"
+   ]
+  },
+  "bac-xiu": {
+   "parts": [
+    [
+     "sua-dac",
+     30
+    ],
+    [
+     "sua-tuoi",
+     100
+    ],
+    [
+     "da",
+     140
+    ],
+    [
+     "ca-phe",
+     40
+    ]
+   ],
+   "steps": [
+    "Khuấy 30 g sữa đặc với 100 ml sữa tươi, thêm 140 g đá.",
+    "Pha phin 15 g cà phê với 70 ml nước, lấy khoảng 40 ml cốt.",
+    "Rót cà phê từ từ lên trên để ly tách hai tầng."
+   ],
+   "sources": [
+    "nguyen"
+   ]
+  },
+  "ca-phe-muoi": {
+   "parts": [
+    [
+     "sua-dac",
+     32
+    ],
+    [
+     "ca-phe",
+     60
+    ],
+    [
+     "da",
+     130
+    ],
+    [
+     "kem",
+     30
+    ],
+    [
+     "muoi",
+     0.7
+    ]
+   ],
+   "steps": [
+    "Cho 25 ml sữa đặc (32 g) vào ly.",
+    "Pha phin 25 g cà phê với 100 ml nước, lấy khoảng 60 ml cốt, khuấy cùng sữa đặc rồi thêm đá.",
+    "Đánh 30 ml kem tươi lạnh với 0,7 g muối trong 2 đến 3 phút tới khi sánh, rồi phủ lên mặt."
+   ],
+   "sources": [
+    "meta",
+    "nguyen"
+   ]
+  },
+  "coldbrew": {
+   "parts": [
+    [
+     "cold-brew",
+     170
+    ],
+    [
+     "da",
+     150
+    ]
+   ],
+   "steps": [
+    "Trộn cà phê xay thô với nước lạnh theo tỉ lệ 1 phần cà phê, 8 phần nước. Một ly cần 25 g cà phê và 200 ml nước.",
+    "Đậy kín, ủ trong tủ mát 18 đến 24 giờ rồi lọc.",
+    "Rót 170 ml vào ly có 150 g đá, không cần pha thêm nước."
+   ],
+   "sources": [
+    "breville"
+   ]
+  },
+  "nuoc-chanh": {
+   "parts": [
+    [
+     "chanh",
+     35
+    ],
+    [
+     "duong",
+     28
+    ],
+    [
+     "nuoc",
+     180
+    ],
+    [
+     "da",
+     150
+    ]
+   ],
+   "steps": [
+    "Vắt chanh lấy 35 ml nước cốt, bỏ hạt.",
+    "Khuấy tan 28 g đường trong 180 ml nước rồi mới cho nước cốt vào.",
+    "Thêm 150 g đá và vài lát chanh."
+   ],
+   "sources": [
+    "chanh"
+   ]
+  },
+  "chanh-tuyet": {
+   "parts": [
+    [
+     "chanh",
+     30
+    ],
+    [
+     "duong",
+     32
+    ],
+    [
+     "nuoc",
+     70
+    ],
+    [
+     "da",
+     260
+    ]
+   ],
+   "steps": [
+    "Khuấy tan 32 g đường với 30 ml nước cốt chanh và 70 ml nước.",
+    "Xay cùng 260 g đá trong 30 giây tới khi mịn như tuyết.",
+    "Bào chút vỏ chanh xanh lên mặt rồi uống ngay."
+   ],
+   "sources": [
+    "chanh"
+   ]
+  },
+  "nuoc-dua": {
+   "parts": [
+    [
+     "nuoc-dua",
+     330
+    ],
+    [
+     "da",
+     60
+    ]
+   ],
+   "steps": [
+    "Ướp lạnh quả dừa trước ít nhất 2 giờ.",
+    "Mở nắp, chắt khoảng 330 ml nước dừa.",
+    "Thêm 60 g đá nếu dừa chưa đủ lạnh, không cần đường."
+   ],
+   "sources": []
+  },
+  "nuoc-ep-cam": {
+   "parts": [
+    [
+     "cam",
+     250
+    ],
+    [
+     "duong",
+     5
+    ],
+    [
+     "da",
+     110
+    ]
+   ],
+   "steps": [
+    "Chuẩn bị khoảng 500 g cam, rửa sạch, cắt đôi.",
+    "Ép lấy 250 ml nước, vớt bớt bọt.",
+    "Khuấy tan 5 g đường, rót vào ly có 110 g đá và uống ngay."
+   ],
+   "sources": [
+    "ep"
+   ]
+  },
+  "nuoc-ep-buoi": {
+   "parts": [
+    [
+     "buoi",
+     230
+    ],
+    [
+     "duong",
+     10
+    ],
+    [
+     "da",
+     110
+    ]
+   ],
+   "steps": [
+    "Chuẩn bị khoảng 440 g múi bưởi, rửa sạch, bóc bỏ màng trắng cho bớt đắng.",
+    "Ép lấy 230 ml nước, vớt bớt bọt.",
+    "Khuấy tan 10 g đường, rót vào ly có 110 g đá và uống ngay."
+   ],
+   "sources": [
+    "ep"
+   ]
+  },
+  "nuoc-ep-chanh-leo": {
+   "parts": [
+    [
+     "chanh-leo",
+     55
+    ],
+    [
+     "duong",
+     30
+    ],
+    [
+     "nuoc",
+     170
+    ],
+    [
+     "da",
+     130
+    ]
+   ],
+   "steps": [
+    "Bổ 3 quả chanh leo, nạo ruột, lọc lấy khoảng 55 ml cốt. Thích hạt thì giữ lại một thìa.",
+    "Khuấy tan 30 g đường trong 170 ml nước rồi cho cốt chanh leo vào.",
+    "Rót vào ly có 130 g đá."
+   ],
+   "sources": [
+    "ep"
+   ]
+  },
+  "nuoc-ep-dua": {
+   "parts": [
+    [
+     "dua",
+     230
+    ],
+    [
+     "duong",
+     5
+    ],
+    [
+     "da",
+     110
+    ]
+   ],
+   "steps": [
+    "Chuẩn bị khoảng 420 g dứa đã gọt, rửa sạch, cắt bỏ mắt và lõi cứng.",
+    "Ép lấy 230 ml nước, vớt bớt bọt.",
+    "Khuấy tan 5 g đường, rót vào ly có 110 g đá và uống ngay."
+   ],
+   "sources": [
+    "ep"
+   ]
+  },
+  "nuoc-ep-dua-hau": {
+   "parts": [
+    [
+     "dua-hau",
+     280
+    ],
+    [
+     "da",
+     110
+    ]
+   ],
+   "steps": [
+    "Chuẩn bị khoảng 400 g ruột dưa hấu, rửa sạch, nhặt bớt hạt.",
+    "Ép lấy 280 ml nước, vớt bớt bọt.",
+    "Rót vào ly có 110 g đá và uống ngay."
+   ],
+   "sources": [
+    "ep"
+   ]
+  },
+  "nuoc-ep-le": {
+   "parts": [
+    [
+     "le",
+     240
+    ],
+    [
+     "chanh",
+     5
+    ],
+    [
+     "da",
+     110
+    ]
+   ],
+   "steps": [
+    "Chuẩn bị khoảng 440 g lê, rửa sạch, bỏ lõi. Thêm 5 ml nước chanh để nước đỡ ngả nâu.",
+    "Ép lấy 240 ml nước, vớt bớt bọt.",
+    "Rót vào ly có 110 g đá và uống ngay."
+   ],
+   "sources": [
+    "ep"
+   ]
+  },
+  "nuoc-ep-luu": {
+   "parts": [
+    [
+     "luu",
+     200
+    ],
+    [
+     "duong",
+     8
+    ],
+    [
+     "da",
+     110
+    ]
+   ],
+   "steps": [
+    "Chuẩn bị khoảng 560 g lựu, rửa sạch, tách lấy hạt.",
+    "Ép lấy 200 ml nước, vớt bớt bọt.",
+    "Khuấy tan 8 g đường, rót vào ly có 110 g đá và uống ngay."
+   ],
+   "sources": [
+    "ep"
+   ]
+  },
+  "nuoc-ep-mix": {
+   "parts": [
+    [
+     "cam",
+     100
+    ],
+    [
+     "dua",
+     80
+    ],
+    [
+     "dua-hau",
+     80
+    ],
+    [
+     "da",
+     110
+    ]
+   ],
+   "steps": [
+    "Vắt 100 ml cam, ép 80 ml dứa và 80 ml dưa hấu. Quả đổi theo mùa thì giữ tỉ lệ một phần chua, hai phần ngọt.",
+    "Rót dưa hấu trước, dứa rồi tới cam để thấy các tầng màu.",
+    "Thêm 110 g đá, khuấy đều trước khi uống."
+   ],
+   "sources": [
+    "ep"
+   ]
+  },
+  "nuoc-ep-oi": {
+   "parts": [
+    [
+     "oi",
+     130
+    ],
+    [
+     "nuoc",
+     130
+    ],
+    [
+     "duong",
+     14
+    ],
+    [
+     "chanh",
+     5
+    ],
+    [
+     "da",
+     110
+    ]
+   ],
+   "steps": [
+    "Bỏ hạt, lấy 130 g thịt ổi chín.",
+    "Xay với 130 ml nước và 14 g đường, lọc qua rây.",
+    "Thêm 5 ml nước chanh, rót vào ly có 110 g đá."
+   ],
+   "sources": [
+    "ep"
+   ]
+  },
+  "nuoc-ep-tao": {
+   "parts": [
+    [
+     "tao",
+     240
+    ],
+    [
+     "chanh",
+     5
+    ],
+    [
+     "da",
+     110
+    ]
+   ],
+   "steps": [
+    "Chuẩn bị khoảng 415 g táo, rửa sạch, bỏ lõi, giữ vỏ. Thêm 5 ml nước chanh để nước đỡ ngả nâu.",
+    "Ép lấy 240 ml nước, vớt bớt bọt.",
+    "Rót vào ly có 110 g đá và uống ngay."
+   ],
+   "sources": [
+    "ep"
+   ]
+  },
+  "sinh-to-bo": {
+   "parts": [
+    [
+     "bo",
+     130
+    ],
+    [
+     "sua-tuoi",
+     60
+    ],
+    [
+     "sua-dac",
+     26
+    ],
+    [
+     "da",
+     120
+    ]
+   ],
+   "steps": [
+    "Lấy 130 g thịt bơ chín, khoảng nửa quả lớn.",
+    "Xay với 60 ml sữa tươi và 26 g sữa đặc (20 ml) trong 20 giây.",
+    "Thêm 120 g đá, xay tiếp tới khi sánh mịn."
+   ],
+   "sources": [
+    "dmx-bo"
+   ]
+  },
+  "sinh-to-chuoi": {
+   "parts": [
+    [
+     "chuoi",
+     140
+    ],
+    [
+     "sua-tuoi",
+     120
+    ],
+    [
+     "sua-chua",
+     50
+    ],
+    [
+     "mat-ong",
+     7
+    ],
+    [
+     "da",
+     90
+    ]
+   ],
+   "steps": [
+    "Lột vỏ, lấy 140 g chuối chín, cắt khúc. Để đông lạnh trước thì sinh tố sánh hơn.",
+    "Xay với 120 ml sữa tươi, 50 g sữa chua và 7 g mật ong.",
+    "Thêm 90 g đá, xay 20 giây rồi uống sớm."
+   ],
+   "sources": [
+    "dau"
+   ]
+  },
+  "sinh-to-dau": {
+   "parts": [
+    [
+     "dau",
+     150
+    ],
+    [
+     "sua-tuoi",
+     90
+    ],
+    [
+     "sua-chua",
+     60
+    ],
+    [
+     "mat-ong",
+     14
+    ],
+    [
+     "da",
+     90
+    ]
+   ],
+   "steps": [
+    "Rửa 150 g dâu, bỏ cuống.",
+    "Xay với 90 ml sữa tươi, 60 g sữa chua và 14 g mật ong.",
+    "Thêm 90 g đá, xay tới khi mịn."
+   ],
+   "sources": [
+    "dau"
+   ]
+  },
+  "sinh-to-viet-quat": {
+   "parts": [
+    [
+     "viet-quat",
+     130
+    ],
+    [
+     "sua-tuoi",
+     100
+    ],
+    [
+     "sua-chua",
+     60
+    ],
+    [
+     "mat-ong",
+     12
+    ],
+    [
+     "chanh",
+     5
+    ],
+    [
+     "da",
+     80
+    ]
+   ],
+   "steps": [
+    "Dùng 130 g việt quất, tươi hay đông lạnh đều được.",
+    "Xay với 100 ml sữa tươi, 60 g sữa chua, 12 g mật ong và 5 ml nước chanh.",
+    "Thêm 80 g đá, xay kỹ cho vỏ quả tan bớt."
+   ],
+   "sources": [
+    "vietquat"
+   ]
+  },
+  "sinh-to-xoai": {
+   "parts": [
+    [
+     "xoai",
+     165
+    ],
+    [
+     "sua-tuoi",
+     110
+    ],
+    [
+     "sua-chua",
+     50
+    ],
+    [
+     "chanh",
+     7
+    ],
+    [
+     "mat-ong",
+     5
+    ],
+    [
+     "da",
+     80
+    ]
+   ],
+   "steps": [
+    "Gọt vỏ, lấy 165 g thịt xoài chín.",
+    "Xay với 110 ml sữa tươi, 50 g sữa chua, 5 g mật ong và 7 ml nước chanh.",
+    "Thêm 80 g đá, xay 20 giây."
+   ],
+   "sources": [
+    "xoai"
+   ]
+  },
+  "sua-chua": {
+   "parts": [
+    [
+     "sua-tuoi",
+     95
+    ],
+    [
+     "sua-dac",
+     16
+    ],
+    [
+     "sua-chua",
+     15
+    ],
+    [
+     "dau",
+     30
+    ]
+   ],
+   "steps": [
+    "Hâm 95 ml sữa tươi với 16 g sữa đặc tới khoảng 40°C, sờ thấy ấm tay.",
+    "Khuấy nhẹ 15 g sữa chua cái vào, rót ra hũ.",
+    "Ủ ấm 7 đến 9 giờ, rồi để tủ mát ít nhất 4 giờ. Thêm 30 g trái cây khi dọn."
+   ],
+   "sources": [
+    "huy"
+   ],
+   "serve": "1 hũ"
+  },
+  "huong-duong": {
+   "parts": [
+    [
+     "hat",
+     50
+    ]
+   ],
+   "steps": [
+    "Một phần gồm khoảng 100 g hạt cả vỏ, tách ra được chừng 50 g nhân.",
+    "Rang lửa nhỏ 8 đến 10 phút, đảo đều tay cho vỏ khô giòn.",
+    "Để nguội hẳn rồi cất hũ kín để hạt giữ độ giòn."
+   ],
+   "sources": [],
+   "serve": "1 phần"
+  },
+  "tra-chanh": {
+   "parts": [
+    [
+     "tra-nhai",
+     150
+    ],
+    [
+     "chanh",
+     22
+    ],
+    [
+     "duong",
+     22
+    ],
+    [
+     "da",
+     180
+    ]
+   ],
+   "steps": [
+    "Hãm 3 g trà nhài với 170 ml nước 85°C trong 5 phút, lọc lấy 150 ml.",
+    "Khuấy tan 22 g đường khi trà còn ấm, thêm 22 ml nước cốt chanh.",
+    "Lắc với 180 g đá trong 30 giây."
+   ],
+   "sources": [
+    "dmx-chanh",
+    "iso"
+   ]
+  },
+  "tra-dao-cam-sa": {
+   "parts": [
+    [
+     "tra-den",
+     140
+    ],
+    [
+     "siro-dao",
+     30
+    ],
+    [
+     "cam",
+     30
+    ],
+    [
+     "dao",
+     60
+    ],
+    [
+     "sa",
+     12
+    ],
+    [
+     "da",
+     150
+    ]
+   ],
+   "steps": [
+    "Đun 1 nhánh sả đập dập (12 g) với 160 ml nước, rồi hãm 3 g trà đen trong 6 phút.",
+    "Lọc trà, khuấy với 30 ml siro đào và 30 ml nước cam vắt.",
+    "Cho 60 g đào ngâm, 150 g đá và nhánh sả tươi vào ly."
+   ],
+   "sources": [
+    "fpt-dao",
+    "iso"
+   ]
+  },
+  "tra-dau": {
+   "parts": [
+    [
+     "tra-den",
+     150
+    ],
+    [
+     "dau",
+     45
+    ],
+    [
+     "mut-dau",
+     25
+    ],
+    [
+     "chanh",
+     10
+    ],
+    [
+     "da",
+     150
+    ]
+   ],
+   "steps": [
+    "Hãm 3 g trà đen với 170 ml nước sôi trong 6 phút, lọc lấy 150 ml.",
+    "Dầm 45 g dâu với 25 g mứt dâu và 10 ml nước cốt chanh.",
+    "Rót trà vào, thêm 150 g đá rồi lắc đều."
+   ],
+   "sources": [
+    "iso"
+   ]
+  },
+  "tra-gung": {
+   "parts": [
+    [
+     "nuoc-gung",
+     240
+    ],
+    [
+     "mat-ong",
+     20
+    ],
+    [
+     "chanh",
+     5
+    ]
+   ],
+   "steps": [
+    "Thái mỏng 15 g gừng tươi, đun với 260 ml nước trong 8 phút.",
+    "Lọc, chờ nước còn khoảng 60°C rồi khuấy 20 g mật ong.",
+    "Thêm 5 ml nước cốt chanh, uống ấm."
+   ],
+   "sources": [],
+   "serve": "1 cốc"
+  },
+  "tra-hoa-cuc": {
+   "parts": [
+    [
+     "hoa-cuc",
+     240
+    ],
+    [
+     "mat-ong",
+     10
+    ]
+   ],
+   "steps": [
+    "Cho 5 g hoa cúc khô vào ấm đã tráng nóng.",
+    "Rót 250 ml nước 95°C, đậy nắp hãm 5 phút rồi lọc.",
+    "Khuấy 10 g mật ong, uống ấm."
+   ],
+   "sources": [
+    "iso"
+   ],
+   "serve": "1 cốc"
+  },
+  "tra-thai-do": {
+   "parts": [
+    [
+     "sua-dac",
+     30
+    ],
+    [
+     "tra-thai",
+     120
+    ],
+    [
+     "da",
+     180
+    ],
+    [
+     "sua-coc",
+     37
+    ]
+   ],
+   "steps": [
+    "Hãm 20 g trà Thái đỏ với 200 ml nước sôi trong 5 đến 10 phút, ép lấy khoảng 120 ml cốt.",
+    "Khuấy 30 g sữa đặc khi trà còn nóng, đổ lên 180 g đá.",
+    "Rót 37 ml (40 g) sữa cô đặc lên trên."
+   ],
+   "sources": [
+    "charn"
+   ]
+  },
+  "tra-thai-xanh": {
+   "parts": [
+    [
+     "sua-dac",
+     30
+    ],
+    [
+     "tra-thai-xanh",
+     120
+    ],
+    [
+     "da",
+     180
+    ],
+    [
+     "sua-tuoi",
+     60
+    ]
+   ],
+   "steps": [
+    "Hãm 15 g trà xanh Thái với 200 ml nước 85°C trong 5 phút, lọc lấy khoảng 120 ml cốt.",
+    "Khuấy 30 g sữa đặc khi trà còn nóng, đổ lên 180 g đá.",
+    "Rót 60 ml sữa tươi lên trên."
+   ],
+   "sources": [
+    "charn"
+   ]
+  }
+ }
+}

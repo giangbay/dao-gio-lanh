@@ -66,12 +66,12 @@
 
   /* Đang chờ tới lượt: hơi lùi và mờ, tới nơi thì trồi lên. Chỉ áp dụng khi mã cuộn từng phần đã chạy. */
   [data-paged] .panel-body {
-    transition: opacity 0.7s var(--ease), transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: opacity 0.42s ease-out, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   [data-paged] .panel:not([data-on]) .panel-body {
     opacity: 0;
-    transform: translateY(70px) scale(0.975);
+    transform: translate3d(0, 34px, 0);
   }
 
   [data-paged] .panel .tile {
@@ -191,4 +191,18 @@ body:has(.customer-order-toggle) .page-dock[data-mode="page"] {
     right: 40px;
     justify-content: flex-end;
   }
+}
+
+/* Bàn di chuột: trình duyệt cuộn theo ngón tay rồi bắt dính vào từng phần (src/usePagedWheel.js). */
+.app-main[data-snap] {
+  scroll-snap-type: y mandatory;
+}
+
+.app-main[data-snap] [data-panel] {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.app-main[data-snap] .site-foot {
+  scroll-snap-align: end;
 }

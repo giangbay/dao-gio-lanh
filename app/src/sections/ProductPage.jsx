@@ -5,17 +5,18 @@ import Icon from "../components/Icon.jsx";
 import MiniDrink from "../components/MiniDrink.jsx";
 import MenuReviews from "../components/MenuReviews.jsx";
 import ProductGallery from "../components/ProductGallery.jsx";
-import { RichTextContent } from "../components/RichTextEditor.jsx";
+import QuoteCard from "../components/QuoteCard.jsx";
+import ProductAbout from "../components/ProductAbout.jsx";
 import SeoMetadata from "../components/SeoMetadata.jsx";
 import { DrinkPhoto } from "../components/StockPhoto.jsx";
-import Toon from "../components/Toon.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useOrder } from "../context/OrderContext.jsx";
 import { formatPrice } from "../format.js";
 import { getMenuCategory, isShopCategory } from "../menuCategories.js";
-import { getMenuItemPath, slugifyMenuName } from "../menuSlug.js";
+import { getMenuItemPath } from "../menuSlug.js";
 import { postsAbout, productGuide, productNeighbours, productPhotos, productTone, similarProducts, takesTopping } from "../productGuides.js";
 import { menuItemMeta } from "../seo.js";
+import { focusStyle } from "../photoFocus.js";
 
 const MAX = 20;
 
@@ -75,29 +76,6 @@ function Buy({ item }) {
   );
 }
 
-/** Kể về món: mỗi đoạn một hình hoạt hoạ khớp với chữ. Quán tự viết giới thiệu riêng thì hiện nguyên bài đó. */
-function About({ item, guide }) {
-  const slug = slugifyMenuName(item.name);
-  return (
-    <section className="product-about" aria-label={`Giới thiệu ${item.name}`}>
-      {item.introduction ? (
-        <article>
-          <Toon slug={slug} category={item.category} />
-          <RichTextContent className="menu-item-introduction-content" content={item.introduction} />
-        </article>
-      ) : guide.about.map(([title, text, scene]) => (
-        <article key={title}>
-          <Toon scene={scene} slug={slug} category={item.category} />
-          <div>
-            <h2>{title}</h2>
-            <p>{text}</p>
-          </div>
-        </article>
-      ))}
-    </section>
-  );
-}
-
 /** Trang sản phẩm: ảnh, thẻ đặt món, món trước và món sau, kể về món, rồi tới món tương ứng và bài viết. */
 export default function ProductPage({ item, items, posts }) {
   const { user } = useAuth();
@@ -144,9 +122,10 @@ export default function ProductPage({ item, items, posts }) {
             {user?.role === "admin" && <Link className="text-link" to={`/admin/menu?edit=${encodeURIComponent(item.id)}`}>Sửa món này</Link>}
           </div>
 
-          {(item.introduction || guide) && <About item={item} guide={guide} />}
+          <ProductAbout item={item} items={items} />
 
           <aside className="product-side">
+            <QuoteCard seed={item.id} />
             {similar.items.length > 0 && (
               <section aria-labelledby="mon-tuong-ung">
                 <h2 id="mon-tuong-ung">{similar.title}</h2>
@@ -169,7 +148,7 @@ export default function ProductPage({ item, items, posts }) {
                   {reading.map((post) => (
                     <li key={post.slug}>
                       <Link to={`/blog/${post.slug}`}>
-                        <img src={post.cover.replace(/-800\.webp$/, "-480.webp")} alt="" width="120" height="120" loading="lazy" decoding="async" />
+                        <img style={focusStyle(post.cover)} src={post.cover.replace(/-800\.webp$/, "-480.webp")} alt="" width="120" height="120" loading="lazy" decoding="async" />
                         <span>{post.title}<small>{post.minutes} phút đọc</small></span>
                       </Link>
                     </li>

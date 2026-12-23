@@ -3,6 +3,7 @@ import { productPhotos } from "../productGuides.js";
 import { stockPhotoOf, stockSrc } from "../stockPhotos.js";
 import Icon from "./Icon.jsx";
 import { DrinkPhoto } from "./StockPhoto.jsx";
+import { focusStyle } from "../photoFocus.js";
 
 /**
  * Ảnh trên thẻ món: vuốt ngang, bấm mũi tên hoặc bấm vào ảnh để xem các ảnh còn lại. Bấm tên món mới mở trang món.
@@ -48,6 +49,7 @@ export default function CardPhotos({ item, ...photo }) {
               {index === 0 && <DrinkPhoto item={item} {...photo} />}
               {index > 0 && isOpened && (
                 <img
+                  style={focusStyle(entry.url)}
                   src={entry.url}
                   srcSet={stock?.widths.map((width) => `${stockSrc(stock.key, width)} ${width}w`).join(", ")}
                   sizes="(max-width: 760px) 50vw, 280px"

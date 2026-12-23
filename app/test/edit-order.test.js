@@ -92,7 +92,7 @@ test("không sửa được đơn đã giao hay đã huỷ, không để đơn t
   assert.equal((await save(order.id, keep(order, { items: [{ itemId: order.items[2].id, quantity: 1 }] }))).status, 400); // chỉ còn topping
   assert.equal((await save(order.id, keep(order, { items: [{ itemId: 999999, quantity: 1 }] }))).status, 400);
   assert.equal((await app.api(`/api/staff/orders/${order.id}`, { method: "PUT", body: keep(order) })).status, 401);
-  await setStatus(order.id, "completed");
+  await setStatus(order.id, "cancelled");
   assert.equal((await save(order.id, keep(await find(order.id)))).status, 409);
   assert.equal((await save(999999, keep(order))).status, 404);
 });

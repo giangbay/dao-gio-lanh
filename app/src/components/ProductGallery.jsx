@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { creditOf, stockPhotoOf, stockSrc } from "../stockPhotos.js";
 import Icon from "./Icon.jsx";
+import { focusStyle } from "../photoFocus.js";
 
 const isCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const srcSetOf = (photo) => photo && photo.widths.map((width) => `${stockSrc(photo.key, width)} ${width}w`).join(", ");
@@ -48,7 +49,7 @@ export default function ProductGallery({ photos, label }) {
           {photos.map((photo, index) => (
             <li key={photo.url}>
               <button type="button" aria-label={`Xem ảnh ${index + 1}: ${photo.alt}`} aria-current={index === active || undefined} onClick={() => pick(index)}>
-                <img src={photo.credit ? stockSrc(photo.credit.key, 480) : photo.url} alt="" width="120" height="150" loading="lazy" decoding="async" />
+                <img style={focusStyle(photo.url)} src={photo.credit ? stockSrc(photo.credit.key, 480) : photo.url} alt="" width="120" height="150" loading="lazy" decoding="async" />
                 {index === active && isPlaying && <i key={active} onAnimationEnd={() => show(active + 1)} />}
               </button>
             </li>
@@ -60,6 +61,7 @@ export default function ProductGallery({ photos, label }) {
           {photos.map((photo, index) => (
             <li key={photo.url} data-active={index === active || undefined} aria-hidden={index !== active || undefined}>
               <img
+                style={focusStyle(photo.url)}
                 src={photo.url}
                 srcSet={srcSetOf(stockPhotoOf(photo.url))}
                 sizes="(max-width: 700px) 92vw, 400px"

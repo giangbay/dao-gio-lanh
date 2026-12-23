@@ -6,6 +6,7 @@ import { formatPrice } from "../format.js";
 import { plain } from "../plainText.js";
 import { QUICK_ACTIONS } from "../workNav.js";
 import Icon from "./Icon.jsx";
+import { focusStyle } from "../photoFocus.js";
 
 
 /** Ô tìm nhanh (Ctrl K): gõ vài chữ để mở trang, tìm món hoặc tìm đơn theo tên, số điện thoại. */
@@ -103,7 +104,7 @@ export default function CommandPalette({ groups, isAdmin, onClose }) {
             onMouseMove={() => setActive(index)}
             onClick={() => open(result)}
           >
-            {result.image ? <img src={result.image} alt="" /> : <Icon name={result.icon} />}
+            {result.image ? <img style={focusStyle(result.image)} src={result.image} alt="" /> : <Icon name={result.icon} />}
             <span>{result.label}</span>
             {result.note && <small>{result.note}</small>}
           </li>

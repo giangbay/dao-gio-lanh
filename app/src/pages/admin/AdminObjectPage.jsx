@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router-dom";
 import { fetchApi } from "../../api.js";
 import Icon from "../../components/Icon.jsx";
 import { useSite } from "../../context/SiteContext.jsx";
+import DatabaseMap from "./DatabaseMap.jsx";
 import { ColumnsChart, useCountUp } from "./dashboard/charts.jsx";
 
 const TABS = { params: "Tham số", database: "Database" };
@@ -228,7 +229,6 @@ function DatabaseTab() {
   const shownTables = words
     ? tables.filter((table) => [table.name, table.note, ...table.columns.map(({ name }) => name)].some((text) => text.toLowerCase().includes(words)))
     : tables;
-  const links = tables.flatMap((table) => table.links.map((link) => ({ ...link, from: table.name })));
 
   return (
     <div className={`dash-body obj-db${loading ? " is-refreshing" : ""}`}>
@@ -239,41 +239,27 @@ function DatabaseTab() {
         <Stat label="Chỉ mục" value={totals.indexes} order={3} note={`Chiếm ${bytes(totals.indexBytes)}`} />
       </div>
 
-      <div className="dash-main">
-        <section className="panel" aria-labelledby="bang-lon-nhat">
-          <header>
-            <h2 id="bang-lon-nhat">{measure === "rows" ? "Số dòng theo bảng" : "Dung lượng theo bảng"}</h2>
-            <div className="segmented obj-small" role="group" aria-label="Đo theo">
-              <button type="button" aria-pressed={measure === "rows"} onClick={() => setMeasure("rows")}>Số dòng</button>
-              <button type="button" aria-pressed={measure === "size"} onClick={() => setMeasure("size")}>Dung lượng</button>
-            </div>
-          </header>
-          <ol className="obj-bars" key={measure}>
-            {ranked.map((table, index) => (
-              <li key={table.name} style={{ "--order": index, "--share": `${(valueOf(table) / top) * 100}%` }}>
-                <a href={`#bang-${table.name}`}>{table.name}</a>
-                <span className="obj-bar" aria-hidden="true"><i /></span>
-                <b>{measure === "rows" ? `${table.exact ? "" : "≈ "}${number(table.rows)}` : bytes(valueOf(table))}</b>
-              </li>
-            ))}
-          </ol>
-        </section>
+      <DatabaseMap tables={tables} />
 
-        <section className="panel" aria-labelledby="quan-he">
-          <header><h2 id="quan-he">Quan hệ giữa các bảng</h2><button type="button" className="text-link" onClick={reload}>Đọc lại</button></header>
-          <p className="panel-note">Khoá ngoại giữ dữ liệu khớp nhau: xoá đơn thì món trong đơn cũng đi theo.</p>
-          <ul className="obj-links">
-            {links.map((link) => (
-              <li key={link.name}>
-                <code>{link.from}.{link.column}</code>
-                <Icon name="arrowRight" />
-                <code>{link.table}.{link.refColumn}</code>
-              </li>
-            ))}
-          </ul>
-          <p className="panel-note">MySQL {data.version}</p>
-        </section>
-      </div>
+      <section className="panel" aria-labelledby="bang-lon-nhat">
+        <header>
+          <h2 id="bang-lon-nhat">{measure === "rows" ? "Số dòng theo bảng" : "Dung lượng theo bảng"}</h2>
+          <div className="segmented obj-small" role="group" aria-label="Đo theo">
+            <button type="button" aria-pressed={measure === "rows"} onClick={() => setMeasure("rows")}>Số dòng</button>
+            <button type="button" aria-pressed={measure === "size"} onClick={() => setMeasure("size")}>Dung lượng</button>
+          </div>
+        </header>
+        <ol className="obj-bars" key={measure}>
+          {ranked.map((table, index) => (
+            <li key={table.name} style={{ "--order": index, "--share": `${(valueOf(table) / top) * 100}%` }}>
+              <a href={`#bang-${table.name}`}>{table.name}</a>
+              <span className="obj-bar" aria-hidden="true"><i /></span>
+              <b>{measure === "rows" ? `${table.exact ? "" : "≈ "}${number(table.rows)}` : bytes(valueOf(table))}</b>
+            </li>
+          ))}
+        </ol>
+        <p className="panel-note">MySQL {data.version}. <button type="button" className="text-link" onClick={reload}>Đọc lại số liệu</button></p>
+      </section>
 
       <section className="panel" aria-labelledby="cac-bang">
         <header>

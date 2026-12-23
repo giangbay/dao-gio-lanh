@@ -7,7 +7,7 @@ import { useSite } from "../../context/SiteContext.jsx";
 import { useStaffOrders } from "../../context/StaffOrdersContext.jsx";
 import { formatDate, formatPrice } from "../../format.js";
 import { OrderRhythm, ColumnsChart, Sparkline, useCountUp } from "./dashboard/charts.jsx";
-import { getNextStep, getOrderPlace, NEXT_STEPS, useOrderActions } from "./orderActions.js";
+import { getNextStep, getOrderPlace, isOpenOrder, moneyState, useOrderActions } from "./orderActions.js";
 
 const RANGES = {
   today: { label: "Hôm nay", name: "hôm nay", before: "hôm qua", versus: "so với hôm qua, cùng giờ" },
@@ -106,7 +106,7 @@ function OrderingSwitch() {
 function LiveOrders() {
   const { orders, loading } = useStaffOrders();
   const { advance, updatingId, error } = useOrderActions();
-  const open = orders.filter(({ status }) => NEXT_STEPS[status]).sort((a, b) => a.id - b.id);
+  const open = orders.filter(isOpenOrder).sort((a, b) => a.id - b.id);
 
   return (
     <section className="panel live-orders" aria-labelledby="don-dang-cho">
@@ -128,11 +128,11 @@ function LiveOrders() {
             <div>
               <strong>#{order.id} {order.customerName}</strong>
               <span>{order.items.map(({ name, quantity }) => `${quantity} ${name}`).join(", ")}</span>
-              <small>{formatPrice(order.total)}, {getOrderPlace(order).toLowerCase()}</small>
+              <small>{getOrderPlace(order)}, {moneyState(order).text.toLowerCase()}</small>
             </div>
-            <button className="button button-small" type="button" disabled={updatingId === order.id} onClick={() => advance(order)}>
-              {getNextStep(order).short}
-            </button>
+            {getNextStep(order)
+              ? <button className="button button-small" type="button" disabled={updatingId === order.id} onClick={() => advance(order)}>{getNextStep(order).short}</button>
+              : <Link className="button button-small" to={`/admin/orders#don-${order.id}`}>Thu tiền</Link>}
           </li>
         ))}
       </ul>
@@ -289,9 +289,9 @@ export default function AdminDashboardPage() {
               <Change now={data.current.average} before={data.previous.average} versus={words.versus} />
               <WaysToEat {...data.fulfillment} />
             </Kpi>
-            <Kpi label="Lượt xem website" value={data.current.views} order={3} to="/admin/analytics">
-              <Change now={data.current.views} before={data.previous.views} versus={words.versus} />
-              <p className="kpi-note">Không tính trang quản trị</p>
+            <Kpi label="Khách ghé website" value={data.visitors.total} order={3} to="/admin/analytics">
+              <p className="kpi-note">Xem {data.current.views.toLocaleString("vi-VN")} trang</p>
+              <NewAndReturning {...data.visitors} />
             </Kpi>
           </div>
 
@@ -314,6 +314,19 @@ export default function AdminDashboardPage() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function NewAndReturning({ total, fresh, returning }) {
+  if (!total) return <p className="kpi-note">Chưa đếm được khách nào trong khoảng này</p>;
+  return (
+    <div className="ways">
+      <span aria-hidden="true">
+        {returning > 0 && <i className="is-takeaway" style={{ flexGrow: returning }} />}
+        {fresh > 0 && <i className="is-dine-in" style={{ flexGrow: fresh }} />}
+      </span>
+      <p><b className="is-takeaway">{returning} quay lại</b><b className="is-dine-in">{fresh} mới</b></p>
     </div>
   );
 }

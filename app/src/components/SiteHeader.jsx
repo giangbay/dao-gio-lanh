@@ -5,15 +5,10 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useOrder } from "../context/OrderContext.jsx";
 import { useSite } from "../context/SiteContext.jsx";
 import { loadStationPopup, useOpenStation } from "../stationPopup.js";
+import { SITE_PAGES } from "../sitePages.js";
 import Icon from "./Icon.jsx";
 
-const LINKS = [
-  { to: "/menu", label: "Menu" },
-  { to: "/space", label: "Không gian" },
-  { to: "/blog", label: "Bài viết" },
-  { to: "/story", label: "Về quán" },
-  { to: "/visit", label: "Ghé quán" },
-];
+const LINKS = SITE_PAGES.slice(1).map(({ path, label }) => ({ to: path, label }));
 const ROLES = { admin: "Quản trị viên", staff: "Nhân viên", customer: "Khách hàng" };
 const WORK_HOME = { admin: { to: "/admin", label: "Trang quản trị" }, staff: { to: "/orders", label: "Khu nhân viên" } };
 

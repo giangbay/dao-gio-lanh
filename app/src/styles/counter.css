@@ -569,3 +569,165 @@
     padding-bottom: calc(18px + env(safe-area-inset-bottom));
   }
 }
+
+/* Ba bước sau khi tạo đơn: tạo, nhận tiền, giao món. */
+.ticket-steps {
+  display: grid;
+  width: 100%;
+  padding: 0;
+  margin: 0 0 6px;
+  gap: 6px;
+  grid-template-columns: repeat(3, 1fr);
+  list-style: none;
+}
+
+.ticket-steps li {
+  padding: 9px 4px 0;
+  border-top: 4px solid #dbe4f1;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 620;
+  text-align: center;
+  transition: border-color 0.4s, color 0.4s;
+}
+
+.ticket-steps [data-state="done"] {
+  border-color: var(--leaf);
+  color: var(--leaf);
+}
+
+.ticket-steps [data-state="now"] {
+  border-color: var(--bulb);
+  color: var(--ink);
+}
+
+.ticket-done .pay {
+  width: 100%;
+  text-align: left;
+}
+
+.ticket-done .ticket-paid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--leaf-soft);
+  color: var(--leaf);
+  font-weight: 680;
+  animation: rise-in 0.4s var(--spring);
+}
+
+/* ---------- Bước xác nhận nhận tiền ---------- */
+.pay {
+  display: grid;
+  gap: 14px;
+}
+
+.pay p {
+  margin: 0;
+}
+
+.pay-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--night);
+  color: #cbd8ee;
+}
+
+.pay-total strong {
+  color: #fff;
+  font: 740 30px/1 var(--display);
+}
+
+.pay-methods {
+  width: 100%;
+}
+
+.pay-methods button {
+  display: inline-flex;
+  min-height: 48px;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pay-label {
+  color: var(--muted);
+  font-weight: 620;
+}
+
+.pay-notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 8px;
+}
+
+.pay-notes button {
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: #eef3fb;
+  color: var(--ink);
+  cursor: pointer;
+  font: 680 17px/1 var(--sans);
+  transition: background 0.2s, color 0.2s, translate 0.3s var(--spring);
+}
+
+.pay-notes button:hover {
+  background: var(--plate-soft);
+  translate: 0 -2px;
+}
+
+.pay-notes button[aria-pressed="true"] {
+  background: var(--plate);
+  color: #fff;
+}
+
+.pay-change {
+  padding: 13px 16px;
+  border-radius: 14px;
+  background: var(--amber-soft);
+  color: #6b4300;
+}
+
+.pay-change strong {
+  margin-left: 6px;
+  font: 740 22px/1 var(--display);
+}
+
+.pay-guide {
+  display: grid;
+  padding-left: 20px;
+  margin: 0;
+  gap: 8px;
+  line-height: 1.55;
+}
+
+.pay > .button {
+  min-height: 54px;
+  font-size: 17px;
+}
+
+.pay-items {
+  padding: 0;
+  margin: 0 0 16px;
+  list-style: none;
+}
+
+.pay-items li {
+  display: grid;
+  padding: 7px 0;
+  border-bottom: 1px dashed #cad6e8;
+  gap: 8px;
+  grid-template-columns: 24px 1fr auto;
+}
+
+.pay-items li b {
+  color: var(--plate);
+}

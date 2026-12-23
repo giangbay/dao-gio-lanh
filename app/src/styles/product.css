@@ -940,7 +940,7 @@ body:has(.product) .customer-order-toggle {
   pointer-events: auto;
   aspect-ratio: 4 / 5.3;
   background: var(--plate-soft);
-  box-shadow: 0 10px 22px -8px rgb(14 29 60 / 45%);
+  box-shadow: 0 4px 9px -3px rgb(14 29 60 / 34%);
   transform: rotate(calc((var(--place) + var(--shift, 0)) * var(--step))) translateY(calc(var(--away) * 3%)) scale(calc(1.06 - var(--away) * 0.05));
   transform-origin: 50% 118%;
   transition: transform 0.7s cubic-bezier(0.2, 1.1, 0.3, 1), box-shadow 0.3s;
@@ -951,12 +951,22 @@ body:has(.product) .customer-order-toggle {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: filter 0.4s;
   user-select: none;
 }
 
-.fan li:not([data-morph]) img {
-  filter: brightness(0.86) saturate(0.92);
+/* Ảnh phía sau tối hơn một chút. Dùng một lớp phủ thay cho filter, vì filter bắt máy vẽ lại từng ảnh khi cuộn. */
+.fan li::after {
+  position: absolute;
+  background: rgb(14 29 60 / 17%);
+  content: "";
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.fan li:not([data-morph])::after {
+  opacity: 1;
 }
 
 .fan button {
@@ -981,8 +991,8 @@ body:has(.product) .customer-order-toggle {
     transform: rotate(calc((var(--place) + var(--shift, 0)) * var(--step))) translateY(calc(var(--away) * 3% - 7%)) scale(calc(1.08 - var(--away) * 0.05));
   }
 
-  .fan li:not([data-morph]):hover img {
-    filter: none;
+  .fan li:not([data-morph]):hover::after {
+    opacity: 0;
   }
 }
 

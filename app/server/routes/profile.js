@@ -3,7 +3,7 @@ import { TOPPING_NAME } from "../../src/cafe.js";
 import { requireAuth } from "../auth.js";
 import { execute, many, one } from "../database.js";
 import { asyncRoute, userError } from "../http.js";
-import { ORDER_STATUS, text } from "../orders.js";
+import { CUSTOMER_STATUS, text } from "../orders.js";
 
 /** Hồ sơ của người đang đăng nhập. Mọi câu hỏi dữ liệu đều lọc theo tài khoản của phiên, không nhận mã người dùng từ trình duyệt. */
 export function createProfileRouter() {
@@ -25,7 +25,7 @@ export function createProfileRouter() {
         [user.id, TOPPING_NAME],
       ),
       many(
-        `SELECT id, ${ORDER_STATUS} AS status, total, fulfillment, table_number AS tableNumber,
+        `SELECT id, ${CUSTOMER_STATUS} AS status, total, fulfillment, table_number AS tableNumber,
            client_key AS clientKey, created_at AS createdAt
          FROM orders WHERE user_id = ? ORDER BY id DESC LIMIT 10`,
         [user.id],

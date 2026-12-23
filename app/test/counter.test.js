@@ -113,9 +113,13 @@ test("đơn tại quầy giao xong được tính vào doanh thu, tách riêng q
   const counter = (await create(ticket({ toppings: 1 }))).data.id;
   const cancelled = (await create(ticket())).data.id;
   const web = (await app.api("/api/orders", { method: "POST", body: { ...ticket(), customerName: "Khách", customerPhone: "0912345678" } })).data.id;
+  const pay = (orderId) => app.api(`/api/orders/${orderId}/payment`, { method: "POST", cookie: staff, body: { method: "cash", received: true } });
+  assert.equal((await patch(counter, "completed")).status, 409, "chưa xác nhận tiền thì chưa đóng đơn");
+  await pay(counter);
   assert.equal((await patch(counter, "completed")).status, 200);
   assert.equal((await patch(cancelled, "cancelled")).status, 200);
   await patch(web, "preparing");
+  await pay(web);
   await patch(web, "completed");
   await app.query("UPDATE orders SET created_at = '2026-12-22 03:00:00'");
   const { data } = await app.api("/api/admin/dashboard?range=7d", { cookie: admin });

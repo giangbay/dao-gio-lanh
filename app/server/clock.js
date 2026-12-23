@@ -41,3 +41,11 @@ export function vietnamMinutes(milliseconds = now()) {
   const parts = vietnamParts(milliseconds);
   return Number(parts.hour) * 60 + Number(parts.minute);
 }
+
+/** "2026-12-24" lùi hay tiến bao nhiêu ngày. */
+export function shiftVietnamDate(date, offsetDays) {
+  const [year, month, day] = date.split("-").map(Number);
+  const shiftedDate = new Date(Date.UTC(year, month - 1, day));
+  shiftedDate.setUTCDate(shiftedDate.getUTCDate() + offsetDays);
+  return shiftedDate.toISOString().slice(0, 10);
+}

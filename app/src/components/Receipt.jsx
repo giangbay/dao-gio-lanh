@@ -19,7 +19,7 @@ export const receiptUrl = (clientKey) => `${SITE_URL}/hoa-don/${clientKey}`;
 
 /** Tờ hoá đơn. Đơn chưa trả tiền thì ghi là phiếu tạm tính, để không nhầm với đã thanh toán. */
 export function ReceiptPaper({ order, given = 0, width = 80, showQr = true }) {
-  const isPaid = Boolean(order.payment) || order.status === "completed";
+  const isPaid = order.status === "completed" || (order.paidAmount > 0 && order.paidAmount === order.total);
   const count = order.items.reduce((sum, { quantity }) => sum + quantity, 0);
   const place = order.fulfillment !== "dine_in" ? "Mang đi" : order.tableNumber ? tableTitle(order.tableNumber) : "Tại quán";
   return (

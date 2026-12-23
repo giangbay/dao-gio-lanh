@@ -52,6 +52,10 @@ const TABLE_NOTE = {
   orders: "Đơn hàng từ web và tại quầy.",
   order_items: "Món trong từng đơn, giữ giá lúc đặt.",
   order_changes: "Lịch sử sửa đơn.",
+  order_payments: "Từng lần nhận hoặc trả lại tiền của đơn, ai nhận và lúc nào.",
+  account_changes: "Ai đã đổi vai trò, phòng ban của tài khoản nào.",
+  site_visitors: "Mỗi trình duyệt ghé web là một dòng, chỉ có mã đã băm.",
+  site_visitor_days: "Mỗi khách xem bao nhiêu trang trong từng ngày.",
   push_subscriptions: "Máy nhân viên nhận thông báo đơn mới.",
   locations: "Địa chỉ và giờ mở cửa của quán.",
 };
@@ -69,6 +73,7 @@ const INDEX_USE = {
   posts_created_at_idx: "Bảng tin, bài mới nhất trước",
   comments_post_idx: "Bình luận của một bài",
   client_key: "Khách xem lại đơn và hoá đơn bằng mã riêng",
+  site_visitors_last_date_idx: "Dọn khách nghỉ lâu quá 180 ngày",
   endpoint_hash: "Không đăng ký thông báo trùng máy",
 };
 

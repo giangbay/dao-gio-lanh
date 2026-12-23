@@ -58,7 +58,7 @@ function TodayShift({ shift, isSaving, onClock }) {
     !shift.isApproved ? "Đang chờ quản trị viên duyệt lịch." :
     shift.checkOutAt ? `Bạn đã làm ${formatDuration(getMinutes(shift))}, từ ${toClock(shift.checkInAt)} đến ${toClock(shift.checkOutAt)}.` :
     shift.checkInAt ? `Bạn vào làm lúc ${toClock(shift.checkInAt)}. Nhớ bấm ra trước 0:00.` :
-    now >= end ? "Ca đã kết thúc mà chưa chấm công. Bạn báo quản trị viên nhập giờ giúp." :
+    now >= end ? "Ca đã kết thúc mà chưa chấm công. Bạn bấm “Nhập giờ làm” ở danh sách bên dưới." :
     now < start ? `Bấm vào làm được sau ${countdown(start - now)}.` : "Đã tới giờ làm.";
   const action = !shift.isApproved || shift.checkOutAt ? null : shift.checkInAt ? "check-out" : now < end ? "check-in" : null;
 
@@ -106,8 +106,8 @@ export default function StaffPayrollSection({ isAdmin = false }) {
   const confirmed = shifts.filter((shift) => shift.isCompleted);
   const minutes = confirmed.reduce((sum, shift) => sum + getMinutes(shift), 0);
   const waitingIds = new Set(unconfirmed.map(({ id }) => String(id)));
-  // Quản trị viên thấy cả ca hôm nay đã hết giờ, để nhập giờ giúp người quên chấm công ngay trong ngày.
-  const isOver = (shift) => shift.shiftDate < today || (isAdmin && (shift.isCompleted || new Date(toMoment(shift.shiftDate, shift.endTime)) <= new Date()));
+  // Ca hôm nay hết giờ là nằm ngay trong danh sách, để người quên chấm công nhập giờ luôn trong ngày.
+  const isOver = (shift) => shift.shiftDate < today || ((shift.isCompleted || new Date(toMoment(shift.shiftDate, shift.endTime)) <= new Date()));
   const past = shifts.filter((shift) => !waitingIds.has(String(shift.id)) && isOver(shift)).sort(newestFirst);
   const todayShifts = isAdmin ? [] : shifts.filter(({ shiftDate }) => shiftDate === today);
   const nextShift = isAdmin ? null : shifts.find(({ shiftDate }) => shiftDate > today);
@@ -137,10 +137,11 @@ export default function StaffPayrollSection({ isAdmin = false }) {
       setSavingId(null);
     }
   }
-  const setCompleted = (shift, completed) =>
-    fetchApi(`/staff-shifts/${shift.id}/completion`, { method: "PATCH", body: JSON.stringify({ completed }) });
+  const setCompleted = (shift, completed, source) =>
+    fetchApi(`/staff-shifts/${shift.id}/completion`, { method: "PATCH", body: JSON.stringify({ completed, source }) });
   const actions = {
-    onConfirm: (shift) => run(shift, () => setCompleted(shift, true)),
+    onConfirm: (shift, source) => run(shift, () => setCompleted(shift, true, source)),
+    onClaim: (shift, hours) => run(shift, () => fetchApi(`/staff-shifts/${shift.id}/claim`, { method: "PUT", body: JSON.stringify(hours) })),
     onReopen: (shift) => run(shift, () => setCompleted(shift, false)),
     onSaveHours: (shift, hours) => run(shift, async () => {
       await fetchApi(`/staff-shifts/${shift.id}/attendance`, { method: "PATCH", body: JSON.stringify(hours) });
@@ -161,7 +162,7 @@ export default function StaffPayrollSection({ isAdmin = false }) {
       <header className="payroll-head">
         <div>
           <h2 id="staff-payroll-title">{isAdmin ? "Bảng công và lương" : "Chấm công của tôi"}</h2>
-          <p>{isAdmin ? "Xem giờ thật rồi xác nhận. Ca đã xác nhận mới được tính lương." : "Bấm vào khi bắt đầu, bấm ra khi về. Quản trị viên xác nhận thì ca được tính lương."}</p>
+          <p>{isAdmin ? "Xem giờ thật rồi xác nhận. Ca đã xác nhận mới được tính lương." : "Bấm vào khi bắt đầu, bấm ra khi về. Quên bấm thì tự nhập giờ làm. Quản trị viên xác nhận xong ca mới được tính lương."}</p>
         </div>
       </header>
       {loadError && <p className="form-message form-message-error" role="alert">{loadError}</p>}

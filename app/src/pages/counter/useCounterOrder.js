@@ -38,7 +38,7 @@ export function useCounterOrder(ticket, { reloadMenu, onNext }) {
         items: lines.map((line) => ({ menuItemId: line.id, quantity: line.quantity })),
       }),
     });
-    setDone({ ...created, clientKey, expected: total });
+    setDone({ ...created, paidAmount: 0, clientKey, expected: total });
     ticket.clear();
   });
 
@@ -47,10 +47,16 @@ export function useCounterOrder(ticket, { reloadMenu, onNext }) {
     next();
   });
 
+  /** Bước xác nhận tiền. received = false: khách sẽ chuyển khoản, đang chờ tiền vào. given: số khách đưa, để in tiền thừa lên hoá đơn. */
+  const pay = (method, received, given = 0) => run(async () => {
+    const result = await fetchApi(`/orders/${done.id}/payment`, { method: "POST", body: JSON.stringify({ method, received }) });
+    setDone((current) => ({ ...current, ...result, given, waiting: !received }));
+  });
+
   function cancel() {
-    const warning = done.payment ? " Bạn nhớ trả lại tiền cho khách." : "";
+    const warning = done.paidAmount > 0 ? " Bạn nhớ trả lại tiền cho khách." : "";
     if (window.confirm(`Huỷ đơn #${done.id}?${warning}`)) setStatus("cancelled");
   }
 
-  return { done, setDone, error, setError, isSaving, run, create, next, deliver: () => setStatus("completed"), cancel };
+  return { done, setDone, error, setError, isSaving, run, create, pay, next, deliver: () => setStatus(done.paidAmount === done.total ? "completed" : "served"), cancel };
 }

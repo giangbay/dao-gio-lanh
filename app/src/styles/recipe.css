@@ -1,0 +1,459 @@
+/* ---------- Công thức định lượng ở trang món (components/Recipe.jsx) ---------- */
+.product-about .recipe {
+  padding: 22px 24px;
+  gap: 16px;
+  background: linear-gradient(150deg, #fff 30%, color-mix(in srgb, var(--tone, #a9c4f0) 16%, #fff));
+  box-shadow: var(--shadow-2);
+  grid-column: 1 / -1;
+}
+
+.recipe header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+}
+
+.product-about .recipe h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.product-about .recipe-kcal {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.recipe-kcal strong {
+  color: var(--plate-dark);
+  font: 760 30px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  animation: pop 0.35s var(--spring);
+}
+
+.recipe-kcal span {
+  padding: 5px 11px;
+  margin-left: 6px;
+  border-radius: 10px;
+  background: var(--blossom-soft, #fde8ee);
+  color: #8d2347;
+  font-size: 14px;
+}
+
+.recipe-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+
+.recipe-choice {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.recipe-choice span {
+  margin-right: 6px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.recipe-choice button {
+  min-width: 48px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #eef4fe;
+  color: var(--ink);
+  cursor: pointer;
+  font: 600 14.5px/1 var(--sans);
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s, translate 0.3s var(--spring);
+}
+
+.recipe-choice button[aria-pressed="true"] {
+  background: var(--plate);
+  box-shadow: 0 6px 14px -6px rgb(29 79 163 / 70%);
+  color: #fff;
+}
+
+.recipe-body {
+  display: grid;
+  align-items: start;
+  gap: 14px 28px;
+  grid-template-columns: 170px minmax(200px, 0.85fr) minmax(260px, 1.2fr);
+}
+
+.glass {
+  width: 100%;
+  height: auto;
+}
+
+.glass rect {
+  transition: y 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), fill 0.3s;
+}
+
+.glass-ice {
+  fill: #fff;
+  opacity: 0.62;
+  stroke: #9fc6ea;
+}
+
+.glass-scale path {
+  stroke: #7d90b3;
+  stroke-width: 1.4;
+}
+
+.glass-scale text {
+  fill: var(--ink);
+  font: 650 11px/1 var(--sans);
+}
+
+.recipe-parts {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  gap: 2px;
+  list-style: none;
+}
+
+.recipe-parts li {
+  display: grid;
+  min-height: 46px;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+  grid-template-columns: 34px 1fr auto;
+}
+
+.recipe-parts li:last-child {
+  border-bottom: 0;
+}
+
+.recipe-parts b {
+  font-variant-numeric: tabular-nums;
+  animation: pop 0.3s var(--spring);
+}
+
+.thing {
+  display: block;
+  overflow: visible;
+  width: 34px;
+  height: 34px;
+}
+
+.recipe-steps {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  gap: 12px;
+  counter-reset: buoc;
+  list-style: none;
+}
+
+.recipe-steps li {
+  position: relative;
+  padding-left: 42px;
+  color: var(--ink);
+  counter-increment: buoc;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.recipe-steps li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--bulb);
+  color: var(--night);
+  content: counter(buoc);
+  font: 740 15px/1 var(--display);
+}
+
+.recipe-sum summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--plate);
+  font-size: 15.5px;
+  font-weight: 620;
+}
+
+.recipe-sum .table-scroll {
+  overflow-x: auto;
+  margin-top: 10px;
+}
+
+.recipe-sum table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.recipe-sum :is(th, td) {
+  padding: 8px 10px 8px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.recipe-sum :is(th, td):last-child {
+  text-align: right;
+}
+
+.recipe-sum tfoot td {
+  border: 0;
+  font-weight: 700;
+}
+
+.product-about .recipe :is(.recipe-sum p, .recipe-note) {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.recipe-sum p {
+  margin-top: 8px;
+}
+
+.recipe-note a,
+.recipe-sum a {
+  color: inherit;
+  text-decoration-color: rgb(29 79 163 / 35%);
+  text-underline-offset: 3px;
+}
+
+.product-about .about-fact {
+  margin-top: 9px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tone, #a9c4f0) 20%, #fff);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1100px) {
+  .recipe-body {
+    grid-template-columns: 150px minmax(0, 1fr);
+  }
+
+  .recipe-steps {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .product-about .recipe {
+    padding: 18px 16px;
+    align-items: stretch;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-about .recipe h2 {
+    font-size: 20px;
+  }
+
+  .recipe-choices {
+    gap: 8px;
+  }
+
+  .recipe-choice {
+    width: 100%;
+  }
+
+  .recipe-choice span {
+    width: 62px;
+    margin: 0;
+  }
+
+  .recipe-choice button {
+    min-width: 0;
+    flex: 1;
+    padding: 0 6px;
+  }
+
+  .recipe-body {
+    gap: 12px;
+    grid-template-columns: 116px minmax(0, 1fr);
+  }
+
+  .recipe-parts li {
+    min-height: 40px;
+    gap: 7px;
+    font-size: 15px;
+    grid-template-columns: 27px 1fr auto;
+  }
+
+  .recipe-parts .thing {
+    width: 27px;
+    height: 27px;
+  }
+
+  .recipe-body:not(:has(.glass)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Thẻ câu nói hay (components/QuoteCard.jsx) ---------- */
+.quote {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-height: 196px;
+  padding: 18px 20px 14px;
+  margin: 0;
+  align-content: space-between;
+  gap: 8px;
+  border-radius: 26px;
+  background: linear-gradient(155deg, var(--from), var(--to));
+  box-shadow: var(--shadow-1);
+  color: #2b2440;
+  isolation: isolate;
+}
+
+.quote-things .thing {
+  position: absolute;
+  z-index: -1;
+  width: 40px;
+  height: 40px;
+  opacity: 0.85;
+  animation: quote-float 6s ease-in-out infinite;
+}
+
+.quote-things .thing:nth-child(1) { top: 12px; right: 14px; rotate: 12deg; }
+.quote-things .thing:nth-child(2) { right: 52px; bottom: 46px; width: 28px; height: 28px; opacity: 0.45; rotate: -16deg; animation-delay: -2s; }
+.quote-things .thing:nth-child(3) { bottom: 40px; left: -8px; opacity: 0.35; rotate: 22deg; animation-delay: -3.4s; }
+.quote-things .thing:nth-child(4) { top: 40%; right: -10px; width: 30px; height: 30px; opacity: 0.4; rotate: -8deg; animation-delay: -4.6s; }
+
+@keyframes quote-float {
+  50% { translate: 0 -5px; }
+}
+
+.quote-topic {
+  width: fit-content;
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 72%);
+  font-size: 13px;
+  font-weight: 640;
+}
+
+.quote blockquote {
+  margin: 0;
+  font: 400 27px/1.42 "Charm", var(--display);
+  text-wrap: balance;
+  animation: quote-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.quote[data-length="medium"] blockquote { font-size: 23px; }
+.quote[data-length="long"] blockquote { font-size: 20px; }
+
+.quote-meaning {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+@keyframes quote-in {
+  from { opacity: 0; translate: 0 10px; }
+}
+
+.quote footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quote cite {
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.quote footer button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 13px;
+  background: rgb(255 255 255 / 70%);
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.25s, rotate 0.5s var(--spring);
+}
+
+.quote footer .icon {
+  width: 17px;
+  height: 17px;
+  transition: rotate 0.5s var(--spring);
+}
+
+@media (hover: hover) {
+  .quote footer button:hover {
+    background: #fff;
+  }
+
+  .quote footer button:hover .icon {
+    rotate: 180deg;
+  }
+
+  .recipe-choice button:not([aria-pressed="true"]):hover {
+    background: #fff;
+    box-shadow: var(--shadow-1);
+    translate: 0 -1px;
+  }
+}
+
+/* Điện thoại: thẻ câu nói đứng cạnh danh sách món tương ứng, lấp chỗ trống bên phải. */
+@media (max-width: 640px) {
+  .product-side:has(.quote) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 14px;
+  }
+
+  .product-side > .quote {
+    order: 2;
+    padding: 14px 14px 10px;
+    border-radius: 22px;
+  }
+
+  .product-side > section:first-of-type {
+    order: 1;
+  }
+
+  .product-side > section:nth-of-type(n + 2) {
+    order: 3;
+    grid-column: 1 / -1;
+  }
+
+  .quote blockquote { font-size: 22px; }
+  .quote[data-length="medium"] blockquote { font-size: 19px; }
+  .quote[data-length="long"] blockquote { font-size: 16.5px; }
+
+  .quote-things .thing {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1100px) {
+  .product-side > .quote {
+    min-height: 0;
+    grid-column: 1 / -1;
+  }
+}

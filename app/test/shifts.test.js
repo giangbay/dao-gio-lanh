@@ -78,3 +78,21 @@ test("nhân viên quên bấm ra: quản trị viên nhập giờ rồi xác nh�
   const [inMonth] = (await list("?month=2026-12")).filter(({ id }) => id === shift.id);
   assert.deepEqual([Boolean(inMonth.isCompleted), inMonth.workedMinutes], [true, 310]);
 });
+
+test("nhân viên tự khai giờ: vào danh sách chờ, xác nhận theo giờ khai thì mới tính công", async () => {
+  const id = await addShift("2026-12-21", { start: "12:00", end: "17:00" });
+  const claim = (body, cookie = staff) => app.api(`/api/staff-shifts/${id}/claim`, { method: "PUT", cookie, body });
+  const hours = { checkInAt: "2026-12-21T12:05:00+07:00", checkOutAt: "2026-12-21T17:15:00+07:00", note: "Quên bấm giờ" };
+  assert.equal((await claim({ ...hours, checkOutAt: "2026-12-21T11:00:00+07:00" })).status, 400);
+  assert.equal((await claim({ ...hours, checkOutAt: "2026-12-22T01:00:00+07:00" })).status, 400);
+  assert.equal((await claim(hours, admin)).status, 403, "không khai hộ người khác");
+  const saved = await claim(hours);
+  assert.deepEqual([saved.status, saved.data.workedMinutes, saved.data.claimNote], [200, null, "Quên bấm giờ"], "mới là lời khai, chưa có giờ công");
+  const [mine] = (await list("?month=2026-12", staff)).filter((shift) => Number(shift.id) === id);
+  assert.equal(Boolean(mine.isCompleted), false);
+  assert.ok((await list("?unconfirmed=1")).some((shift) => Number(shift.id) === id));
+  assert.equal((await change(id, "completion", { completed: true, source: "claim" }, staff)).status, 403);
+  const confirmed = await change(id, "completion", { completed: true, source: "claim" });
+  assert.deepEqual([confirmed.status, confirmed.data.workedMinutes, Boolean(confirmed.data.isCompleted)], [200, 310, true]);
+  assert.equal((await claim(hours)).status, 409, "đã xác nhận thì không tự khai lại");
+});

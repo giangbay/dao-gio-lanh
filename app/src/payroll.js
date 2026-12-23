@@ -15,6 +15,12 @@ export function formatDuration(minutes) {
   return [hours > 0 && `${hours} giờ`, (rest > 0 || hours === 0) && `${rest} phút`].filter(Boolean).join(" ");
 }
 
+/** Bây giờ theo đồng hồ Việt Nam, kể cả khi máy đang để múi giờ khác. */
+export const vietnamNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Ho_Chi_Minh" }));
+
+/** Số phút giữa hai thời điểm, dùng cho giờ nhân viên khai. */
+export const minutesIn = (from, to) => (from && to ? Math.max(0, Math.round((new Date(to) - new Date(from)) / 60_000)) : 0);
+
 const CLOCK = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" });
 /** "17:05" theo giờ Việt Nam, hoặc chuỗi rỗng khi chưa có. */
 export const toClock = (moment) => (moment ? CLOCK.format(new Date(moment)) : "");

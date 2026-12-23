@@ -61,7 +61,7 @@ function StaffStation({ user }) {
   const { menu, loading, error: menuError, reload: reloadMenu } = useMenu();
   const { waitingCount } = useStaffOrders();
   const ticket = useTicket(menu);
-  const { done, error, setError, isSaving, create, next, deliver, cancel } = useCounterOrder(ticket, { reloadMenu });
+  const { done, error, setError, isSaving, create, pay, next, deliver, cancel } = useCounterOrder(ticket, { reloadMenu });
 
   function add(item) {
     setError("");
@@ -93,7 +93,7 @@ function StaffStation({ user }) {
       action={!done && ticket.count > 0 && <button className="order-cancel" type="button" onClick={ticket.clear}>Xoá hết</button>}
     >
       {done
-        ? <TicketDone order={done} onNext={next} onDeliver={deliver} onCancel={cancel} isSaving={isSaving} error={error} />
+        ? <TicketDone order={done} onPay={pay} onNext={next} onDeliver={deliver} onCancel={cancel} isSaving={isSaving} error={error} />
         : <Ticket ticket={ticket} error={error} isSaving={isSaving} onCreate={create} />}
     </StationLayout>
   );

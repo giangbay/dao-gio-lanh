@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { productPhotos } from "../productGuides.js";
 import { stockPhotoOf, stockSrc } from "../stockPhotos.js";
+import { focusStyle } from "../photoFocus.js";
 
 const START = 7; // kéo quá chừng này mới tính là vuốt, để bấm vẫn là bấm
 const FLING = 0.45; // điểm ảnh mỗi mili giây
@@ -104,6 +105,7 @@ export default function FanPhotos({ item, loading = "lazy" }) {
         return (
           <li key={photo.url} style={{ "--place": place, "--away": Math.abs(place) }} data-morph={place === 0 ? "" : undefined}>
             {(place === 0 || isNear) && <img
+              style={focusStyle(photo.url)}
               src={stock ? stockSrc(stock.key, 480) : photo.url}
               alt={place === 0 ? photo.alt : ""}
               width="480"

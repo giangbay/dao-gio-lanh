@@ -3,7 +3,8 @@ import EmptyTicket from "../../components/EmptyTicket.jsx";
 import Icon from "../../components/Icon.jsx";
 import ReceiptButton from "../../components/ReceiptButton.jsx";
 import { formatPrice } from "../../format.js";
-import { PAYMENT_LABELS } from "../admin/orderActions.js";
+import { amountDue, METHOD_LABELS } from "../admin/orderActions.js";
+import { PaymentPanel } from "../admin/PaymentSheet.jsx";
 
 function Stepper({ name, quantity, canAdd = true, onChange }) {
   return (
@@ -27,7 +28,7 @@ function SaveChanges({ order, total, isSaving, isEmpty, onSave, onLeave }) {
     <>
       {difference !== 0 && (
         <p className="ticket-difference">
-          <span>{order.payment ? (difference > 0 ? "Thu thêm của khách" : "Trả lại khách") : difference > 0 ? "Tăng so với lúc đầu" : "Giảm so với lúc đầu"}</span>
+          <span>{order.paidAmount > 0 ? (difference > 0 ? "Thu thêm của khách" : "Trả lại khách") : difference > 0 ? "Tăng so với lúc đầu" : "Giảm so với lúc đầu"}</span>
           <strong>{formatPrice(Math.abs(difference))}</strong>
         </p>
       )}
@@ -105,48 +106,37 @@ export default function Ticket({ ticket, order, error, isSaving, onCreate, onSav
   );
 }
 
-const NOTES = [10_000, 20_000, 50_000, 100_000, 200_000, 500_000];
-
-/** Các tờ tiền khách hay đưa cho đơn này: đủ trả, tối đa bốn lựa chọn. */
-function suggestCash(total) {
-  const rounded = NOTES.map((note) => Math.ceil(total / note) * note);
-  return [...new Set(rounded)].filter((amount) => amount > total).sort((a, b) => a - b).slice(0, 4);
-}
-
-function ChangeHelper({ total, given, onGiven }) {
-  const amounts = suggestCash(total);
-  return (
-    <div className="ticket-change">
-      <h3>Khách đưa</h3>
-      <div>
-        {amounts.map((amount) => (
-          <button key={amount} type="button" aria-pressed={given === amount} onClick={() => onGiven(amount)}>{amount / 1000}k</button>
-        ))}
-      </div>
-      <p role="status">{given ? <>Trả lại <strong key={given}>{formatPrice(given - total)}</strong></> : "Bấm số tiền để tính tiền thừa"}</p>
-    </div>
-  );
-}
-
-/** Màn hình sau khi tạo đơn: mã đơn, tiền thừa, đơn tiếp theo. */
-export function TicketDone({ order, onNext, onDeliver, onCancel, isSaving, error }) {
-  const [given, setGiven] = useState(0);
+/** Màn hình sau khi tạo đơn: nhận tiền và xác nhận, rồi giao món. Khách trả sau thì sang đơn tiếp theo, đơn vẫn nằm chờ thu ở bảng đơn. */
+export function TicketDone({ order, onPay, onNext, onDeliver, onCancel, isSaving, error }) {
+  const [isPaying, setIsPaying] = useState(Boolean(order.payment));
+  const isPaid = amountDue(order) === 0;
+  const isWaiting = !isPaid && order.waiting;
   return (
     <div className="ticket-done" role="status">
-      <span className="ticket-done-mark" aria-hidden="true"><Icon name="check" /></span>
+      <ol className="ticket-steps">
+        <li data-state="done">Tạo đơn</li>
+        <li data-state={isPaid ? "done" : "now"}>Nhận tiền</li>
+        <li data-state={isPaid ? "now" : undefined}>Giao món</li>
+      </ol>
       <h3>Đơn #{order.id}</h3>
-      <p>{formatPrice(order.total)}, {order.payment ? PAYMENT_LABELS[order.payment].toLowerCase() : "chưa thu tiền"}. Đơn đang ở cột Đang làm.</p>
       {order.total !== order.expected && (
         <p className="form-message form-message-error" role="alert">
           Tổng tiền đã lưu khác với lúc bạn bấm ({formatPrice(order.expected)}). Bạn xem lại đơn #{order.id} ở bảng đơn trước khi thu tiền.
         </p>
       )}
-      {order.payment === "cash" && <ChangeHelper total={order.total} given={given} onGiven={setGiven} />}
-      {error && <p className="form-message form-message-error" role="alert">{error}</p>}
-      <button className="button" type="button" autoFocus onClick={onNext}><Icon name="plus" />Đơn tiếp theo</button>
-      <ReceiptButton clientKey={order.clientKey} given={given} />
+      {isPaid && <p className="ticket-paid"><Icon name="check" />Đã nhận {formatPrice(order.total)} {METHOD_LABELS[order.payment].toLowerCase()}</p>}
+      {!isPaid && isPaying && !isWaiting && <PaymentPanel order={order} isSaving={isSaving} error={error} onPay={onPay} />}
+      {!isPaid && (!isPaying || isWaiting) && (
+        <>
+          <p>{isWaiting ? `Đang chờ ${formatPrice(order.total)} vào tài khoản. Tiền vào thì bấm xác nhận.` : `Chưa thu ${formatPrice(order.total)}. Đơn nằm chờ thu ở bảng đơn.`}</p>
+          <button className="button" type="button" disabled={isSaving} onClick={() => (isWaiting ? onPay("transfer", true) : setIsPaying(true))}><Icon name="cash" />{isWaiting ? "Tiền đã vào, xác nhận" : "Thu tiền ngay"}</button>
+        </>
+      )}
+      {error && (isPaid || !isPaying) && <p className="form-message form-message-error" role="alert">{error}</p>}
+      <button className={`button${isPaid ? "" : " button-outline"}`} type="button" autoFocus={isPaid} onClick={onNext}><Icon name="plus" />Đơn tiếp theo</button>
+      <ReceiptButton clientKey={order.clientKey} given={order.given} />
       <button className="button button-outline" type="button" disabled={isSaving} onClick={onDeliver}>
-        <Icon name="check" />{order.payment ? "Đã giao món" : "Đã giao và thu tiền"}
+        <Icon name="check" />{isPaid ? "Đã giao, đóng đơn" : "Giao món trước, thu tiền sau"}
       </button>
       <button className="order-cancel" type="button" disabled={isSaving} onClick={onCancel}>Huỷ đơn này</button>
     </div>
@@ -160,11 +150,12 @@ export function EditDone({ result, onClose }) {
     <div className="ticket-done" role="status">
       <span className="ticket-done-mark" aria-hidden="true"><Icon name="check" /></span>
       <h3>Đã lưu đơn #{result.id}</h3>
-      <p>Tổng mới {formatPrice(result.total)}{!result.payment && ", thu khi giao món"}.</p>
-      {result.payment && difference !== 0 && (
+      <p>Tổng mới {formatPrice(result.total)}{!result.paidAmount && ", thu khi giao món"}.</p>
+      {result.paidAmount > 0 && difference !== 0 && (
         <div className="ticket-change">
           <h3>{difference > 0 ? "Thu thêm của khách" : "Trả lại khách"}</h3>
           <p><strong>{formatPrice(Math.abs(difference))}</strong></p>
+          <p>Xong thì bấm “{difference > 0 ? "Thu tiền" : "Trả lại tiền"}” ở bảng đơn để xác nhận.</p>
         </div>
       )}
       <button className="button" type="button" autoFocus onClick={onClose}>Về bảng đơn</button>

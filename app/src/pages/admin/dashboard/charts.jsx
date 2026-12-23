@@ -151,6 +151,76 @@ export function ColumnsChart({
   );
 }
 
+/** Cột chồng: phần dưới là khách quay lại, phần trên là khách mới. Cách nhau 2px để không phải nhìn màu mới phân biệt được. */
+export function VisitorsChart({ daily, labels }) {
+  const [ref, width] = useWidth();
+  const [active, setActive] = useState(null);
+  const height = 250;
+  const left = 40;
+  const base = height - 30;
+  const ticks = niceScale(Math.max(...daily.map(({ fresh, returning }) => fresh + returning)));
+  const top = ticks.at(-1) || 1;
+  const slot = Math.max(0, width - left) / daily.length;
+  const barWidth = Math.min(24, slot * 0.6);
+  const size = (value) => (value / top) * (base - 12);
+  const everyLabel = Math.ceil(56 / Math.max(1, slot));
+  const item = active === null ? null : daily[active];
+  const cap = (x, bottom, tall) => {
+    const radius = Math.min(4, barWidth / 2, tall);
+    return `M${x},${bottom} V${bottom - tall + radius} Q${x},${bottom - tall} ${x + radius},${bottom - tall} H${x + barWidth - radius} Q${x + barWidth},${bottom - tall} ${x + barWidth},${bottom - tall + radius} V${bottom} Z`;
+  };
+  return (
+    <div className="columns-chart visitors-chart" ref={ref}>
+      <ul className="chart-legend" aria-hidden="true"><li className="is-back">Khách quay lại</li><li className="is-fresh">Khách mới</li></ul>
+      {width > 0 && (
+        <svg width={width} height={height} role="img" tabIndex={0} aria-label="Khách mới và khách quay lại theo ngày. Dùng phím mũi tên để xem từng cột."
+          onKeyDown={(event) => {
+            const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+            if (!step) return;
+            event.preventDefault();
+            setActive((current) => Math.min(daily.length - 1, Math.max(0, (current ?? (step > 0 ? -1 : daily.length)) + step)));
+          }}
+          onBlur={() => setActive(null)}
+          onPointerLeave={() => setActive(null)}
+          onPointerMove={(event) => {
+            const x = event.clientX - event.currentTarget.getBoundingClientRect().left - left;
+            setActive(x < 0 ? null : Math.min(daily.length - 1, Math.floor(x / slot)));
+          }}
+        >
+          {ticks.map((tick) => (
+            <g key={tick}>
+              <line x1={left} x2={width} y1={base - size(tick)} y2={base - size(tick)} className={tick === 0 ? "axis" : "grid"} />
+              <text x={left - 10} y={base - size(tick) + 4} textAnchor="end">{tick}</text>
+            </g>
+          ))}
+          {active !== null && <rect className="hover-slot" x={left + active * slot} y="4" width={slot} height={base} rx="8" />}
+          {daily.map(({ date, fresh, returning }, index) => {
+            const x = left + slot * (index + 0.5) - barWidth / 2;
+            const gap = fresh > 0 && returning > 0 ? 2 : 0;
+            return (
+              <g key={date} style={{ "--order": index }}>
+                {returning > 0 && (fresh > 0
+                  ? <path className="back" d={`M${x},${base} V${base - size(returning)} H${x + barWidth} V${base} Z`} />
+                  : <path className="back" d={cap(x, base, size(returning))} />)}
+                {fresh > 0 && <path className="fresh" d={cap(x, base - size(returning) - gap, Math.max(1, size(fresh) - gap))} />}
+                {index % everyLabel === 0 && <text x={x + barWidth / 2} y={height - 8} textAnchor="middle">{labels[index].short}</text>}
+              </g>
+            );
+          })}
+        </svg>
+      )}
+      {ticks.length === 1 && <p className="chart-empty">Chưa có khách nào trong khoảng này.</p>}
+      {item && (
+        <div className="chart-tip" role="status" style={{ left: Math.min(width - 104, Math.max(104, left + slot * (active + 0.5))) }}>
+          <strong>{labels[active].long}</strong>
+          <span className="is-current">{item.fresh + item.returning} khách</span>
+          <span className="is-previous">{item.fresh} mới, {item.returning} quay lại</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 const WEEKDAYS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"];
 const SHORT_WEEKDAYS = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
 

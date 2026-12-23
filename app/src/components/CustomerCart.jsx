@@ -5,6 +5,7 @@ import { formatPrice } from "../format.js";
 import { tableLabel } from "../tableLabel.js";
 import Icon from "./Icon.jsx";
 import ReceiptButton from "./ReceiptButton.jsx";
+import { focusStyle } from "../photoFocus.js";
 
 const STATUS_MESSAGES = {
   pending: "Đơn đã tới quán, đang chờ nhân viên bắt đầu làm.",
@@ -87,7 +88,7 @@ export default function CustomerCart({ anotherLabel }) {
         <div className="customer-order-items">
           {cart.items.map((item) => (
             <div className="customer-order-item" key={item.id}>
-              <img src={item.image} alt="" loading="lazy" />
+              <img style={focusStyle(item.image)} src={item.image} alt="" loading="lazy" />
               <div>
                 <strong>{item.name}</strong>
                 <span>{formatPrice(item.price)}</span>

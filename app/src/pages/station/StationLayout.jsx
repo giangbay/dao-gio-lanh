@@ -8,6 +8,7 @@ import { formatPrice } from "../../format.js";
 import { getMenuCategory, MENU_CATEGORIES } from "../../menuCategories.js";
 import { matcher } from "../../plainText.js";
 import { flyToTicket } from "./flyToTicket.js";
+import ItemSheet from "./ItemSheet.jsx";
 import { useClosePopup } from "./popupContext.js";
 import { usePagedWheel } from "../../usePagedWheel.js";
 
@@ -80,16 +81,17 @@ function FullscreenButton() {
   );
 }
 
-function Dish({ item, order, quantity, onAdd, onQuantity }) {
+/** Bấm vào thẻ thì xem kỹ món; dấu cộng ở góc ảnh thì thêm ngay một ly. */
+function Dish({ item, order, quantity, onOpen, onAdd, onQuantity }) {
   const isSoldOut = item.status === "soldout";
   return (
     <article className={`dish${quantity ? " is-picked" : ""}${isSoldOut ? " is-soldout" : ""}`} style={{ "--i": Math.min(order, 14) }}>
       <button
         type="button"
         className="dish-main"
-        disabled={isSoldOut}
-        aria-label={`${item.name}, ${isSoldOut ? "tạm hết" : formatPrice(item.price)}${quantity ? `, đã chọn ${quantity}` : ""}`}
-        onClick={(event) => onAdd(item, event.currentTarget)}
+        aria-haspopup="dialog"
+        aria-label={`Xem ${item.name}, ${isSoldOut ? "tạm hết" : formatPrice(item.price)}${quantity ? `, đã chọn ${quantity}` : ""}`}
+        onClick={() => onOpen(item)}
       >
         <span className="dish-photo">
           <DrinkPhoto item={item} alt="" sizes="240px" />
@@ -105,7 +107,7 @@ function Dish({ item, order, quantity, onAdd, onQuantity }) {
           <b key={quantity}>{quantity}</b>
           <button type="button" aria-label={`Thêm ${item.name}`} onClick={(event) => onAdd(item, event.currentTarget)}><Icon name="plus" /></button>
         </span>
-      ) : !isSoldOut && <span className="dish-plus" aria-hidden="true"><Icon name="plus" /></span>}
+      ) : !isSoldOut && <button type="button" className="dish-plus" aria-label={`Thêm ${item.name} vào đơn`} onClick={(event) => onAdd(item, event.currentTarget)}><Icon name="plus" /></button>}
     </article>
   );
 }
@@ -124,6 +126,7 @@ export default function StationLayout({ menu, loading, error, quantityOf, onAdd,
   const foldRef = useRef(null);
   // Chỉ có tác dụng ở khung hẹp; khung rộng luôn hiện đơn.
   const [isTicketOpen, setIsTicketOpen] = useState(false);
+  const [opened, setOpened] = useState(null); // món đang xem kỹ
   const hasTicket = count > 0 || isDone;
   if (isTicketOpen && !hasTicket) setIsTicketOpen(false);
   useEffect(() => {
@@ -148,7 +151,14 @@ export default function StationLayout({ menu, loading, error, quantityOf, onAdd,
     flyToTicket(button.closest(".dish").querySelector("img"), (isNarrow ? barCountRef : countRef).current);
     onAdd(item);
   }
-  const dish = (item, order) => <Dish key={item.id} item={item} order={order} quantity={quantityOf(item.id)} onAdd={add} onQuantity={onQuantity} />;
+  const dish = (item, order) => <Dish key={item.id} item={item} order={order} quantity={quantityOf(item.id)} onOpen={setOpened} onAdd={add} onQuantity={onQuantity} />;
+
+  /** Thêm nhiều ly một lúc từ cửa sổ xem món. */
+  function addMany(item, many) {
+    const before = quantityOf(item.id);
+    onAdd(item);
+    if (many > 1) onQuantity(item, before + many);
+  }
 
   function goTo(value) {
     setQuery("");
@@ -170,7 +180,7 @@ export default function StationLayout({ menu, loading, error, quantityOf, onAdd,
   const [Title, Menu] = isEmbedded ? ["div", "div"] : ["h1", "main"];
   return (
     <div className="station-box" onKeyDown={onKeyDown}>
-      <div className="station" data-ticket={isTicketOpen ? "open" : undefined}>
+      <div className="station" data-ticket={isTicketOpen ? "open" : undefined} inert={Boolean(opened)}>
         <header className="station-head">
           <div className="station-scene" aria-hidden="true">
             {groups.map(({ value }) => <StockPhoto key={value} name={photoOf(value)} sizes="760px" alt="" loading="eager" fetchPriority="low" data-on={value === current || undefined} />)}
@@ -250,6 +260,7 @@ export default function StationLayout({ menu, loading, error, quantityOf, onAdd,
           <Icon name="up" />
         </button>
       </div>
+      {opened && <ItemSheet key={opened.id} item={opened} items={menu} quantity={quantityOf(opened.id)} onAdd={addMany} onClose={() => setOpened(null)} />}
     </div>
   );
 }

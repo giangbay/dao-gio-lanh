@@ -38,6 +38,7 @@ const policies = [
     title: "Tên và số điện thoại chỉ dùng cho đơn của bạn.",
     paragraphs: [
       "Quán dùng tên và số điện thoại để chuẩn bị đơn và liên hệ khi cần. Chỉ người của quán xem được trong trang quản trị.",
+      "Web đếm khách mới và khách quay lại bằng một mã ngẫu nhiên lưu trong trình duyệt của bạn, giữ 180 ngày. Nếu bạn đăng nhập, quán biết tài khoản của bạn đã ghé mấy ngày và xem bao nhiêu trang, nhưng không biết là trang nào. Web không lưu địa chỉ IP. Bật “Không theo dõi” trong trình duyệt thì web không gắn mã này.",
     ],
   },
 ];

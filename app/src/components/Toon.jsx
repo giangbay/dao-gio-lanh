@@ -52,6 +52,9 @@ const THINGS = {
   question: () => [p("M-6 -6Q-6 -13 0 -13Q7 -13 7 -6Q7 -1 0 1V5", "none", { strokeWidth: 3.4 }), c(0, 12, 1.7, INK, NONE)],
   coin: () => [c(0, 0, 13, BULB), c(0, 0, 9, "#ffdc85", NONE), c(-1.4, 0.6, 3.4, "none", { strokeWidth: 1.9 }), p("M2 -7V4M-1.4 -5H5M-5 7.4H3", "none", { strokeWidth: 1.9 })],
   bread: () => [p("M-12 -5Q-15 -13 -5 -13H6Q15 -12 12 -4V11H-12Z", "#e9b46c"), p("M-8 -5Q-9 -9 -4 -9H4Q9 -9 8 -4V7H-8Z", "#fbe0ae", NONE)],
+  water: () => [p("M0 -14Q11 -1 11 4A11 11 0 0 1 -11 4Q-11 -1 0 -14Z", "#a9d6f7"), p("M-5 5Q-4 9 0 10", "none", { stroke: "#fff" })],
+  honey: () => [p("M-11 -5H11V8Q11 14 5 14H-5Q-11 14 -11 8Z", "#ffc24a"), b(-12, -12, 24, 7, 3, "#c98a4b"), p("M-5 1Q0 6 5 1", "none", { stroke: "#fff" })],
+  syrup: () => [p("M-4 -16H4V-9Q10 -6 10 1V11Q10 15 6 15H-6Q-10 15 -10 11V1Q-10 -6 -4 -9Z", "#f5905a"), b(-5, -19, 10, 5, 2, PLATE), b(-10, 2, 20, 7, 0, "#fff")],
   // quả và lá
   lime: () => citrus("#a9cc52", "#d9e98a"),
   orange: () => citrus("#ff9d2e", "#ffc268"),
@@ -351,6 +354,15 @@ const SCENES = {
 export const SCENE_NAMES = Object.keys(SCENES);
 export const THING_NAMES = Object.keys(THINGS);
 export const TOON_DRINKS = Object.keys(DRINKS);
+
+/** Một nguyên liệu hay một hình nhỏ, dùng làm biểu tượng. */
+export function Thing({ name }) {
+  return (
+    <svg className="thing" viewBox="-22 -24 44 44" width="40" height="40" aria-hidden="true" focusable="false" stroke={INK} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      {h("g", null, ...thing(name).flat(3).filter(Boolean))}
+    </svg>
+  );
+}
 
 /** Hình trang trí cạnh đoạn chữ, nên trình đọc màn hình bỏ qua. */
 export default function Toon({ scene = "person", slug, category }) {

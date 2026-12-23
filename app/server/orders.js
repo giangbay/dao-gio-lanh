@@ -7,12 +7,17 @@ export const CLIENT_KEY = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 // "ready" (xong, chờ giao) là đơn đang làm đã có giờ xong. Trong bảng nó vẫn là "preparing",
 // nên khi phải quay về bản cũ của website, đơn đang dở vẫn giao tiếp được.
-export const ORDER_STATUS = "IF(orders.status = 'preparing' AND orders.ready_at IS NOT NULL, 'ready', orders.status)";
+// "served" (đã giao, chờ thu tiền) cũng vậy, nhận ra nhờ giờ giao.
+export const ORDER_STATUS = "IF(orders.status = 'preparing' AND orders.served_at IS NOT NULL, 'served', IF(orders.status = 'preparing' AND orders.ready_at IS NOT NULL, 'ready', orders.status))";
+/** Khách chỉ cần biết món đã giao hay chưa, còn chuyện thu tiền là việc của quán. */
+export const CUSTOMER_STATUS = `REPLACE(${ORDER_STATUS}, 'served', 'completed')`;
+/** Số tiền đã xác nhận nhận được, cộng từ sổ thu tiền; trả lại khách thì là dòng âm. */
+export const PAID_AMOUNT = "(SELECT COALESCE(SUM(amount), 0) FROM order_payments WHERE order_payments.order_id = orders.id)";
 
 export const text = (value) => (typeof value === "string" ? value.trim() : "");
 
 export async function getOrderByClientKey(clientKey) {
-  const order = await one(`SELECT id, ${ORDER_STATUS} AS status, total, payment FROM orders WHERE client_key = ?`, [clientKey]);
+  const order = await one(`SELECT id, ${CUSTOMER_STATUS} AS status, total, payment FROM orders WHERE client_key = ?`, [clientKey]);
   return order && { id: Number(order.id), status: order.status, total: Number(order.total), payment: order.payment };
 }
 
@@ -122,9 +127,9 @@ export async function reviseOrder(orderId, { seen, items: requested, toppings, .
   const connection = await database.getConnection();
   try {
     await connection.beginTransaction();
-    const [[order]] = await connection.execute(`SELECT ${ORDER_STATUS} AS status, total, payment FROM orders WHERE id = ? FOR UPDATE`, [orderId]);
+    const [[order]] = await connection.execute(`SELECT ${ORDER_STATUS} AS status, total, payment, ${PAID_AMOUNT} AS paidAmount FROM orders WHERE id = ? FOR UPDATE`, [orderId]);
     if (!order) throw userError(404, "Không tìm thấy đơn hàng.");
-    if (!["awaiting_payment", "pending", "preparing", "ready"].includes(order.status)) {
+    if (!["awaiting_payment", "pending", "preparing", "ready", "served"].includes(order.status)) {
       throw userError(409, "Đơn này đã giao hoặc đã huỷ nên không sửa được nữa.");
     }
     const [rows] = await connection.execute(
@@ -157,7 +162,7 @@ export async function reviseOrder(orderId, { seen, items: requested, toppings, .
     await connection.execute("DELETE FROM order_items WHERE order_id = ?", [orderId]);
     await insertItems(connection, orderId, items);
     await connection.execute(
-      `UPDATE orders SET total = ?, note = ?, fulfillment = ?, table_number = ?, customer_name = COALESCE(?, customer_name), customer_phone = COALESCE(?, customer_phone)${needsWork ? ", ready_at = NULL" : ""} WHERE id = ?`,
+      `UPDATE orders SET total = ?, note = ?, fulfillment = ?, table_number = ?, customer_name = COALESCE(?, customer_name), customer_phone = COALESCE(?, customer_phone)${needsWork ? ", ready_at = NULL, served_at = NULL" : ""} WHERE id = ?`,
       [total, details.note, details.fulfillment, details.tableNumber || null, details.customerName, details.customerPhone, orderId],
     );
     if (summary) {
@@ -167,7 +172,96 @@ export async function reviseOrder(orderId, { seen, items: requested, toppings, .
       );
     }
     await connection.commit();
-    return { id: orderId, total, previousTotal: Number(order.total), payment: order.payment, status: needsWork && order.status === "ready" ? "preparing" : order.status };
+    return { id: orderId, total, previousTotal: Number(order.total), payment: order.payment, paidAmount: Number(order.paidAmount), status: needsWork && ["ready", "served"].includes(order.status) ? "preparing" : order.status };
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
+const METHODS = ["cash", "transfer"];
+
+/**
+ * Ghi việc thu tiền. isReceived = false: khách chọn chuyển khoản nhưng tiền chưa vào, đơn nằm chờ xác nhận.
+ * isReceived = true: người bấm đã cầm tiền hoặc đã thấy tiền vào tài khoản; sổ ghi đúng phần còn thiếu (hay phần trả lại).
+ * Đơn đã giao mà nay đủ tiền thì xong luôn.
+ */
+export async function recordPayment(orderId, { method, isReceived }, actor) {
+  if (!METHODS.includes(method)) throw userError(400, "Cách trả tiền không hợp lệ.");
+  return withOrder(orderId, async (connection, order) => {
+    if (["completed", "cancelled"].includes(order.status)) throw userError(409, "Đơn này đã đóng nên không ghi thu tiền được nữa.");
+    const due = Number(order.total) - Number(order.paidAmount);
+    if (isReceived && due === 0) throw userError(409, "Đơn này đã thu đủ tiền rồi.");
+    await connection.execute("UPDATE orders SET payment = ? WHERE id = ?", [method, orderId]);
+    if (!isReceived) return { id: orderId, status: order.status, payment: method, paidAmount: Number(order.paidAmount) };
+    await connection.execute(
+      "INSERT INTO order_payments (order_id, method, amount, actor_id, actor_name) VALUES (?, ?, ?, ?, ?)",
+      [orderId, method, due, actor.id, actor.name],
+    );
+    const isDone = order.status === "served";
+    if (isDone) await connection.execute("UPDATE orders SET status = 'completed' WHERE id = ?", [orderId]);
+    return { id: orderId, status: isDone ? "completed" : order.status, payment: method, paidAmount: Number(order.total) };
+  });
+}
+
+/** Bấm nhầm: rút lại lần xác nhận. Sổ thêm một dòng âm chứ không xoá dòng cũ, để còn dấu vết. */
+export async function undoPayment(orderId, actor) {
+  return withOrder(orderId, async (connection, order) => {
+    const paid = Number(order.paidAmount);
+    if (order.status === "cancelled" || paid === 0) throw userError(409, "Đơn này không có khoản thu nào để rút lại.");
+    await connection.execute(
+      "INSERT INTO order_payments (order_id, method, amount, actor_id, actor_name) VALUES (?, ?, ?, ?, ?)",
+      [orderId, order.payment ?? "cash", -paid, actor.id, actor.name],
+    );
+    const isReopened = order.status === "completed";
+    await connection.execute(`UPDATE orders SET payment = NULL${isReopened ? ", status = 'preparing', served_at = UTC_TIMESTAMP()" : ""} WHERE id = ?`, [orderId]);
+    return { id: orderId, status: isReopened ? "served" : order.status, payment: null, paidAmount: 0 };
+  });
+}
+
+const STEPS = {
+  awaiting_payment: ["pending", "cancelled"],
+  pending: ["preparing", "cancelled"],
+  // Đưa món tận tay thì giao luôn, không cần qua bước "xong, chờ giao".
+  preparing: ["ready", "completed", "served", "cancelled"],
+  ready: ["completed", "served", "cancelled"],
+  served: ["completed", "cancelled"],
+};
+export const NEXT_STATUSES = ["pending", "preparing", "ready", "served", "completed", "cancelled"];
+
+/** Đổi bước của đơn. Chỉ đóng đơn khi đã thu đủ tiền; huỷ đơn đã thu thì sổ ghi thêm khoản trả lại khách. */
+export async function changeStatus(orderId, next, actor) {
+  return withOrder(orderId, async (connection, order) => {
+    if (!STEPS[order.status]?.includes(next)) throw userError(409, "Đơn hàng đã được cập nhật hoặc không thể đổi trạng thái này.");
+    const paid = Number(order.paidAmount);
+    if (next === "completed" && paid !== Number(order.total)) {
+      throw userError(409, paid ? "Tiền đã thu lệch với tổng đơn. Bạn xác nhận phần chênh rồi mới đóng đơn." : "Đơn chưa thu tiền. Bạn xác nhận đã nhận tiền rồi mới đóng đơn.");
+    }
+    const change = { ready: "ready_at = UTC_TIMESTAMP()", served: "served_at = UTC_TIMESTAMP()" }[next] ?? "status = ?";
+    await connection.execute(`UPDATE orders SET ${change} WHERE id = ?`, [...(change.endsWith("?") ? [next] : []), orderId]);
+    if (next === "cancelled" && paid) {
+      await connection.execute(
+        "INSERT INTO order_payments (order_id, method, amount, actor_id, actor_name) VALUES (?, ?, ?, ?, ?)",
+        [orderId, order.payment ?? "cash", -paid, actor.id, actor.name],
+      );
+    }
+    return { id: orderId, status: next };
+  });
+}
+
+/** Khoá đơn lại trong lúc làm, nên hai người bấm cùng lúc thì người sau thấy trạng thái mới. */
+async function withOrder(orderId, work) {
+  if (!Number.isSafeInteger(orderId) || orderId < 1) throw userError(400, "Đơn hàng không hợp lệ.");
+  const connection = await database.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [[order]] = await connection.execute(`SELECT ${ORDER_STATUS} AS status, total, payment, ${PAID_AMOUNT} AS paidAmount FROM orders WHERE id = ? FOR UPDATE`, [orderId]);
+    if (!order) throw userError(404, "Không tìm thấy đơn hàng.");
+    const result = await work(connection, order);
+    await connection.commit();
+    return result;
   } catch (error) {
     await connection.rollback();
     throw error;

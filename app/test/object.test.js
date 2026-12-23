@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
+import { STORIES, TABLE_GROUPS } from "../src/databaseStories.js";
 import { weeklyPosts } from "../server/objectParams.js";
 import { startApp } from "./helpers.js";
 
@@ -103,4 +104,20 @@ test("đếm bài blog theo tuần, tuần bắt đầu thứ Hai, bỏ bài ngo
   assert.deepEqual(weeks.at(-2), { week: "2026-12-14", posts: 1 });
   assert.equal(weeks[0].week, "2026-11-02");
   assert.equal(weeks.reduce((sum, week) => sum + week.posts, 0), 3);
+});
+
+test("sơ đồ có đủ mọi bảng kèm lời giải thích; ví dụ chỉ nhắc cột có thật và số nối khớp nhau", async () => {
+  const { data } = await app.api("/api/admin/object/database", { cookie: admin });
+  const named = TABLE_GROUPS.flatMap(({ tables }) => Object.keys(tables));
+  assert.deepEqual([...named].sort(), data.tables.map(({ name }) => name).sort());
+  assert.deepEqual(data.tables.filter(({ note }) => !note).map(({ name }) => name), []);
+  for (const story of STORIES) {
+    const numbers = {};
+    for (const { table, row, pair = {} } of story.steps) {
+      const columns = data.tables.find(({ name }) => name === table).columns.map(({ name }) => name);
+      assert.deepEqual(Object.keys(row).filter((column) => !columns.includes(column)), [], `${story.id}: ${table}`);
+      for (const [column, letter] of Object.entries(pair)) (numbers[letter] ??= []).push(row[column]);
+    }
+    for (const [letter, values] of Object.entries(numbers)) assert.ok(values.length === 2 && values[0] === values[1], `${story.id}: màu ${letter}`);
+  }
 });

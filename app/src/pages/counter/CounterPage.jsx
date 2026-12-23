@@ -28,7 +28,7 @@ function useIsWide() {
   return isWide;
 }
 
-const canEdit = (order) => ["awaiting_payment", "pending", "preparing", "ready"].includes(order.status);
+const canEdit = (order) => ["awaiting_payment", "pending", "preparing", "ready", "served"].includes(order.status);
 
 /** /orders/new tạo đơn mới, /orders/12/edit sửa đơn đã tạo. */
 export default function CounterPage() {
@@ -65,7 +65,7 @@ function Counter({ order, board }) {
   const [group, setGroup] = useState("");
   // Sửa đơn trên điện thoại thì mở sẵn tờ đơn, vì phần lớn là bớt món hay đổi số ly.
   const [isOpen, setIsOpen] = useState(Boolean(order));
-  const { done, setDone, error, setError, isSaving, run, create, next, deliver, cancel } = useCounterOrder(ticket, {
+  const { done, setDone, error, setError, isSaving, run, create, pay, next, deliver, cancel } = useCounterOrder(ticket, {
     reloadMenu,
     onNext() {
       setIsOpen(false);
@@ -105,7 +105,7 @@ function Counter({ order, board }) {
     ? <EditDone result={done} onClose={leave} />
     : <Ticket ticket={ticket} order={order} error={error} isSaving={isSaving} onSave={save} onLeave={leave} />;
   const panel = order ? editPanel : done
-    ? <TicketDone order={done} onNext={next} onDeliver={deliver} onCancel={cancel} isSaving={isSaving} error={error} />
+    ? <TicketDone order={done} onPay={pay} onNext={next} onDeliver={deliver} onCancel={cancel} isSaving={isSaving} error={error} />
     : <Ticket ticket={ticket} error={error} isSaving={isSaving} onCreate={create} />;
 
   const title = order ? (done ? "Đã lưu" : `Đơn #${order.id}`) : done ? "Đã tạo đơn" : "Đơn mới";
