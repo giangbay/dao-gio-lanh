@@ -267,3 +267,75 @@ mark { background: color-mix(in srgb, var(--brand) 40%, transparent); color: inh
 .obj-err:empty { display: none; }
 .obj-field.is-invalid { box-shadow: inset 3px 0 0 var(--bs-danger); padding-left: 12px; animation: shake .4s; }
 @keyframes shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+
+/* ---- Lịch trình, góp ý, đếm trên thanh bên ---- */
+.cursor-pointer { cursor: pointer; }
+.navlist .count.warn { background: var(--brand); color: var(--brand-ink); font-weight: 700; }
+.navlist .count.warn + .count { margin-left: 6px; }
+.navlist .count:empty { display: none; }
+.timeline li .dot.upload { border-color: #13c2c2; color: #13c2c2; }
+.timeline li .dot.approve { border-color: #2f9e77; color: #2f9e77; }
+.timeline li .dot.changes { border-color: #d1495b; color: #d1495b; }
+.timeline li .dot.comment { border-color: var(--brand); color: var(--brand); }
+.wrap, .row-sub.wrap { white-space: normal; overflow: visible; max-width: none; }
+.plan-week { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: color-mix(in srgb, var(--soft) 55%, transparent); }
+.fb-item.unread { border-left: 4px solid var(--brand); }
+.fb-img { width: 160px; height: 120px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); transition: transform .2s var(--ease); }
+.fb-img:hover { transform: scale(1.03); }
+
+/* ---- Soạn bài và duyệt bài: khung toàn màn hình ---- */
+body.noscroll { overflow: hidden; }
+.composer { position: fixed; inset: 0; z-index: 1050; display: flex; flex-direction: column; background: var(--bs-body-bg); animation: c-in .28s var(--ease); }
+@keyframes c-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .composer { animation: none; } }
+.c-head { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--card); flex-wrap: wrap; }
+.c-saved { font-size: 13px; color: var(--muted); }
+.c-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 360px; }
+.c-main { overflow: auto; padding: 24px clamp(12px, 4vw, 48px) 48px; }
+.c-side { overflow: auto; border-left: 1px solid var(--line); background: var(--card); padding: 8px 18px 32px; }
+.c-sec { padding: 16px 0; border-bottom: 1px solid var(--line); }
+.c-sec:last-child { border-bottom: 0; }
+.c-sec h3 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 12px; }
+.c-sec .form-label { font-size: 13px; margin-bottom: 4px; }
+.c-sec .counter { margin: 0 !important; }
+.c-title { display: block; width: 100%; max-width: 72ch; margin: 0 auto 16px; border: 0; background: transparent; resize: none; overflow: hidden; color: var(--bs-body-color); font-size: clamp(26px, 3.4vw, 38px); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; outline: none; padding: 0; }
+.c-title::placeholder { color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.c-editor { max-width: 900px; margin: 0 auto; }
+.c-cover img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+.c-cover-empty { display: flex; gap: 10px; align-items: center; padding: 16px; border: 1px dashed var(--line); border-radius: 12px; font-size: 13px; color: var(--muted); }
+.c-cover-empty i { font-size: 24px; }
+@media (max-width: 991.98px) {
+  .c-grid { grid-template-columns: 1fr; overflow: auto; }
+  .c-main, .c-side { overflow: visible; }
+  .c-side { border-left: 0; border-top: 1px solid var(--line); }
+}
+/* Trình soạn thảo PostEditor theo màu của trang quản trị (đè lên public/admin/editor.css) */
+.composer .pe { border: 1px solid var(--line); background: var(--card); border-radius: 16px; box-shadow: 0 10px 30px rgba(36, 21, 13, .06); }
+.composer .pe-bar { top: 0; background: var(--card); border-bottom: 1px solid var(--line); }
+.composer .pe-btn { color: var(--bs-body-color); }
+.composer .pe-btn:hover { background: var(--soft); }
+.composer .pe-btn.on { background: color-mix(in srgb, var(--brand) 22%, transparent); color: var(--bs-body-color); }
+.composer .pe-btn:focus-visible, .composer .pe-select:focus-visible { outline: 2px solid var(--brand); }
+.composer .pe-sep { background: var(--line); }
+.composer .pe-select { background: var(--card); color: var(--bs-body-color); border-color: var(--line); }
+.composer .pe-body { background: #fffdf8; }
+[data-bs-theme=dark] .composer .pe-body { background: #1b1410; }
+.composer .pe-content { color: #2a1a10; }
+[data-bs-theme=dark] .composer .pe-content { color: #f3e7d6; }
+.composer .pe-content h2 { color: #6b3a12; }
+[data-bs-theme=dark] .composer .pe-content h2 { color: #f0c27a; }
+[data-bs-theme=dark] .composer .pe-content a { color: #8ab4f8; }
+.composer .pe-content blockquote { border-left-color: var(--brand); }
+.composer .pe-foot { background: var(--card); color: var(--muted); border-top: 1px solid var(--line); }
+.pe-lib { background: var(--card); color: var(--bs-body-color); }
+.pe-lib header { border-bottom-color: var(--line); }
+.pe-x { color: var(--bs-body-color); }
+.pe-lib-item:hover, .pe-lib-item:focus-visible { border-color: var(--brand); }
+.rv-title { overflow: visible; }
+.rv-article { padding-top: 24px; }
+.rv-t { white-space: pre-wrap; margin-top: 2px; }
+@media (max-width: 575.98px) {
+  .composer .pe-content { padding: 20px 16px 40px; font-size: 16px; }
+  .c-head { padding: 8px 12px; gap: 8px; }
+}
+.clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

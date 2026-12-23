@@ -1,0 +1,61 @@
+{
+  "name": "cafe448",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c green,blue \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node server/index.js",
+    "dev:web": "vite",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f db",
+    "build": "node scripts/build.mjs",
+    "start": "node server/index.js --production",
+    "test": "node --test --test-force-exit --test-timeout=60000",
+    "photos": "bash scripts/make-photos.sh",
+    "stock-photos": "node scripts/make-stock-photos.mjs",
+    "illustrations": "node scripts/make-illustrations.mjs"
+  },
+  "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "compression": "^1.8.2",
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "marked": "^14.1.4",
+    "mysql2": "^3.24.6",
+    "nodemailer": "^10.6.2",
+    "sanitize-html": "^2.19.0",
+    "socket.io": "^4.8.4",
+    "web-push": "^4.0.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@tiptap/core": "^2.27.3",
+    "@tiptap/extension-character-count": "^2.27.3",
+    "@tiptap/extension-image": "^2.27.3",
+    "@tiptap/extension-link": "^2.27.3",
+    "@tiptap/extension-placeholder": "^2.27.3",
+    "@tiptap/extension-text-align": "^2.27.3",
+    "@tiptap/extension-underline": "^2.27.3",
+    "@tiptap/extension-youtube": "^2.27.3",
+    "@tiptap/pm": "^2.27.3",
+    "@tiptap/react": "^2.27.3",
+    "@tiptap/starter-kit": "^2.27.3",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.1.5",
+    "socket.io-client": "^4.8.4",
+    "three": "0.128.0",
+    "uqr": "^0.1.3",
+    "vite": "^6.1.0"
+  }
+}

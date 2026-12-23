@@ -1,0 +1,16 @@
+{
+  "name": "Cafe 448 Gọi món",
+  "short_name": "448 Gọi món",
+  "description": "Màn hình gọi món cho máy tính bảng ở quán.",
+  "lang": "vi",
+  "start_url": "/dat-mon",
+  "scope": "/",
+  "display": "fullscreen",
+  "background_color": "#eef2f9",
+  "theme_color": "#eef2f9",
+  "icons": [
+    { "src": "/icons/448-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/448-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/448-512-kin.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -21,8 +21,8 @@ const LIMIT = {
   dashMaxCharged: 11, chargeMs: 1200, // giữ Space để tích lực: tích đầy sau chargeMs thì flash xa tối đa dashMaxCharged ô
   jumpCooldownMs: 380,       // nhảy (Space): giãn cách tối thiểu giữa hai lần nhảy
   maxPayload: 8 * 1024,      // byte tối đa mỗi gói tin WebSocket
-  maxConnections: 300,       // tổng số kết nối cùng lúc
-  maxConnPerIp: 6,           // số kết nối cùng lúc từ một IP
+  maxConnections: Number(process.env.MAX_CONNECTIONS) || 800, // tổng số kết nối cùng lúc
+  maxConnPerIp: Number(process.env.MAX_CONN_PER_IP) || 40, // số kết nối cùng lúc từ một IP (khách dùng chung Wi-Fi quán chung một IP)
   msgPerSec: 30, msgBurst: 60, // tốc độ gửi gói tin (token bucket)
   maxStrikes: 40,            // số gói bị bỏ trước khi ngắt kết nối
   newCharsPerIpPerHour: Number(process.env.NEW_CHARS_PER_IP_HOUR) || 8, // số nhân vật mới mỗi IP mỗi giờ
@@ -250,39 +250,29 @@ const stairH = (x, y) => { const s = stairAt(x, y); return s ? s.ramp[3] + (s.ra
 const STEP_MAX = 0.45; // chênh độ cao tối đa cho một bước nhỏ: không trèo từ sàn lên bậc cao qua lan can
 function roomAt(x) { if (!(x >= IX)) return null; return rooms[Math.floor((x - IX) / RGAP)] || null; }
 
-// ---------------- Cafe 448: menu lấy từ bộ slide "Cafe 448 · Menu Đồ Uống" (Canva) ----------------
-// Giá trong slide tính bằng nghìn đồng (k); trong game quy ra vàng: 10k = 10.000₫ (làm tròn lên).
+// ---------------- Cafe 448: menu thật của quán 448 Tây Sơn, Đống Đa, Hà Nội (menu giấy Giang gửi 16/12/2026) ----------------
+// Giá tính bằng nghìn đồng (k), đúng như menu ở quán; trong game quy ra vàng: 10k = 10.000₫ (làm tròn lên).
+// Mã nhóm (id) và thứ tự món tạo nên mã đồ uống trong túi đồ (drink_<id>_<số>): thêm món mới thì thêm vào cuối nhóm.
 const CAFE = {
-  name: 'Cafe 448', tagline: 'Mỗi ly là một câu chuyện — pha bằng hạt cà phê Việt rang mộc mỗi tuần.', est: 'EST. 2026 · SÀI GÒN',
+  name: 'Cafe 448', tagline: 'Cà phê, nước ép, sinh tố và trà ở 448 Tây Sơn.', est: '448 TÂY SƠN · ĐỐNG ĐA · HÀ NỘI',
   canva: 'https://www.canva.com/d/MkEqaKWfZOF2cfM',
-  hours: '7:00 – 22:30 · Tất cả các ngày', topping: 'Topping +10k: trân châu · kem muối · thạch · kem cheese', note: 'Giá đã bao gồm VAT · Size L +5k',
+  hours: '📞 Hotline 0348 211 711', topping: 'Topping +5k', note: 'Giá theo menu tại quán',
   menu: [
-    { id: 'phin', no: '02', title: 'Cà phê phin', sub: 'Pha phin chậm rãi, đậm vị Việt.', icon: '☕', items: [
-      ['Cà phê đen (đá / nóng)', 25, 'Robusta nguyên chất, đắng sâu, hậu ngọt'], ['Cà phê sữa đá', 29, 'Phin đậm hòa sữa đặc, đúng vị Sài Gòn'],
-      ['Bạc xỉu', 32, 'Nhiều sữa, ít cà phê, béo nhẹ'], ['Cà phê muối', 35, 'Lớp kem muối mằn mặn trên nền cà phê đậm'],
-      ['Cà phê trứng', 39, 'Kem trứng đánh bông kiểu Hà Nội']] },
-    { id: 'espresso', no: '03', title: 'Espresso bar', sub: 'Espresso chiết xuất từ blend Arabica nhà rang.', icon: '🫖', items: [
-      ['Espresso', 35, 'Shot đơn đậm đặc, crema dày'], ['Americano', 39, 'Espresso pha loãng, thanh nhẹ'],
-      ['Cappuccino', 45, 'Espresso, sữa nóng và bọt sữa mịn'], ['Latte', 45, 'Êm, béo, có thể chọn latte art'],
-      ['Caramel Macchiato', 52, 'Vani, sữa, espresso và sốt caramel']] },
-    { id: 'tea', no: '04', title: 'Trà & trà trái cây', sub: 'Trà ủ lạnh mỗi sáng, trái cây tươi mỗi ngày.', icon: '🍑', items: [
-      ['Trà đào cam sả', 42, 'Best-seller giải nhiệt, thơm sả'], ['Trà vải hoa hồng', 42, 'Vải thiều ngọt dịu, hương hồng nhẹ'],
-      ['Trà chanh dây', 39, 'Chua ngọt sảng khoái'], ['Trà ổi hồng', 42, 'Ổi hồng ép tươi, thanh mát'],
-      ['Trà sen vàng', 45, 'Trà ô long, hạt sen, kem cheese']] },
-    { id: 'milktea', no: '05', title: 'Trà sữa & Matcha', sub: 'Matcha Uji nguyên chất, trân châu nấu mỗi 2 giờ.', icon: '🧋', items: [
-      ['Trà sữa trân châu đường đen', 39, 'Trà đen đậm, trân châu dai mềm'], ['Trà sữa ô long nướng', 45, 'Hương ô long rang, béo thơm'],
-      ['Matcha latte', 49, 'Matcha Nhật và sữa tươi'], ['Matcha kem muối', 52, 'Matcha đậm, lớp kem muối béo mặn']] },
-    { id: 'frappe', no: '06', title: 'Đá xay (Frappé)', sub: 'Mát lạnh, béo mịn — món ruột của các bạn trẻ.', icon: '🥤', items: [
-      ['Cà phê đá xay', 49, 'Cà phê phin xay cùng đá và sữa'], ['Cookies & Cream', 55, 'Bánh Oreo, kem tươi, sữa'],
-      ['Matcha đá xay', 55, 'Matcha Nhật, kem tươi phủ trên'], ['Chocolate đá xay', 52, 'Cacao đậm, sốt chocolate'],
-      ['Sữa chua dâu đá xay', 52, 'Sữa chua nhà làm, dâu Đà Lạt']] },
-    { id: 'juice', no: '07', title: 'Nước ép & Sinh tố', sub: 'Không đường hóa học, ép tại chỗ.', icon: '🥭', items: [
-      ['Nước ép cam', 39, 'Cam sành tươi, giàu vitamin C'], ['Nước ép dưa hấu', 35, 'Ngọt mát tự nhiên'],
-      ['Sinh tố bơ', 45, 'Bơ sáp Đắk Lắk, béo ngậy'], ['Sinh tố xoài', 42, 'Xoài cát chín cây'],
-      ['Sữa chua đánh đá', 32, 'Sữa chua nhà làm, chua ngọt vừa']] },
-    { id: 'signature', no: '08', title: 'Signature của 448', sub: 'Ba công thức riêng do barista nhà 448 sáng tạo.', icon: '⭐', items: [
-      ['448 Coconut Coffee', 49, 'Cà phê phin, cốt dừa xay mịn, dừa khô rang', 'BEST-SELLER'], ['Cold Brew Cam Vàng', 52, 'Cold brew ủ 18 giờ, cam vàng, mật ong', 'MỚI'],
-      ['Muối Phô Mai', 45, 'Cà phê muối phủ kem phô mai béo mặn', 'MỚI']] },
+    { id: 'coffee', no: '01', title: 'Cà phê', sub: 'Coffee', icon: '☕', items: [
+      ['Cà phê đen', 22, 'Black coffee'], ['Cà phê nâu', 25, 'Milk coffee'], ['Bạc xỉu', 30, 'White coffee'],
+      ['Cà phê muối', 35, 'Salt coffee'], ['Coldbrew', 25, 'Cold brew']] },
+    { id: 'juice', no: '02', title: 'Nước ép trái cây', sub: 'Fruits juice', icon: '🍉', items: [
+      ['Nước ép dưa hấu', 30, 'Watermelon'], ['Nước dừa', 40, 'Coconut'], ['Nước chanh', 20, 'Lemon'], ['Nước ép mix', 40, 'Mix'],
+      ['Nước ép táo', 35, 'Apple'], ['Nước ép ổi', 35, 'Guava'], ['Nước ép cam', 35, 'Orange'], ['Nước ép bưởi', 35, 'Pomelo'],
+      ['Nước ép lê', 35, 'Pear'], ['Nước ép chanh leo', 35, 'Passion fruit'], ['Nước ép dứa', 35, 'Pineapple'], ['Nước ép lựu', 35, 'Pomegranate']] },
+    { id: 'smoothie', no: '03', title: 'Sinh tố', sub: 'Smoothie', icon: '🥭', items: [
+      ['Sinh tố bơ', 40, 'Avocado'], ['Sinh tố chuối', 40, 'Banana'], ['Sinh tố dâu', 40, 'Strawberry'],
+      ['Sinh tố xoài', 40, 'Mango'], ['Sinh tố việt quất', 40, 'Blueberries'], ['Chanh tuyết', 40, 'Lemon iced']] },
+    { id: 'tea', no: '04', title: 'Trà', sub: 'Tea', icon: '🍑', items: [
+      ['Trà chanh', 25, 'Lemon tea'], ['Trà hoa cúc', 25, 'Chamomile tea'], ['Trà dâu', 25, 'Strawberry tea'], ['Trà gừng', 25, 'Ginger tea'],
+      ['Trà Thái xanh', 35, 'Thai green tea'], ['Trà Thái đỏ', 35, 'Thai red tea'], ['Trà đào cam sả', 40, 'Orange peach tea']] },
+    { id: 'yogurt', no: '05', title: 'Sữa chua & nhâm nhi', sub: 'Yogurt & snack', icon: '🥣', items: [
+      ['Sữa chua', 35, 'Yogurt'], ['Hướng dương', 20, 'Sunflower seed']] },
   ],
 };
 const cafeGold = k => Math.ceil(k / 10);
@@ -401,7 +391,7 @@ const npcs = [
     lines: ['Chào bạn! Em là Linh, trợ lý của bạn đây. Có gì cứ nhắn em qua điện thoại nhé (phím P hoặc nút 📱).',
       'Hôm nay quán có Cold Brew Cam Vàng mới, bạn thử không? Bấm "Xem menu" để gọi món nha.',
       'Hạt cà phê ở đây rang mộc mỗi tuần đó. Robusta Đắk Lắk với Arabica Cầu Đất!',
-      'Đang đi xa mà thèm cà phê thì nhắn em "đặt cà phê sữa đá", em nhờ shipper mang tới tận nơi.'] });
+      'Đang đi xa mà thèm cà phê thì nhắn em "đặt cà phê nâu", em nhờ shipper mang tới tận nơi.'] });
 }
 { // Tú - nhân viên phục vụ Cafe 448: mang đồ uống từ quầy ra tận chỗ khách ngồi (di chuyển do tickCafe điều khiển)
   const r = cafeRoom();
@@ -493,6 +483,10 @@ let migrated = false;
     saves[k] = v;
   }
   if (db && removed.length && !migrated) { const del = db.prepare('DELETE FROM players WHERE token = ?'); for (const k of removed) del.run(k); }
+  // Đồ uống mua theo menu cũ (trước khi đổi sang menu thật) vẫn nằm trong túi đồ: giữ lại để người chơi vẫn uống được
+  for (const v of Object.values(saves)) for (const k of Object.keys(v.inv || {})) {
+    if (/^drink_[a-z]+_\d+$/.test(k) && !Object.prototype.hasOwnProperty.call(ITEMS, k)) ITEMS[k] = { name: 'Đồ uống Cafe 448 (menu cũ)', icon: '🥤', price: 0, drink: true };
+  }
 }
 let dirty = false;
 const dirtyTokens = new Set(); // nhân vật đã rời game nhưng còn thay đổi chưa ghi
@@ -657,12 +651,15 @@ function adminPage(req, res) {
 <table><tr><th></th><th>Nhân vật</th><th>Tài khoản</th><th>Vàng</th><th>Đồ</th><th>Mũ</th><th>Vị trí</th><th>Lần cuối</th></tr>${rows || '<tr><td colspan="8">Chưa có ai.</td></tr>'}</table>
 <p style="font-size:12px;opacity:.7">Trang tự làm mới mỗi 10 giây. Mật khẩu chỉ lưu dạng băm nên không hiển thị.</p></body></html>`);
 }
+let cms = null; // trang quản trị Cafe 448 (cms.js), khởi tạo ở cuối file khi mọi thứ đã sẵn sàng
 const server = http.createServer((req, res) => {
   const fail = (code, text) => { res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }); res.end(text); };
-  if (req.method !== 'GET' && req.method !== 'HEAD') return fail(405, 'Method not allowed');
   let p;
   try { p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); } catch { return fail(400, 'Bad request'); }
   if (p.includes('\0') || p.length > 200) return fail(400, 'Bad request');
+  if (cms && cms.matches(p)) return void cms.handle(req, res, p).catch(e => { console.error('Lỗi trang quản trị', e); if (!res.headersSent) fail(500, 'Server error'); });
+  if (req.method !== 'GET' && req.method !== 'HEAD') return fail(405, 'Method not allowed');
+  if (p === '/quan-tri' || p === '/quan-tri/') p = '/quan-tri.html';
   if (p === '/api/stats') return sendJSON(res, req, { online: online.size, players: Object.keys(saves).length, accounts: accounts.size, storage: db ? 'sqlite' : 'json', builder: builderStatus() });
   if (p === '/admin') return adminPage(req, res);
   const seo = seoFile(p, req);
@@ -704,7 +701,7 @@ function withPublicUrl(html) {
 }
 function seoFile(p, req) {
   const base = PUBLIC_URL || (HOST_RE.test(req.headers.host || '') ? `http://${req.headers.host}` : '');
-  if (p === '/robots.txt') return ['text/plain; charset=utf-8', `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`];
+  if (p === '/robots.txt') return ['text/plain; charset=utf-8', `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /quan-tri\nDisallow: /api/\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`];
   if (p === '/sitemap.xml') return ['application/xml; charset=utf-8', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>\n`];
   return null;
 }
@@ -798,7 +795,7 @@ function cleanBio(s) {
 const isColor = c => /^#[0-9a-fA-F]{6}$/.test(c);
 const send = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
 const broadcast = (m, except) => { const s = JSON.stringify(m); for (const c of online.values()) if (c !== except && c.ws.readyState === 1) c.ws.send(s); };
-const publicInfo = c => ({ id: c.id, name: c.d.name, look: c.d.look, bio: c.d.bio, status: c.d.status, pet: petOut(c) });
+const publicInfo = c => ({ id: c.id, name: c.d.name, look: c.d.look, bio: c.d.bio, status: c.d.status, title: c.d.title || '', role: c.d.role || 'player', pet: petOut(c), phone: c.d.phoneNo || '' });
 const sendInv = c => send(c.ws, { t: 'inv', gold: c.d.gold, change: c.d.change | 0, inv: c.d.inv, hats: c.d.hats, hat: c.d.look.hat });
 const sys = (c, text) => send(c.ws, { t: 'chat', k: 'sys', text });
 
@@ -917,6 +914,7 @@ function handleJoin(ws, m, ip, opts = {}) {
     saves[token] = { token, x: CX + 3.5, y: CY + 3.5, gold: 10, inv: { wood: 0, stone: 0, fish: 0, flower: 0 }, hats: ['none'], status: 'Vừa đặt chân đến đảo' };
   }
   const d = saves[token];
+  if (d.banned) { send(ws, { t: 'err', text: 'Nhân vật này đã bị khoá. Liên hệ Cafe 448 nếu bạn nghĩ đây là nhầm lẫn.' }); return null; }
   d.lastSeen = Date.now();
   const look = m.look || {};
   d.name = name;
@@ -930,10 +928,11 @@ function handleJoin(ws, m, ip, opts = {}) {
   if (sess && !opts.account) { sess.token = token; }
   if (sess) { sess.seen = Date.now(); saveSession(opts.sid); }
   dirty = true;
-  const c = { id: 'p' + (nextId++), ws, d, ip, admin: !!(opts.account && ADMIN_USERS.has(opts.account.toLowerCase())), fly: false, dir: 'down', moving: false, lastMove: Date.now(), moveBudget: LIMIT.moveBurst, lastChat: 0, lastOoc: 0, lastAct: 0 };
+  assignPhone(d);
+  const c = { id: 'p' + (nextId++), ws, d, ip, account: opts.account || null, admin: !!(opts.account && ADMIN_USERS.has(opts.account.toLowerCase())), fly: false, dir: 'down', moving: false, lastMove: Date.now(), moveBudget: LIMIT.moveBurst, lastChat: 0, lastOoc: 0, lastAct: 0 };
   online.set(c.id, c);
   send(ws, {
-    t: 'welcome', id: c.id, token, name: d.name, account: opts.account || null, w: W, h: H,
+    t: 'welcome', id: c.id, token, name: d.name, account: opts.account || null, phoneNo: d.phoneNo, w: W, h: H,
     map: Array.from(map, v => String.fromCharCode(65 + v)).join(''),
     houses, lamps, items: ITEMS, hats: HATS, speed: SPEED,
     cafe: { ...CAFE, menu: CAFE.menu.map(m => ({ ...m, items: m.items.map(it => [it[0], it[1], it[2], it[3] || '', cafeGold(it[1])]) })), fee: PHONE_FEE },
@@ -952,6 +951,7 @@ function handleJoin(ws, m, ip, opts = {}) {
   }
   sendQuests(c);
   send(ws, { t: 'phone', list: d.phone.filter(x => x && typeof x.t === 'string').slice(-PHONE_MAX) });
+  send(ws, { t: 'dms', list: dmOut(d) });
   broadcast({ t: 'pjoin', p: publicInfo(c) }, c);
   broadcast({ t: 'chat', k: 'sys', text: `${name} đã xuất hiện ở quảng trường.` });
   return c;
@@ -1069,6 +1069,7 @@ function handle(c, m) {
       const it = ITEMS[m.item];
       send(c.ws, { t: 'fx', x: Math.floor(c.d.x), y: Math.floor(c.d.y - 0.5), k: 'pop', i: it.icon });
       sendNear(c, 10, { t: 'chat', k: 'me', from: c.id, name: c.d.name, text: `${c.d.name} nhâm nhi ly ${it.name}... thơm quá!` });
+      break;
     }
     case 'report': { // điện thoại của quản trị viên: báo cáo công việc & doanh thu
       if (!c.admin || now - (c.lastReport || 0) < 1000) return;
@@ -1085,6 +1086,20 @@ function handle(c, m) {
       const at = Math.max(now + 600 + Math.min(1400, reply.length * 12), (c.smsNext || 0) + 400); // trả lời lần lượt, đúng thứ tự
       c.smsNext = at;
       setTimeout(() => { if (online.get(c.id) === c) phonePush(c, 'a', reply); }, at - now);
+      break;
+    }
+    case 'dm': { // nhắn tin cho người chơi khác theo số điện thoại trong game (người kia offline thì lưu lại, vào game sẽ thấy)
+      const to = typeof m.to === 'string' ? m.to.replace(/\D/g, '') : '', text = cleanText(m.text, 220);
+      if (!PHONE_RE.test(to) || !text || now - (c.lastDm || 0) < 1000) return;
+      c.lastDm = now;
+      const tok = phoneIndex.get(to), od = tok && saves[tok];
+      if (!od || od.banned) return send(c.ws, { t: 'dmerr', no: to, text: 'Số máy này không tồn tại.' });
+      if (od === c.d) return send(c.ws, { t: 'dmerr', no: to, text: 'Đây là số của chính bạn.' });
+      const mine = assignPhone(c.d);
+      dmPush(c.d, to, od.name, 'm', text, now); dmPush(od, mine, c.d.name, 'o', text, now);
+      dirty = true; dirtyTokens.add(od.token);
+      send(c.ws, { t: 'dm', no: to, n: od.name, m: { f: 'm', t: text, at: now } });
+      for (const o of online.values()) if (o.d === od) send(o.ws, { t: 'dm', no: mine, n: c.d.name, m: { f: 'o', t: text, at: now } });
       break;
     }
     case 'sell': {
@@ -1204,7 +1219,7 @@ function enterRoom(c, r) {
   sys(c, `Bạn bước vào ${r.name}. (Bước lên thảm ở cửa để ra.)`);
   if (r.theme === 'cafe') {
     sys(c, '☕ Gọi món: nhấn E ở quầy bar.');
-    if (!c.d.cafeVisited) { c.d.cafeVisited = true; dirty = true; setTimeout(() => { if (online.get(c.id) === c) phonePush(c, 'a', 'Em thấy bạn tới quán rồi nè! 🥰 Em đứng sau quầy bar, ghé chào em một tiếng nha. Lần đầu tới thì thử 448 Coconut Coffee nhé, best-seller đó.'); }, 1500); }
+    if (!c.d.cafeVisited) { c.d.cafeVisited = true; dirty = true; setTimeout(() => { if (online.get(c.id) === c) phonePush(c, 'a', 'Em thấy bạn tới quán rồi nè! 🥰 Em đứng sau quầy bar, ghé chào em một tiếng nha. Lần đầu tới thì thử cà phê muối nhé, món ruột của quán đó.'); }, 1500); }
   }
 }
 
@@ -1534,6 +1549,34 @@ function phonePush(c, f, text) {
   dirty = true;
   send(c.ws, { t: 'sms', m: msg });
 }
+// ---------------- Số điện thoại trong game: mỗi nhân vật một số riêng, gắn cố định với ID (token) nhân vật ----------------
+// Dạng 0448xxxxxx, tính từ token nên ổn định; trùng thì dò số kế tiếp. Người chơi nhắn tin cho nhau bằng số này.
+const PHONE_RE = /^0448\d{6}$/;
+const phoneIndex = new Map(); // số -> token
+function assignPhone(d) {
+  if (!d || typeof d.token !== 'string') return '';
+  if (typeof d.phoneNo === 'string' && PHONE_RE.test(d.phoneNo) && (!phoneIndex.has(d.phoneNo) || phoneIndex.get(d.phoneNo) === d.token)) { phoneIndex.set(d.phoneNo, d.token); return d.phoneNo; }
+  let h = 2166136261; for (const ch of 'phone:' + d.token) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  let no = '';
+  for (let k = 0; k < 1000000; k++) { no = '0448' + String((h + k * 7919) % 1000000).padStart(6, '0'); if (!phoneIndex.has(no)) break; }
+  d.phoneNo = no; phoneIndex.set(no, d.token); dirty = true; dirtyTokens.add(d.token);
+  return no;
+}
+for (const d of Object.values(saves)) if (d && typeof d.phoneNo === 'string' && PHONE_RE.test(d.phoneNo) && !phoneIndex.has(d.phoneNo)) phoneIndex.set(d.phoneNo, d.token); // giữ số cũ trước
+for (const d of Object.values(saves)) assignPhone(d);
+// Tin nhắn giữa người chơi: d.dm = { số bên kia: { n: tên, l: [{ f: 'm' (mình gửi) | 'o' (người kia), t, at }] } }
+const DM_MAX = 40, DM_THREADS = 30;
+const dmLast = th => (th && th.l && th.l.length ? th.l[th.l.length - 1].at : 0);
+function dmPush(d, peer, name, f, text, at) {
+  if (!d.dm || typeof d.dm !== 'object' || Array.isArray(d.dm)) d.dm = {};
+  const th = own(d.dm, peer) && d.dm[peer] && Array.isArray(d.dm[peer].l) ? d.dm[peer] : (d.dm[peer] = { n: name, l: [] });
+  th.n = String(name || '').slice(0, 20); th.l.push({ f, t: text, at });
+  while (th.l.length > DM_MAX) th.l.shift();
+  const keys = Object.keys(d.dm);
+  if (keys.length > DM_THREADS) { keys.sort((a, b) => dmLast(d.dm[a]) - dmLast(d.dm[b])); for (const k of keys.slice(0, keys.length - DM_THREADS)) delete d.dm[k]; }
+}
+const dmOut = d => (d.dm && typeof d.dm === 'object' ? Object.entries(d.dm).filter(([k, th]) => PHONE_RE.test(k) && th && Array.isArray(th.l))
+  .map(([no, th]) => ({ no, n: th.n || '', l: th.l.filter(x => x && typeof x.t === 'string').slice(-DM_MAX) })).sort((a, b) => dmLast(b) - dmLast(a)) : []);
 const fold = s => s.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase();
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function gameHour() { return ((((Date.now() - START) / DAY_MS) + 0.3) % 1) * 24; }
@@ -1577,7 +1620,7 @@ function assistantReply(c, raw) {
   if (has('troi', 'thoi tiet', 'mua roi', 'nang')) { const hr = gameHour(); return hr >= 6 && hr < 18 ? 'Trời đang nắng đẹp, gió biển mát rượi. Hợp làm ly trà đào cam sả lắm đó 🍑' : 'Trời tối rồi, đèn đường đã bật. Đi đêm nhớ đừng ra quá xa thị trấn nha 🌙'; }
   if (has('menu', 'thuc don', 'uong gi', 'mon gi', 'goi y', 'ngon', 'khat', 'best', 'signature')) {
     const cat = pick(CAFE.menu), it = pick(cat.items);
-    return `Menu có 7 nhóm: ${CAFE.menu.map(m => m.title).join(', ')}. Hôm nay em gợi ý ${it[0]} (${it[1]}k): ${it[2]}. Ở quán thì nhấn E vào bảng menu, còn ở xa thì nhắn "đặt ${it[0].toLowerCase()}" nha!`;
+    return `Menu có ${CAFE.menu.length} nhóm: ${CAFE.menu.map(m => m.title).join(', ')}. Hôm nay em gợi ý ${it[0]} (${it[1]}k): ${it[2]}. Ở quán thì nhấn E vào bảng menu, còn ở xa thì nhắn "đặt ${it[0].toLowerCase()}" nha!`;
   }
   if (has('toi dang o dau', 'minh dang o dau', 'vi tri')) return r ? `Bạn đang ở trong ${r.name}.` : `Bạn đang ở toạ độ X ${c.d.x.toFixed(0)}, Y ${c.d.y.toFixed(0)} — cách Cafe 448 khoảng ${Math.round(Math.hypot(h.doorX - c.d.x, h.doorY - c.d.y))} m về hướng ${compass(h.doorX - c.d.x, h.doorY - c.d.y)}.`;
   if (has('quan', 'cafe', 'ca phe', 'cafe 448', '448', 'duong', 'o dau', 'chi duong', 'di sao')) {
@@ -1600,7 +1643,7 @@ function assistantReply(c, raw) {
   if (has('ten gi', 'la ai', 'em la', 'ban la')) return 'Em là Linh, trợ lý riêng của bạn kiêm quản lý Cafe 448. Bạn tuyển em hôm nay đó, nhớ chưa 😄';
   if (has('giup', 'help', 'lam duoc gi', 'huong dan')) return 'Em có thể: chỉ đường tới quán ("quán ở đâu"), gợi ý đồ uống ("menu"), đặt món giao tận nơi ("đặt bạc xỉu"), xem giờ ("mấy giờ"), kiểm tra túi đồ ("tiền của tôi") và mách mẹo kiếm vàng (câu cá, chặt gỗ, đập đá) 💁‍♀️';
   return pick([
-    'Em chưa hiểu lắm 😅 Bạn thử hỏi "menu", "quán ở đâu", "mấy giờ rồi" hoặc "đặt cà phê sữa đá" nha!',
+    'Em chưa hiểu lắm 😅 Bạn thử hỏi "menu", "quán ở đâu", "mấy giờ rồi" hoặc "đặt cà phê nâu" nha!',
     'Hihi, để em ghi lại đã. Còn gì cần em làm không? Gõ "giúp" để xem em làm được những gì nhé.',
     'Dạ em nghe nè! Nếu bạn muốn uống gì thì nhắn tên món, em đặt liền 🛵',
   ]);
@@ -1643,6 +1686,31 @@ function handleChat(c, text) {
       send(c.ws, { t: 'chat', k: 'pm', ...base, name: `→ ${o.d.name}`, text: msg });
       break;
     }
+    case '/doimatkhau': case '/doimk': case '/passwd': { // đổi mật khẩu tài khoản: /doimatkhau <mật khẩu cũ> <mật khẩu mới>
+      // Lệnh này không bao giờ phát ra chat: chỉ người gõ nhận được câu trả lời hệ thống.
+      const acc = c.account && accounts.get(c.account.toLowerCase());
+      if (!acc) return sys(c, 'Chỉ nhân vật đăng nhập bằng tài khoản mới đổi được mật khẩu.');
+      if (authBlocked(c.ip)) return sys(c, 'Thử sai quá nhiều lần, hãy đợi vài phút rồi thử lại.');
+      const parts = rest.split(' ');
+      if (parts.length !== 2) return sys(c, 'Cú pháp: /doimatkhau <mật khẩu cũ> <mật khẩu mới> (mật khẩu không có dấu cách).');
+      const [oldPw, newPw] = parts;
+      if (newPw.length < 8 || newPw.length > 64) return sys(c, 'Mật khẩu mới phải từ 8 đến 64 ký tự.');
+      if (newPw === oldPw) return sys(c, 'Mật khẩu mới phải khác mật khẩu cũ.');
+      if (c.pwBusy) return;
+      c.pwBusy = true;
+      (async () => {
+        try {
+          const h = await scrypt(oldPw, acc.salt);
+          if (!crypto.timingSafeEqual(h, Buffer.from(acc.hash, 'hex'))) { authFail(c.ip); return sys(c, 'Mật khẩu cũ không đúng.'); }
+          const salt = crypto.randomBytes(16).toString('hex');
+          acc.salt = salt; acc.hash = (await scrypt(newPw, salt)).toString('hex');
+          saveAccount(acc);
+          sys(c, '🔐 Đã đổi mật khẩu. Lần sau đăng nhập hãy dùng mật khẩu mới.');
+        } catch (e) { console.error('Đổi mật khẩu thất bại', e); sys(c, 'Chưa đổi được mật khẩu, hãy thử lại.'); }
+        finally { c.pwBusy = false; }
+      })();
+      break;
+    }
     case '/admin': { // gõ /admin <ADMIN_KEY> để mở quyền xây dựng (cần đặt biến môi trường ADMIN_KEY dài từ 12 ký tự)
       if (authBlocked(c.ip)) return sys(c, 'Thử sai quá nhiều lần, hãy đợi vài phút rồi thử lại.');
       const kb = Buffer.from(rest), ab = Buffer.from(ADMIN_KEY), ok = ab.length >= 12 && kb.length === ab.length && crypto.timingSafeEqual(kb, ab);
@@ -1661,6 +1729,26 @@ function handleChat(c, text) {
       c.d.gold -= n; o.d.gold += n; dirty = true;
       sendInv(c); sendInv(o);
       sendNear(c, 14, { t: 'chat', k: 'me', ...base, text: `đưa cho ${o.d.name} ${n} vàng.` });
+      break;
+    }
+    case '/hoso': case '/profile': { // xem hồ sơ người chơi (admin chỉnh danh hiệu, vai trò trong trang /quan-tri)
+      const key = (rest || c.d.name).toLowerCase();
+      const d = Object.values(saves).find(x => x && x.name && x.name.toLowerCase() === key && !x.banned);
+      if (!d) return sys(c, 'Không tìm thấy người chơi này. Cú pháp: /hoso <tên>');
+      const role = { vip: '⭐ Khách VIP', staff: '☕ Nhân viên Cafe 448', dj: '🎧 DJ' }[d.role] || '🙂 Người chơi';
+      const bio = String(d.bio || '').replace(/<[^>]*>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().slice(0, 160);
+      sys(c, `🪪 ${d.name}${d.title ? ` · ${d.title}` : ''} · ${role}${d.phoneNo ? ` · 📱 ${d.phoneNo}` : ''} · ❤️ ${(d.likes || []).length}${d.status ? ` · "${d.status}"` : ''}${bio ? ` · ${bio}` : ''}`);
+      break;
+    }
+    case '/thich': case '/like': { // thả tim hồ sơ người khác, mỗi người một lần
+      const o = Object.values(saves).find(x => x && x.name && x.name.toLowerCase() === rest.toLowerCase() && !x.banned);
+      if (!o || o === c.d) return sys(c, 'Cú pháp: /thich <tên người chơi khác>');
+      o.likes = Array.isArray(o.likes) ? o.likes : [];
+      if (o.likes.includes(c.d.token)) return sys(c, `Bạn đã thả tim cho ${o.name} rồi.`);
+      if (o.likes.length < 100000) o.likes.push(c.d.token);
+      dirty = true;
+      sys(c, `❤️ Bạn đã thả tim cho ${o.name}.`);
+      for (const x of online.values()) if (x.d === o) sys(x, `❤️ ${c.d.name} vừa thả tim hồ sơ của bạn.`);
       break;
     }
     default: sys(c, 'Lệnh không tồn tại. Gõ /help để xem danh sách lệnh.');
@@ -1997,7 +2085,77 @@ function handlePet(c, m, now) {
 }
 
 // ---------------- Vòng lặp server ----------------
-let last = Date.now(), lastFarmTick = 0, lastState = '', lastStateAt = 0;
+// Gói vị trí theo tầm nhìn: mỗi người chỉ nhận người chơi quanh mình, và chỉ nhận ai vừa đổi trạng thái.
+// Gói 'v': p = người chơi [số id, x*100, y*100, cờ], n = NPC [id, x*100, y*100, cờ], a = thú cưng [số id chủ, x*100, y*100, cờ],
+// g = người ra khỏi tầm nhìn (client xoá), ga = thú cưng đã cất. Cờ: hướng (0 lên, 1 xuống, 2 trái, 3 phải) | 4 đang đi | 8 đang bay | 16 đang ngồi.
+// Gần (nearR ô, tối đa near người): 10 lần/giây. Xa hơn tới farR ô: 1 lần/giây. Ngoài farR: không gửi. Cứ 2 giây gửi lại đủ một lần để bắt kịp nếu rớt gói.
+const VIEW = {
+  near: Number(process.env.VIEW_NEAR) || 25, nearR: Number(process.env.VIEW_NEAR_R) || 12, farR: Number(process.env.VIEW_R) || 24,
+  farEvery: 10, keyEvery: 20, cell: 8,
+};
+const DIRN = { up: 0, down: 1, left: 2, right: 3 };
+let viewTick = 0;
+function sendViews() {
+  viewTick++;
+  const q = v => Math.round(v * 100), G = VIEW.cell, grid = new Map(), list = [...online.values()];
+  const R2 = VIEW.farR * VIEW.farR, N2 = VIEW.nearR * VIEW.nearR, RC = Math.ceil(VIEW.farR / G);
+  for (const c of list) {
+    c.vKey = q(c.d.x) + ',' + q(c.d.y) + ',' + ((DIRN[c.dir] ?? 1) | (c.moving ? 4 : 0) | (c.fly ? 8 : 0) | (c.sit ? 16 : 0));
+    c.vNum = c.id.slice(1); c.vEnt = '[' + c.vNum + ',' + c.vKey + ']';
+    const pp = c.petPos;
+    c.pKey = pp ? q(pp.x) + ',' + q(pp.y) + ',' + ((DIRN[pp.dir] ?? 1) | (pp.moving ? 4 : 0)) : '';
+    c.pEnt = pp ? '[' + c.vNum + ',' + c.pKey + ']' : '';
+    const k = Math.floor(c.d.x / G) * 4096 + Math.floor(c.d.y / G);
+    let b = grid.get(k); if (!b) grid.set(k, b = []); b.push(c);
+  }
+  const npcRows = npcs.map(n => [n.id, q(n.x) + ',' + q(n.y) + ',' + ((DIRN[n.dir] ?? 1) | (n.moving ? 4 : 0)), n.x, n.y]);
+  const far = viewTick % VIEW.farEvery === 0;
+  for (const c of list) {
+    if (c.ws.readyState !== 1) continue;
+    if (!c.vSeen) { c.vSeen = new Map(); c.vStamp = new Map(); c.vPh = viewTick % VIEW.keyEvery; }
+    const seen = c.vSeen, stamp = c.vStamp, key = (viewTick + c.vPh) % VIEW.keyEvery === 0;
+    const P = [], A = [], N = [], g = [], ga = [];
+    const pet = (o, send) => {
+      const sk = 'a' + o.id, old = seen.get(sk);
+      if (o.pKey) { if (old === undefined || key || (send && old !== o.pKey)) { seen.set(sk, o.pKey); A.push(o.pEnt); } }
+      else if (old !== undefined) { seen.delete(sk); ga.push(o.vNum); }
+    };
+    pet(c, true);
+    const gx = Math.floor(c.d.x / G), gy = Math.floor(c.d.y / G);
+    let nearN = 0;
+    for (let ix = gx - RC; ix <= gx + RC; ix++) for (let iy = gy - RC; iy <= gy + RC; iy++) {
+      const b = grid.get(ix * 4096 + iy); if (!b) continue;
+      for (const o of b) {
+        if (o === c) continue;
+        const dx = o.d.x - c.d.x, dy = o.d.y - c.d.y, dd = dx * dx + dy * dy;
+        if (dd > R2) continue;
+        if (far) stamp.set(o.id, viewTick); // ai ra khỏi tầm nhìn: xét mỗi giây một lần cho nhẹ CPU
+        const near = dd <= N2 && nearN < VIEW.near; if (near) nearN++;
+        const old = seen.get(o.id), go = key || old === undefined || (old !== o.vKey && (near || far));
+        if (go) { seen.set(o.id, o.vKey); P.push(o.vEnt); }
+        pet(o, go);
+      }
+    }
+    if (far) for (const id of seen.keys()) if (id[0] === 'p' && stamp.get(id) !== viewTick) {
+      stamp.delete(id); seen.delete(id); g.push(id.slice(1));
+      seen.delete('a' + id);
+    }
+    for (const [id, nk, nx, ny] of npcRows) { // NPC luôn gửi (ít), gần thì nhanh, xa thì chậm
+      const dx = nx - c.d.x, dy = ny - c.d.y, old = seen.get(id);
+      if (key || old === undefined || (old !== nk && (far || dx * dx + dy * dy <= N2))) { seen.set(id, nk); N.push('["' + id + '",' + nk + ']'); }
+    }
+    if (!P.length && !N.length && !A.length && !g.length && !ga.length) continue;
+    let s = '{"t":"v"';
+    if (P.length) s += ',"p":[' + P.join(',') + ']';
+    if (N.length) s += ',"n":[' + N.join(',') + ']';
+    if (A.length) s += ',"a":[' + A.join(',') + ']';
+    if (g.length) s += ',"g":[' + g.join(',') + ']';
+    if (ga.length) s += ',"ga":[' + ga.join(',') + ']';
+    c.ws.send(s + '}');
+  }
+}
+
+let last = Date.now(), lastFarmTick = 0;
 setInterval(() => {
   const now = Date.now();
   const dt = Math.min(0.5, (now - last) / 1000);
@@ -2014,29 +2172,37 @@ setInterval(() => {
     map[idx(r.x, r.y)] = r.v; broadcast({ t: 'tile', x: r.x, y: r.y, v: r.v });
   }
   if (!online.size) return;
-  const r2 = v => Math.round(v * 100) / 100;
-  const a = [];
-  for (const c of online.values()) if (c.petPos) a.push([c.id, r2(c.petPos.x), r2(c.petPos.y), c.petPos.dir, c.petPos.moving ? 1 : 0]);
-  const s = JSON.stringify({
-    t: 's',
-    p: [...online.values()].map(c => [c.id, r2(c.d.x), r2(c.d.y), c.dir, c.moving ? 1 : 0, c.fly ? 1 : 0, c.sit ? 1 : 0]),
-    n: npcs.map(n => [n.id, r2(n.x), r2(n.y), n.dir, n.moving ? 1 : 0]),
-    a,
-  });
-  // Không ai nhúc nhích thì không gửi lại y nguyên gói cũ (vẫn gửi 1 lần/giây để máy mới vào hay vừa rớt gói bắt kịp)
-  if (s === lastState && now - lastStateAt < 1000) return;
-  lastState = s; lastStateAt = now;
-  for (const c of online.values()) if (c.ws.readyState === 1) c.ws.send(s);
+  sendViews();
 }, 100);
 
 process.on('SIGINT', () => { persist(true); setTimeout(() => process.exit(0), 300); });
 process.on('SIGTERM', () => { persist(true); setTimeout(() => process.exit(0), 300); });
+
+// Trang quản trị Cafe 448: bài viết, sản phẩm, người dùng, số liệu (xem cms.js). Bản chơi thử trong trình duyệt không có file này.
+{
+  let createCms = null;
+  try { createCms = require('./cms.js'); } catch { createCms = null; }
+  if (typeof createCms === 'function') {
+    cms = createCms({
+      db, dataDir: DATA_DIR, accounts, saves, online, adminUsers: ADMIN_USERS, adminKey: ADMIN_KEY, scrypt, dummySalt: DUMMY_SALT,
+      authBlocked, authFail, ipOf, securityHeaders, isHttps, cleanBio, salesReport,
+      markDirty: () => { dirty = true; },
+      onProfileChange: d => {
+        for (const c of online.values()) if (c.d === d) {
+          if (d.banned) { sys(c, 'Nhân vật này đã bị quản trị viên khoá.'); setTimeout(() => c.ws.close(), 300); }
+          else { sendInv(c); sys(c, `🪪 Hồ sơ của bạn vừa được cập nhật${d.title ? `: danh hiệu "${d.title}"` : ''}. Gõ /hoso để xem.`); }
+        }
+      },
+    });
+  }
+}
 
 // HOST=0.0.0.0 chỉ nghe IPv4; để trống sẽ nghe mọi địa chỉ của máy (gồm cả IP trong mạng LAN).
 const listenArgs = process.env.HOST ? [PORT, process.env.HOST] : [PORT];
 server.listen(...listenArgs, () => {
   if (migrated) { persist(true); console.log('📦 Đã chuyển dữ liệu nhân vật từ players.json sang database data/game.db'); }
   console.log(`🗄️  Dữ liệu lưu tại: ${db ? DB_FILE + ' (SQLite)' : SAVE_FILE + ' (JSON)'} · xem tại http://localhost:${PORT}/admin`);
+  if (cms) console.log(`🧭 Trang quản trị Cafe 448: http://localhost:${PORT}/quan-tri (đăng nhập bằng tài khoản trong ADMIN_USERS hoặc ADMIN_KEY)`);
   console.log(`🌍 Thế giới đang chạy tại http://localhost:${PORT}`);
   { const b = builderStatus(); console.log(`🏗️  Kỹ sư Bảo: ${b.done}/${b.total} bước (${b.pct}%), ${builder.projects.length} hạng mục, xong sau khoảng ${b.leftText}`); }
   console.log(farm ? `🌾 Trại Gió Lành: ruộng ${farm.w}×${farm.h} ô tại (${farm.x - CX}, ${farm.y - CY}) so với quảng trường, ${plots.size} ô đang trồng` : '🌾 Không tìm được chỗ làm ruộng trên bản đồ này');

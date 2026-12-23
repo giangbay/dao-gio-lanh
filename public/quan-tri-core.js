@@ -43,8 +43,9 @@
   const LABEL = {
     platform: { web: 'Web / Blog', facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube', x: 'X' },
     status: { idea: 'Ý tưởng', draft: 'Nháp', review: 'Chờ duyệt', scheduled: 'Đã hẹn', published: 'Đã đăng' },
-    format: { article: 'Bài viết', video: 'Video', image: 'Ảnh' },
-    topic: { cafe: 'Cafe 448', music: 'Âm nhạc trong game', dj: 'DJ', cooking: 'Nấu ăn', life: 'Đời sống', game: 'Game', other: 'Khác' },
+    media: { article: 'Bài viết', video: 'Video', image: 'Ảnh' },
+    topic: { cafe: 'Quán', drink: 'Đồ uống', menu: 'Menu', space: 'Không gian', event: 'Sự kiện', cooking: 'Công thức', life: 'Đời sống', other: 'Khác' },
+    topicOld: { music: 'Âm nhạc trong game', dj: 'DJ', game: 'Game' }, // chủ đề của bài cũ, chỉ để hiển thị
     pstatus: { active: 'Đang bán', hidden: 'Ẩn', soldout: 'Hết hàng' },
     role: { player: 'Người chơi', vip: 'Khách VIP', staff: 'Nhân viên', dj: 'DJ' },
     lang: { vi: 'Tiếng Việt', en: 'English' },
@@ -66,6 +67,25 @@
     if (!r.ok) { const e = new Error((data && data.error) || `Lỗi ${r.status}`); e.data = data; throw e; }
     return data;
   }
+  // Tải ảnh, video lên (gửi thẳng file, có phần trăm tiến độ)
+  function uploadFile(file, onProgress) {
+    return new Promise((resolve, reject) => {
+      const x = new XMLHttpRequest();
+      x.open('POST', '/api/cms/upload');
+      x.withCredentials = true;
+      x.setRequestHeader('Content-Type', file.type);
+      x.setRequestHeader('X-CMS', '1');
+      x.upload.onprogress = e => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+      x.onload = () => {
+        let d = null; try { d = JSON.parse(x.responseText); } catch { /* không phải JSON */ }
+        if (x.status === 401) { onUnauthorized(); return reject(new Error('Cần đăng nhập lại.')); }
+        if (x.status === 200 && d) resolve(d); else reject(new Error((d && d.error) || `Lỗi ${x.status}`));
+      };
+      x.onerror = () => reject(new Error('Mất kết nối khi tải lên.'));
+      x.send(file);
+    });
+  }
+  const topicName = t => LABEL.topic[t] || LABEL.topicOld[t] || t;
   const qs = o => Object.entries(o).filter(([, v]) => v !== '' && v !== undefined && v !== null && v !== false).map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&');
 
   // ---- Toast ----
@@ -263,7 +283,7 @@
         h('form', { class: 'card login-card shadow-lg', autocomplete: 'on', onsubmit: e => { e.preventDefault(); go({ user: user.value, pass: pass.value }); } },
           h('div', { class: 'card-body p-4 p-md-5' },
             h('div', { class: 'd-flex align-items-center gap-3 mb-4' }, h('span', { class: 'logo' }, '448'), h('div', {}, h('b', { class: 'd-block fs-5' }, 'Cafe 448'), h('small', { class: 'text-body-secondary' }, 'Trang quản trị'))),
-            h('div', { class: 'mb-3' }, h('label', { class: 'form-label', for: 'lUser' }, 'Tên đăng nhập trong game'), user),
+            h('div', { class: 'mb-3' }, h('label', { class: 'form-label', for: 'lUser' }, 'Tên đăng nhập'), user),
             h('div', { class: 'mb-3' }, h('label', { class: 'form-label', for: 'lPass' }, 'Mật khẩu'), pass),
             h('button', { class: 'btn btn-brand w-100', type: 'submit' }, icon('box-arrow-in-right', 'me-2'), 'Đăng nhập'),
             h('details', { class: 'mt-3' }, h('summary', { class: 'small text-body-secondary' }, 'Dùng khoá quản trị (ADMIN_KEY)'),
@@ -276,12 +296,14 @@
     setTimeout(() => $('lUser') && $('lUser').focus(), 50);
   }
   async function start(user) {
+    const fonts = fontsReady(); // vào bằng form đăng nhập cũng chờ phông như khi mở trang lúc đã đăng nhập
     let me = { user };
     try { me = await api('me'); } catch { /* dùng mặc định */ }
     if (me.brand) setAccent(me.brand.accent);
     setUi(me.ui);
     const l = $('login'); if (l) l.classList.add('d-none');
     const app = $('app'); if (app) app.classList.remove('d-none');
+    await fonts;
     if (ready) await ready(me);
   }
   // Chart.js đo chữ lúc vẽ: chờ phông Be Vietnam Pro (tối đa 1,5 giây) để chú thích không bị lệch hay mất
@@ -303,7 +325,7 @@
   async function logout() { try { await api('logout', {}); } catch { /* bỏ qua */ } location.reload(); }
 
   window.QT = {
-    $, h, icon, api, qs, toast, confirmBox, countUp, reduced, num, compact, vnd, dmy, dm, ago, localDay, LABEL, PLAT, platTag, badge,
+    $, h, icon, api, qs, toast, confirmBox, countUp, reduced, num, compact, vnd, dmy, dm, ago, localDay, LABEL, PLAT, platTag, badge, uploadFile, topicName,
     ui, setUi, setAccent, applyTheme, toggleTheme, effectiveTheme, onTheme: fn => themeListeners.add(fn),
     chart, destroyCharts, sparkline, fade, barFade, alpha, riseAnim, chartDefaults, css,
     boot, logout, showLogin, setUnauthorized: fn => { onUnauthorized = fn; },

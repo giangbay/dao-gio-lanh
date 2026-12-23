@@ -196,15 +196,15 @@
 <canvas id="minimap" class="hidden" width="160" height="160"></canvas>
 <div id="toolbar" class="hidden">
   <button id="btnPhone" data-label="Điện thoại" class="btn btn-tool" title="Điện thoại · nhắn tin trợ lý Linh (P)" aria-label="Điện thoại"><i class="bi bi-phone"></i><span id="phBadge" class="ph-badge hidden">0</span></button>
-  <button id="btnBag" data-label="Túi đồ · Nhiệm vụ" class="btn btn-tool" title="Túi đồ và nhiệm vụ hằng ngày (I)" aria-label="Túi đồ và nhiệm vụ"><i class="bi bi-backpack2"></i><span id="bagBadge" class="ph-badge hidden">0</span></button>
-  <button id="btnPets" data-label="Trại &amp; thú cưng" class="btn btn-tool" title="Trại Gió Lành: hạt giống, thú cưng" aria-label="Trại và thú cưng"><i class="bi bi-flower1"></i></button>
+  <button id="btnBag" data-label="Túi đồ" class="btn btn-tool" title="Túi đồ và nhiệm vụ hằng ngày (I)" aria-label="Túi đồ và nhiệm vụ"><i class="bi bi-backpack2"></i><span id="bagBadge" class="ph-badge hidden">0</span></button>
+  <button id="btnPets" data-label="Trại" class="btn btn-tool" title="Trại Gió Lành: hạt giống, thú cưng" aria-label="Trại và thú cưng"><i class="bi bi-flower1"></i></button>
   <button id="btnHelp" data-label="Hướng dẫn" class="btn btn-tool" title="Hướng dẫn (H)"><i class="bi bi-question-lg"></i></button>
   <button id="btnTilt" data-label="Góc nhìn" class="btn btn-tool" title="Đổi góc nhìn (V) · R/F chỉnh nghiêng · chuột phải kéo lên/xuống"><i class="bi bi-badge-3d"></i></button>
   <button id="btnPov" data-label="Mắt nhìn" class="btn btn-tool" title="Góc nhìn thứ nhất (POV) — nhìn qua mắt nhân vật · V cũng chuyển tới"><i class="bi bi-eye"></i></button>
   <button id="btnYaw" data-label="Về Bắc" class="btn btn-tool" title="Về hướng Bắc (C) · Q/X xoay · chuột phải kéo trái/phải"><i id="yawIco" class="bi bi-compass"></i></button>
   <button id="btnZin" data-label="Phóng to" class="btn btn-tool" title="Phóng to"><i class="bi bi-zoom-in"></i></button>
   <button id="btnZout" data-label="Thu nhỏ" class="btn btn-tool" title="Thu nhỏ"><i class="bi bi-zoom-out"></i></button>
-  <button id="btn3d" data-label="3D" class="btn btn-tool" title="Bật/tắt chế độ 3D (G)"><i class="bi bi-box"></i></button>
+  <button id="btn3d" data-label="3D" class="btn btn-tool hidden" title="Bật/tắt chế độ 3D (G)"><i class="bi bi-box"></i></button>
   <button id="btnAuto" data-label="Tự động" class="btn btn-tool on" title="Tự động: camera xoay theo hướng đi, chạy liên tục, nút thông minh"><span>✨</span></button>
   <button id="btnBuild" data-label="Xây dựng" class="btn btn-tool hidden" title="Xây dựng (B) — chỉ quản trị viên"><i class="bi bi-hammer"></i></button>
   <button id="btnMap" data-label="Bản đồ" class="btn btn-tool" title="Bản đồ nhỏ (M)"><i class="bi bi-map"></i></button>
@@ -305,16 +305,22 @@
   <div class="card-body"><div id="bagList" class="bag-list"></div></div>
 </div>
 
-<!-- Điện thoại trong game: nhắn tin với trợ lý Linh -->
+<!-- Điện thoại trong game: màn hình ứng dụng, số máy riêng gắn với nhân vật, nhắn tin với Linh và người chơi khác -->
 <div id="phone" class="hidden" role="dialog" aria-label="Điện thoại">
   <div class="ph-frame">
     <div class="ph-status"><span id="phClock">--:--</span><span class="ph-notch"></span><span><i class="bi bi-reception-4"></i> <i class="bi bi-wifi"></i> <i class="bi bi-battery-full"></i></span></div>
+    <div id="phHome" class="ph-homescr">
+      <button id="phCloseHome" class="ph-icon ph-close-home" aria-label="Đóng điện thoại"><i class="bi bi-x-lg"></i></button>
+      <div class="ph-me"><b id="phMyName">Điện thoại</b><span>📱 <span id="phMyNo">----</span></span></div>
+      <div id="phApps" class="ph-apps"></div>
+    </div>
     <div class="ph-head">
+      <button id="phBack" class="ph-icon" aria-label="Về màn hình chính"><i class="bi bi-chevron-left"></i></button>
       <canvas id="phAva" class="ph-ava" width="88" height="88"></canvas>
       <div class="ph-who"><b>Linh</b><small id="phState">Trợ lý · đang hoạt động</small></div>
       <button id="phClose" class="ph-icon ms-auto" aria-label="Đóng điện thoại"><i class="bi bi-x-lg"></i></button>
     </div>
-    <div id="phTabs" class="ph-tabs hidden" role="tablist"><button id="phTabChat" class="on" role="tab" aria-selected="true">💬 Linh</button><button id="phTabReport" role="tab" aria-selected="false">📊 Báo cáo</button></div>
+    <div id="phList" class="ph-list hidden"></div>
     <div id="phReport" class="ph-report hidden" aria-live="polite"></div>
     <div id="phLog" class="ph-log" aria-live="polite"></div>
     <div id="phQuick" class="ph-quick"></div>
@@ -322,7 +328,7 @@
       <input id="phInput" maxlength="220" placeholder="Nhắn cho Linh..." autocomplete="off" aria-label="Tin nhắn">
       <button id="phSend" class="ph-send" aria-label="Gửi"><i class="bi bi-send-fill"></i></button>
     </div>
-    <div class="ph-home"></div>
+    <button id="phHomeBar" class="ph-home" aria-label="Đóng điện thoại"></button>
   </div>
 </div>
 
@@ -350,9 +356,9 @@
       <li class="mb-1"><b>Đăng ký / Đăng nhập</b> bằng tên + mật khẩu để giữ nhân vật khi đổi máy (nút đăng xuất ở thanh công cụ). Người cùng mạng Wi-Fi vào bằng địa chỉ IP của máy chạy game (xem cửa sổ server)</li>
       <li class="mb-1"><b>Cafe 448</b> ☕ ở phía tây bắc quảng trường: đứng trước cửa nhấn <kbd>E</kbd> (hoặc nút E trên điện thoại) để vào. Gọi món: nhấn <kbd>E</kbd> ở quầy bar → chọn món vào giỏ → <b>Thanh toán</b> → chạm vào ghế/bàn để ngồi đợi → nhân viên Tú mang ra tận chỗ, món nằm trong <b>Túi đồ</b> (<kbd>I</kbd>), bấm <b>Uống</b> để thưởng thức. Cầu thang: đi bộ từ chân cầu thang lên hết các bậc là tới tầng 2</li>
       <li class="mb-1"><b>Bay lướt trên mây</b> ☁️: bấm nhảy (<kbd>Space</kbd> hoặc nút NHẢY) <b>2 lần liền</b> là lên mây lướt sóng: bay nhanh, băng qua cây, đá, biển. Giữ nhảy khi đang bay để lên cao hơn, bấm nhảy 2 lần để hạ cánh (tự hạ sau ~40 giây). Chơi được ở cả 2D, 3D và góc nhìn thứ nhất, chỉ bay ngoài trời</li>
-      <li class="mb-1"><b>Chế độ 3D</b> 🧊: nút <i class="bi bi-box"></i> hoặc <kbd>G</kbd> để chuyển 3D / 2D. Người và NPC là vật thể rắn, đẩy nhau ra khi chạm; nhảy lên thì vượt qua được. Cafe 448 có 2 tầng dựng đúng bản vẽ (tầng 2 có ban công): đi bộ lên cầu thang chữ L trong cùng, hết bậc là lên tầng; ở tầng 2 đi vào lỗ cầu thang để xuống</li>
+      <li class="mb-1 hidden"><b>Chế độ 3D</b> 🧊: nút <i class="bi bi-box"></i> hoặc <kbd>G</kbd> để chuyển 3D / 2D. Người và NPC là vật thể rắn, đẩy nhau ra khi chạm; nhảy lên thì vượt qua được. Cafe 448 có 2 tầng dựng đúng bản vẽ (tầng 2 có ban công): đi bộ lên cầu thang chữ L trong cùng, hết bậc là lên tầng; ở tầng 2 đi vào lỗ cầu thang để xuống</li>
       <li class="mb-1"><b>Quản trị viên</b> 🛠️: nút <i class="bi bi-hammer"></i> hoặc <kbd>B</kbd> mở bảng xây dựng (chọn loại ô, nhấp / kéo trên đảo để đặt). Cần tài khoản có trong <code>ADMIN_USERS</code>, hoặc gõ <code>/admin &lt;ADMIN_KEY&gt;</code> trong chat</li>
-      <li class="mb-1"><b>Điện thoại</b> 📱: <kbd>P</kbd> hoặc nút điện thoại để nhắn tin với trợ lý Linh (hỏi đường, gợi ý đồ uống, đặt món giao tận nơi)</li>
+      <li class="mb-1"><b>Điện thoại</b> 📱: <kbd>P</kbd> hoặc nút điện thoại. Mỗi nhân vật có <b>số máy riêng</b> (0448…) gắn với nhân vật đó. Ứng dụng: Tin nhắn, Danh bạ (nhắn cho người chơi khác bằng số máy, người kia offline vẫn nhận được), trợ lý Linh (hỏi đường, gợi ý đồ uống, đặt món giao tận nơi), Túi đồ, Cafe 448, Trại, Bản đồ, Nhạc, Hồ sơ</li>
       <li class="mb-1"><b>Nhiệm vụ hằng ngày</b> 📋: mở <b>Túi đồ · Nhiệm vụ</b> (<kbd>I</kbd>) để xem 3 việc mỗi ngày, xong mỗi việc +20.000₫, xong cả 3 thưởng thêm 30.000₫</li>
       <li class="mb-1"><kbd>M</kbd> bản đồ nhỏ · <kbd>N</kbd> nhạc nền</li>
     </ul>
@@ -367,6 +373,9 @@
       <tr><td><code>/roll 20</code></td><td>tung xúc xắc d20</td></tr>
       <tr><td><code>/status ...</code></td><td>trạng thái trong hồ sơ</td></tr>
       <tr><td><code>/give tên số</code></td><td>đưa vàng cho người đứng gần</td></tr>
+      <tr><td><code>/hoso tên</code></td><td>xem hồ sơ người chơi (để trống = hồ sơ của bạn)</td></tr>
+      <tr><td><code>/thich tên</code></td><td>thả tim hồ sơ người khác</td></tr>
+      <tr><td><code>/doimatkhau cũ mới</code></td><td>đổi mật khẩu tài khoản (chỉ bạn thấy)</td></tr>
     </table>
   </div>
 </div>

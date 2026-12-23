@@ -2,7 +2,7 @@
   "name": "Đảo Gió Lành",
   "short_name": "Đảo Gió Lành",
   "description": "Thế giới mở nhập vai dễ thương cùng mọi người",
-  "start_url": "./",
+  "start_url": "/dao-gio-lanh",
   "display": "fullscreen",
   "orientation": "landscape",
   "background_color": "#ffe3f1",

@@ -1,4 +1,6 @@
-// Trang quản trị Cafe 448 (/quan-tri) và trang tham số (/quan-tri/object).
+// Trang quản trị Cafe 448 (/quan-tri) và trang tham số (/quan-tri/object): bài viết (trình soạn thảo, ảnh, video),
+// duyệt bài của đội nội dung, góp ý của khách, lịch trình và kết nối, sản phẩm, số liệu mạng xã hội;
+// người dùng (hồ sơ trong game) chỉ hiện khi bật game (GAME=1).
 // server.js gọi createCms(ctx) một lần rồi chuyển mọi yêu cầu /api/cms/* và /api/public/* sang handle().
 //
 // Dữ liệu (SQLite, file data/game.db, xem SCHEMA bên dưới):
@@ -8,6 +10,7 @@
 // - Danh sách trả theo trang kèm số đếm từng bộ lọc (facets), nên bảng nghìn dòng vẫn nhẹ.
 // - cms_object: tham số chỉnh trực quan (thương hiệu, mục tiêu, Cafe 448 trong game, giao diện).
 // - cms_audit: nhật ký ai sửa gì, hiện ở Tổng quan.
+// - cms_review: góp ý và quyết định duyệt cho bài blog của đội nội dung (bài nằm trong repo, web/content/blog).
 // - Dữ liệu từ bảng cũ `cms` được chuyển sang tự động một lần; bảng cũ đổi tên thành cms_v1_backup để giữ lại.
 // Không có SQLite thì dùng data/cms.json, cùng giao diện truy vấn.
 //
@@ -22,14 +25,29 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const MAX_BODY = 256 * 1024;
+const content = require('./content.js');
+const MAX_BODY = 640 * 1024;
+// Tải ảnh, video lên bài viết: lưu trong DATA_DIR/uploads/<năm-tháng>/, phục vụ ở /uploads/...
+const UPLOAD_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif', 'video/mp4': 'mp4', 'video/webm': 'webm' };
+const UPLOAD_MAX = { image: 10 * 1024 * 1024, video: 80 * 1024 * 1024 };
+// Nhận diện loại file theo vài byte đầu, không tin tên hay Content-Type trình duyệt gửi
+function sniff(b) {
+  if (b.length < 12) return '';
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (b.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'image/png';
+  if (b.slice(0, 4).toString('latin1') === 'GIF8') return 'image/gif';
+  if (b.slice(0, 4).toString('latin1') === 'RIFF' && b.slice(8, 12).toString('latin1') === 'WEBP') return 'image/webp';
+  if (b.slice(4, 8).toString('latin1') === 'ftyp') { const brand = b.slice(8, 12).toString('latin1'); return /^avi[fs]$/.test(brand) ? 'image/avif' : 'video/mp4'; }
+  if (b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) return 'video/webm';
+  return '';
+}
 const SESSION_MS = 12 * 3600 * 1000;
 const PLATFORMS = ['web', 'facebook', 'tiktok', 'youtube', 'x'];
-const FORMATS = ['article', 'video', 'image'];
+const MEDIA = ['article', 'video', 'image']; // loại bài: bài viết, video, ảnh (đếm mục tiêu tuần)
 const POST_STATUS = ['idea', 'draft', 'review', 'scheduled', 'published'];
 const PRODUCT_STATUS = ['active', 'hidden', 'soldout'];
 const ROLES = ['player', 'vip', 'staff', 'dj'];
-const TOPICS = ['cafe', 'music', 'dj', 'cooking', 'life', 'game', 'other'];
+const TOPICS = ['cafe', 'drink', 'menu', 'space', 'event', 'cooking', 'life', 'other'];
 const LANGS = ['vi', 'en'];
 const AUDIT_KEEP = 5000;
 
@@ -49,26 +67,44 @@ const vnDay = (t = Date.now()) => new Date(t + 7 * 3600000).toISOString().slice(
 const addDays = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 const mondayOf = day => addDays(day, -((new Date(day + 'T00:00:00Z').getUTCDay() + 6) % 7));
 
+// Chữ thuần của bài HTML: thêm dấu cách sau mỗi khối (đoạn, tiêu đề, dòng) để các từ không dính nhau
+const htmlText = html => content.textOf(String(html || '').replace(/<\/(?:p|h[1-6]|li|div|blockquote|figcaption|td|th|pre)>|<br\s*\/?>/gi, '$& '));
 function cleanPost(b, old) {
   const title = str(b.title, 200);
   if (!title) return { error: 'Bài viết cần có tiêu đề.' };
   const publishAt = str(b.publishAt, 10);
   if (publishAt && !isDate(publishAt)) return { error: 'Ngày đăng phải có dạng YYYY-MM-DD.' };
+  // format: cách viết nội dung. 'html' từ trình soạn thảo (đã lọc an toàn), 'md' là Markdown của bài cũ.
+  const format = b.format === 'html' ? 'html' : 'md';
+  const body = format === 'html' ? content.clean(typeof b.body === 'string' ? b.body.slice(0, 400000) : '') : str(b.body, 60000);
+  const cover = str(b.mediaUrl, 500);
   return { value: {
     title,
     slug: slugify(str(b.slug, 120) || title) || newId(),
     lang: oneOf(b.lang, LANGS, 'vi'),
     platform: oneOf(b.platform, PLATFORMS, 'web'),
-    format: oneOf(b.format, FORMATS, 'article'),
+    media: oneOf(b.media, MEDIA, 'article'),
     topic: oneOf(b.topic, TOPICS, 'other'),
     status: oneOf(b.status, POST_STATUS, 'draft'),
     publishAt: isDate(publishAt) ? publishAt : '',
-    body: str(b.body, 60000),
+    format, body,
+    bodyText: (format === 'html' ? htmlText(body) : body).slice(0, 60000), // chữ thuần: đoạn trích và tìm kiếm
     seoTitle: str(b.seoTitle, 70),
     seoDesc: str(b.seoDesc, 170),
     keywords: str(b.keywords, 300),
-    mediaUrl: isUrl(str(b.mediaUrl, 500)) ? str(b.mediaUrl, 500) : '',
+    mediaUrl: content.isLocalMedia(cover) || (isUrl(cover) && cover.startsWith('https://')) ? cover : '', // ảnh bìa
     created: old ? old.created : Date.now(),
+  } };
+}
+// Góp ý và quyết định duyệt cho một bài của đội nội dung (khoá là đường dẫn bài)
+function cleanReview(b) {
+  const comments = (Array.isArray(b.comments) ? b.comments : []).slice(-200).filter(c => c && typeof c === 'object')
+    .map(c => ({ at: int(c.at, 0, 1e15), user: str(c.user, 60), rev: int(c.rev, 1, 1e4), kind: oneOf(c.kind, ['comment', 'approve', 'changes'], 'comment'), text: str(c.text, 4000) }));
+  return { value: {
+    decision: oneOf(b.decision, ['approved', 'changes'], ''),
+    rev: int(b.rev, 0, 1e4),
+    approvedOn: isDate(String(b.approvedOn || '')) ? b.approvedOn : '',
+    comments,
   } };
 }
 function cleanProduct(b, old) {
@@ -105,14 +141,14 @@ function cleanMetric(b) {
 const ENT = {
   post: {
     table: 'cms_post', clean: cleanPost, label: 'bài viết', name: 'title',
-    cols: [['id', 'id', 't'], ['title', 'title', 't'], ['slug', 'slug', 't'], ['lang', 'lang', 't'], ['platform', 'platform', 't'], ['format', 'format', 't'],
-      ['topic', 'topic', 't'], ['status', 'status', 't'], ['publishAt', 'publish_at', 'd'], ['body', 'body', 't'], ['seoTitle', 'seo_title', 't'],
-      ['seoDesc', 'seo_desc', 't'], ['keywords', 'keywords', 't'], ['mediaUrl', 'media_url', 't'], ['created', 'created', 'i'], ['updated', 'updated', 'i']],
-    list: ['id', 'title', 'slug', 'lang', 'platform', 'format', 'topic', 'status', 'publishAt', 'seoTitle', 'seoDesc', 'keywords', 'mediaUrl', 'created', 'updated'],
-    excerpt: 'body', search: ['title', 'keywords', 'body'], fts: true,
-    filters: { status: POST_STATUS, platform: PLATFORMS, topic: TOPICS, format: FORMATS, lang: LANGS },
-    sorts: ['updated', 'publishAt', 'title', 'status', 'created'], facets: ['status', 'platform', 'format', 'topic'],
-    bulk: { status: POST_STATUS, platform: PLATFORMS, topic: TOPICS, format: FORMATS },
+    cols: [['id', 'id', 't'], ['title', 'title', 't'], ['slug', 'slug', 't'], ['lang', 'lang', 't'], ['platform', 'platform', 't'], ['media', 'media', 't'],
+      ['topic', 'topic', 't'], ['status', 'status', 't'], ['publishAt', 'publish_at', 'd'], ['format', 'format', 't'], ['body', 'body', 't'], ['bodyText', 'body_text', 't'],
+      ['seoTitle', 'seo_title', 't'], ['seoDesc', 'seo_desc', 't'], ['keywords', 'keywords', 't'], ['mediaUrl', 'media_url', 't'], ['created', 'created', 'i'], ['updated', 'updated', 'i']],
+    list: ['id', 'title', 'slug', 'lang', 'platform', 'media', 'topic', 'status', 'publishAt', 'seoTitle', 'seoDesc', 'keywords', 'mediaUrl', 'created', 'updated'],
+    excerpt: 'bodyText', search: ['title', 'keywords', 'bodyText'], fts: true,
+    filters: { status: POST_STATUS, platform: PLATFORMS, topic: TOPICS, media: MEDIA, lang: LANGS },
+    sorts: ['updated', 'publishAt', 'title', 'status', 'created'], facets: ['status', 'platform', 'media', 'topic'],
+    bulk: { status: POST_STATUS, platform: PLATFORMS, topic: TOPICS, media: MEDIA },
   },
   product: {
     table: 'cms_product', clean: cleanProduct, label: 'sản phẩm', name: 'name',
@@ -132,6 +168,11 @@ const ENT = {
     sorts: ['week', 'platform', 'views', 'clicks', 'updated'], facets: ['platform'],
     bulk: {},
   },
+  review: { // không có trang danh sách riêng: đọc, ghi qua /api/cms/review
+    table: 'cms_review', clean: cleanReview, label: 'góp ý duyệt bài', name: 'id',
+    cols: [['id', 'id', 't'], ['decision', 'decision', 't'], ['rev', 'rev', 'i'], ['approvedOn', 'approved_on', 'd'], ['comments', 'comments', 'j'], ['updated', 'updated', 'i']],
+    search: [], filters: {}, sorts: ['updated'], facets: [], bulk: {},
+  },
 };
 for (const E of Object.values(ENT)) { E.col = Object.fromEntries(E.cols.map(([p, c]) => [p, c])); E.type = Object.fromEntries(E.cols.map(([p, , t]) => [p, t])); }
 
@@ -144,11 +185,13 @@ CREATE TABLE IF NOT EXISTS cms_post (
   slug TEXT NOT NULL,
   lang TEXT NOT NULL DEFAULT 'vi',
   platform TEXT NOT NULL DEFAULT 'web',
-  format TEXT NOT NULL DEFAULT 'article',
+  media TEXT NOT NULL DEFAULT 'article',
   topic TEXT NOT NULL DEFAULT 'other',
   status TEXT NOT NULL DEFAULT 'draft',
   publish_at TEXT CHECK (publish_at IS NULL OR publish_at GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+  format TEXT NOT NULL DEFAULT 'md',
   body TEXT NOT NULL DEFAULT '',
+  body_text TEXT NOT NULL DEFAULT '',
   seo_title TEXT NOT NULL DEFAULT '',
   seo_desc TEXT NOT NULL DEFAULT '',
   keywords TEXT NOT NULL DEFAULT '',
@@ -158,7 +201,7 @@ CREATE TABLE IF NOT EXISTS cms_post (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS cms_post_slug ON cms_post (slug);
 CREATE INDEX IF NOT EXISTS cms_post_status ON cms_post (status, publish_at);
-CREATE INDEX IF NOT EXISTS cms_post_platform ON cms_post (platform, format);
+CREATE INDEX IF NOT EXISTS cms_post_platform ON cms_post (platform, media);
 CREATE INDEX IF NOT EXISTS cms_post_updated ON cms_post (updated);
 CREATE INDEX IF NOT EXISTS cms_post_calendar ON cms_post (publish_at) WHERE publish_at IS NOT NULL;
 
@@ -201,6 +244,15 @@ CREATE TABLE IF NOT EXISTS cms_object (
   updated_by TEXT
 ) WITHOUT ROWID;
 
+CREATE TABLE IF NOT EXISTS cms_review (
+  id TEXT PRIMARY KEY, -- đường dẫn (slug) của bài trong web/content/blog
+  decision TEXT NOT NULL DEFAULT '' CHECK (decision IN ('', 'approved', 'changes')),
+  rev INTEGER NOT NULL DEFAULT 0,
+  approved_on TEXT,
+  comments TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(comments)),
+  updated INTEGER NOT NULL
+) WITHOUT ROWID;
+
 CREATE TABLE IF NOT EXISTS cms_audit (
   id INTEGER PRIMARY KEY,
   at INTEGER NOT NULL,
@@ -217,28 +269,29 @@ CREATE VIEW IF NOT EXISTS cms_v_metric_week AS
   SELECT week, SUM(posts) AS posts, SUM(views) AS views, SUM(followers) AS followers, SUM(new_followers) AS new_followers,
          SUM(clicks) AS clicks, SUM(orders) AS orders FROM cms_metric GROUP BY week;
 CREATE VIEW IF NOT EXISTS cms_v_post_pipeline AS
-  SELECT status, format, platform, COUNT(*) AS n, MIN(publish_at) AS first_date, MAX(publish_at) AS last_date
-  FROM cms_post GROUP BY status, format, platform;
+  SELECT status, media, platform, COUNT(*) AS n, MIN(publish_at) AS first_date, MAX(publish_at) AS last_date
+  FROM cms_post GROUP BY status, media, platform;
 `;
 // Bảng tìm kiếm toàn văn không lưu nội dung (contentless), chữ đ đổi thành d trước khi đánh chỉ mục, các dấu khác do
 // bộ tách từ unicode61 bỏ đi. Nhờ vậy gõ "ca phe den" vẫn tìm ra "Cà phê đen".
 const F = c => `replace(replace(${c}, 'đ', 'd'), 'Đ', 'D')`;
 const FTS = `
 CREATE VIRTUAL TABLE IF NOT EXISTS cms_post_fts USING fts5(title, keywords, body, content='', tokenize='unicode61 remove_diacritics 2');
-CREATE TRIGGER IF NOT EXISTS cms_post_ai AFTER INSERT ON cms_post BEGIN
-  INSERT INTO cms_post_fts (rowid, title, keywords, body) VALUES (new.rowid, ${F('new.title')}, ${F('new.keywords')}, ${F('new.body')});
+DROP TRIGGER IF EXISTS cms_post_ai; DROP TRIGGER IF EXISTS cms_post_ad; DROP TRIGGER IF EXISTS cms_post_au;
+CREATE TRIGGER cms_post_ai AFTER INSERT ON cms_post BEGIN
+  INSERT INTO cms_post_fts (rowid, title, keywords, body) VALUES (new.rowid, ${F('new.title')}, ${F('new.keywords')}, ${F('new.body_text')});
 END;
-CREATE TRIGGER IF NOT EXISTS cms_post_ad AFTER DELETE ON cms_post BEGIN
-  INSERT INTO cms_post_fts (cms_post_fts, rowid, title, keywords, body) VALUES ('delete', old.rowid, ${F('old.title')}, ${F('old.keywords')}, ${F('old.body')});
+CREATE TRIGGER cms_post_ad AFTER DELETE ON cms_post BEGIN
+  INSERT INTO cms_post_fts (cms_post_fts, rowid, title, keywords, body) VALUES ('delete', old.rowid, ${F('old.title')}, ${F('old.keywords')}, ${F('old.body_text')});
 END;
-CREATE TRIGGER IF NOT EXISTS cms_post_au AFTER UPDATE ON cms_post BEGIN
-  INSERT INTO cms_post_fts (cms_post_fts, rowid, title, keywords, body) VALUES ('delete', old.rowid, ${F('old.title')}, ${F('old.keywords')}, ${F('old.body')});
-  INSERT INTO cms_post_fts (rowid, title, keywords, body) VALUES (new.rowid, ${F('new.title')}, ${F('new.keywords')}, ${F('new.body')});
+CREATE TRIGGER cms_post_au AFTER UPDATE ON cms_post BEGIN
+  INSERT INTO cms_post_fts (cms_post_fts, rowid, title, keywords, body) VALUES ('delete', old.rowid, ${F('old.title')}, ${F('old.keywords')}, ${F('old.body_text')});
+  INSERT INTO cms_post_fts (rowid, title, keywords, body) VALUES (new.rowid, ${F('new.title')}, ${F('new.keywords')}, ${F('new.body_text')});
 END;
 `;
 const FTS_FILL = `INSERT INTO cms_post_fts (cms_post_fts) VALUES ('delete-all');
-INSERT INTO cms_post_fts (rowid, title, keywords, body) SELECT rowid, ${F('title')}, ${F('keywords')}, ${F('body')} FROM cms_post;`;
-const SCHEMA_VERSION = '2';
+INSERT INTO cms_post_fts (rowid, title, keywords, body) SELECT rowid, ${F('title')}, ${F('keywords')}, ${F('body_text')} FROM cms_post;`;
+const SCHEMA_VERSION = '3'; // 3: thêm loại bài (media), cách viết (format), chữ thuần (body_text), bảng cms_review
 
 // ---- Tham số chỉnh trực quan ở /quan-tri/object ----
 // Mỗi tham số có kiểu (giao diện vẽ đúng điều khiển), giới hạn và giá trị mặc định. Máy chủ kiểm tra lại mọi giá trị.
@@ -254,7 +307,7 @@ const OBJECT_SCHEMA = [
     { key: 'goals.videos', type: 'range', label: 'Video', def: 3, min: 0, max: 14, step: 1, unit: 'video' },
     { key: 'goals.views', type: 'number', label: 'Lượt xem mỗi tuần', def: 10000, min: 0, max: 1e9, step: 500, unit: 'lượt' },
   ] },
-  { id: 'game', title: 'Cafe 448 trong game', icon: 'bi-controller', desc: 'Áp dụng ngay cho người đang chơi, không cần khởi động lại máy chủ.', fields: [
+  { id: 'game', title: 'Cafe 448 trong game', icon: 'bi-controller', desc: 'Chỉ có tác dụng khi bật game (GAME=1). Áp dụng ngay cho người đang chơi, không cần khởi động lại máy chủ.', fields: [
     { key: 'game.cafeOpen', type: 'switch', label: 'Quán đang mở cửa', def: true, hint: 'Tắt thì người chơi không gọi món được, Linh báo quán tạm nghỉ.' },
     { key: 'game.cafeMaxQty', type: 'range', label: 'Số ly tối đa mỗi đơn', def: 6, min: 1, max: 12, step: 1, unit: 'ly' },
     { key: 'game.cafePrepSec', type: 'range', label: 'Thời gian pha ly đầu', def: 7, min: 2, max: 30, step: 1, unit: 'giây' },
@@ -295,6 +348,16 @@ const objectHint = f => ({
 
 // ---- Kho dữ liệu SQLite ----
 function sqlRepo(db) {
+  // Bản 2 cũ: cột format chứa loại bài (article/video/image). Bản 3 chuyển sang cột media, format là cách viết (md/html).
+  const postCols = db.prepare("PRAGMA table_info('cms_post')").all().map(c => c.name);
+  if (postCols.length && !postCols.includes('media')) {
+    db.exec(`ALTER TABLE cms_post ADD COLUMN media TEXT NOT NULL DEFAULT 'article';
+      ALTER TABLE cms_post ADD COLUMN body_text TEXT NOT NULL DEFAULT '';
+      DROP TRIGGER IF EXISTS cms_post_au;
+      UPDATE cms_post SET media = CASE WHEN format IN ('article', 'video', 'image') THEN format ELSE 'article' END,
+        format = CASE WHEN format = 'html' THEN 'html' ELSE 'md' END, body_text = body;
+      DROP INDEX IF EXISTS cms_post_platform; DROP VIEW IF EXISTS cms_v_post_pipeline;`);
+  }
   db.exec(SCHEMA);
   let fts = false;
   const cache = new Map();
@@ -307,8 +370,9 @@ function sqlRepo(db) {
     }
   } catch (e) { console.warn('SQLite không có FTS5, tìm bài viết bằng LIKE:', e && e.message); }
   const tx = fn => { db.exec('BEGIN'); try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { try { db.exec('ROLLBACK'); } catch { /* đã huỷ */ } throw e; } };
-  const fromRow = (E, r) => { if (!r) return null; const o = {}; for (const [p, c, t] of E.cols) if (c in r) o[p] = t === 'd' ? (r[c] || '') : r[c]; if ('excerpt' in r) o.excerpt = r.excerpt; return o; };
-  const toArg = (t, v) => (t === 'd' ? (v || null) : t === 'i' ? (Number(v) || 0) : String(v ?? ''));
+  const parse = v => { try { return JSON.parse(v); } catch { return []; } };
+  const fromRow = (E, r) => { if (!r) return null; const o = {}; for (const [p, c, t] of E.cols) if (c in r) o[p] = t === 'd' ? (r[c] || '') : t === 'j' ? parse(r[c]) : r[c]; if ('excerpt' in r) o.excerpt = r.excerpt; return o; };
+  const toArg = (t, v) => (t === 'd' ? (v || null) : t === 'i' ? (Number(v) || 0) : t === 'j' ? JSON.stringify(v ?? []) : String(v ?? ''));
 
   function whereSql(E, where = {}) {
     const parts = [], args = [];
@@ -340,7 +404,7 @@ function sqlRepo(db) {
     kind: 'sqlite', fts,
     query(kind, o = {}) {
       const E = ENT[kind], W = build(E, o);
-      const cols = (o.full || !E.list ? E.cols.map(([, c]) => c) : E.list.map(p => E.col[p])).join(', ') + (E.excerpt && !o.full ? `, substr(${E.excerpt}, 1, 180) AS excerpt` : '');
+      const cols = (o.full || !E.list ? E.cols.map(([, c]) => c) : E.list.map(p => E.col[p])).join(', ') + (E.excerpt && !o.full ? `, substr(${E.col[E.excerpt]}, 1, 180) AS excerpt` : '');
       const sort = E.col[o.sort] || 'updated', dir = o.dir === 'asc' ? 'ASC' : 'DESC';
       const per = int(o.per || 20, 1, 500), page = int(o.page || 1, 1, 1e6);
       const total = st(`SELECT COUNT(*) AS n FROM ${E.table}${W.sql}`).get(...W.args).n;
@@ -407,6 +471,16 @@ function sqlRepo(db) {
   };
 }
 
+// Bài đọc từ file JSON cũ: bản 1 có format md/html, bản 2 dùng format cho loại bài. Đưa về dạng bản 3.
+function upPost(it) {
+  const o = { ...it };
+  if (MEDIA.includes(o.format)) { o.media = o.media || o.format; o.format = 'md'; }
+  o.media = MEDIA.includes(o.media) ? o.media : 'article';
+  o.format = o.format === 'html' ? 'html' : 'md';
+  if (typeof o.bodyText !== 'string') o.bodyText = o.format === 'html' ? htmlText(o.body) : String(o.body || '');
+  return o;
+}
+
 // ---- Kho dữ liệu JSON (khi máy không có SQLite): cùng các hàm như sqlRepo ----
 function memRepo(dataDir) {
   const FILE = path.join(dataDir, 'cms.json');
@@ -415,7 +489,7 @@ function memRepo(dataDir) {
   try {
     if (fs.existsSync && fs.existsSync(FILE)) {
       const all = JSON.parse(fs.readFileSync(FILE, 'utf8')) || {};
-      for (const k of Object.keys(ENT)) for (const it of all[k] || []) if (it && typeof it.id === 'string') data[k].set(it.id, { format: 'article', ...it });
+      for (const k of Object.keys(ENT)) for (const it of all[k] || []) if (it && typeof it.id === 'string') data[k].set(it.id, k === 'post' ? upPost(it) : k === 'review' ? { ...cleanReview(it).value, id: it.id, updated: it.updated || 0 } : it);
       objs = all.object || {}; objMeta = all.objectMeta || {}; log = Array.isArray(all.audit) ? all.audit.slice(-AUDIT_KEEP) : [];
     }
   } catch (e) { console.warn('Không đọc được data/cms.json:', e && e.message); }
@@ -605,14 +679,14 @@ module.exports = function createCms(ctx) {
     const today = vnDay(), mon = mondayOf(today), sun = addDays(mon, 6), vals = objectValues();
     const status = R.group('post', { by: ['status'] });
     const thisWeek = { publishAt: { gte: mon, lte: sun } };
-    const done = R.group('post', { by: ['format'], where: { ...thisWeek, status: 'published' } });
-    const planned = R.group('post', { by: ['format'], where: { ...thisWeek, status: { ne: 'published' } } });
-    const cnt = (rows, fmt) => rows.filter(r => (fmt === 'video' ? r.format === 'video' : r.format !== 'video')).reduce((s, r) => s + r.n, 0);
+    const done = R.group('post', { by: ['media'], where: { ...thisWeek, status: 'published' } });
+    const planned = R.group('post', { by: ['media'], where: { ...thisWeek, status: { ne: 'published' } } });
+    const cnt = (rows, kind) => rows.filter(r => (kind === 'video' ? r.media === 'video' : r.media !== 'video')).reduce((s, r) => s + r.n, 0);
     const series = R.group('metric', { by: ['week'], sum: ['views', 'clicks', 'followers', 'newFollowers', 'orders', 'posts'], order: ['week', 'desc'], limit: 12 }).reverse();
     const firstWeek = series.length ? series[0].week : today;
     const heatFrom = addDays(mon, -7 * 11);
     let sales = null;
-    try { const r = ctx.salesReport(); sales = { today: r.today, week: r.week, top: r.top, cats: r.cats }; } catch { /* không có báo cáo bán hàng */ }
+    if (ctx.gameOn) try { const r = ctx.salesReport(); sales = { today: r.today, week: r.week, top: r.top, cats: r.cats }; } catch { /* không có báo cáo bán hàng */ }
     return {
       today, week: { from: mon, to: sun },
       posts: { total: status.reduce((s, r) => s + r.n, 0), byStatus: Object.fromEntries(POST_STATUS.map(s => [s, (status.find(r => r.status === s) || { n: 0 }).n])) },
@@ -626,12 +700,140 @@ module.exports = function createCms(ctx) {
       reach: R.group('metric', { by: ['platform'], sum: ['views', 'clicks', 'newFollowers'], where: { week: { gte: firstWeek } } }),
       heat: { from: heatFrom, days: R.group('post', { by: ['publishAt'], where: { publishAt: { gte: heatFrom, lte: sun } } }).map(r => [r.publishAt, r.n]) },
       upcoming: R.query('post', { where: { publishAt: { gte: today }, status: { ne: 'published' } }, sort: 'publishAt', dir: 'asc', per: 6 }).rows
-        .map(({ id, title, platform, format, publishAt, status: s }) => ({ id, title, platform, format, publishAt, status: s })),
+        .map(({ id, title, platform, media, publishAt, status: s }) => ({ id, title, platform, media, publishAt, status: s })),
       products: Object.fromEntries(R.group('product', { by: ['status'], sum: ['stock'] }).map(r => [r.status, { n: r.n, stock: r.stock }])),
       lowStock: R.query('product', { where: { status: 'active', stock: { lte: 3 } }, sort: 'stock', dir: 'asc', per: 5 }).rows.map(({ id, name, stock }) => ({ id, name, stock })),
       users: { characters: Object.keys(saves).length, accounts: accounts.size, online: online.size, banned: Object.values(saves).filter(d => d && d.banned).length },
-      series, sales, activity: R.recent(10), store: R.kind,
+      series, sales, gameOn: !!ctx.gameOn, activity: R.recent(10), store: R.kind, blog: blogOverview(today),
+      feedbackUnread: (() => { try { return ctx.feedback ? ctx.feedback.list().filter(x => !x.read).length : 0; } catch { return 0; } })(),
     };
+  }
+  // Blog trên website: bài đã lên, bài của đội chờ Giang duyệt, bài đội đang sửa, bài sắp đăng
+  function blogOverview(today) {
+    const rl = reviewList();
+    const web = allRows('post', { where: { platform: 'web', status: { in: ['scheduled', 'published'] } } });
+    const cmsUp = web.filter(x => x.publishAt > today)
+      .map(x => ({ title: x.title, date: x.publishAt, source: 'cms', state: 'scheduled', id: x.id }));
+    return {
+      cms: web.filter(x => x.status === 'published' && (!x.publishAt || x.publishAt <= today)).length,
+      repo: rl.filter(x => x.live).length,
+      pending: rl.filter(x => x.state === 'pending').sort((a, b) => a.deadline.localeCompare(b.deadline)).map(x => ({ slug: x.slug, title: x.title, date: x.date, deadline: x.deadline, rev: x.rev })),
+      working: rl.filter(x => x.state === 'changes' || x.state === 'approved').map(x => ({ slug: x.slug, title: x.title, date: x.publishOn, state: x.state })),
+      upcoming: [...rl.filter(x => x.state === 'scheduled').map(x => ({ slug: x.slug, title: x.title, date: x.publishOn, source: 'repo', state: 'scheduled' })), ...cmsUp].sort((a, b) => a.date.localeCompare(b.date)),
+    };
+  }
+  // Mọi dòng khớp điều kiện (đọc từng trang 500 dòng)
+  function allRows(kind, o = {}) {
+    const out = [];
+    for (let page = 1; ; page++) {
+      const r = R.query(kind, { ...o, sort: 'updated', dir: 'desc', per: 500, page, full: true });
+      out.push(...r.rows);
+      if (out.length >= r.total || !r.rows.length) return out;
+    }
+  }
+
+  // ---- Duyệt bài của đội nội dung (bài trong repo, web/content/blog) ----
+  // Đội viết bài với status: review và ngày đăng dự kiến. Giang góp ý, bấm Duyệt hoặc Yêu cầu sửa ở /quan-tri.
+  // Duyệt kèm góp ý: đội sửa theo góp ý rồi mới đổi status: scheduled. Bài chỉ lên web khi đã duyệt, đội đã lên lịch,
+  // và đã qua ngày đăng, đồng thời ngày đăng cách ngày duyệt ít nhất 7 ngày (duyệt trước 1 tuần).
+  function reviewState(p, today = vnDay()) {
+    const r = R.get('review', p.slug);
+    const rev = p.rev || 1;
+    const needsFix = !!(r && r.decision === 'changes' && rev <= r.rev);
+    if (!p.status) { // bài cũ, trước khi có quy trình duyệt: đăng theo ngày; vẫn nhận góp ý sửa
+      const live = p.date <= today;
+      return { state: needsFix ? 'changes' : live ? 'published' : 'scheduled', live, publishOn: p.date, deadline: '', review: r };
+    }
+    const deadline = addDays(p.date, -7);
+    if (r && r.decision === 'approved') {
+      // Duyệt sau ngày đăng: bài đã tự đăng rồi, giữ nguyên trên web.
+      if (r.approvedOn >= p.date) return { state: 'published', live: true, publishOn: p.date, deadline, review: r };
+      const publishOn = p.date > addDays(r.approvedOn, 7) ? p.date : addDays(r.approvedOn, 7);
+      if (p.status === 'scheduled') return { state: today >= publishOn ? 'published' : 'scheduled', live: today >= publishOn, publishOn, deadline, review: r };
+      return { state: 'approved', live: false, publishOn, deadline, review: r }; // đội đang sửa theo góp ý
+    }
+    // Đến ngày đăng mà Giang chưa duyệt (và không có yêu cầu sửa đang chờ) thì bài tự đăng.
+    if (!needsFix && today >= p.date) return { state: 'auto', live: true, publishOn: p.date, deadline, review: r };
+    return { state: needsFix ? 'changes' : 'pending', live: false, publishOn: p.date, deadline, review: r };
+  }
+  const repoAll = () => (ctx.repoPosts ? ctx.repoPosts() : []);
+  function reviewList() {
+    const today = vnDay();
+    return repoAll().map(p => {
+      const st = reviewState(p, today);
+      return { slug: p.slug, title: p.title, description: p.description, date: p.date, tag: p.tag, keywords: p.keywords, cover: p.cover || '', status: p.status, rev: p.rev || 1,
+        minutes: p.minutes, html: content.clean(p.html), state: st.state, live: st.live, publishOn: st.publishOn, deadline: st.deadline,
+        comments: st.review ? st.review.comments : [], approvedOn: st.review && st.review.decision === 'approved' ? st.review.approvedOn : '' };
+    }).sort((a, b) => b.date.localeCompare(a.date));
+  }
+  function decide(b, who) {
+    const slug = str(b.slug, 120), action = oneOf(b.action, ['comment', 'approve', 'changes'], ''), text = str(b.text, 4000);
+    const p = repoAll().find(x => x.slug === slug);
+    if (!p) return { code: 404, error: 'Không tìm thấy bài.' };
+    if (!action) return { error: 'Thao tác không hợp lệ.' };
+    if (action !== 'approve' && !text) return { error: 'Hãy ghi góp ý.' };
+    const old = R.get('review', slug) || { decision: '', rev: 0, approvedOn: '', comments: [] };
+    const it = { ...old, comments: [...(old.comments || [])] };
+    if (text || action !== 'comment') it.comments.push({ at: Date.now(), user: who, rev: p.rev || 1, kind: action, text });
+    if (action === 'approve') { it.decision = 'approved'; it.rev = p.rev || 1; it.approvedOn = vnDay(); }
+    if (action === 'changes') { it.decision = 'changes'; it.rev = p.rev || 1; it.approvedOn = ''; }
+    const saved = R.put('review', slug, cleanReview(it).value);
+    audit(who, action === 'comment' ? 'comment' : action, 'review', slug, (action === 'approve' ? 'Duyệt bài: ' : action === 'changes' ? 'Yêu cầu sửa: ' : 'Góp ý: ') + p.title);
+    return { value: { ...saved, slug, ...reviewState(p) } };
+  }
+  // Cho đội nội dung (đọc bằng khoá riêng, xem server.js): bài nào đã duyệt, cần sửa, góp ý gì
+  function reviewFeed() {
+    return reviewList().filter(x => x.status || x.comments.length).map(({ html, description, keywords, cover, minutes, ...x }) => x);
+  }
+
+  // ---- Ảnh, video tải lên cho bài viết ----
+  const UP_DIR = path.join(dataDir, 'uploads');
+  function upload(req, res, who) {
+    const declared = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+    if (!UPLOAD_TYPES[declared]) { req.resume(); return json(res, req, 415, { error: 'Chỉ nhận ảnh JPG, PNG, WebP, GIF, AVIF hoặc video MP4, WebM.' }); }
+    const max = UPLOAD_MAX[declared.split('/')[0]];
+    if (Number(req.headers['content-length']) > max) { req.resume(); return json(res, req, 413, { error: `File quá lớn (tối đa ${Math.round(max / 1048576)} MB).` }); }
+    const month = vnDay().slice(0, 7);
+    const dir = path.join(UP_DIR, month), name = crypto.randomBytes(10).toString('hex');
+    try { fs.mkdirSync(dir, { recursive: true }); } catch { /* đã có */ }
+    const tmp = path.join(dir, name + '.part');
+    const out = fs.createWriteStream(tmp, { flags: 'wx', mode: 0o640 });
+    let size = 0, head = Buffer.alloc(0), failed = false;
+    const fail = (code, error) => { if (failed) return; failed = true; out.destroy(); fs.rm(tmp, { force: true }, () => {}); req.resume(); json(res, req, code, { error }); };
+    req.on('data', d => {
+      size += d.length;
+      if (size > max) return fail(413, `File quá lớn (tối đa ${Math.round(max / 1048576)} MB).`);
+      if (head.length < 16) head = Buffer.concat([head, d.slice(0, 16)]);
+      if (!out.write(d)) { req.pause(); out.once('drain', () => req.resume()); }
+    });
+    req.on('error', () => fail(400, 'Tải lên bị ngắt.'));
+    req.on('end', () => {
+      if (failed) return;
+      out.end(() => {
+        const type = sniff(head);
+        if (!type || type.split('/')[0] !== declared.split('/')[0]) return fail(415, 'Nội dung file không đúng loại ảnh hoặc video.');
+        const file = name + '.' + UPLOAD_TYPES[type];
+        fs.rename(tmp, path.join(dir, file), e => {
+          if (e) return fail(500, 'Không lưu được file.');
+          audit(who, 'upload', 'media', `/uploads/${month}/${file}`, `Tải lên ${type.startsWith('video') ? 'video' : 'ảnh'} ${Math.round(size / 1024)} KB`);
+          json(res, req, 200, { url: `/uploads/${month}/${file}`, type, size });
+        });
+      });
+    });
+  }
+  function listMedia() {
+    const items = [];
+    try {
+      for (const month of fs.readdirSync(UP_DIR).filter(x => /^\d{4}-\d{2}$/.test(x)).sort().reverse()) {
+        for (const f of fs.readdirSync(path.join(UP_DIR, month))) {
+          if (!/^[0-9a-f]{20}\.(?:webp|jpe?g|png|gif|avif|mp4|webm)$/.test(f)) continue;
+          const st = fs.statSync(path.join(UP_DIR, month, f));
+          items.push({ url: `/uploads/${month}/${f}`, size: st.size, at: st.mtimeMs, video: /\.(mp4|webm)$/.test(f) });
+        }
+        if (items.length > 200) break;
+      }
+    } catch { /* chưa có thư mục */ }
+    return items.sort((a, b) => b.at - a.at).slice(0, 120);
   }
 
   // ---- Ghi: một mục, xoá, hàng loạt ----
@@ -643,9 +845,9 @@ module.exports = function createCms(ctx) {
     const out = E.clean(old ? { ...old, ...b } : b, old); // sửa một phần: ô không gửi lên giữ giá trị cũ
     if (out.error) return { code: 400, error: out.error };
     const newKey = out.id || id || newId();
-    if (kind === 'post') { // đường dẫn bài viết không được trùng
+    if (kind === 'post') { // đường dẫn bài viết không được trùng, kể cả với bài của đội nội dung trong repo
       const dup = R.find('post', 'slug', out.value.slug);
-      if (dup && dup.id !== newKey) out.value.slug = `${out.value.slug}-${newId().slice(0, 4)}`;
+      if ((dup && dup.id !== newKey) || repoAll().some(x => x.slug === out.value.slug)) out.value.slug = `${out.value.slug}-${newId().slice(0, 4)}`;
     }
     const it = R.put(kind, newKey, out.value);
     audit(who, old ? 'update' : 'create', kind, newKey, kind === 'metric' ? `Số liệu ${it.platform} tuần ${it.week}` : it[E.name]);
@@ -739,7 +941,26 @@ module.exports = function createCms(ctx) {
     if (!admin) return json(res, req, 401, { error: 'Cần đăng nhập.' });
     const who = admin.user, sp = params(req);
 
-    if (p === '/api/cms/me') return json(res, req, 200, { user: who, ui: pick(objectValues(), 'ui'), brand: pick(objectValues(), 'brand') });
+    if (p === '/api/cms/me') return json(res, req, 200, { user: who, gameOn: !!ctx.gameOn, ui: pick(objectValues(), 'ui'), brand: pick(objectValues(), 'brand') });
+    if (p === '/api/cms/ops' && !write) return json(res, req, 200, ctx.opsStatus ? await ctx.opsStatus() : {});
+    if (p === '/api/cms/media' && !write) return json(res, req, 200, listMedia());
+    if (p === '/api/cms/upload' && write) return upload(req, res, who);
+    if (p === '/api/cms/feedback' && !write) return json(res, req, 200, ctx.feedback ? { items: ctx.feedback.list(), ...ctx.feedback.status() } : { items: [] });
+    if (p === '/api/cms/feedback/read' && write && ctx.feedback) { const r = await readBody(req); return json(res, req, r.v && ctx.feedback.markRead(str(r.v.id, 40)) ? 200 : 404, { ok: true }); }
+    if (p.startsWith('/api/cms/feedback/file/') && !write && ctx.feedback) {
+      const [, id, name] = p.slice('/api/cms/feedback/file'.length).split('/');
+      const f = ctx.feedback.file(id || '', name || '');
+      if (!f) return json(res, req, 404, { error: 'Không có ảnh.' });
+      res.writeHead(200, { 'Content-Type': f.type, 'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; img-src 'self'" });
+      return void fs.createReadStream(f.file).pipe(res);
+    }
+    if (p === '/api/cms/review' && !write) return json(res, req, 200, reviewList());
+    if (p === '/api/cms/review/decide' && write) {
+      const r = await readBody(req);
+      if (!r.v) return json(res, req, 400, { error: 'Dữ liệu không hợp lệ.' });
+      const out = decide(r.v, who);
+      return out.error ? json(res, req, out.code || 400, { error: out.error }) : json(res, req, 200, out.value);
+    }
     if (p === '/api/cms/logout' && write) {
       const m = ADMIN_RE.exec(String(req.headers.cookie || '')); if (m) adminSessions.delete(m[1]);
       return json(res, req, 200, { ok: true }, { 'Set-Cookie': cookie(req, '0'.repeat(64), 0) });
@@ -748,6 +969,7 @@ module.exports = function createCms(ctx) {
     if (p === '/api/cms/activity' && !write) return json(res, req, 200, R.recent(int(sp.get('limit') || 30, 1, 200)));
     if (p === '/api/cms/schema' && !write) return json(res, req, 200, R.schema());
     if (p === '/api/cms/objects' && !write) return json(res, req, 200, { groups: OBJECT_SCHEMA, values: objectValues(), defaults: OBJ_DEFAULTS, meta: R.objectsMeta() });
+    if (p.startsWith('/api/cms/users') && !ctx.gameOn) return json(res, req, 404, { error: 'Game đang tắt.' });
     if (p === '/api/cms/users' && !write) return json(res, req, 200, users(sp));
 
     const m = /^\/api\/cms\/(posts|products|metrics|users|objects)(?:\/(get|save|delete|bulk))?$/.exec(p);
@@ -755,7 +977,11 @@ module.exports = function createCms(ctx) {
     const kind = { posts: 'post', products: 'product', metrics: 'metric', users: 'user', objects: 'object' }[m[1]];
     if (!write) {
       if (kind === 'user' || kind === 'object') return json(res, req, 404, { error: 'Not found' });
-      if (m[2] === 'get') { const it = R.get(kind, String(sp.get('id') || '')); return it ? json(res, req, 200, it) : json(res, req, 404, { error: 'Không tìm thấy.' }); }
+      if (m[2] === 'get') {
+        const it = R.get(kind, String(sp.get('id') || ''));
+        if (!it) return json(res, req, 404, { error: 'Không tìm thấy.' });
+        return json(res, req, 200, kind === 'post' && it.format !== 'html' ? { ...it, bodyHtml: content.mdToHtml(it.body) } : it); // bài Markdown cũ: trình soạn thảo mở bản HTML
+      }
       if (m[2]) return json(res, req, 405, { error: 'Method not allowed' });
       return json(res, req, 200, listQuery(kind, sp));
     }
@@ -787,7 +1013,9 @@ module.exports = function createCms(ctx) {
   return {
     handle,
     matches: p => p.startsWith('/api/cms/') || p.startsWith('/api/public/'),
-    products: () => R.query('product', { per: 500, full: true }).rows,
+    posts: () => allRows('post'),
+    products: () => allRows('product'),
+    reviewState, reviewFeed,
     store: R.kind,
   };
 };

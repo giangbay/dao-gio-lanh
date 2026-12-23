@@ -315,9 +315,14 @@ body.touch.modal-open #stick, body.touch.modal-open #padAct, body.touch.modal-op
 .q-bar b { display: block; height: 100%; background: linear-gradient(90deg, #19e3ff, #3de08a); }
 
 /* ==== Điện thoại và Túi đồ luôn nằm ngoài màn hình chính, ngay dưới nút menu ==== */
-body.ingame #toolbar:not(.open) > #btnPhone, body.ingame #toolbar:not(.open) > #btnBag { display: grid !important; position: relative; width: 44px; min-width: 44px; height: 44px; padding: 0; place-items: center; border-radius: 14px !important; font-size: 20px; color: #fff !important; background: var(--g-bg) !important; border: 1px solid var(--g-bd) !important; backdrop-filter: blur(12px); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+body.ingame #toolbar:not(.open) > #btnPhone, body.ingame #toolbar:not(.open) > #btnBag { display: grid !important; position: relative; width: 44px; min-width: 44px; height: 44px; padding: 0; place-content: center; place-items: center; gap: 0; border-radius: 14px !important; font-size: 20px; color: #fff !important; background: var(--g-bg) !important; border: 1px solid var(--g-bd) !important; backdrop-filter: blur(12px); box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
 body.ingame #toolbar:not(.open) > #btnPhone .tl, body.ingame #toolbar:not(.open) > #btnBag .tl { display: none; }
-body.ingame #toolbar:not(.open) > #btnPhone i, body.ingame #toolbar:not(.open) > #btnBag i { color: var(--n-cyan); }
+body.ingame #toolbar:not(.open) > #btnPhone i, body.ingame #toolbar:not(.open) > #btnBag i { color: var(--n-cyan); line-height: 1; display: block; }
 body.ingame #toolbar:not(.open) .ph-badge { position: absolute; top: -5px; right: -5px; }
 body.modal-open #toolbar:not(.open) > #btnPhone, body.modal-open #toolbar:not(.open) > #btnBag { visibility: hidden; }
 @media (max-height: 460px) and (orientation: landscape) { body.ingame #toolbar:not(.open) { flex-direction: row-reverse; align-items: flex-start; } }
+/* chat trên màn hình cảm ứng: chỉ 2 dòng mới nhất, mỗi dòng gọn một hàng (không còn chữ bị cắt ngang) */
+body.touch.ingame:not(.typing) #chat #log { max-height: none !important; overflow: hidden; padding: 5px 10px; line-height: 1.35; -webkit-mask-image: none !important; mask-image: none !important; }
+body.touch.ingame:not(.typing) #chat #log > div { display: none; }
+body.touch.ingame:not(.typing) #chat #log > div:nth-last-child(-n+2) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-height: 460px) and (orientation: landscape) { body.ingame .ph-frame { height: calc(100dvh - 24px) !important; min-height: 0; } }

@@ -1,8 +1,10 @@
-// Trang quản trị Cafe 448 (/quan-tri): tổng quan, bài viết (bảng + kanban kéo thả), sản phẩm, người dùng, số liệu.
+// Trang quản trị Cafe 448 (/quan-tri): tổng quan, lịch trình & kết nối, bài viết (bảng, kanban kéo thả, bài của đội
+// nội dung chờ duyệt, trình soạn bài toàn màn hình có ảnh/video), góp ý của khách, sản phẩm, người dùng (khi bật game), số liệu.
 // Dữ liệu lấy từ API /api/cms/* (cms.js). Dùng chung quan-tri-core.js (QT).
 'use strict';
 (() => {
-  const { $, h, icon, api, qs, toast, confirmBox, countUp, num, compact, vnd, dmy, dm, ago, localDay, LABEL, PLAT, platTag, badge, chart, destroyCharts, sparkline, fade, barFade, alpha, riseAnim, ui } = QT;
+  const { $, h, icon, api, qs, toast, confirmBox, countUp, num, compact, vnd, dmy, dm, ago, localDay, LABEL, PLAT, platTag, badge, chart, destroyCharts, sparkline, fade, barFade, alpha, riseAnim, ui, uploadFile, topicName } = QT;
+  let gameOn = false; // máy chủ chạy với GAME=1 thì mới có người chơi, doanh thu trong game
 
   const STATUS_COLOR = { idea: '#8b5cf6', draft: '#9ca3af', review: '#f59e0b', scheduled: '#3b82f6', published: '#2f9e77' };
   const brand = () => QT.css('--brand') || '#e0a43a';
@@ -30,7 +32,9 @@
   // ---- Điều hướng ----
   const TABS = {
     overview: { title: 'Tổng quan', crumb: 'Cafe 448 · tuần này', render: renderOverview },
+    ops: { title: 'Lịch trình & kết nối', crumb: 'Kế hoạch, đội tự động, tài khoản đã nối', render: renderOps },
     posts: { title: 'Bài viết', crumb: 'Nội dung · blog và mạng xã hội', render: renderPosts, add: () => editPost(null) },
+    feedback: { title: 'Góp ý của khách', crumb: 'Từ trang cafe448.com/gop-y', render: renderFeedback },
     products: { title: 'Sản phẩm', crumb: 'Cửa hàng · hàng Nga và đồ của quán', render: renderProducts, add: () => editProduct(null) },
     users: { title: 'Người dùng', crumb: 'Người chơi và hồ sơ trong game', render: renderUsers },
     metrics: { title: 'Số liệu', crumb: 'Mạng xã hội · nhập mỗi tuần', render: renderMetrics, add: () => $('mWeek') && $('mWeek').focus() },
@@ -135,6 +139,7 @@
     const s = d.series, last = s[s.length - 1], prev = s[s.length - 2];
     const deltaEl = (a, b) => { if (!b) return h('span', { class: 'delta text-body-secondary' }, 'chưa có tuần trước'); const p = b ? Math.round((a - b) / b * 100) : 0; return h('span', { class: `delta ${p >= 0 ? 'up' : 'down'}` }, icon(p >= 0 ? 'arrow-up-right' : 'arrow-down-right'), ` ${Math.abs(p)}% so với tuần trước`); };
     const sales = d.sales || { today: { revenue: 0, orders: 0 }, week: [] };
+    const blog = d.blog || { pending: [], working: [], upcoming: [] };
     const kpi = (cls, ic, label, value, fmt, sub, spark, color) => {
       const val = h('div', { class: 'value' }, '0'), cv = spark ? h('canvas', { 'aria-hidden': 'true' }) : null;
       const el = h('div', { class: 'col-6 col-xl-3' }, h('div', { class: `card kpi lift h-100 ${cls}` }, h('div', { class: 'card-body' }, h('div', { class: 'label' }, h('span', { class: 'ico' }, icon(ic)), label), val, h('div', { class: 'mt-1' }, sub)), cv ? h('div', { class: 'spark' }, cv) : null));
@@ -145,8 +150,13 @@
     const kpis = h('div', { class: 'row g-3 stagger' },
       kpi('hero', 'eye', 'Lượt xem tuần này', viewsNow, compact, last && last.week === d.week.from ? deltaEl(last.views, prev && prev.views) : h('span', { class: 'delta', style: { color: '#d6c3ad' } }, 'Chưa nhập số liệu tuần này'), s.map(x => x.views), brand()),
       kpi('', 'send-check', 'Bài đã đăng', d.posts.byStatus.published, num, h('span', { class: 'delta text-body-secondary' }, `${d.posts.byStatus.review} chờ duyệt · ${d.posts.byStatus.scheduled} đã hẹn`), s.map(x => x.posts), '#2f9e77'),
-      kpi('', 'people', 'Nhân vật trong game', d.users.characters, num, h('span', { class: 'delta text-body-secondary' }, h('span', { class: 'status-pill open py-0 px-2 me-1' }, h('span', { class: 'pulse' }), `${d.users.online} online`), `${d.users.accounts} tài khoản`), null),
-      kpi('', 'cup-hot', 'Doanh thu game hôm nay', sales.today.revenue, vnd, h('span', { class: 'delta text-body-secondary' }, `${sales.today.orders} đơn · 7 ngày ${vnd(sales.week.reduce((a, x) => a + x.revenue, 0))}`), sales.week.map(x => x.revenue), '#c8553d'));
+      gameOn ? kpi('', 'people', 'Nhân vật trong game', d.users.characters, num, h('span', { class: 'delta text-body-secondary' }, h('span', { class: 'status-pill open py-0 px-2 me-1' }, h('span', { class: 'pulse' }), `${d.users.online} online`), `${d.users.accounts} tài khoản`), null)
+        : kpi('', 'patch-check', 'Bài chờ bạn duyệt', blog.pending.length, num, h('span', { class: 'delta text-body-secondary' }, blog.pending.length ? `hạn gần nhất ${dmy(blog.pending[0].deadline)}` : 'không có bài chờ'), null),
+      gameOn ? kpi('', 'cup-hot', 'Doanh thu game hôm nay', sales.today.revenue, vnd, h('span', { class: 'delta text-body-secondary' }, `${sales.today.orders} đơn · 7 ngày ${vnd(sales.week.reduce((a, x) => a + x.revenue, 0))}`), sales.week.map(x => x.revenue), '#c8553d')
+        : kpi('', 'chat-heart', 'Góp ý chưa đọc', d.feedbackUnread || 0, num, h('span', { class: 'delta text-body-secondary' }, 'từ trang /gop-y'), null));
+    const link = (i, fn) => { const c = kpis.children[i].firstChild; c.classList.add('cursor-pointer'); c.onclick = fn; };
+    if (gameOn) link(2, () => go('users'));
+    else { link(2, () => { ps.mode = 'team'; go('posts'); }); link(3, () => go('feedback')); }
 
     // Vòng mục tiêu tuần
     const ring = (label, g, fmt = num) => {
@@ -178,18 +188,34 @@
       h('div', { class: 'heat-wrap' }, h('div', { class: 'heat-days' }, ['T2', '', 'T4', '', 'T6', '', 'CN'].map(t => h('span', {}, t))), h('div', { class: 'heat' }, cells)),
       h('div', { class: 'legend-dots mt-2 justify-content-end' }, 'Ít', [0, 1, 2, 3].map(l => h('i', { 'data-l': l, style: { background: ['var(--soft)', 'color-mix(in srgb, var(--brand) 35%, var(--soft))', 'color-mix(in srgb, var(--brand) 65%, var(--soft))', 'var(--brand)'][l] } })), 'Nhiều')));
 
-    const upcoming = card('Sắp đăng', 'Bài có ngày đăng từ hôm nay', d.upcoming.length ? h('div', { class: 'list-group list-group-flush stagger' }, d.upcoming.map((p, i) => h('button', { type: 'button', class: 'list-group-item list-group-item-action d-flex gap-3 align-items-center px-0 bg-transparent', style: { '--i': i }, onclick: () => editPost(p.id) },
-      h('div', { class: 'text-center rounded-3 px-2 py-1', style: { background: 'var(--soft)', minWidth: '52px' } }, h('div', { class: 'fw-bold fs-5 lh-1' }, p.publishAt.slice(8, 10)), h('small', { class: 'text-body-secondary' }, 'Th ' + Number(p.publishAt.slice(5, 7)))),
-      h('div', { class: 'flex-grow-1', style: { minWidth: 0 } }, h('div', { class: 'fw-semibold text-truncate' }, p.title), h('div', { class: 'd-flex gap-2 align-items-center mt-1 flex-wrap' }, platTag(p.platform), badge(p.status)))))) : emptyBox('calendar-check', 'Chưa có bài nào được hẹn ngày.'));
+    // Sắp đăng: bài của bạn (mọi kênh) + bài blog của đội đã duyệt và lên lịch
+    const ups = [...d.upcoming.map(p => ({ date: p.publishAt, title: p.title, tags: [platTag(p.platform), badge(p.status)], open: () => editPost(p.id) })),
+      ...blog.upcoming.filter(p => p.source === 'repo').map(p => ({ date: p.date, title: p.title, tags: [platTag('web'), h('span', { class: 'small text-body-secondary' }, 'đội nội dung'), badge('scheduled')], open: () => openReview(p.slug) }))]
+      .sort((a, b) => a.date.localeCompare(b.date)).slice(0, 8);
+    const upcoming = card('Sắp đăng', 'Bài có ngày đăng từ hôm nay', ups.length ? h('div', { class: 'list-group list-group-flush stagger' }, ups.map((p, i) => h('button', { type: 'button', class: 'list-group-item list-group-item-action d-flex gap-3 align-items-center px-0 bg-transparent', style: { '--i': i }, onclick: p.open },
+      h('div', { class: 'text-center rounded-3 px-2 py-1', style: { background: 'var(--soft)', minWidth: '52px' } }, h('div', { class: 'fw-bold fs-5 lh-1' }, p.date.slice(8, 10)), h('small', { class: 'text-body-secondary' }, 'Th ' + Number(p.date.slice(5, 7)))),
+      h('div', { class: 'flex-grow-1', style: { minWidth: 0 } }, h('div', { class: 'fw-semibold text-truncate' }, p.title), h('div', { class: 'd-flex gap-2 align-items-center mt-1 flex-wrap' }, p.tags))))) : emptyBox('calendar-check', 'Chưa có bài nào được hẹn ngày.'));
 
-    const actIcon = { create: 'plus-lg', update: 'pencil', delete: 'trash3', bulk: 'stack', objects: 'sliders', login: 'person-check' };
+    // Bài blog của đội nội dung: chờ bạn duyệt và đang sửa theo góp ý
+    const late = p => p.deadline && p.deadline < d.today;
+    const rvItem = (p, i, sub, end) => h('button', { type: 'button', class: 'list-group-item list-group-item-action d-flex gap-3 align-items-center px-0 bg-transparent', style: { '--i': i }, onclick: () => openReview(p.slug) },
+      h('div', { class: 'flex-grow-1', style: { minWidth: 0 } }, h('div', { class: 'fw-semibold lh-sm clamp2' }, p.title), h('div', { class: 'small text-body-secondary mt-1' }, sub)), end);
+    const reviewCard = card('Duyệt bài của đội', 'Duyệt trước ngày đăng ít nhất 1 tuần', blog.pending.length || blog.working.length ? h('div', {},
+      blog.pending.length ? h('div', { class: 'list-group list-group-flush stagger' }, blog.pending.map((p, i) => rvItem(p, i, `bản ${p.rev} · đăng ${dm(p.date)}`,
+        h('span', { class: `badge-st ${late(p) ? 'st-soldout' : 'st-review'} text-nowrap`, title: 'Hạn duyệt' }, icon('hourglass-split', 'me-1'), dmy(p.deadline))))) : null,
+      blog.working.length ? h('div', { class: 'fw-bold small text-body-secondary mt-3 mb-1' }, 'Đội đang sửa') : null,
+      blog.working.length ? h('div', { class: 'list-group list-group-flush' }, blog.working.map((p, i) => rvItem(p, i, p.state === 'approved' ? 'Đã duyệt, đội sửa theo góp ý rồi lên lịch' : 'Bạn đã yêu cầu sửa',
+        h('span', { class: 'small text-body-secondary text-nowrap' }, dmy(p.date))))) : null)
+      : emptyBox('patch-check', 'Không có bài nào chờ duyệt.'), h('button', { class: 'btn btn-sm btn-soft', type: 'button', title: 'Mọi bài của đội', onclick: () => { ps.mode = 'team'; go('posts'); } }, icon('arrow-right')));
+
+    const actIcon = { create: 'plus-lg', update: 'pencil', delete: 'trash3', bulk: 'stack', objects: 'sliders', login: 'person-check', upload: 'cloud-arrow-up', approve: 'patch-check', changes: 'arrow-repeat', comment: 'chat-left-text' };
     const activity = card('Hoạt động gần đây', 'Ai sửa gì trong trang quản trị', d.activity.length ? h('ul', { class: 'timeline stagger' }, d.activity.map((a, i) => h('li', { style: { '--i': i } }, h('span', { class: `dot ${a.action}` }, icon(actIcon[a.action] || 'dot')), h('div', {}, a.summary || a.action), h('time', {}, `${a.who} · ${ago(a.at)}`)))) : emptyBox('clock-history', 'Chưa có hoạt động.'));
 
     const topicTotal = Math.max(1, d.topics.reduce((a, t) => a + t.n, 0));
     const topics = card('Chủ đề', 'Tỷ lệ bài theo chủ đề', d.topics.length ? h('div', { class: 'd-grid gap-2' }, d.topics.sort((a, b) => b.n - a.n).map(t => {
       const bar = h('div', { class: 'progress-bar', style: { width: '0%', background: brand(), transition: 'width 1s cubic-bezier(.2,.8,.2,1)' } });
       requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = (t.n / topicTotal * 100) + '%'; }));
-      return h('div', {}, h('div', { class: 'd-flex justify-content-between small mb-1' }, h('span', {}, LABEL.topic[t.topic] || t.topic), h('b', {}, `${t.n} bài`)), h('div', { class: 'progress', style: { height: '8px', background: 'var(--soft)' }, role: 'progressbar', 'aria-valuenow': t.n, 'aria-valuemin': 0, 'aria-valuemax': topicTotal }, bar));
+      return h('div', {}, h('div', { class: 'd-flex justify-content-between small mb-1' }, h('span', {}, topicName(t.topic)), h('b', {}, `${t.n} bài`)), h('div', { class: 'progress', style: { height: '8px', background: 'var(--soft)' }, role: 'progressbar', 'aria-valuenow': t.n, 'aria-valuemin': 0, 'aria-valuemax': topicTotal }, bar));
     })) : emptyBox('tags', 'Chưa có bài viết.'));
     const low = d.lowStock.length ? h('div', { class: 'mt-4' }, h('div', { class: 'fw-bold mb-2' }, icon('exclamation-triangle', 'text-warning me-1'), 'Sắp hết hàng'),
       h('div', { class: 'd-flex flex-wrap gap-2' }, d.lowStock.map(p => h('button', { type: 'button', class: 'chip', onclick: () => editProduct(p.id) }, p.name, h('span', { class: 'badge text-bg-warning' }, `còn ${p.stock}`))))) : null;
@@ -199,10 +225,11 @@
       h('div', { class: 'row g-3' }, h('div', { class: 'col-lg-4' }, goals), h('div', { class: 'col-lg-8' }, mainCard)),
       h('div', { class: 'row g-3' },
         h('div', { class: 'col-md-6 col-xl-4' }, card('Phễu bài viết', 'Theo trạng thái', h('div', { class: 'chart-box sm' }, cvStatus))),
-        h('div', { class: 'col-md-6 col-xl-4' }, card('Doanh thu Cafe 448 trong game', '7 ngày gần nhất', sales.week.some(x => x.revenue) ? h('div', { class: 'chart-box sm' }, cvSales) : emptyBox('cup-hot', 'Chưa có đơn nào trong 7 ngày. Khách gọi món trong game là số liệu hiện ở đây.'))),
+        h('div', { class: 'col-md-6 col-xl-4' }, gameOn ? card('Doanh thu Cafe 448 trong game', '7 ngày gần nhất', sales.week.some(x => x.revenue) ? h('div', { class: 'chart-box sm' }, cvSales) : emptyBox('cup-hot', 'Chưa có đơn nào trong 7 ngày. Khách gọi món trong game là số liệu hiện ở đây.')) : reviewCard),
         h('div', { class: 'col-xl-4' }, card('Nền tảng', 'Số bài trên từng kênh', h('div', { class: 'chart-box sm' }, cvPlat)))),
       h('div', { class: 'row g-3' }, h('div', { class: 'col-xl-8' }, heat), h('div', { class: 'col-xl-4' }, upcoming)),
-      h('div', { class: 'row g-3' }, h('div', { class: 'col-lg-6' }, activity), h('div', { class: 'col-lg-6' }, topics))));
+      gameOn ? h('div', { class: 'row g-3' }, h('div', { class: 'col-lg-6 col-xl-4' }, activity), h('div', { class: 'col-lg-6 col-xl-4' }, topics), h('div', { class: 'col-xl-4' }, reviewCard))
+        : h('div', { class: 'row g-3' }, h('div', { class: 'col-lg-6' }, activity), h('div', { class: 'col-lg-6' }, topics))));
     v.querySelectorAll('[data-bs-toggle=tooltip]').forEach(el => new bootstrap.Tooltip(el, { container: 'body' }));
 
     // Vẽ biểu đồ sau khi khung đã có kích thước
@@ -223,7 +250,7 @@
         data: { labels: st.map(([k]) => LABEL.status[k]), datasets: [{ data: st.map(([, n]) => n), backgroundColor: st.map(([k]) => STATUS_COLOR[k]), borderWidth: 0, hoverOffset: 10, spacing: 3, borderRadius: 6 }] },
         options: { cutout: '72%', animation: { animateRotate: true, animateScale: true }, plugins: { legend: { position: 'right' }, centerText: { value: num(d.posts.total), label: 'bài viết' } }, interaction: { mode: 'nearest' } },
       }); else cvStatus.parentNode.replaceWith(emptyBox('pie-chart', 'Chưa có bài viết.'));
-      if (sales.week.some(x => x.revenue)) chart(cvSales, {
+      if (gameOn && sales.week.some(x => x.revenue)) chart(cvSales, {
         type: 'bar',
         data: { labels: sales.week.map(x => x.day), datasets: [{ label: 'Doanh thu', data: sales.week.map(x => x.revenue), backgroundColor: barFade('#c8553d'), maxBarThickness: 34 }] },
         options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${vnd(c.parsed.y)} · ${sales.week[c.dataIndex].orders} đơn` } } },
@@ -242,37 +269,74 @@
   }
   function setCounts(d) {
     $('cPosts').textContent = d.posts.total || '';
+    $('cPending').textContent = d.blog && d.blog.pending.length ? d.blog.pending.length : '';
+    $('cFeedback').textContent = d.feedbackUnread || '';
     $('cProducts').textContent = Object.values(d.products || {}).reduce((a, x) => a + x.n, 0) || '';
-    $('cUsers').textContent = d.users.characters || '';
+    $('cUsers').textContent = gameOn ? d.users.characters || '' : '';
   }
 
   // ================= BÀI VIẾT =================
-  const ps = { q: '', status: '', platform: '', format: '', topic: '', sort: 'updated', dir: 'desc', page: 1, mode: 'table' };
+  const ps = { q: '', status: '', platform: '', media: '', topic: '', sort: 'updated', dir: 'desc', page: 1, mode: 'table', rstate: '' };
+  // Trạng thái bài của đội nội dung (xem reviewState trong cms.js): [lớp màu, nhãn]
+  const RSTATE = { pending: ['st-review', 'Chờ duyệt'], changes: ['st-soldout', 'Chờ đội sửa'], approved: ['st-idea', 'Đã duyệt · đội đang sửa'], scheduled: ['st-scheduled', 'Đã lên lịch'], published: ['st-published', 'Đã đăng'], auto: ['st-published', 'Tự đăng (chưa duyệt)'] };
+  const rbadge = st => h('span', { class: 'badge-st ' + (RSTATE[st] || RSTATE.pending)[0] }, (RSTATE[st] || [0, st])[1]);
   async function renderPosts(v, alive) {
     const reload = () => go('posts', true);
-    setBulk('posts', { status: LABEL.status, platform: LABEL.platform, format: LABEL.format }, () => load(false));
+    setBulk('posts', { status: LABEL.status, platform: LABEL.platform, media: LABEL.media }, () => load(false));
     const head = h('div', { class: 'd-flex flex-wrap gap-2 align-items-center mb-3' });
     const filters = h('div', { class: 'd-flex flex-wrap gap-2 align-items-center mb-3' });
     const body = h('div', {});
     v.replaceChildren(head, filters, body);
     const modeBtn = (m, ic, label) => h('button', { type: 'button', class: `btn btn-soft${ps.mode === m ? ' active' : ''}`, 'aria-pressed': String(ps.mode === m), title: label, onclick: () => { ps.mode = m; reload(); } }, icon(ic), h('span', { class: 'd-none d-md-inline ms-1' }, label));
-    head.append(searchBox(ps, () => load(true), 'Tìm tiêu đề, từ khoá, nội dung… (không cần dấu)'), h('div', { class: 'btn-group ms-auto', role: 'group', 'aria-label': 'Kiểu xem' }, modeBtn('table', 'table', 'Bảng'), modeBtn('kanban', 'kanban', 'Kanban')));
-
+    const teamBtn = modeBtn('team', 'people', 'Bài của đội'), pend = h('span', { class: 'badge rounded-pill text-bg-warning ms-1 d-none' });
+    teamBtn.append(pend);
+    head.append(searchBox(ps, () => load(true), ps.mode === 'team' ? 'Tìm bài của đội…' : 'Tìm tiêu đề, từ khoá, nội dung… (không cần dấu)'), h('div', { class: 'btn-group ms-auto', role: 'group', 'aria-label': 'Kiểu xem' }, modeBtn('table', 'table', 'Bảng'), modeBtn('kanban', 'kanban', 'Kanban'), teamBtn));
+    let team = null;
+    const loadTeam = async () => { team = await api('review'); const n = team.filter(t => t.state === 'pending').length; pend.textContent = n; pend.classList.toggle('d-none', !n); return team; };
+    if (ps.mode !== 'team') loadTeam().catch(() => {});
     async function load(focusKeep) {
+      if (ps.mode === 'team') {
+        bulkCfg = null; syncSel();
+        const rows = await loadTeam();
+        if (!alive()) return;
+        const counts = {}; for (const t of rows) counts[t.state] = (counts[t.state] || 0) + 1;
+        filters.replaceChildren(chips(Object.fromEntries(Object.entries(RSTATE).map(([k, v]) => [k, v[1]])), counts, ps.rstate, k => { ps.rstate = k; load(); }),
+          h('span', { class: 'small text-body-secondary ms-md-auto' }, icon('info-circle', 'me-1'), 'Bài đội viết trong repo. Duyệt trước ngày đăng ít nhất 1 tuần.'));
+        body.replaceChildren(teamTable(rows));
+        return;
+      }
       const kan = ps.mode === 'kanban';
-      const q = { q: ps.q, status: kan ? '' : ps.status, platform: ps.platform, format: ps.format, topic: ps.topic, sort: kan ? 'publishAt' : ps.sort, dir: kan ? 'asc' : ps.dir, page: kan ? 1 : ps.page, per: kan ? 200 : '' };
+      const q = { q: ps.q, status: kan ? '' : ps.status, platform: ps.platform, media: ps.media, topic: ps.topic, sort: kan ? 'publishAt' : ps.sort, dir: kan ? 'asc' : ps.dir, page: kan ? 1 : ps.page, per: kan ? 200 : '' };
       const r = await api('posts?' + qs(q));
       if (!alive()) return;
       const f = r.facets;
-      const sel2 = (key, map) => { const s = h('select', { class: 'form-select form-select-sm w-auto', 'aria-label': key }, h('option', { value: '' }, { platform: 'Mọi nền tảng', format: 'Mọi định dạng', topic: 'Mọi chủ đề' }[key]), opts(map, ps[key], f[key])); s.addEventListener('change', () => { ps[key] = s.value; ps.page = 1; load(); }); return s; };
+      const sel2 = (key, map) => { const s = h('select', { class: 'form-select form-select-sm w-auto', 'aria-label': key }, h('option', { value: '' }, { platform: 'Mọi nền tảng', media: 'Mọi loại bài', topic: 'Mọi chủ đề' }[key]), opts(map, ps[key], f[key])); s.addEventListener('change', () => { ps[key] = s.value; ps.page = 1; load(); }); return s; };
       filters.replaceChildren(kan ? h('span', { class: 'small text-body-secondary' }, icon('hand-index', 'me-1'), 'Kéo thẻ sang cột khác để đổi trạng thái') : chips(LABEL.status, f.status, ps.status, k => { ps.status = k; ps.page = 1; load(); }),
-        h('div', { class: 'd-flex gap-2 ms-md-auto flex-wrap' }, sel2('platform', LABEL.platform), sel2('format', LABEL.format), sel2('topic', LABEL.topic)));
+        h('div', { class: 'd-flex gap-2 ms-md-auto flex-wrap' }, sel2('platform', LABEL.platform), sel2('media', LABEL.media), sel2('topic', { ...LABEL.topic, ...Object.fromEntries(Object.keys(f.topic || {}).filter(k => !LABEL.topic[k]).map(k => [k, topicName(k)])) })));
       if (kan) body.replaceChildren(kanban(r.rows, () => load()));
       else body.replaceChildren(postTable(r, () => load()));
       syncSel();
       if (focusKeep && $('q')) { /* ô tìm không bị dựng lại nên vẫn giữ con trỏ */ }
     }
     await load();
+  }
+  // Bảng bài của đội nội dung: lọc theo trạng thái duyệt, tìm theo tiêu đề (không dấu)
+  function teamTable(rows) {
+    const fold = x => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+    const k = fold(ps.q), list = rows.filter(t => (!ps.rstate || t.state === ps.rstate) && (!k || fold(t.title + ' ' + t.description).includes(k)))
+      .sort((a, b) => (a.state === 'pending' ? 0 : 1) - (b.state === 'pending' ? 0 : 1) || (a.state === 'pending' ? a.deadline.localeCompare(b.deadline) : b.date.localeCompare(a.date)));
+    if (!list.length) return h('div', { class: 'card' }, emptyBox('people', rows.length ? 'Không có bài nào khớp bộ lọc.' : 'Đội nội dung chưa có bài nào.'));
+    const today = localDay();
+    const table = h('table', { class: 'table table-hover align-middle' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Tiêu đề'), h('th', {}, 'Trạng thái'), h('th', { class: 'd-none d-sm-table-cell' }, 'Ngày đăng'), h('th', { class: 'd-none d-md-table-cell' }, 'Hạn duyệt'), h('th', { class: 'd-none d-lg-table-cell text-end' }, 'Góp ý'))),
+      h('tbody', { class: 'stagger' }, list.map((t, i) => h('tr', { style: { '--i': i }, class: 'cursor-pointer', onclick: () => openReview(t.slug) },
+        h('td', { style: { maxWidth: '0', width: '50%' } }, h('a', { class: 'row-title', href: '#posts', onclick: e => { e.preventDefault(); e.stopPropagation(); openReview(t.slug); } }, mark(t.title, ps.q)),
+          h('div', { class: 'row-sub' }, `${t.tag || 'Blog'} · bản ${t.rev} · ${t.minutes || 1} phút đọc`)),
+        h('td', { class: 'text-nowrap' }, rbadge(t.state)),
+        h('td', { class: 'd-none d-sm-table-cell small text-nowrap' }, dmy(t.publishOn || t.date)),
+        h('td', { class: 'd-none d-md-table-cell small text-nowrap' }, t.deadline && t.state === 'pending' ? h('span', { class: t.deadline < today ? 'text-danger fw-semibold' : '' }, dmy(t.deadline)) : h('span', { class: 'text-body-secondary' }, '—')),
+        h('td', { class: 'd-none d-lg-table-cell text-end small' }, t.comments.length ? h('span', {}, icon('chat-left-text', 'me-1'), t.comments.length) : h('span', { class: 'text-body-secondary' }, '—'))))));
+    return h('div', { class: 'card overflow-hidden' }, h('div', { class: 'table-wrap' }, table));
   }
   function postTable(r, reload) {
     if (!r.rows.length) return h('div', { class: 'card' }, emptyBox('journal-x', ps.q ? `Không có bài nào khớp "${ps.q}".` : 'Chưa có bài viết nào.', h('button', { class: 'btn btn-brand btn-sm mt-2', type: 'button', onclick: () => editPost(null) }, icon('plus-lg', 'me-1'), 'Viết bài đầu tiên')));
@@ -285,14 +349,14 @@
       } }, h('span', { style: { width: '8px', height: '8px', borderRadius: '50%', background: STATUS_COLOR[k] } }), t)))));
     const st = ps, rl = () => go('posts', true);
     const table = h('table', { class: 'table table-hover align-middle' },
-      h('thead', {}, h('tr', {}, h('th', { style: { width: '36px' } }, all), sortTh('Tiêu đề', 'title', st, rl), h('th', { class: 'd-none d-md-table-cell' }, 'Nền tảng'), h('th', { class: 'd-none d-lg-table-cell' }, 'Định dạng'),
+      h('thead', {}, h('tr', {}, h('th', { style: { width: '36px' } }, all), sortTh('Tiêu đề', 'title', st, rl), h('th', { class: 'd-none d-md-table-cell' }, 'Nền tảng'), h('th', { class: 'd-none d-lg-table-cell' }, 'Loại'),
         sortTh('Trạng thái', 'status', st, rl), sortTh('Ngày đăng', 'publishAt', st, rl, 'd-none d-sm-table-cell'), sortTh('Cập nhật', 'updated', st, rl, 'd-none d-xl-table-cell'))),
       h('tbody', { class: 'stagger' }, r.rows.map((p, i) => h('tr', { style: { '--i': i }, 'data-id': p.id, onclick: () => editPost(p.id), class: 'cursor-pointer' },
         h('td', {}, selBox(p.id)),
         h('td', { style: { maxWidth: '0', width: '50%' } }, h('a', { class: 'row-title', href: '#posts', onclick: e => { e.preventDefault(); e.stopPropagation(); editPost(p.id); } }, mark(p.title, ps.q)),
           h('div', { class: 'row-sub' }, mark(p.excerpt || '/' + p.slug, ps.q))),
         h('td', { class: 'd-none d-md-table-cell text-nowrap' }, platTag(p.platform)),
-        h('td', { class: 'd-none d-lg-table-cell small text-nowrap' }, icon(p.format === 'video' ? 'camera-reels' : p.format === 'image' ? 'image' : 'file-text', 'me-1 text-body-secondary'), LABEL.format[p.format]),
+        h('td', { class: 'd-none d-lg-table-cell small text-nowrap' }, icon(p.media === 'video' ? 'camera-reels' : p.media === 'image' ? 'image' : 'file-text', 'me-1 text-body-secondary'), LABEL.media[p.media]),
         h('td', { class: 'text-nowrap' }, statusDrop(p)),
         h('td', { class: 'd-none d-sm-table-cell small text-nowrap' }, p.publishAt ? dmy(p.publishAt) : h('span', { class: 'text-body-secondary' }, '—')),
         h('td', { class: 'd-none d-xl-table-cell small text-body-secondary text-nowrap' }, ago(p.updated))))));
@@ -322,7 +386,7 @@
     function kcard(p, i) {
       const c = h('article', { class: 'kcard', draggable: 'true', 'data-id': p.id, style: { '--i': i }, tabindex: '0', 'aria-label': p.title, onclick: () => editPost(p.id), onkeydown: e => { if (e.key === 'Enter') editPost(p.id); } },
         h('b', {}, p.title), h('div', { class: 'd-flex flex-wrap gap-2 align-items-center small' }, platTag(p.platform), p.publishAt ? h('span', { class: 'text-body-secondary' }, icon('calendar3', 'me-1'), dmy(p.publishAt)) : null,
-          p.format === 'video' ? h('span', { class: 'badge text-bg-dark' }, icon('camera-reels', 'me-1'), 'Video') : null));
+          p.media === 'video' ? h('span', { class: 'badge text-bg-dark' }, icon('camera-reels', 'me-1'), 'Video') : null));
       c.addEventListener('dragstart', e => { dragId = p.id; e.dataTransfer.setData('text/plain', p.id); e.dataTransfer.effectAllowed = 'move'; requestAnimationFrame(() => c.classList.add('dragging')); });
       c.addEventListener('dragend', () => { c.classList.remove('dragging'); dragId = null; });
       return c;
@@ -371,8 +435,10 @@
   const flashRow = id => setTimeout(() => { const tr = document.querySelector(`tr[data-id="${CSS.escape(id)}"]`); if (tr) tr.classList.add('flash'); }, 350);
 
   async function editPost(id) {
-    const p = id ? await api('posts/get?id=' + encodeURIComponent(id)).catch(e => { toast(e.message, 'err'); return null; }) : { status: 'draft', platform: 'web', format: 'article', topic: 'cafe', lang: 'vi', publishAt: localDay() };
+    const p = id ? await api('posts/get?id=' + encodeURIComponent(id)).catch(e => { toast(e.message, 'err'); return null; }) : { status: 'draft', platform: 'web', media: 'article', topic: 'drink', lang: 'vi', publishAt: localDay() };
     if (!p) return;
+    if (window.PostEditor) return compose(p); // trình soạn bài toàn màn hình (ảnh, video, YouTube)
+    // Dự phòng khi không tải được trình soạn thảo: ngăn kéo với ô Markdown
     const title = inp('fTitle', p.title, { maxlength: 200, required: true, placeholder: 'Ví dụ: Cà phê muối ở 448 Tây Sơn có gì đặc biệt?' });
     const slug = inp('fSlug', p.slug, { maxlength: 120, placeholder: 'tu-dong-theo-tieu-de' });
     let slugTouched = !!p.slug;
@@ -384,7 +450,7 @@
     const kw = inp('fKw', p.keywords, { maxlength: 300, placeholder: 'cafe 448, cà phê muối, tây sơn' });
     const media = inp('fMedia', p.mediaUrl, { type: 'url', maxlength: 500, placeholder: 'https://… link video hoặc ảnh' });
     const date = inp('fDate', p.publishAt, { type: 'date' });
-    const plat = sel1('fPlat', LABEL.platform, p.platform), fmt = sel1('fFmt', LABEL.format, p.format), lang = sel1('fLang', LABEL.lang, p.lang), topic = sel1('fTopic', LABEL.topic, p.topic), status = sel1('fStatus', LABEL.status, p.status);
+    const plat = sel1('fPlat', LABEL.platform, p.platform), fmt = sel1('fFmt', LABEL.media, p.media), lang = sel1('fLang', LABEL.lang, p.lang), topic = sel1('fTopic', LABEL.topic, p.topic), status = sel1('fStatus', LABEL.status, p.status);
     const serpT = h('div', { class: 't' }), serpU = h('div', { class: 'u' }), serpD = h('div', { class: 'd' });
     const refresh = () => {
       if (!slugTouched) slug.value = slugify(title.value);
@@ -397,7 +463,7 @@
     openEditor(id ? 'Sửa bài viết' : 'Bài viết mới', id ? p.title : 'Bài viết mới', [
       field('Tiêu đề', title, counter(title, 200, 90)),
       field('Đường dẫn', h('div', { class: 'input-group' }, h('span', { class: 'input-group-text' }, '/blog/'), slug)),
-      row(field('Nền tảng', plat), field('Định dạng', fmt), field('Ngôn ngữ', lang)),
+      row(field('Nền tảng', plat), field('Loại bài', fmt), field('Ngôn ngữ', lang)),
       row(field('Chủ đề', topic), field('Trạng thái', status), field('Ngày đăng', date)),
       field('Nội dung', body, words),
       field('Link video hoặc ảnh', media),
@@ -406,7 +472,7 @@
         h('div', { class: 'serp mb-3' }, serpU, serpT, serpD),
         field('Tiêu đề SEO', seoT, counter(seoT, 70, 60)), field('Mô tả SEO', seoD, counter(seoD, 170, 155)), field('Từ khoá', kw))),
     ], async () => {
-      const out = await api('posts/save', { id: id || undefined, title: title.value, slug: slug.value, body: body.value, seoTitle: seoT.value, seoDesc: seoD.value, keywords: kw.value, mediaUrl: media.value, publishAt: date.value, platform: plat.value, format: fmt.value, lang: lang.value, topic: topic.value, status: status.value });
+      const out = await api('posts/save', { id: id || undefined, title: title.value, slug: slug.value, body: body.value, seoTitle: seoT.value, seoDesc: seoD.value, keywords: kw.value, mediaUrl: media.value, publishAt: date.value, platform: plat.value, media: fmt.value, format: p.format === 'html' ? 'html' : 'md', lang: lang.value, topic: topic.value, status: status.value });
       toast(id ? 'Đã lưu bài viết' : 'Đã tạo bài viết mới'); afterSave(out.id);
     }, id ? async () => { await api('posts/delete', { id }); toast('Đã xoá bài viết'); afterSave(); } : null);
   }
@@ -440,7 +506,7 @@
             h('div', { class: 'thumb position-relative' }, h('span', { class: 'fw-bold' }, initials(p.name)), h('div', { class: 'position-absolute top-0 start-0 m-2' }, selBox(p.id)), h('div', { class: 'position-absolute top-0 end-0 m-2' }, badge(p.status, LABEL.pstatus))),
             h('div', { class: 'small text-body-secondary' }, p.category),
             h('div', { class: 'fw-bold lh-sm' }, mark(p.name, pr.q)),
-            h('div', { class: 'd-flex align-items-end justify-content-between mt-auto' }, h('div', { class: 'fs-5 fw-bold' }, vnd(p.price)), p.gamePrice ? h('span', { class: 'badge rounded-pill text-bg-warning' }, icon('coin', 'me-1'), `${p.gamePrice} vàng`) : null),
+            h('div', { class: 'd-flex align-items-end justify-content-between mt-auto' }, h('div', { class: 'fs-5 fw-bold' }, vnd(p.price)), gameOn && p.gamePrice ? h('span', { class: 'badge rounded-pill text-bg-warning' }, icon('coin', 'me-1'), `${p.gamePrice} vàng`) : null),
             h('div', {}, h('div', { class: 'd-flex justify-content-between small mb-1' }, h('span', { class: 'text-body-secondary' }, 'Tồn kho'), h('b', { class: p.stock <= 3 ? 'text-danger' : '' }, num(p.stock))), h('div', { class: 'stockbar' }, bar)))));
       })), h('div', { class: 'card mt-3' }, pager(r, pg => { pr.page = pg; load(); })));
       syncSel();
@@ -466,7 +532,7 @@
       field('Tên sản phẩm', name), field('Danh mục', cat), h('datalist', { id: 'pCats' }, cats.map(c => h('option', { value: c }))),
       h('div', { class: 'row g-2' }, h('div', { class: 'col-sm-6' }, field('Giá bán (₫)', price, priceTxt)), h('div', { class: 'col-sm-6' }, field('Tồn kho', h('div', { class: 'input-group' }, step(-1), stock, step(1))))),
       h('div', { class: 'mb-3' }, h('div', { class: 'form-label' }, 'Trạng thái'), seg),
-      field('Bán trong game (giá vàng, 0 = không bán)', game), field('Link ảnh', img), field('Mô tả', desc),
+      gameOn ? field('Bán trong game (giá vàng, 0 = không bán)', game) : null, field('Link ảnh', img), field('Mô tả', desc),
     ], async () => {
       const out = await api('products/save', { id: id || undefined, name: name.value, category: cat.value, price: price.value, stock: stock.value, gamePrice: game.value, imageUrl: img.value, description: desc.value, status: (document.querySelector('input[name=pStatus]:checked') || {}).value });
       toast(id ? 'Đã lưu sản phẩm' : 'Đã thêm sản phẩm'); afterSave(out.id);
@@ -576,19 +642,238 @@
     await loadList();
   }
 
+  // ================= SOẠN BÀI (toàn màn hình) =================
+  // Trình soạn thảo PostEditor (public/admin/editor.js, TipTap): ảnh, video, YouTube, kéo thả, dán ảnh. Lưu dạng HTML đã lọc ở máy chủ.
+  let overlayKeys = null;
+  function closeOverlay() {
+    const old = $('composer'); if (old) { if (old._ed) old._ed.destroy(); old.remove(); }
+    document.body.classList.remove('noscroll');
+    if (overlayKeys) { document.removeEventListener('keydown', overlayKeys); overlayKeys = null; }
+  }
+  // Khung toàn màn hình dùng chung cho soạn bài và duyệt bài
+  function overlay(label, head, main, side, onKey) {
+    closeOverlay();
+    const wrap = h('div', { id: 'composer', class: 'composer', role: 'dialog', 'aria-modal': 'true', 'aria-label': label },
+      h('header', { class: 'c-head' }, head), h('div', { class: 'c-grid' }, h('main', { class: 'c-main' }, main), h('aside', { class: 'c-side' }, side)));
+    document.body.append(wrap); document.body.classList.add('noscroll');
+    overlayKeys = e => { if (!document.querySelector('dialog[open], .modal.show')) onKey(e); };
+    document.addEventListener('keydown', overlayKeys);
+    return wrap;
+  }
+  const sideSec = (title, ...kids) => h('section', { class: 'c-sec' }, h('h3', {}, title), kids);
+  const lab = (text, el, extra) => h('div', { class: 'mb-3' }, h('label', { class: 'form-label d-flex justify-content-between gap-2', for: el.id }, h('span', {}, text), extra || null), el);
+
+  function compose(p) {
+    let dirty = false, saving = false, ed = null;
+    const uid = 'c' + Date.now().toString(36);
+    const title = h('textarea', { class: 'c-title', rows: 1, maxlength: 200, placeholder: 'Tiêu đề bài viết', 'aria-label': 'Tiêu đề' }); title.value = p.title || '';
+    const fit = () => { title.style.height = 'auto'; title.style.height = title.scrollHeight + 'px'; };
+    const host = h('div', { class: 'c-editor' });
+    const sel = (id, map, cur) => h('select', { id: uid + id, class: 'form-select form-select-sm' }, opts(map, cur));
+    const status = sel('st', LABEL.status, p.status || 'draft'), platform = sel('pl', LABEL.platform, p.platform || 'web'), media = sel('md', LABEL.media, p.media || 'article');
+    const topic = sel('tp', { ...LABEL.topic, ...(LABEL.topic[p.topic] || !p.topic ? {} : { [p.topic]: topicName(p.topic) }) }, p.topic || 'drink'), lang = sel('lg', LABEL.lang, p.lang || 'vi');
+    const publishAt = h('input', { id: uid + 'dt', class: 'form-control form-control-sm', type: 'date', value: p.publishAt || '' });
+    const seoTitle = h('input', { id: uid + 'sT', class: 'form-control form-control-sm', maxlength: 70, value: p.seoTitle || '', placeholder: 'Để trống: dùng tiêu đề bài' });
+    const seoDesc = h('textarea', { id: uid + 'sD', class: 'form-control form-control-sm', maxlength: 170, rows: 3, placeholder: 'Để trống: lấy đoạn đầu bài' }); seoDesc.value = p.seoDesc || '';
+    const keywords = h('input', { id: uid + 'kw', class: 'form-control form-control-sm', maxlength: 300, value: p.keywords || '', placeholder: 'cà phê muối tây sơn, quán cafe đống đa' });
+    const slug = h('input', { id: uid + 'sl', class: 'form-control form-control-sm', maxlength: 120, value: p.slug || '', placeholder: 'tự tạo từ tiêu đề' });
+    const slugOf = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+    // Xem trước trên Google
+    const gT = h('div', { class: 't' }), gU = h('div', { class: 'u' }), gD = h('div', { class: 'd' });
+    const preview = () => {
+      gT.textContent = (seoTitle.value || title.value || 'Tiêu đề bài viết') + ' · Cafe 448';
+      gU.textContent = 'cafe448.com › blog › ' + (slug.value || slugOf(title.value) || '…');
+      const c = host.querySelector('.pe-content'), text = (c ? [...c.children].map(e => e.textContent).join(' ') : '').replace(/\s+/g, ' ').trim();
+      gD.textContent = seoDesc.value || (text.length > 160 ? text.slice(0, 157) + '…' : text) || 'Mô tả sẽ lấy từ đoạn đầu bài.';
+    };
+    // Ảnh bìa
+    let cover = p.mediaUrl || '';
+    const coverBox = h('div', { class: 'c-cover' });
+    function drawCover() {
+      const pick = h('button', { type: 'button', class: 'btn btn-sm btn-soft' }, icon(cover ? 'arrow-repeat' : 'image', 'me-1'), cover ? 'Đổi ảnh bìa' : 'Chọn ảnh bìa');
+      pick.onclick = () => {
+        const i = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,image/avif' });
+        i.onchange = async () => {
+          const f = i.files[0]; if (!f) return;
+          pick.disabled = true; pick.textContent = 'Đang tải…';
+          try { const file = await window.PostEditor.prepareImage(f); const r = await uploadFile(file, q => { pick.textContent = `Đang tải… ${Math.round(q * 100)}%`; }); cover = r.url; dirty = true; drawCover(); }
+          catch (e) { toast(e.message, 'err'); drawCover(); }
+        };
+        i.click();
+      };
+      coverBox.replaceChildren(cover ? h('img', { src: cover, alt: 'Ảnh bìa' }) : h('div', { class: 'c-cover-empty' }, icon('image'), h('span', {}, 'Chưa có ảnh bìa. Bài không có ảnh dùng hình minh hoạ theo chủ đề.')),
+        h('div', { class: 'd-flex gap-2 mt-2' }, pick, cover ? h('button', { type: 'button', class: 'btn btn-sm btn-outline-secondary', onclick: () => { cover = ''; dirty = true; drawCover(); } }, 'Bỏ ảnh') : null));
+    }
+    drawCover();
+    const row2 = (a, b) => h('div', { class: 'row g-2' }, h('div', { class: 'col-6' }, a), h('div', { class: 'col-6' }, b));
+    const side = [
+      sideSec('Đăng bài', row2(lab('Trạng thái', status), lab('Ngày đăng', publishAt)), row2(lab('Nền tảng', platform), lab('Loại bài', media)), row2(lab('Chủ đề', topic), lab('Ngôn ngữ', lang))),
+      sideSec('Ảnh bìa', coverBox),
+      sideSec('Trên Google', h('div', { class: 'serp mb-3' }, gU, gT, gD),
+        lab('Tiêu đề SEO', seoTitle, counter(seoTitle, 70, 60)), lab('Mô tả SEO', seoDesc, counter(seoDesc, 170, 155)), lab('Từ khoá', keywords),
+        lab('Đường dẫn', h('div', { class: 'input-group input-group-sm' }, h('span', { class: 'input-group-text' }, '/blog/'), slug))),
+      p.id ? h('section', { class: 'c-sec' }, h('button', { type: 'button', class: 'btn btn-sm btn-outline-danger', onclick: del }, icon('trash3', 'me-1'), 'Xoá bài này')) : null,
+    ];
+    const pill = h('span', {}, badge(p.status || 'draft'));
+    const saved = h('span', { class: 'c-saved' }, p.id ? 'Đã lưu ' + ago(p.updated) : 'Chưa lưu');
+    const viewBtn = h('a', { class: 'btn btn-sm btn-soft d-none', target: '_blank', rel: 'noopener' }, icon('box-arrow-up-right', 'me-1'), h('span', { class: 'd-none d-md-inline' }, 'Xem trên web'));
+    const showView = () => { const live = p.id && p.status === 'published' && p.platform === 'web'; viewBtn.classList.toggle('d-none', !live); viewBtn.href = '/blog/' + (p.slug || ''); };
+    const pubBtn = h('button', { type: 'button', class: 'btn btn-sm btn-brand', onclick: () => { status.value = 'published'; if (!publishAt.value) publishAt.value = localDay(); save(true); } }, icon('send', 'me-1'), p.status === 'published' ? 'Cập nhật bài' : 'Đăng bài');
+    const head = [h('button', { type: 'button', class: 'btn btn-sm btn-soft', onclick: () => close() }, icon('arrow-left', 'me-1'), h('span', { class: 'd-none d-sm-inline' }, 'Bài viết')), pill, saved, h('span', { class: 'flex-grow-1' }), viewBtn,
+      h('button', { type: 'button', class: 'btn btn-sm btn-soft', title: 'Ctrl + S', onclick: () => save() }, icon('check2', 'me-1'), 'Lưu'), pubBtn];
+    const wrap = overlay('Soạn bài viết', head, [title, host], side, e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+      else if (e.key === 'Escape') close();
+    });
+    // Bài Markdown cũ: máy chủ gửi kèm bodyHtml để mở trong trình soạn thảo
+    ed = wrap._ed = window.PostEditor.create(host, { html: p.format === 'html' ? p.body || '' : p.bodyHtml || '', upload: uploadFile, listMedia: () => api('media'), onChange: () => { dirty = true; preview(); } });
+    [title, seoTitle, seoDesc, slug, keywords, publishAt].forEach(i => i.addEventListener('input', () => { dirty = true; preview(); }));
+    [status, platform, media, topic, lang].forEach(i => i.addEventListener('change', () => { dirty = true; }));
+    title.addEventListener('input', fit); setTimeout(fit, 0); preview(); showView();
+    if (!p.id) title.focus();
+    async function save(publish) {
+      if (saving) return;
+      if (!title.value.trim()) { toast('Bài cần có tiêu đề.', 'err'); title.focus(); return; }
+      saving = true; saved.textContent = 'Đang lưu…';
+      try {
+        const r = await api('posts/save', { id: p.id || undefined, title: title.value.trim(), body: ed.getHTML(), format: 'html', status: status.value, publishAt: publishAt.value, platform: platform.value, media: media.value,
+          topic: topic.value, lang: lang.value, seoTitle: seoTitle.value, seoDesc: seoDesc.value, keywords: keywords.value, slug: slug.value, mediaUrl: cover });
+        Object.assign(p, r); dirty = false; slug.value = r.slug;
+        pill.replaceChildren(badge(r.status)); saved.textContent = 'Đã lưu ' + ago(r.updated); pubBtn.lastChild.textContent = r.status === 'published' ? 'Cập nhật bài' : 'Đăng bài';
+        showView(); preview();
+        toast(publish && r.platform === 'web' ? 'Đã đăng: cafe448.com/blog/' + r.slug : 'Đã lưu bài viết');
+      } catch (e) { saved.textContent = 'Chưa lưu'; toast(e.message, 'err'); }
+      finally { saving = false; }
+    }
+    async function del() {
+      if (!await confirmBox('Xoá bài này?', 'Bài sẽ bị xoá khỏi database và không khôi phục được.', 'Xoá')) return;
+      try { await api('posts/delete', { id: p.id }); dirty = false; close(); toast('Đã xoá bài viết'); } catch (e) { toast(e.message, 'err'); }
+    }
+    async function close() {
+      if (dirty && !await confirmBox('Bỏ thay đổi?', 'Bài có thay đổi chưa lưu. Đóng lại sẽ mất các thay đổi này.', 'Bỏ thay đổi')) return;
+      closeOverlay(); go(tab, true); if (p.id) flashRow(p.id);
+    }
+  }
+
+  // ================= DUYỆT BÀI CỦA ĐỘI NỘI DUNG =================
+  async function openReview(slug) {
+    const list = await api('review').catch(e => { toast(e.message, 'err'); return null; });
+    if (!list) return;
+    const t = list.find(x => x.slug === slug);
+    if (!t) return toast('Không tìm thấy bài.', 'err');
+    const today = localDay();
+    const art = h('div', { class: 'pe-content rv-article' });
+    art.innerHTML = t.html; // máy chủ đã lọc HTML (content.clean)
+    const KIND = { comment: ['chat-left-text', 'Góp ý'], changes: ['arrow-repeat', 'Yêu cầu sửa'], approve: ['patch-check', 'Duyệt'] };
+    const thread = t.comments.length ? h('ul', { class: 'timeline' }, t.comments.slice().reverse().map(c => h('li', {},
+      h('span', { class: 'dot ' + (c.kind === 'approve' ? 'create' : c.kind === 'changes' ? 'delete' : 'update') }, icon((KIND[c.kind] || KIND.comment)[0])),
+      h('div', {}, h('b', {}, (KIND[c.kind] || KIND.comment)[1]), c.text ? h('div', { class: 'rv-t' }, c.text) : null), h('time', {}, `${c.user || ''} · bản ${c.rev} · ${ago(c.at)}`))))
+      : h('div', { class: 'small text-body-secondary' }, 'Chưa có góp ý.');
+    const note = h('textarea', { id: 'rvNote', class: 'form-control', rows: 5, maxlength: 4000, placeholder: 'Góp ý cho đội: đoạn nào cần sửa, thêm, bỏ…' });
+    const send = async action => {
+      if (action !== 'approve' && !note.value.trim()) { toast('Hãy ghi góp ý trước.', 'err'); note.focus(); return; }
+      try {
+        await api('review/decide', { slug, action, text: note.value.trim() });
+        toast(action === 'approve' ? (note.value.trim() ? 'Đã duyệt. Đội sẽ sửa theo góp ý rồi lên lịch.' : 'Đã duyệt. Đội sẽ lên lịch đăng.') : action === 'changes' ? 'Đã gửi yêu cầu sửa.' : 'Đã gửi góp ý.');
+        openReview(slug); api('overview').then(setCounts).catch(() => {});
+      } catch (e) { toast(e.message, 'err'); }
+    };
+    const info = (k, v, cls) => h('div', { class: 'col-6' }, h('div', { class: 'small text-body-secondary' }, k), h('div', { class: 'fw-semibold ' + (cls || '') }, v));
+    const side = [
+      sideSec('Thông tin bài', h('div', { class: 'row g-2 mb-3' },
+        info('Ngày đăng', dmy(t.publishOn || t.date)),
+        t.deadline ? info('Hạn duyệt', dmy(t.deadline), t.state === 'pending' && t.deadline < today ? 'text-danger' : '') : null,
+        t.approvedOn ? info('Ngày duyệt', dmy(t.approvedOn)) : null,
+        info('Bản', String(t.rev)), info('Chủ đề', t.tag || '—'), info('Độ dài', `${t.minutes || 1} phút đọc`)),
+        t.description ? h('p', { class: 'small mb-2' }, h('b', {}, 'Mô tả trên Google: '), t.description) : null,
+        t.keywords ? h('p', { class: 'small mb-2' }, h('b', {}, 'Từ khoá: '), t.keywords) : null,
+        t.live ? h('a', { class: 'btn btn-sm btn-soft', href: '/blog/' + t.slug, target: '_blank', rel: 'noopener' }, icon('box-arrow-up-right', 'me-1'), 'Xem trên web') : null),
+      sideSec('Góp ý và duyệt', note,
+        h('div', { class: 'd-flex flex-wrap gap-2 mt-2' },
+          h('button', { type: 'button', class: 'btn btn-sm btn-soft', onclick: () => send('comment') }, icon('chat-left-text', 'me-1'), 'Gửi góp ý'),
+          h('button', { type: 'button', class: 'btn btn-sm btn-outline-danger', onclick: () => send('changes') }, icon('arrow-repeat', 'me-1'), 'Yêu cầu sửa'),
+          t.state !== 'published' ? h('button', { type: 'button', class: 'btn btn-sm btn-brand', onclick: () => send('approve') }, icon('patch-check', 'me-1'), 'Duyệt') : null),
+        h('p', { class: 'small text-body-secondary mt-2 mb-0' }, 'Duyệt kèm góp ý: đội sửa theo góp ý rồi mới lên lịch. Bài lên web sớm nhất 7 ngày sau ngày duyệt.')),
+      sideSec(`Lịch sử góp ý (${t.comments.length})`, thread),
+    ];
+    const close = () => { closeOverlay(); go(tab, true); };
+    const head = [h('button', { type: 'button', class: 'btn btn-sm btn-soft', onclick: close }, icon('arrow-left', 'me-1'), h('span', { class: 'd-none d-sm-inline' }, 'Quay lại')),
+      rbadge(t.state), h('span', { class: 'c-saved' }, 'Bài của đội nội dung · chỉ đọc'), h('span', { class: 'flex-grow-1' })];
+    overlay('Duyệt bài', head, [h('h1', { class: 'c-title rv-title' }, t.title), h('div', { class: 'c-editor' }, h('div', { class: 'pe' }, h('div', { class: 'pe-body' }, art)))], side,
+      e => { if (e.key === 'Escape' && document.activeElement !== note) close(); });
+  }
+
+  // ================= LỊCH TRÌNH & KẾT NỐI =================
+  async function renderOps(v, alive) {
+    const o = await api('ops');
+    if (!alive()) return;
+    if (o.whiteboard) $('actions').append(h('a', { class: 'btn btn-soft', href: o.whiteboard, target: '_blank', rel: 'noopener' }, icon('easel2', 'me-1'), h('span', { class: 'd-none d-sm-inline' }, 'Whiteboard kế hoạch')));
+    $('actions').append(h('button', { class: 'btn btn-soft', type: 'button', title: 'Làm mới', onclick: () => go('ops', true) }, icon('arrow-clockwise')));
+    const ST = { ok: ['st-published', 'Xong'], run: ['st-scheduled', 'Đang chạy'], doing: ['st-scheduled', 'Đang làm'], next: ['st-draft', 'Sắp tới'], wait: ['st-review', 'Chờ Giang'], no: ['st-soldout', 'Chưa có'] };
+    const st = (k, text) => h('span', { class: 'badge-st text-nowrap ' + (ST[k] || ST.next)[0] }, text || (ST[k] || ST.next)[1]);
+    const conns = o.connections || [], when = x => (x ? ago(typeof x === 'number' ? x : Date.parse(x)) : '');
+    const kpi = (ic, label, value, sub, cls = '') => h('div', { class: 'col-6 col-xl-3' }, h('div', { class: `card kpi h-100 ${cls}` }, h('div', { class: 'card-body' }, h('div', { class: 'label' }, h('span', { class: 'ico' }, icon(ic)), label), h('div', { class: 'value' }, value), h('div', { class: 'mt-1 small text-body-secondary' }, sub))));
+    const okN = conns.filter(c => c.status === 'ok').length;
+    const kpis = h('div', { class: 'row g-3 stagger' },
+      kpi('globe2', 'cafe448.com', o.site && o.site.ok ? 'Hoạt động' : 'Lỗi', o.site ? `bản ${o.site.commit || '?'} · chạy ${when(o.site.startedAt)}` : '', 'hero'),
+      kpi('journal-check', 'Bài blog đã đăng', num(o.posts ? o.posts.published : 0), o.posts && o.posts.scheduled ? `${num(o.posts.scheduled)} bài hẹn ngày` : 'đội nội dung đăng T2 · T4 · T6'),
+      o.lighthouse ? kpi('speedometer2', 'Lighthouse (điện thoại)', `${o.lighthouse.performance} · ${o.lighthouse.seo}`, 'tốc độ · SEO') : null,
+      kpi('plug', 'Kết nối', `${okN}/${conns.length}`, (conns.find(c => c.status === 'wait') || {}).note || (okN === conns.length ? 'đủ cả' : '')));
+    const plan = card(o.planTitle || 'Kế hoạch', o.updated ? 'Các đội cập nhật ' + when(o.updated) : '', h('div', { class: 'row g-3' }, (o.plan || []).map(w => h('div', { class: 'col-lg-4' },
+      h('div', { class: 'plan-week h-100' }, h('div', { class: 'fw-bold mb-2' }, w.title), h('ul', { class: 'list-unstyled mb-0 d-grid gap-2' }, (w.items || []).map(it => h('li', { class: 'd-flex gap-2 align-items-start justify-content-between' }, h('span', { class: 'small' }, it.text), st(it.status, it.label)))))))));
+    const teams = card('Đội tự động', 'Lịch chạy và kết quả lần gần nhất', h('div', { class: 'table-wrap' }, h('table', { class: 'table align-middle mb-0' },
+      h('thead', {}, h('tr', {}, h('th', {}, 'Đội'), h('th', { class: 'd-none d-md-table-cell' }, 'Lịch'), h('th', {}, 'Lần chạy gần nhất'))),
+      h('tbody', {}, (o.teams || []).map(t => h('tr', {}, h('td', {}, h('div', { class: 'fw-semibold' }, `${t.icon || ''} ${t.name}`), h('div', { class: 'row-sub' }, t.desc || '')),
+        h('td', { class: 'd-none d-md-table-cell small', style: { minWidth: '120px' } }, t.schedule), h('td', {}, st(t.lastRun ? 'ok' : 'next', t.lastRun ? when(t.lastRun) : 'chưa chạy'), t.lastResult ? h('div', { class: 'row-sub wrap' }, t.lastResult) : null)))))));
+    const cn = card('Kết nối', 'Tài khoản và dịch vụ đội đang dùng', h('div', { class: 'list-group list-group-flush' }, conns.map(c => h('div', { class: 'list-group-item d-flex gap-3 align-items-center px-0 bg-transparent' },
+      h('div', { class: 'flex-grow-1', style: { minWidth: 0 } }, h('div', { class: 'fw-semibold' }, c.name), c.desc ? h('div', { class: 'small text-body-secondary' }, c.desc) : null, c.note && c.status !== 'ok' ? h('div', { class: 'small text-body-secondary' }, c.note) : null),
+      h('span', { class: 'flex-shrink-0' }, st(c.status, c.label)), c.href ? h('a', { class: 'btn btn-sm btn-soft text-nowrap flex-shrink-0', href: c.href, target: '_blank', rel: 'noopener' }, c.action || 'Mở') : null))));
+    const reports = card('Báo cáo gần nhất', 'Các đội ghi lại sau mỗi lượt chạy', (o.reports || []).length ? h('ul', { class: 'timeline stagger' }, o.reports.slice(0, 8).map((r, i) => h('li', { style: { '--i': i } },
+      h('span', { class: 'dot update' }, icon('journal-text')), h('div', { class: 'wrap' }, r.text), h('time', {}, `${r.who} · ${when(r.at)}${r.commit ? ' · ' + r.commit : ''}`)))) : emptyBox('journal', 'Chưa có báo cáo.'));
+    v.replaceChildren(h('div', { class: 'd-grid gap-3' }, kpis, plan, h('div', { class: 'row g-3' }, h('div', { class: 'col-xl-7' }, teams), h('div', { class: 'col-xl-5' }, cn)), reports));
+  }
+
+  // ================= GÓP Ý CỦA KHÁCH (/gop-y) =================
+  async function renderFeedback(v, alive) {
+    const d = await api('feedback');
+    if (!alive()) return;
+    $('actions').append(h('button', { class: 'btn btn-soft', type: 'button', title: 'Làm mới', onclick: () => go('feedback', true) }, icon('arrow-clockwise')));
+    const items = d.items || [], unread = items.filter(x => !x.read).length;
+    $('cFeedback').textContent = unread || '';
+    const mail = h('div', { class: `alert ${d.mailReady ? 'alert-success' : 'alert-warning'} d-flex gap-2 align-items-start mb-0` }, icon(d.mailReady ? 'envelope-check' : 'envelope-exclamation'),
+      h('div', {}, d.mailReady ? `Mỗi góp ý mới được gửi mail tới ${d.to}.` : `Chưa bật gửi mail tới ${d.to || 'hộp thư của quán'}: máy chủ chưa có GMAIL_USER và GMAIL_APP_PASSWORD. Góp ý vẫn được lưu ở đây.`));
+    const phone = x => String(x || '').replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');
+    const one = (it, i) => h('div', { class: `card fb-item${it.read ? '' : ' unread'}`, style: { '--i': i } }, h('div', { class: 'card-body' },
+      h('div', { class: 'd-flex flex-wrap gap-2 align-items-center mb-2' },
+        h('span', { class: 'avatar', style: { background: `hsl(${[...String(it.name)].reduce((a, c) => (a * 31 + c.codePointAt(0)) % 360, 0)} 55% 45%)` } }, String(it.name || '?').trim().slice(0, 1).toUpperCase()),
+        h('b', {}, it.name), h('a', { href: 'tel:' + it.phone, class: 'small' }, icon('telephone', 'me-1'), phone(it.phone)),
+        h('span', { class: 'small text-body-secondary' }, ago(it.at)),
+        h('span', { class: 'ms-auto' }), h('span', { class: 'badge-st ' + (it.mailed ? 'st-published' : 'st-draft') }, it.mailed ? 'Đã gửi mail' : 'Chưa gửi mail'),
+        it.read ? h('span', { class: 'small text-body-secondary' }, icon('check2-all', 'me-1'), 'Đã đọc')
+          : h('button', { class: 'btn btn-sm btn-soft', type: 'button', onclick: async () => { try { await api('feedback/read', { id: it.id }); go('feedback', true); } catch (e) { toast(e.message, 'err'); } } }, icon('check2', 'me-1'), 'Đánh dấu đã đọc')),
+      !it.mailed && it.mailError ? h('div', { class: 'small text-danger mb-2' }, 'Lỗi gửi mail: ' + it.mailError) : null,
+      h('p', { class: 'mb-2', style: { whiteSpace: 'pre-wrap' } }, it.message),
+      (it.images || []).length ? h('div', { class: 'd-flex gap-2 flex-wrap' }, it.images.map(n => h('a', { href: `/api/cms/feedback/file/${encodeURIComponent(it.id)}/${encodeURIComponent(n)}`, target: '_blank', rel: 'noopener' },
+        h('img', { class: 'fb-img', src: `/api/cms/feedback/file/${encodeURIComponent(it.id)}/${encodeURIComponent(n)}`, alt: 'Ảnh khách gửi', loading: 'lazy' })))) : null));
+    v.replaceChildren(h('div', { class: 'd-grid gap-3' }, mail,
+      items.length ? h('div', { class: 'd-grid gap-3 stagger' }, items.map(one)) : h('div', { class: 'card' }, emptyBox('chat-heart', 'Chưa có góp ý nào. Khách gửi ở trang /gop-y sẽ hiện ở đây.'))));
+  }
+
   // ================= BẢNG LỆNH (Ctrl+K) =================
   const palEl = $('palette'), palModal = new bootstrap.Modal(palEl), palInput = $('palInput'), palList = $('palList');
   const COMMANDS = [
-    ['Tổng quan', 'grid-1x2', () => go('overview')], ['Bài viết', 'journal-richtext', () => go('posts')], ['Sản phẩm', 'bag-heart', () => go('products')],
-    ['Người dùng', 'people', () => go('users')], ['Số liệu', 'graph-up-arrow', () => go('metrics')],
+    ['Tổng quan', 'grid-1x2', () => go('overview')], ['Lịch trình & kết nối', 'calendar2-week', () => go('ops')], ['Bài viết', 'journal-richtext', () => go('posts')],
+    ['Bài của đội chờ duyệt', 'patch-check', () => { ps.mode = 'team'; ps.rstate = 'pending'; go('posts'); }], ['Góp ý của khách', 'chat-heart', () => go('feedback')], ['Sản phẩm', 'bag-heart', () => go('products')],
+    ['Người dùng', 'people', () => go('users'), null, 'game'], ['Số liệu', 'graph-up-arrow', () => go('metrics')],
     ['Viết bài mới', 'pencil-square', () => editPost(null), 'N'], ['Thêm sản phẩm', 'bag-plus', () => editProduct(null)], ['Nhập số liệu tuần', 'clipboard-plus', () => { go('metrics'); setTimeout(() => $('mWeek') && $('mWeek').focus(), 400); }],
-    ['Tham số và database (/object)', 'sliders2', () => { location.href = '/quan-tri/object'; }], ['Đổi sáng / tối', 'circle-half', () => QT.toggleTheme()], ['Vào game', 'controller', () => { location.href = '/'; }], ['Đăng xuất', 'box-arrow-right', () => QT.logout()],
+    ['Tham số và database (/object)', 'sliders2', () => { location.href = '/quan-tri/object'; }], ['Đổi sáng / tối', 'circle-half', () => QT.toggleTheme()],
+    ['Xem website', 'cup-hot', () => { window.open('/', '_blank', 'noopener'); }], ['Vào game', 'controller', () => { location.href = '/dao-gio-lanh'; }, null, 'game'], ['Đăng xuất', 'box-arrow-right', () => QT.logout()],
   ];
   let palItems = [], palIdx = 0;
   const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
   function palRender(extra = []) {
     const q = fold(palInput.value.trim());
-    palItems = [...COMMANDS.filter(c => !q || fold(c[0]).includes(q)).map(c => ({ label: c[0], icon: c[1], run: c[2], key: c[3] })), ...extra];
+    palItems = [...COMMANDS.filter(c => (gameOn || c[4] !== 'game') && (!q || fold(c[0]).includes(q))).map(c => ({ label: c[0], icon: c[1], run: c[2], key: c[3] })), ...extra];
     palIdx = Math.min(palIdx, Math.max(0, palItems.length - 1));
     palList.replaceChildren(...(palItems.length ? palItems.map((c, i) => h('button', { type: 'button', role: 'option', 'aria-selected': String(i === palIdx), class: `list-group-item list-group-item-action${i === palIdx ? ' active' : ''}`, onclick: () => palRun(i), onmousemove: () => { if (palIdx !== i) { palIdx = i; palRender(extra); } } },
       icon(c.icon), h('span', { class: 'text-truncate' }, c.label), c.key ? h('kbd', {}, c.key) : null)) : [h('div', { class: 'px-4 py-3 text-body-secondary' }, 'Không có lệnh nào khớp.')]));
@@ -614,8 +899,8 @@
 
   // ---- Phím tắt ----
   document.addEventListener('keydown', e => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); return; }
-    if (typing(e) || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.modal.show, .offcanvas.show:not(.sidebar)')) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !$('composer')) { e.preventDefault(); openPalette(); return; }
+    if (typing(e) || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('.modal.show, .offcanvas.show:not(.sidebar), #composer')) return;
     if (e.key === '/' && $('q')) { e.preventDefault(); $('q').focus(); }
     else if (e.key.toLowerCase() === 'n' && TABS[tab].add) { e.preventDefault(); TABS[tab].add(); }
   });
@@ -626,6 +911,9 @@
   QT.onTheme(t => { $('themeBtn').replaceChildren(icon(t === 'dark' ? 'sun' : 'moon-stars')); if (tab === 'overview' || tab === 'metrics') go(tab, true); });
   document.querySelectorAll('#nav .nav-link[data-tab]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); go(a.dataset.tab); }));
   QT.boot(async me => {
+    gameOn = !!me.gameOn; // game tắt: ẩn người dùng (nhân vật trong game), doanh thu game
+    if (!gameOn) delete TABS.users;
+    $('navUsers').classList.toggle('d-none', !gameOn); $('navGame').classList.toggle('d-none', !gameOn);
     $('who').textContent = me.user;
     if (me.brand && me.brand.name) { $('brandName').textContent = me.brand.name; }
     $('themeBtn').replaceChildren(icon(QT.effectiveTheme() === 'dark' ? 'sun' : 'moon-stars'));

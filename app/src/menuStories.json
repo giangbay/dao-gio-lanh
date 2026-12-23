@@ -1,0 +1,246 @@
+{
+  "coffee": {
+    "title": "Từ rừng Ethiopia tới Tây Nguyên",
+    "intro": "Hạt cà phê đi qua Yemen, lên tàu buôn, rồi mới bén rễ ở Tây Nguyên.",
+    "origin": [
+      [
+        "Ethiopia và Yemen",
+        "Cà phê arabica có gốc ở rừng tây nam Ethiopia. Giữa thế kỷ 15, hạt được đưa qua Biển Đỏ sang Yemen và lần đầu trồng để buôn bán."
+      ],
+      [
+        "Việt Nam, năm 1857",
+        "Một số linh mục Pháp mang cà phê chè (arabica) vào, trồng thử từ Hà Nam tới Quảng Trị. Năm 1908 có thêm cà phê vối (robusta) và cà phê mít."
+      ],
+      [
+        "Tây Nguyên",
+        "Cà phê vối hợp đất và khí hậu nơi đây. Năm 2022, năm tỉnh Tây Nguyên có khoảng 639.000 ha, gần 90% diện tích cà phê cả nước."
+      ]
+    ],
+    "why": "Năm món đi từ đậm tới dịu, để ai cũng có ly hợp vị: cà phê đen và coldbrew cho người không thích sữa, cà phê nâu cho người muốn đậm mà êm, bạc xỉu cho người mới tập uống, cà phê muối cho hôm muốn đổi vị.",
+    "sourcing": "Cà phê của quán lấy từ xưởng. Quán chọn chỗ này vì giá hợp lý và hàng mới.",
+    "sources": [
+      [
+        "World Coffee Research, Yemeni coffee",
+        "https://worldcoffeeresearch.org/news/2020/yemeni-coffee-how-genetically-diverse-is-it"
+      ],
+      [
+        "Tạp chí Công Thương, Quê hương mới của cà phê vối",
+        "https://tapchicongthuong.vn/que-huong-moi-cua-ca-phe-voi-la-o-tay-nguyen-viet-nam-103137.htm"
+      ]
+    ]
+  },
+  "yogurt": {
+    "title": "Túi da của dân du mục và bông hoa mặt trời",
+    "intro": "Hai món nhâm nhi, hai quê xa nhau: sữa chua từ Tây Á, hạt hướng dương từ Bắc Mỹ.",
+    "origin": [
+      [
+        "Tây Á và Trung Đông",
+        "Chuyện kể rằng dân du mục đựng sữa trong túi da, sữa lên men và để được lâu hơn. Chữ yogurt được cho là gốc Thổ Nhĩ Kỳ, nghĩa là làm đặc lại."
+      ],
+      [
+        "Đầu thế kỷ 20",
+        "Nhà khoa học Bulgaria Stamen Grigorov tìm ra loại vi khuẩn làm sữa thành sữa chua. Ngày nay sữa chua vẫn được làm từ vi khuẩn này cùng một loại nữa."
+      ],
+      [
+        "Bắc Mỹ, rồi vòng qua Nga",
+        "Người bản địa ở miền đông Bắc Mỹ thuần hoá hướng dương từ hàng nghìn năm trước. Khoảng năm 1500 cây sang châu Âu làm cảnh, tới Nga mới được trồng nhiều để ép dầu và cắn hạt."
+      ]
+    ],
+    "why": "Đây là nhóm dành cho lúc bạn đã có đồ uống mà vẫn muốn nhấm nháp thêm. Sữa chua mềm, mát, hợp ăn một mình khi hơi đói. Hướng dương khô, bùi, hợp đặt giữa bàn cho cả nhóm.",
+    "sources": [
+      [
+        "Harvard Nutrition Source, Yogurt",
+        "https://nutritionsource.hsph.harvard.edu/food-features/yogurt/"
+      ],
+      [
+        "Iowa State University Extension, Sunflowers",
+        "https://yardandgarden.extension.iastate.edu/how-to/sunflowers-native-american-staple-modern-garden-favorite"
+      ],
+      [
+        "National Sunflower Association, History",
+        "https://www.sunflowernsa.com/all-about/history/"
+      ],
+      [
+        "Harter và cộng sự, Nature 2004",
+        "https://doi.org/10.1038/nature02710"
+      ]
+    ]
+  },
+  "juice": {
+    "title": "Những loại quả đi nửa vòng trái đất",
+    "intro": "Trong nhóm nước ép có quả vốn mọc gần Việt Nam, có quả phải vượt đại dương mới tới đây.",
+    "origin": [
+      [
+        "Đông Nam Á và Nam Trung Quốc",
+        "Bưởi được xem là cây bản địa của bán đảo Mã Lai và các đảo Đông Nam Á. Cam ngọt không có dạng mọc hoang, và được cho là hình thành gần vùng biên giới Trung Quốc và Việt Nam."
+      ],
+      [
+        "Châu Mỹ",
+        "Ổi, dứa và chanh leo đều có gốc ở châu Mỹ. Người Tây Ban Nha mang ổi và dứa tới Philippines, riêng dứa là từ thế kỷ 16; chanh leo đến thế kỷ 19 mới lan rộng."
+      ],
+      [
+        "Dứa vào Việt Nam",
+        "Dứa thường được cho là vào Đông Dương từ thế kỷ 16, theo chân người Bồ Đào Nha và Ấn Độ. Đến 1936–1937, giống Smooth Cayenne và các nhà máy chế biến quanh Sài Gòn mới tạo bước ngoặt cho nghề trồng dứa."
+      ]
+    ],
+    "why": "Nhóm này dành cho lúc bạn không muốn cà phê: các món đi từ chua gắt (chanh, chanh leo) tới ngọt dịu (táo, lê, dưa hấu), nên cả bàn dễ chọn mỗi người một vị. Muốn giải khát nhanh thì có dưa hấu và nước dừa, muốn vị đậm hơn thì có ổi, dứa, lựu.",
+    "sourcing": "Trái cây mua ở chợ đầu mối của thành phố. Quán chọn chợ vì giá hợp lý và quả tươi mới.",
+    "sources": [
+      [
+        "PROSEA: Citrus maxima (bưởi)",
+        "https://uses.plantnet-project.org/en/Citrus_maxima_(PROSEA)"
+      ],
+      [
+        "PROSEA: Citrus sinensis (cam)",
+        "https://uses.plantnet-project.org/en/Citrus_sinensis_(PROSEA)"
+      ],
+      [
+        "PROSEA: Psidium guajava (ổi)",
+        "https://uses.plantnet-project.org/en/Psidium_guajava_(PROSEA)"
+      ],
+      [
+        "PROSEA: Ananas comosus (dứa)",
+        "https://uses.plantnet-project.org/en/Ananas_comosus_(PROSEA)"
+      ],
+      [
+        "PROSEA: Passiflora edulis (chanh leo)",
+        "https://uses.plantnet-project.org/en/Passiflora_edulis_(PROSEA)"
+      ],
+      [
+        "ISHS: Pineapple Production in South Vietnam",
+        "https://ishs.org/ishs-article/425_12/"
+      ],
+      [
+        "CIRAD: Pineapple growing in Vietnam (PDF)",
+        "https://agritrop.cirad.fr/476230/1/ID476230.pdf"
+      ]
+    ]
+  },
+  "smoothie": {
+    "title": "Năm loại quả, năm chặng đường tới ly",
+    "intro": "Bơ, chuối, dâu, xoài, việt quất đến từ những vùng đất rất xa nhau, và mỗi quả bén rễ ở Việt Nam theo một cách.",
+    "origin": [
+      [
+        "Bơ: từ Mexico, Trung Mỹ",
+        "Cây bơ được cho là có gốc ở Mexico hoặc Trung Mỹ. Nó theo người Pháp tới Việt Nam vào khoảng những năm 1940 và hợp nhất với đất đỏ bazan Tây Nguyên."
+      ],
+      [
+        "Chuối: từ New Guinea",
+        "Dấu vết ở đầm Kuk, New Guinea cho thấy con người đã trồng chuối cách đây khoảng 6.500 đến 7.000 năm. Ở Việt Nam, chuối nay có hơn 163.000 ha."
+      ],
+      [
+        "Dâu: hai loài hoang châu Mỹ",
+        "Dâu tây ngày nay là cây lai của hai loài dâu hoang châu Mỹ, mới khoảng 300 năm tuổi. Ở miền Bắc, Sơn La có hơn 740 ha."
+      ],
+      [
+        "Xoài: Ấn Độ và Đông Nam Á",
+        "Phân tích gen cho thấy xoài trồng có hai nhóm lớn, một của Ấn Độ, một của Đông Nam Á. Riêng tỉnh Đồng Tháp có gần 17.000 ha xoài, với những tên quen như Cao Lãnh, cát Hoà Lộc."
+      ],
+      [
+        "Việt quất: trẻ nhất nhóm",
+        "Loại quả Bắc Mỹ này chỉ được hái ngoài rừng cho tới khi nhà thực vật học Frederick Coville lai giống thành công năm 1911. Riêng hàng nhập từ Mỹ vào Việt Nam năm 2025 khoảng 237 tấn."
+      ]
+    ],
+    "why": "Các món cùng một mức giá nên bạn chỉ cần chọn theo vị. Bơ béo và đặc, chuối với xoài ngọt, dâu và việt quất chua ngọt, mỗi ly hợp một kiểu thèm khác nhau. Chanh tuyết đứng chung nhóm cho người muốn thứ gì thật lạnh, thật chua và không đặc.",
+    "sourcing": "Quả để xay cũng mua ở chợ đầu mối của thành phố, nơi có quả tươi mới với giá hợp lý.",
+    "sources": [
+      [
+        "Avocados, Harvard Nutrition Source",
+        "https://nutritionsource.hsph.harvard.edu/avocados/"
+      ],
+      [
+        "Lãi cao từ trồng bơ trái vụ, VnExpress",
+        "https://vnexpress.net/lai-cao-tu-trong-bo-trai-vu-2733649.html"
+      ],
+      [
+        "Origins of agriculture at Kuk Swamp, Science 2003 (tra trên PubMed)",
+        "https://doi.org/10.1126/science.1085255"
+      ],
+      [
+        "Kiến nghị đưa cây chuối ra khỏi danh mục cây trồng chính, báo Nhân Dân",
+        "https://nhandan.vn/kien-nghi-dua-cay-chuoi-ra-khoi-danh-muc-cay-trong-chinh-post930075.html"
+      ],
+      [
+        "Origin and evolution of the octoploid strawberry genome, Nature Genetics 2019 (tra trên PubMed)",
+        "https://doi.org/10.1038/s41588-019-0356-4"
+      ],
+      [
+        "Nắng nóng kéo dài, hàng trăm hecta dâu tây Sơn La thiệt hại, báo Tiền Phong",
+        "https://tienphong.vn/nang-nong-keo-dai-hang-tram-hecta-dau-tay-son-la-thiet-hai-post1894816.tpo"
+      ],
+      [
+        "Population genomic analysis of mango, New Phytologist 2019 (tra trên PubMed)",
+        "https://doi.org/10.1111/nph.15731"
+      ],
+      [
+        "Đồng Tháp: Chuẩn hoá vùng trồng để nâng giá trị cây ăn quả, VietnamPlus",
+        "https://www.vietnamplus.vn/dong-thap-chuan-hoa-vung-trong-de-nang-gia-tri-cay-an-qua-post1153162.vnp"
+      ],
+      [
+        "Blueberry Growing Comes to the National Agricultural Library, USDA AgResearch Magazine",
+        "https://agresearchmag.ars.usda.gov/2011/may/nal"
+      ],
+      [
+        "Việt quất Mỹ đắt khách tại Việt Nam, Trung tâm WTO và Hội nhập VCCI",
+        "https://trungtamwto.vn/chuyen-de/33968-viet-quat-my-dat-khach-tai-viet-nam-xuat-khau-tang-160"
+      ]
+    ]
+  },
+  "tea": {
+    "title": "Từ lá trà cổ đến nhánh sả, củ gừng",
+    "intro": "Bảy món trà trên menu đi ra từ một cây trà, cộng với gừng, sả, hoa cúc và trái cây.",
+    "origin": [
+      [
+        "Trung Quốc, hơn 2.000 năm trước",
+        "Các nhà khoa học đã tìm thấy dấu vết trà khoảng 2.100 năm tuổi ở vùng Tây An, từ thời Tây Hán. Trà xanh và trà đen đều từ một loài cây, Camellia sinensis."
+      ],
+      [
+        "Việt Nam, từ rừng chè đến đồi chè",
+        "Suối Giàng (Lào Cai) còn hơn 40.000 cây chè Shan tuyết từ 100 đến 500 năm tuổi. Năm 1890, một trong những đồn điền chè đầu tiên ở Đông Dương được lập tại Tình Cương, Phú Thọ."
+      ],
+      [
+        "Gừng, xứ ấm châu Á",
+        "Gừng có gốc ở những vùng ấm của châu Á, nay được trồng cả ở Nam Mỹ, châu Phi và Trung Đông. Phần ta dùng là thân ngầm, không phải rễ."
+      ],
+      [
+        "Sả, vùng nhiệt đới Á và Phi",
+        "Các loài sả mọc nhiều ở vùng nhiệt đới châu Á và châu Phi. Sả là gia vị quen của bếp châu Á trước khi vào ly trà đào."
+      ],
+      [
+        "Hoa cúc, từ Bắc Phi tới Á-Âu",
+        "Cúc chamomile mọc tự nhiên ở Bắc Phi và vùng ôn đới Á-Âu, từng là cây thuốc ở Ai Cập, Hy Lạp và La Mã cổ đại. Đây là cây khác với cúc hoa vàng."
+      ]
+    ],
+    "why": "Nhóm trà dành cho người không uống cà phê mà vẫn muốn một ly có vị rõ. Trà chanh và trà dâu chua nhẹ, trà gừng và trà hoa cúc hợp trời lạnh hoặc buổi tối. Trà Thái xanh, trà Thái đỏ cho ai thích béo ngọt, còn trà đào cam sả là ly nhiều trái cây nhất.",
+    "sources": [
+      [
+        "Earliest tea as evidence for one branch of the Silk Road, Scientific Reports 2016",
+        "https://doi.org/10.1038/srep18955"
+      ],
+      [
+        "Xây dựng thương hiệu chè Shan tuyết Suối Giàng, Báo Nhân Dân",
+        "https://nhandan.vn/xay-dung-thuong-hieu-che-shan-tuyet-suoi-giang-post914487.html"
+      ],
+      [
+        "HTX chè đầu tiên ở Việt Nam có từ bao giờ, VnBusiness",
+        "https://vnbusiness.vn/ky-niem-ngay-che-the-gioi-215-htx-che-dau-tien-o-viet-nam-co-tu-bao-gio.html"
+      ],
+      [
+        "Ginger, NCCIH",
+        "https://www.nccih.nih.gov/health/ginger"
+      ],
+      [
+        "Lemongrass, Memorial Sloan Kettering Cancer Center",
+        "https://www.mskcc.org/cancer-care/integrative-medicine/herbs/lemongrass"
+      ],
+      [
+        "Matricaria chamomilla, NC State Extension",
+        "https://plants.ces.ncsu.edu/plants/matricaria-chamomilla/"
+      ],
+      [
+        "Chamomile, NCCIH",
+        "https://www.nccih.nih.gov/health/chamomile"
+      ]
+    ]
+  }
+}

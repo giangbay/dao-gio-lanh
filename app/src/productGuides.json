@@ -1,0 +1,738 @@
+{
+  "bac-xiu": {
+    "lead": "Nhiều sữa, ít cà phê, ngọt và béo. Hợp với bạn mới uống cà phê hoặc muốn một ly nhẹ buổi chiều.",
+    "similarTitle": "Cũng ngọt êm",
+    "similar": [
+      "ca-phe-nau",
+      "tra-thai-xanh",
+      "sinh-to-chuoi"
+    ],
+    "about": [
+      [
+        "Vị thế nào",
+        "Sữa đi trước, cà phê chỉ thoảng ở phía sau. Màu be nhạt, gần như không thấy đắng."
+      ],
+      [
+        "Khác cà phê nâu",
+        "Hai món đều có cà phê và sữa đặc, nhưng bạc xỉu nghiêng hẳn về sữa. Nhìn màu ly là phân biệt được."
+      ],
+      [
+        "Gọi ra sao",
+        "Món này thường khá ngọt. Bạn dặn ít sữa đặc nếu thích vị thanh hơn."
+      ]
+    ]
+  },
+  "ca-phe-den": {
+    "lead": "Đậm, đắng rõ, không sữa. Hợp với buổi sáng sớm hoặc khi bạn không muốn vị ngọt.",
+    "similarTitle": "Cũng không sữa",
+    "similar": [
+      "coldbrew",
+      "tra-gung",
+      "tra-chanh"
+    ],
+    "about": [
+      [
+        "Vị thế nào",
+        "Đắng ở đầu lưỡi, thơm mùi rang và để lại hậu vị lâu. Đây thường là món đậm nhất trong nhóm cà phê."
+      ],
+      [
+        "Gọi ra sao",
+        "Bạn có thể dặn không đường hoặc ít đường. Muốn uống nóng hay thêm đá, nói luôn khi gọi."
+      ],
+      [
+        "Hợp lúc nào",
+        "Hợp với đầu giờ sáng hoặc đầu giờ chiều. Ai dễ mất ngủ thì để dành cho sáng hôm sau."
+      ]
+    ]
+  },
+  "ca-phe-muoi": {
+    "lead": "Lớp kem mằn mặn phủ trên cà phê đậm. Hợp khi bạn muốn đổi vị và có thời gian nhâm nhi.",
+    "similarTitle": "Cũng béo và mịn",
+    "similar": [
+      "bac-xiu",
+      "ca-phe-nau",
+      "sinh-to-bo"
+    ],
+    "about": [
+      [
+        "Vị thế nào",
+        "Ngụm đầu béo và hơi mặn, sau đó tới vị đắng của cà phê và ngọt của sữa đặc."
+      ],
+      [
+        "Uống ra sao",
+        "Nhấp vài ngụm khi lớp kem còn nguyên, rồi khuấy đều phần còn lại. Bạn sẽ biết mình thích kiểu nào."
+      ],
+      [
+        "Hợp với ai",
+        "Hợp với người thấy cà phê đen quá đắng mà bạc xỉu lại quá ngọt."
+      ]
+    ]
+  },
+  "ca-phe-nau": {
+    "lead": "Cà phê đậm pha sữa đặc, đắng trước ngọt sau. Hợp khi bạn thích vị mạnh mà vẫn muốn chút béo.",
+    "similarTitle": "Cũng cà phê và sữa",
+    "similar": [
+      "bac-xiu",
+      "ca-phe-muoi",
+      "tra-thai-do"
+    ],
+    "about": [
+      [
+        "Tên gọi",
+        "\"Nâu\" là cách người Hà Nội gọi cà phê sữa, theo màu của ly cà phê khi gặp sữa đặc."
+      ],
+      [
+        "Vị thế nào",
+        "Cà phê vẫn là vị chính, sữa đặc làm tròn vị đắng. Đậm hơn bạc xỉu, dịu hơn cà phê đen."
+      ],
+      [
+        "Gọi ra sao",
+        "Thích đậm thì dặn ít sữa. Thích ngọt nhẹ thì khuấy đều từ đáy ly rồi hãy uống."
+      ]
+    ]
+  },
+  "chanh-tuyet": {
+    "lead": "Chua, ngọt và lạnh buốt, đá xay mịn như tuyết. Hợp những buổi nóng, uống chậm từng ngụm.",
+    "similarTitle": "Cũng chua mát",
+    "similar": [
+      "nuoc-chanh",
+      "tra-chanh",
+      "nuoc-ep-chanh-leo"
+    ],
+    "about": [
+      [
+        "Khác sinh tố chỗ nào",
+        "Chanh tuyết thường là nước chanh xay với đá, không có thịt quả nên nhẹ và tan nhanh hơn các ly còn lại."
+      ],
+      [
+        "Vị thế nào",
+        "Chua trước, ngọt sau. Lúc mới xay vị ngọt nghe nhẹ, đá tan ra sẽ thấy ngọt hơn."
+      ],
+      [
+        "Gọi cho hợp ý",
+        "Dặn mức đường trước khi xay. Uống từ tốn để khỏi buốt đầu vì lạnh."
+      ]
+    ]
+  },
+  "coldbrew": {
+    "lead": "Cà phê ủ lạnh, vị dịu và trong, ít đắng. Hợp với trưa nóng hoặc khi muốn cà phê không sữa.",
+    "similarTitle": "Cũng trong và mát",
+    "similar": [
+      "ca-phe-den",
+      "tra-chanh",
+      "nuoc-chanh"
+    ],
+    "about": [
+      [
+        "Vị thế nào",
+        "Nhẹ và tròn vị, ít gắt hơn cà phê pha nóng. Uống lạnh là hợp nhất."
+      ],
+      [
+        "Vì sao dịu",
+        "Bột cà phê thường được ngâm trong nước lạnh nhiều giờ rồi lọc, không dùng nước sôi."
+      ],
+      [
+        "Lưu ý nhỏ",
+        "Vị nhẹ nhưng vẫn là một ly cà phê thật sự. Nhấp từ từ, đừng uống như nước giải khát."
+      ]
+    ]
+  },
+  "huong-duong": {
+    "lead": "Hạt bùi, giòn, tách vỏ từng hạt. Hợp với buổi ngồi lâu, đông bạn, nhiều chuyện để nói.",
+    "similarTitle": "Gọi kèm cho hợp",
+    "similar": [
+      "tra-gung",
+      "tra-hoa-cuc",
+      "ca-phe-nau"
+    ],
+    "about": [
+      [
+        "Vị thế nào",
+        "Bùi và thơm mùi hạt rang, càng nhai càng béo."
+      ],
+      [
+        "Gọi mấy phần",
+        "Gọi một phần đặt giữa bàn cho cả nhóm nhấm nháp, hết thì gọi thêm."
+      ],
+      [
+        "Ăn kèm gì",
+        "Hợp với trà ấm hoặc cà phê. Hạt khô nên có ly nước bên cạnh là dễ chịu nhất."
+      ]
+    ]
+  },
+  "nuoc-chanh": {
+    "lead": "Chua gắt trước, mát sau, chỉnh ngọt theo ý bạn. Hợp trưa nóng hoặc lúc cần một ly gọn nhẹ.",
+    "similarTitle": "Cũng chua thanh",
+    "similar": [
+      "tra-chanh",
+      "chanh-tuyet",
+      "nuoc-ep-chanh-leo"
+    ],
+    "about": [
+      [
+        "Vị",
+        "Chua rõ, thơm mùi vỏ chanh, ngọt nhiều hay ít là do lượng đường bạn chọn."
+      ],
+      [
+        "Hợp với ai",
+        "Người thích vị chua, người muốn một món gọn ví: đây là ly rẻ nhất nhóm nước ép."
+      ],
+      [
+        "Khi gọi món",
+        "Nói rõ không đường, ít đường hay bình thường. Đá tan làm ly nhạt dần, nên uống khi còn lạnh."
+      ]
+    ]
+  },
+  "nuoc-dua": {
+    "lead": "Ngọt thanh, thơm nhẹ, không chua. Hợp lúc vừa đi nắng về hoặc khi muốn một ly thật nhẹ.",
+    "similarTitle": "Cũng thanh nhẹ",
+    "similar": [
+      "nuoc-ep-dua-hau",
+      "nuoc-ep-le",
+      "tra-hoa-cuc"
+    ],
+    "about": [
+      [
+        "Vị",
+        "Ngọt rất nhẹ, hậu vị hơi mằn mặn. Độ ngọt thay đổi theo từng quả dừa."
+      ],
+      [
+        "Hợp với ai",
+        "Người ngại đồ uống ngọt đậm hoặc chua, và người muốn uống gì đó không có cà phê, không có trà."
+      ],
+      [
+        "Khi gọi món",
+        "Uống nguyên vị là ngon nhất. Muốn biết hôm nay có cùi dừa đi kèm không, bạn hỏi ở quầy."
+      ]
+    ]
+  },
+  "nuoc-ep-buoi": {
+    "lead": "Thanh, chua nhẹ, hơi đắng ở cuối lưỡi. Hợp sau bữa ăn nhiều dầu mỡ hoặc khi ngại đồ ngọt.",
+    "similarTitle": "Cũng thanh, ít ngọt",
+    "similar": [
+      "nuoc-ep-cam",
+      "nuoc-chanh",
+      "tra-chanh"
+    ],
+    "about": [
+      [
+        "Vị",
+        "Nhẹ và thơm mùi tép bưởi, ngọt ít, có chút đắng khiến ly nước không bị ngấy."
+      ],
+      [
+        "Hợp với ai",
+        "Người thích vị thanh, không cần ngọt nhiều. Ai không ăn được đắng nên thử nước ép cam trước."
+      ],
+      [
+        "Đang uống thuốc?",
+        "Bưởi có thể làm thay đổi tác dụng của một số thuốc mỡ máu, huyết áp, chống thải ghép. Hãy hỏi bác sĩ hoặc dược sĩ trước khi gọi."
+      ]
+    ]
+  },
+  "nuoc-ep-cam": {
+    "lead": "Chua ngọt cân bằng, thơm quen thuộc, dễ uống. Hợp cạnh bữa sáng hoặc bữa trưa.",
+    "similarTitle": "Cũng chua ngọt vừa",
+    "similar": [
+      "nuoc-ep-buoi",
+      "nuoc-ep-dua",
+      "tra-dao-cam-sa"
+    ],
+    "about": [
+      [
+        "Vị",
+        "Ngọt trước, chua nhẹ theo sau, mùi vỏ cam thoảng rất dễ nhận. Chua nhiều hay ít tuỳ mùa cam."
+      ],
+      [
+        "Hợp với ai",
+        "Người chưa biết gọi gì trong nhóm nước ép. Đây thường là lựa chọn ít khi lệch khẩu vị."
+      ],
+      [
+        "Khi gọi món",
+        "Cam chín vốn đã ngọt, bạn thử dặn không đường trước. Nếu đang dùng thuốc dị ứng, hãy uống thuốc với nước lọc."
+      ]
+    ]
+  },
+  "nuoc-ep-chanh-leo": {
+    "lead": "Thơm nồng, chua rõ, ngọt theo sau. Hợp trưa nóng hoặc lúc cần đổi vị cho tỉnh miệng.",
+    "similarTitle": "Cũng chua và thơm",
+    "similar": [
+      "nuoc-chanh",
+      "nuoc-ep-dua",
+      "chanh-tuyet"
+    ],
+    "about": [
+      [
+        "Vị",
+        "Mùi thơm đến trước, vị chua đến sau, hậu ngọt tuỳ lượng đường bạn chọn."
+      ],
+      [
+        "Hợp với ai",
+        "Người mê đồ chua và thích hương trái cây nhiệt đới thật đậm."
+      ],
+      [
+        "Khi gọi món",
+        "Nói trước bạn muốn giữ hạt hay lọc bỏ. Mức ít đường là điểm bắt đầu an toàn, thiếu ngọt thì thêm sau."
+      ]
+    ]
+  },
+  "nuoc-ep-dua": {
+    "lead": "Thơm đậm mùi dứa chín, ngọt xen chua. Hợp sau bữa trưa hoặc giữa buổi chiều.",
+    "similarTitle": "Cũng đậm vị nhiệt đới",
+    "similar": [
+      "nuoc-ep-chanh-leo",
+      "nuoc-ep-oi",
+      "sinh-to-xoai"
+    ],
+    "about": [
+      [
+        "Vị",
+        "Ngọt và chua đi cùng nhau, hương dứa chín rất rõ. Dứa còn gọi là thơm hay khóm, không phải quả dừa."
+      ],
+      [
+        "Hợp với ai",
+        "Người thấy cam hơi hiền, muốn một ly đậm và thơm hơn."
+      ],
+      [
+        "Khi gọi món",
+        "Vị dứa khá mạnh nên bớt đường vẫn đủ ngọt. Uống xong thấy ngứa hoặc rát miệng thì bạn nên đổi món khác."
+      ]
+    ]
+  },
+  "nuoc-ep-dua-hau": {
+    "lead": "Ngọt mát, loãng nhẹ, gần như không chua. Hợp lúc xế chiều nóng hoặc sau bữa trưa nhiều món mặn.",
+    "similarTitle": "Cũng mát và nhẹ",
+    "similar": [
+      "nuoc-dua",
+      "nuoc-ep-le",
+      "nuoc-ep-tao"
+    ],
+    "about": [
+      [
+        "Vị",
+        "Ngọt dịu, nhiều nước, có mùi thơm rất riêng của dưa hấu chín. Ngon nhất khi uống lạnh."
+      ],
+      [
+        "Hợp với ai",
+        "Người không ăn được chua, trẻ con và ai muốn một ly giải khát không đậm vị."
+      ],
+      [
+        "Khi gọi món",
+        "Dưa chín vốn đã ngọt, bạn có thể dặn không thêm đường. Nên uống sớm, để lâu nước dễ tách lớp."
+      ]
+    ]
+  },
+  "nuoc-ep-le": {
+    "lead": "Ngọt dịu, mọng nước, gần như không chua. Hợp khi bạn muốn một ly thật nhẹ.",
+    "similarTitle": "Cũng dịu, không chua",
+    "similar": [
+      "nuoc-ep-tao",
+      "nuoc-ep-dua-hau",
+      "nuoc-dua"
+    ],
+    "about": [
+      [
+        "Vị",
+        "Ngọt nhạt, mát, hương lê thoảng nhẹ. Ít đá thì vị rõ hơn."
+      ],
+      [
+        "Hợp với ai",
+        "Người không uống được chua và người thích đồ uống êm, không gắt."
+      ],
+      [
+        "Khi gọi món",
+        "Lê đổi màu nhanh sau khi ép, nước ngả nâu nhẹ là bình thường. Bụng dễ đầy hơi thì nên bắt đầu bằng lượng ít."
+      ]
+    ]
+  },
+  "nuoc-ep-luu": {
+    "lead": "Chua ngọt, chát nhẹ, màu đỏ đẹp. Hợp khi muốn uống chậm và đổi khỏi vị quen.",
+    "similarTitle": "Cùng sắc đỏ tím",
+    "similar": [
+      "sinh-to-viet-quat",
+      "tra-dau",
+      "nuoc-ep-dua-hau"
+    ],
+    "about": [
+      [
+        "Vị",
+        "Ngọt trước, chua sau, cuối lưỡi có chút chát của hạt lựu. Uống lạnh thì vị chát dịu bớt."
+      ],
+      [
+        "Hợp với ai",
+        "Người thích ăn lựu mà ngại tách từng hạt, hoặc muốn thử một ly khác cam, táo."
+      ],
+      [
+        "Khi gọi món",
+        "Uống từng ngụm nhỏ sẽ rõ vị hơn. Nếu bạn đang dùng thuốc chống đông, hãy hỏi bác sĩ trước."
+      ]
+    ]
+  },
+  "nuoc-ep-mix": {
+    "lead": "Nhiều loại quả trong một ly, chua ngọt đan nhau. Hợp khi bạn phân vân hoặc thích đổi vị.",
+    "similarTitle": "Cũng nhiều tầng vị",
+    "similar": [
+      "tra-dao-cam-sa",
+      "nuoc-ep-dua",
+      "nuoc-ep-chanh-leo"
+    ],
+    "about": [
+      [
+        "Vị",
+        "Không cố định, tuỳ vào những quả được chọn. Thường có cả vị ngọt làm nền và vị chua để cân lại."
+      ],
+      [
+        "Hợp với ai",
+        "Người muốn thử nhiều vị cùng lúc, hoặc đi cùng bạn và muốn chia nhau một ly lạ hơn thường ngày."
+      ],
+      [
+        "Khi gọi món",
+        "Hỏi quầy hôm nay ly mix có quả gì. Nếu bạn dị ứng hay không ăn được loại nào, hãy nói trước khi đặt."
+      ]
+    ]
+  },
+  "nuoc-ep-oi": {
+    "lead": "Thơm đậm, ngọt xen chút chát, sánh hơn các loại ép khác. Hợp uống cạnh bữa trưa.",
+    "similarTitle": "Cũng thơm đậm",
+    "similar": [
+      "nuoc-ep-dua",
+      "sinh-to-xoai",
+      "nuoc-ep-luu"
+    ],
+    "about": [
+      [
+        "Vị",
+        "Mùi ổi chín rất rõ, vị ngọt vừa và chát nhẹ ở cuối. Nước thường hơi sánh chứ không trong."
+      ],
+      [
+        "Hợp với ai",
+        "Người thích hương trái cây nhiệt đới và muốn đổi khỏi cam, táo quen thuộc."
+      ],
+      [
+        "Khi gọi món",
+        "Vị ổi khá đậm nên ít đường vẫn ngon. Để một lúc nước có thể lắng, bạn khuấy đều trước khi uống."
+      ]
+    ]
+  },
+  "nuoc-ep-tao": {
+    "lead": "Ngọt dịu, thơm nhẹ, rất ít chua. Hợp với bữa sáng hoặc bữa nhẹ giữa buổi.",
+    "similarTitle": "Cũng ngọt dịu",
+    "similar": [
+      "nuoc-ep-le",
+      "nuoc-ep-dua-hau",
+      "sinh-to-chuoi"
+    ],
+    "about": [
+      [
+        "Vị",
+        "Ngọt êm, hậu vị hơi chát nhẹ của vỏ táo. Táo đỏ thường ngọt hơn, táo xanh thường chua hơn."
+      ],
+      [
+        "Hợp với ai",
+        "Người mới uống nước ép, người sợ chua và ai cần một ly dễ đi cùng đồ ăn sáng."
+      ],
+      [
+        "Khi gọi món",
+        "Nước táo mới ép đổi sang màu nâu rất nhanh, đó là chuyện bình thường. Uống sớm thì thơm hơn."
+      ]
+    ]
+  },
+  "sinh-to-bo": {
+    "lead": "Béo mịn, đặc và ít chua nhất nhóm. Hợp buổi xế chiều, khi bạn hơi đói mà bữa tối còn xa.",
+    "similarTitle": "Cũng béo và êm",
+    "similar": [
+      "bac-xiu",
+      "sua-chua",
+      "sinh-to-chuoi"
+    ],
+    "about": [
+      [
+        "Vị thế nào",
+        "Bơ gần như không ngọt, nên vị chính là béo và bùi. Độ ngọt của ly thường đến từ sữa hoặc đường."
+      ],
+      [
+        "Độ đặc",
+        "Đây là ly đặc nhất nhóm sinh tố, uống chậm hoặc xúc bằng thìa đều được."
+      ],
+      [
+        "Gọi cho hợp ý",
+        "Bạn thích vị bơ rõ thì dặn ít ngọt khi đặt. Muốn biết ly dùng loại sữa nào, hỏi ở quầy."
+      ]
+    ]
+  },
+  "sinh-to-chuoi": {
+    "lead": "Ngọt hiền, thơm mùi chuối chín, không chua. Hợp buổi sáng vội hoặc trước giờ đi tập.",
+    "similarTitle": "Cũng ngọt dịu",
+    "similar": [
+      "sinh-to-xoai",
+      "sinh-to-bo",
+      "nuoc-ep-le"
+    ],
+    "about": [
+      [
+        "Vị thế nào",
+        "Chuối chín cho vị ngọt sẵn và mùi thơm rõ, gần như không có vị chua."
+      ],
+      [
+        "Độ đặc",
+        "Sánh và mượt hơn dâu hay xoài, nhẹ hơn sinh tố bơ một chút."
+      ],
+      [
+        "Gọi cho hợp ý",
+        "Chuối đã ngọt, bạn có thể thử ly ít đường trước rồi thêm sau. Nên uống sớm vì chuối xay để lâu dễ sẫm màu."
+      ]
+    ]
+  },
+  "sinh-to-dau": {
+    "lead": "Chua ngọt, thơm, màu hồng đỏ. Hợp khi bạn muốn một ly trái cây tươi tỉnh, không quá đặc.",
+    "similarTitle": "Cũng vị quả mọng",
+    "similar": [
+      "sinh-to-viet-quat",
+      "tra-dau",
+      "nuoc-ep-luu"
+    ],
+    "about": [
+      [
+        "Vị thế nào",
+        "Dâu có vị chua rõ đi kèm hương thơm, nên ly ngon nhất khi chua và ngọt cân nhau."
+      ],
+      [
+        "Cảm giác khi uống",
+        "Nhẹ và loãng hơn bơ, chuối. Thỉnh thoảng bạn sẽ gặp hạt dâu li ti."
+      ],
+      [
+        "Gọi cho hợp ý",
+        "Sợ chua thì nói trước ở quầy. Thích đúng vị dâu thì dặn ít ngọt."
+      ]
+    ]
+  },
+  "sinh-to-viet-quat": {
+    "lead": "Chua ngọt nhẹ, màu tím đậm. Hợp khi bạn muốn đổi vị khỏi những loại quả quen.",
+    "similarTitle": "Cũng chua ngọt",
+    "similar": [
+      "sinh-to-dau",
+      "nuoc-ep-luu",
+      "sua-chua"
+    ],
+    "about": [
+      [
+        "Vị thế nào",
+        "Vị chua dịu hơn dâu, ngọt vừa, thơm nhẹ. Màu tím nằm ở lớp vỏ của quả."
+      ],
+      [
+        "Cảm giác khi uống",
+        "Vì xay cả vỏ, bạn có thể thấy những vụn tím nhỏ trong ly."
+      ],
+      [
+        "Gọi cho hợp ý",
+        "Muốn giữ vị quả thì dặn ít ngọt. Bạn cũng có thể hỏi ở quầy hôm nay dùng quả tươi hay đông lạnh."
+      ]
+    ]
+  },
+  "sinh-to-xoai": {
+    "lead": "Ngọt đậm, thơm mùi xoài chín, màu vàng óng. Hợp giữa buổi, khi bạn thèm chút gì ngọt.",
+    "similarTitle": "Cũng thơm vị nhiệt đới",
+    "similar": [
+      "sinh-to-chuoi",
+      "nuoc-ep-dua",
+      "nuoc-ep-chanh-leo"
+    ],
+    "about": [
+      [
+        "Vị thế nào",
+        "Xoài chín cho vị ngọt đậm, hậu hơi chua nhẹ và mùi rất thơm."
+      ],
+      [
+        "Độ đặc",
+        "Sánh vừa, mịn, dễ uống với cả người không quen sinh tố béo."
+      ],
+      [
+        "Gọi cho hợp ý",
+        "Xoài là quả ngọt nhất nhóm, nên ít đường vẫn đủ vị. Muốn chua hơn, bạn thử dâu hoặc việt quất."
+      ]
+    ]
+  },
+  "sua-chua": {
+    "lead": "Chua nhẹ, mịn và mát, ăn bằng thìa. Hợp với xế chiều hơi đói hoặc buổi tối không muốn uống cà phê.",
+    "similarTitle": "Cũng mát và mịn",
+    "similar": [
+      "sinh-to-dau",
+      "sinh-to-viet-quat",
+      "chanh-tuyet"
+    ],
+    "about": [
+      [
+        "Vị thế nào",
+        "Chua dịu, sánh, có hậu ngọt nhẹ. Để lạnh thì vị rõ và mát hơn."
+      ],
+      [
+        "Ăn kèm gì",
+        "Hợp với trái cây tươi hoặc một nắm hạt bùi. Muốn thêm topping, bạn chọn khi đặt món."
+      ],
+      [
+        "Dặn trước",
+        "Muốn ít ngọt hoặc cần biết có gì trong cốc, bạn hỏi ở quầy trước khi gọi."
+      ]
+    ]
+  },
+  "tra-chanh": {
+    "lead": "Chua nhẹ, thơm mùi vỏ chanh, uống mát. Hợp buổi chiều, lúc bạn cần một ly đơn giản để ngồi nói chuyện.",
+    "similarTitle": "Cũng chua thanh",
+    "similar": [
+      "nuoc-chanh",
+      "nuoc-ep-chanh-leo",
+      "tra-dao-cam-sa"
+    ],
+    "about": [
+      [
+        "Trong ly thường có",
+        "Trà pha loãng, nước cốt chanh, đường và đá. Tỉ lệ mỗi nơi một khác, bạn hỏi quầy nếu muốn biết nền trà."
+      ],
+      [
+        "Vị đầu lưỡi",
+        "Chua trước, chát rất nhẹ theo sau. Ít đường thì mùi trà rõ hơn."
+      ],
+      [
+        "Gọi cùng",
+        "Một phần hướng dương 20k là vừa cho hai người ngồi lâu."
+      ]
+    ]
+  },
+  "tra-dao-cam-sa": {
+    "lead": "Chua ngọt, thơm sả, thường có miếng đào để nhai. Hợp buổi trưa nóng hoặc khi cả nhóm chưa biết gọi gì.",
+    "similarTitle": "Cũng nhiều vị trái cây",
+    "similar": [
+      "nuoc-ep-mix",
+      "nuoc-ep-cam",
+      "chanh-tuyet"
+    ],
+    "about": [
+      [
+        "Bốn thứ trong ly",
+        "Trà nền, đào ngâm, cam và sả. Đào cho vị ngọt, cam cho vị chua, sả cho mùi thơm."
+      ],
+      [
+        "Vì sao giá cao hơn",
+        "Món này nhiều nguyên liệu nhất nhóm trà, 40k một ly, trong khi trà chanh hay trà gừng 25k."
+      ],
+      [
+        "Mẹo nhỏ",
+        "Ly có lát cam và nhánh sả thì dầm nhẹ trước ngụm đầu, mùi thơm sẽ rõ hơn."
+      ]
+    ]
+  },
+  "tra-dau": {
+    "lead": "Chua ngọt mùi dâu, màu hồng đỏ, nhẹ hơn sinh tố. Hợp với bạn thích vị trái cây mà không muốn uống đặc.",
+    "similarTitle": "Cũng đỏ và chua ngọt",
+    "similar": [
+      "sinh-to-dau",
+      "nuoc-ep-luu",
+      "tra-dao-cam-sa"
+    ],
+    "about": [
+      [
+        "Vị dâu đến từ đâu",
+        "Có nơi dầm dâu, có nơi dùng siro hoặc mứt dâu. Hỏi quầy một câu là biết ly của bạn thuộc kiểu nào."
+      ],
+      [
+        "Khác sinh tố dâu",
+        "Trà dâu trong và loãng, còn sinh tố dâu xay cả quả nên đặc và no hơn. Giá cũng chênh: 25k và 40k."
+      ],
+      [
+        "Hợp với ai",
+        "Người không quen vị chát của trà, hoặc nhóm bạn muốn một ly màu đẹp để chụp ảnh."
+      ]
+    ]
+  },
+  "tra-gung": {
+    "lead": "Cay ấm, thơm gừng, hậu vị ngọt nhẹ. Hợp sáng lạnh, ngày mưa hoặc tối mùa đông Hà Nội.",
+    "similarTitle": "Cũng hợp ngày lạnh",
+    "similar": [
+      "tra-hoa-cuc",
+      "ca-phe-nau",
+      "bac-xiu"
+    ],
+    "about": [
+      [
+        "Mức cay",
+        "Gừng giã hoặc thái mỏng, ngâm càng lâu càng cay. Bạn ngại cay thì dặn trước khi pha."
+      ],
+      [
+        "Nên uống nóng",
+        "Hơi nóng làm mùi gừng bốc lên rõ. Chờ vài phút cho bớt bỏng rồi nhấp từng ngụm."
+      ],
+      [
+        "Trên menu",
+        "25k, cùng mức với trà chanh, trà dâu và trà hoa cúc."
+      ]
+    ]
+  },
+  "tra-hoa-cuc": {
+    "lead": "Hương hoa dịu, vị nhạt và êm, không chát. Hợp buổi tối hoặc những lúc bạn muốn một ly thật nhẹ.",
+    "similarTitle": "Cũng dịu và êm",
+    "similar": [
+      "tra-gung",
+      "nuoc-ep-le",
+      "nuoc-dua"
+    ],
+    "about": [
+      [
+        "Hoa cúc nào",
+        "Menu ghi tên tiếng Anh là Chamomile tea, thường gọi là cúc La Mã. Muốn biết chắc loại hoa, bạn hỏi ở quầy."
+      ],
+      [
+        "Nóng hay đá",
+        "Uống nóng thì mùi hoa rõ hơn. Trời oi, bạn hỏi quán pha lạnh được không."
+      ],
+      [
+        "Độ ngọt",
+        "Vị cúc nhẹ nên dễ bị đường lấn. Nên dặn ít ngọt ở lần gọi đầu."
+      ]
+    ]
+  },
+  "tra-thai-do": {
+    "lead": "Đậm vị trà, béo sữa, chát nhẹ ở cuối, màu cam đỏ. Hợp đầu giờ chiều, khi bạn muốn đổi vị khỏi cà phê.",
+    "similarTitle": "Cũng đậm và béo",
+    "similar": [
+      "tra-thai-xanh",
+      "ca-phe-nau",
+      "ca-phe-muoi"
+    ],
+    "about": [
+      [
+        "Nền trà",
+        "Thường là trà đen pha đậm để không bị sữa lấn vị."
+      ],
+      [
+        "Uống sao cho ngon",
+        "Khuấy đều cho sữa và trà quyện vào nhau rồi uống khi đá chưa tan nhiều."
+      ],
+      [
+        "Nếu bạn ngại ngọt",
+        "Dặn quầy giảm sữa đặc hoặc đường. Vị trà sẽ rõ và chát hơn một chút."
+      ]
+    ]
+  },
+  "tra-thai-xanh": {
+    "lead": "Béo, ngọt, thơm trà xanh, màu xanh nhạt. Hợp xế chiều, lúc bạn thèm trà sữa nhưng muốn vị thanh hơn.",
+    "similarTitle": "Cũng béo và ngọt",
+    "similar": [
+      "tra-thai-do",
+      "bac-xiu",
+      "sinh-to-bo"
+    ],
+    "about": [
+      [
+        "Trong ly thường có",
+        "Trà xanh kiểu Thái pha đậm, sữa và đá. Muốn bớt ngọt, bạn dặn ngay lúc gọi."
+      ],
+      [
+        "So với trà Thái đỏ",
+        "Thanh và ít chát hơn, màu xanh nhạt thay vì cam đỏ. Hai món cùng giá 35k."
+      ],
+      [
+        "Thêm topping",
+        "Mỗi phần topping cộng 5k. Ly đã béo sẵn nên một phần thường là đủ."
+      ]
+    ]
+  }
+}

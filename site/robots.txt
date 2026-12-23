@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /quan-tri
+Disallow: /object
+Disallow: /api/
+Sitemap: https://cafe448.com/sitemap.xml

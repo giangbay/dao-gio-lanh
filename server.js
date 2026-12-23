@@ -9,8 +9,13 @@ const crypto = require('crypto');
 const os = require('os');
 const zlib = require('zlib');
 const { WebSocketServer } = require('ws');
+const { pathToFileURL } = require('url');
+const content = require('./content.js');
 
 const PORT = process.env.PORT || 3000;
+// Game Đảo Gió Lành tạm tắt để tiết kiệm tài nguyên: máy chủ chỉ phục vụ website quán (site/) và trang /quan-tri.
+// Bật lại: đặt biến môi trường GAME=1.
+const GAME_ON = process.env.GAME === '1';
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const SAVE_FILE = path.join(DATA_DIR, 'players.json');
 
@@ -20,8 +25,8 @@ const LIMIT = {
   dashMaxCharged: 11, chargeMs: 1200, // giữ Space để tích lực: tích đầy sau chargeMs thì flash xa tối đa dashMaxCharged ô
   jumpCooldownMs: 380,       // nhảy (Space): giãn cách tối thiểu giữa hai lần nhảy
   maxPayload: 8 * 1024,      // byte tối đa mỗi gói tin WebSocket
-  maxConnections: 300,       // tổng số kết nối cùng lúc
-  maxConnPerIp: 6,           // số kết nối cùng lúc từ một IP
+  maxConnections: Number(process.env.MAX_CONNECTIONS) || 800, // tổng số kết nối cùng lúc
+  maxConnPerIp: Number(process.env.MAX_CONN_PER_IP) || 40, // số kết nối cùng lúc từ một IP (khách dùng chung Wi-Fi quán chung một IP)
   msgPerSec: 30, msgBurst: 60, // tốc độ gửi gói tin (token bucket)
   maxStrikes: 40,            // số gói bị bỏ trước khi ngắt kết nối
   newCharsPerIpPerHour: Number(process.env.NEW_CHARS_PER_IP_HOUR) || 8, // số nhân vật mới mỗi IP mỗi giờ
@@ -252,28 +257,8 @@ function roomAt(x) { if (!(x >= IX)) return null; return rooms[Math.floor((x - I
 // ---------------- Cafe 448: menu thật của quán 448 Tây Sơn, Đống Đa, Hà Nội (menu giấy Giang gửi 16/12/2026) ----------------
 // Giá tính bằng nghìn đồng (k), đúng như menu ở quán; trong game quy ra vàng: 10k = 10.000₫ (làm tròn lên).
 // Mã nhóm (id) và thứ tự món tạo nên mã đồ uống trong túi đồ (drink_<id>_<số>): thêm món mới thì thêm vào cuối nhóm.
-const CAFE = {
-  name: 'Cafe 448', tagline: 'Cà phê, nước ép, sinh tố và trà ở 448 Tây Sơn.', est: '448 TÂY SƠN · ĐỐNG ĐA · HÀ NỘI',
-  canva: 'https://www.canva.com/d/MkEqaKWfZOF2cfM',
-  hours: '📞 Hotline 0348 211 711', topping: 'Topping +5k', note: 'Giá theo menu tại quán',
-  menu: [
-    { id: 'coffee', no: '01', title: 'Cà phê', sub: 'Coffee', icon: '☕', items: [
-      ['Cà phê đen', 22, 'Black coffee'], ['Cà phê nâu', 25, 'Milk coffee'], ['Bạc xỉu', 30, 'White coffee'],
-      ['Cà phê muối', 35, 'Salt coffee'], ['Coldbrew', 25, 'Cold brew']] },
-    { id: 'juice', no: '02', title: 'Nước ép trái cây', sub: 'Fruits juice', icon: '🍉', items: [
-      ['Nước ép dưa hấu', 30, 'Watermelon'], ['Nước dừa', 40, 'Coconut'], ['Nước chanh', 20, 'Lemon'], ['Nước ép mix', 40, 'Mix'],
-      ['Nước ép táo', 35, 'Apple'], ['Nước ép ổi', 35, 'Guava'], ['Nước ép cam', 35, 'Orange'], ['Nước ép bưởi', 35, 'Pomelo'],
-      ['Nước ép lê', 35, 'Pear'], ['Nước ép chanh leo', 35, 'Passion fruit'], ['Nước ép dứa', 35, 'Pineapple'], ['Nước ép lựu', 35, 'Pomegranate']] },
-    { id: 'smoothie', no: '03', title: 'Sinh tố', sub: 'Smoothie', icon: '🥭', items: [
-      ['Sinh tố bơ', 40, 'Avocado'], ['Sinh tố chuối', 40, 'Banana'], ['Sinh tố dâu', 40, 'Strawberry'],
-      ['Sinh tố xoài', 40, 'Mango'], ['Sinh tố việt quất', 40, 'Blueberries'], ['Chanh tuyết', 40, 'Lemon iced']] },
-    { id: 'tea', no: '04', title: 'Trà', sub: 'Tea', icon: '🍑', items: [
-      ['Trà chanh', 25, 'Lemon tea'], ['Trà hoa cúc', 25, 'Chamomile tea'], ['Trà dâu', 25, 'Strawberry tea'], ['Trà gừng', 25, 'Ginger tea'],
-      ['Trà Thái xanh', 35, 'Thai green tea'], ['Trà Thái đỏ', 35, 'Thai red tea'], ['Trà đào cam sả', 40, 'Orange peach tea']] },
-    { id: 'yogurt', no: '05', title: 'Sữa chua & nhâm nhi', sub: 'Yogurt & snack', icon: '🥣', items: [
-      ['Sữa chua', 35, 'Yogurt'], ['Hướng dương', 20, 'Sunflower seed']] },
-  ],
-};
+// Thông tin và menu quán dùng chung với website React (web/): sửa ở cafe-data.json
+const CAFE = require('./cafe-data.json');
 const cafeGold = k => Math.ceil(k / 10);
 // Tiền lẻ: số dư = vàng × 10k + d.change (0-9k). Món ở Cafe 448 tính đúng giá trên menu (25k là 25.000₫), tiền thừa giữ ở d.change.
 const balK = c => (c.d.gold | 0) * 10 + (c.d.change | 0);
@@ -601,7 +586,11 @@ function sessionCookie(req) {
 }
 
 // ---------------- Mạng ----------------
-const MIME = { '.svg': 'image/svg+xml', '.json': 'application/manifest+json', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png' };
+const MIME = { '.svg': 'image/svg+xml', '.json': 'application/manifest+json', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png',
+  '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.woff': 'font/woff', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8', '.ico': 'image/x-icon' };
+// Website quán bằng React (web/), xuất sẵn HTML vào site/ (cd web && npm run build). Có thư mục này thì trang chủ, /blog dùng nó.
+const SITE_DIR = path.join(__dirname, 'site') + path.sep;
+const HAS_SITE = fs.existsSync(path.join(SITE_DIR, 'index.html'));
 const PUBLIC_DIR = path.join(__dirname, 'public') + path.sep;
 const HOST_RE = /^(?:[a-z0-9.-]+|\[[0-9a-f:.]+\])(?::\d{1,5})?$/i;
 function securityHeaders(req) {
@@ -611,7 +600,8 @@ function securityHeaders(req) {
     "script-src 'self' https://cdn.jsdelivr.net https://cdn.ckeditor.com",
     "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
     "font-src 'self' data: https://cdn.jsdelivr.net https://fonts.gstatic.com",
-    "img-src 'self' data: blob:",
+    "img-src 'self' data: blob: https:",
+    "frame-src https://www.youtube-nocookie.com",
     `connect-src 'self'${host ? ` ws://${host} wss://${host}` : ''}`,
     "media-src 'self' blob: data:", "manifest-src 'self'", "worker-src 'self' blob:",
     "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
@@ -658,18 +648,32 @@ function adminPage(req, res) {
 <p style="font-size:12px;opacity:.7">Trang tự làm mới mỗi 10 giây. Mật khẩu chỉ lưu dạng băm nên không hiển thị.</p></body></html>`);
 }
 let cms = null; // trang quản trị Cafe 448 (cms.js), khởi tạo ở cuối file khi mọi thứ đã sẵn sàng
+let feedback = null; // góp ý của khách ở /gop-y (feedback.js)
 const server = http.createServer((req, res) => {
   const fail = (code, text) => { res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }); res.end(text); };
   let p;
   try { p = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); } catch { return fail(400, 'Bad request'); }
   if (p.includes('\0') || p.length > 200) return fail(400, 'Bad request');
+  if (feedback && feedback.matches(p)) return void feedback.submit(req, res).catch(e => { console.error('Lỗi nhận góp ý', e); if (!res.headersSent) fail(500, 'Server error'); });
   if (cms && cms.matches(p)) return void cms.handle(req, res, p).catch(e => { console.error('Lỗi trang quản trị', e); if (!res.headersSent) fail(500, 'Server error'); });
   if (req.method !== 'GET' && req.method !== 'HEAD') return fail(405, 'Method not allowed');
   if (p === '/quan-tri' || p === '/quan-tri/') p = '/quan-tri.html';
-  else if (p === '/quan-tri/object' || p === '/object') p = '/quan-tri-object.html'; // tham số và cấu trúc database
+  if (!GAME_ON && (p === '/dao-gio-lanh' || p === '/dao-gio-lanh/')) { res.writeHead(302, { Location: '/', 'Cache-Control': 'no-store' }); return res.end(); }
+  if (p.startsWith('/uploads/')) return serveUpload(req, res, p);
+  if (p === '/api/review/feed' || p === '/doi-noi-dung/duyet.json') return reviewFeedApi(req, res); // đường thứ hai: robots.txt chặn /api/ nên công cụ đọc web của đội không vào được
+  if (ssr && isDynamicPage(p)) return serveDynamic(req, res, p);
+  if (p === '/quan-tri/object' || p === '/quan-tri/object/' || p === '/object') p = '/quan-tri-object.html'; // tham số và cấu trúc database
+  if (HAS_SITE && p !== '/quan-tri.html' && p !== '/quan-tri-object.html') {
+    const r = siteRoute(p);
+    if (r) return serveFile(req, res, r.file, r.status, true);
+  }
+  // Trang chủ là website quán Cafe 448 (public/cafe.html); game Đảo Gió Lành ở /dao-gio-lanh
+  if (p === '/dao-gio-lanh/') { res.writeHead(301, { Location: '/dao-gio-lanh', 'Cache-Control': 'public, max-age=3600' }); return res.end(); }
+  if (p === '/') p = CAFE_SITE ? '/cafe.html' : '/index.html';
+  else if (p === '/dao-gio-lanh') p = '/index.html';
   if (p === '/api/stats') return sendJSON(res, req, { online: online.size, players: Object.keys(saves).length, accounts: accounts.size, storage: db ? 'sqlite' : 'json', builder: builderStatus() });
   if (p === '/admin') return adminPage(req, res);
-  const seo = seoFile(p, req);
+  const seo = HAS_SITE ? null : seoFile(p, req);
   if (seo) { res.writeHead(200, { 'Content-Type': seo[0], 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' }); return res.end(req.method === 'HEAD' ? undefined : seo[1]); }
   if (p === '/api/session') { // trình duyệt hỏi: phiên này đang giữ nhân vật nào? (để điền sẵn màn hình vào game)
     const sid = cookieSid(req), s = sid && sessions.get(sid), d = s && s.token && saves[s.token];
@@ -678,23 +682,168 @@ const server = http.createServer((req, res) => {
   if (p.endsWith('/')) p += 'index.html';
   const file = path.normalize(path.join(PUBLIC_DIR, p));
   if (!file.startsWith(PUBLIC_DIR)) return fail(403, 'Forbidden');
+  serveFile(req, res, file, 200, false);
+});
+
+// ---- Website + bài đăng từ /quan-tri ----
+// site/ là bản xuất sẵn lúc build (chỉ có bài trong repo). Khi có ssr/render.mjs, máy chủ tự dựng trang chủ, /blog,
+// từng bài, sitemap và RSS lúc chạy, ghép bài trong repo với bài đã đăng ở /quan-tri; kết quả được giữ trong RAM
+// tới khi có bài mới, sửa bài hay sang ngày mới (bài hẹn ngày tự lên).
+const SSR_DIR = path.join(__dirname, 'ssr');
+let ssr = null;
+(async () => {
+  try {
+    if (!fs.existsSync(path.join(SSR_DIR, 'render.mjs'))) return;
+    const mod = await import(pathToFileURL(path.join(SSR_DIR, 'render.mjs')).href);
+    ssr = {
+      mod, template: fs.readFileSync(path.join(SSR_DIR, 'template.html'), 'utf8'),
+      head: fs.existsSync(path.join(SSR_DIR, 'head.html')) ? fs.readFileSync(path.join(SSR_DIR, 'head.html'), 'utf8') : '',
+      repo: JSON.parse(fs.readFileSync(process.env.SSR_POSTS || path.join(SSR_DIR, 'posts.json'), 'utf8')), // SSR_POSTS: chỉ dùng khi kiểm thử
+    };
+  } catch (e) { console.warn('Không nạp được bản render website (ssr/):', e && e.message); ssr = null; }
+})();
+const todayVN = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+function allPosts() {
+  const today = todayVN();
+  // Bài của đội: chỉ bài đã qua quy trình duyệt (xem cms.js, reviewState) hoặc bài cũ không có status
+  const repo = (ssr ? ssr.repo : []).filter(x => (cms ? cms.reviewState(x, today).live : !x.status && x.date <= today));
+  const taken = new Set(repo.map(x => x.slug));
+  const extra = (cms ? cms.posts() : []).map(x => content.cmsToPost(x, today)).filter(x => x && !taken.has(x.slug));
+  return [...repo, ...extra].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+}
+const DYN_SLUG_RE = /^\/blog\/([^/]+)\/?$/;
+const isDynamicPage = p => p === '/' || p === '/index.html' || p === '/blog' || p === '/blog/' || p === '/gop-y' || p === '/gop-y/' || p === '/sitemap.xml' || p === '/blog/rss.xml' || (DYN_SLUG_RE.test(p) && !p.includes('.'));
+const DYN = new Map(); let dynSig = '';
+function serveDynamic(req, res, p) {
+  const cmsPosts = cms ? cms.posts() : [];
+  const sig = todayVN() + '|' + cmsPosts.map(x => x.id + ':' + x.updated).join(',') + '|' + (cms ? cms.reviewFeed().map(x => x.slug + x.state).join(',') : '');
+  if (sig !== dynSig) { DYN.clear(); dynSig = sig; }
+  let key = p === '/index.html' ? '/' : p.replace(/\/$/, '') || '/';
+  let hit = DYN.get(key);
+  if (!hit) {
+    let status = 200, type = 'text/html; charset=utf-8', body;
+    const posts = allPosts();
+    if (key === '/sitemap.xml') { type = 'application/xml; charset=utf-8'; body = ssr.mod.sitemapXml(posts, todayVN()); }
+    else if (key === '/blog/rss.xml') { type = 'application/rss+xml; charset=utf-8'; body = ssr.mod.rssXml(posts); }
+    else { const r = ssr.mod.renderPage(ssr.template, ssr.head, key, posts); status = r.status; body = r.html; }
+    const buf = Buffer.from(body);
+    hit = { status, type, data: buf, gz: zlib.gzipSync(buf, { level: 6 }), etag: '"' + crypto.createHash('sha1').update(buf).digest('base64url').slice(0, 20) + '"' };
+    if (DYN.size > 500) DYN.clear();
+    DYN.set(key, hit);
+  }
+  const head = { 'Content-Type': hit.type, Vary: 'Accept-Encoding', 'Cache-Control': 'public, max-age=0, must-revalidate', ETag: hit.etag, ...securityHeaders(req) };
+  if (hit.status === 200 && req.headers['if-none-match'] === hit.etag) { res.writeHead(304, head); return res.end(); }
+  const gz = /\bgzip\b/.test(req.headers['accept-encoding'] || '');
+  if (gz) head['Content-Encoding'] = 'gzip';
+  head['Content-Length'] = (gz ? hit.gz : hit.data).length;
+  res.writeHead(hit.status, head);
+  res.end(req.method === 'HEAD' ? undefined : gz ? hit.gz : hit.data);
+}
+
+// Ảnh, video đã tải lên ở /quan-tri: DATA_DIR/uploads/<năm-tháng>/<tên ngẫu nhiên>. Tên không đổi nên lưu cache lâu;
+// video hỗ trợ Range để tua được.
+const UPLOAD_DIR = path.join(DATA_DIR, 'uploads') + path.sep;
+function serveUpload(req, res, p) {
+  const notFound = () => { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }); res.end('Not found'); };
+  if (!content.isLocalMedia(p)) return notFound();
+  const file = path.join(UPLOAD_DIR, p.slice('/uploads/'.length));
+  if (!file.startsWith(UPLOAD_DIR)) return notFound();
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) return notFound();
+    const type = MIME[path.extname(file)] || ({ '.mp4': 'video/mp4', '.webm': 'video/webm' })[path.extname(file)];
+    if (!type) return notFound();
+    const head = { 'Content-Type': type, 'Cache-Control': 'public, max-age=31536000, immutable', 'Accept-Ranges': 'bytes', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'", 'Cross-Origin-Resource-Policy': 'same-origin' };
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    if (m && (m[1] || m[2])) {
+      let start = m[1] ? Number(m[1]) : Math.max(0, st.size - Number(m[2])), end = m[1] && m[2] ? Math.min(Number(m[2]), st.size - 1) : st.size - 1;
+      if (start > end || start >= st.size) { res.writeHead(416, { 'Content-Range': `bytes */${st.size}` }); return res.end(); }
+      res.writeHead(206, { ...head, 'Content-Range': `bytes ${start}-${end}/${st.size}`, 'Content-Length': end - start + 1 });
+      if (req.method === 'HEAD') return res.end();
+      return fs.createReadStream(file, { start, end }).pipe(res);
+    }
+    res.writeHead(200, { ...head, 'Content-Length': st.size });
+    if (req.method === 'HEAD') return res.end();
+    fs.createReadStream(file).pipe(res);
+  });
+}
+
+// Đội nội dung đọc kết quả duyệt bài ở /api/review/feed?t=<khoá>. Repo công khai nên chỉ lưu mã băm SHA-256
+// của khoá trong ops/review-token.sha256; khoá thật nằm trong lời dặn của đội (tác vụ hẹn giờ), không nằm trong repo.
+function reviewFeedApi(req, res) {
+  const deny = code => { res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(code === 403 ? 'Forbidden' : 'Not ready'); };
+  if (authBlocked(ipOf(req))) return deny(403);
+  let t = '';
+  try { t = new URL(req.url, 'http://x').searchParams.get('t') || ''; } catch { /* bỏ qua */ }
+  let want = '';
+  try { want = (process.env.REVIEW_TOKEN_SHA256 || fs.readFileSync(path.join(__dirname, 'ops', 'review-token.sha256'), 'utf8')).trim(); } catch { /* chưa có */ }
+  if (!/^[0-9a-f]{64}$/.test(want)) return deny(403);
+  const got = crypto.createHash('sha256').update(t).digest('hex');
+  if (t.length < 32 || !crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want))) { authFail(ipOf(req)); return deny(403); }
+  if (!cms) return deny(503);
+  const today = todayVN();
+  res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', ...securityHeaders(req) });
+  res.end(JSON.stringify({ today, rule: 'Bài chỉ lên web khi đã duyệt, status: scheduled, và ngày đăng cách ngày duyệt ít nhất 7 ngày.', posts: cms.reviewFeed().map(x => ({ ...x, comments: x.comments.map(c => ({ at: new Date(c.at + 7 * 3600e3).toISOString().slice(0, 16).replace('T', ' '), rev: c.rev, kind: c.kind, text: c.text })) })) }, null, 1));
+}
+
+// Mục "Lịch trình & kết nối" ở /quan-tri: ops/status.json (các đội cập nhật mỗi lượt) + tình trạng đo trực tiếp
+function gitHead() {
+  try {
+    const head = fs.readFileSync(path.join(__dirname, '.git', 'HEAD'), 'utf8').trim();
+    if (!head.startsWith('ref: ')) return head.slice(0, 7);
+    const ref = head.slice(5);
+    const f = path.join(__dirname, '.git', ref);
+    if (fs.existsSync(f)) return fs.readFileSync(f, 'utf8').trim().slice(0, 7);
+    const packed = fs.readFileSync(path.join(__dirname, '.git', 'packed-refs'), 'utf8').split('\n').find(l => l.endsWith(' ' + ref));
+    return packed ? packed.slice(0, 7) : '';
+  } catch { return ''; }
+}
+function opsStatus() {
+  let o = {};
+  try { o = JSON.parse(fs.readFileSync(path.join(__dirname, 'ops', 'status.json'), 'utf8')); } catch { /* chưa có */ }
+  const today = todayVN(), published = allPosts();
+  const scheduled = (ssr ? ssr.repo : []).filter(x => x.date > today).length + (cms ? cms.posts() : []).filter(x => x.status === 'published' && x.platform === 'web' && x.publishAt > today).length;
+  return { ...o, site: { ok: true, commit: gitHead(), startedAt: START, game: GAME_ON }, posts: { published: published.length, scheduled } };
+}
+
+// Đường dẫn của website React trong site/: /, /blog, /blog/<bài>, file tĩnh (/assets/..., /og-image.jpg, sitemap.xml...).
+// Không khớp gì thì trả trang 404 của website (trừ đường dẫn của game và quản trị, để public/ xử lý tiếp).
+const SITE_SLUG_RE = /^\/blog\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/;
+function siteRoute(p) {
+  if (p === '/' || p === '/index.html') return { file: SITE_DIR + 'index.html' };
+  if (p === '/blog' || p === '/blog/') return { file: SITE_DIR + 'blog/index.html' };
+  if (p === '/gop-y' || p === '/gop-y/') return { file: SITE_DIR + 'gop-y/index.html' };
+  const m = SITE_SLUG_RE.exec(p);
+  if (m) { const f = SITE_DIR + 'blog/' + m[1] + '/index.html'; return fs.existsSync(f) ? { file: f } : { file: SITE_DIR + '404.html', status: 404 }; }
+  if (p.endsWith('/') || p.includes('..')) return null;
+  const f = path.normalize(path.join(SITE_DIR, p));
+  if (f.startsWith(SITE_DIR) && !f.endsWith('.html') && fs.existsSync(f) && fs.statSync(f).isFile()) return { file: f };
+  if (p.startsWith('/blog/') || p.startsWith('/assets/')) return { file: SITE_DIR + '404.html', status: 404 };
+  return null;
+}
+function serveFile(req, res, file, status = 200, site = false) {
+  const fail = (code, text) => { res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }); res.end(text); };
   const type = Object.prototype.hasOwnProperty.call(MIME, path.extname(file)) ? MIME[path.extname(file)] : null;
   if (!type) return fail(404, 'Not found');
   staticFile(file, (err, f) => {
     if (err) return fail(404, 'Not found');
     const head = { 'Content-Type': type, Vary: 'Accept-Encoding', ...securityHeaders(req) };
-    if (type.startsWith('text/html')) { const ck = sessionCookie(req); if (ck) head['Set-Cookie'] = ck; head['Cache-Control'] = 'no-store'; }
-    else { // JS/CSS/hình: trình duyệt giữ bản cũ và hỏi lại; file không đổi => trả 304, không gửi lại nội dung
-      head['Cache-Control'] = 'no-cache'; head.ETag = f.etag;
-      if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, head); return res.end(); }
+    if (type.startsWith('text/html')) {
+      if (site) head['Cache-Control'] = 'public, max-age=0, must-revalidate'; // trang website: không có cookie, trình duyệt hỏi lại mỗi lần
+      else { const ck = sessionCookie(req); if (ck) head['Set-Cookie'] = ck; head['Cache-Control'] = 'no-store'; }
+    }
+    if (site && file.startsWith(SITE_DIR + 'assets' + path.sep)) head['Cache-Control'] = 'public, max-age=31536000, immutable'; // tên file có mã băm, đổi nội dung là đổi tên
+    else if (!head['Cache-Control']) head['Cache-Control'] = site ? 'public, max-age=3600' : 'no-cache';
+    if (!type.startsWith('text/html') || site) { // JS/CSS/hình: file không đổi => trả 304, không gửi lại nội dung
+      head.ETag = f.etag;
+      if (status === 200 && req.headers['if-none-match'] === f.etag) { res.writeHead(304, head); return res.end(); }
     }
     const gz = f.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
     if (gz) head['Content-Encoding'] = 'gzip';
     head['Content-Length'] = (gz ? f.gz : f.data).length;
-    res.writeHead(200, head);
+    res.writeHead(status, head);
     res.end(req.method === 'HEAD' ? undefined : gz ? f.gz : f.data);
   });
-});
+}
 
 // File tĩnh: giữ trong RAM kèm bản nén gzip; mỗi yêu cầu chỉ kiểm tra thời điểm sửa file
 // (sửa code trong public/ vẫn có hiệu lực ngay, không cần khởi động lại server).
@@ -703,13 +852,17 @@ const STATIC = new Map();
 // và ảnh chia sẻ dạng địa chỉ đầy đủ (Facebook, Zalo cần vậy); robots.txt / sitemap.xml cũng dùng nó.
 const PUBLIC_URL = (() => { try { const u = new URL(process.env.PUBLIC_URL || ''); return /^https?:$/.test(u.protocol) ? u.origin : ''; } catch { return ''; } })();
 function withPublicUrl(html) {
+  const page = CAFE_SITE ? '/dao-gio-lanh' : '/'; // game nằm ở /dao-gio-lanh khi trang chủ là website quán
   return html.replace('content="og-image.png"', `content="${PUBLIC_URL}/og-image.png"`)
-    .replace('</head>', `<link rel="canonical" href="${PUBLIC_URL}/">\n<meta property="og:url" content="${PUBLIC_URL}/">\n</head>`);
+    .replace('</head>', `<link rel="canonical" href="${PUBLIC_URL}${page}">\n<meta property="og:url" content="${PUBLIC_URL}${page}">\n</head>`);
 }
+// Website quán (cafe-site.js): ghép menu thật trong hằng CAFE vào public/cafe.html. Thiếu file thì trang chủ vẫn là game.
+let CAFE_SITE = null;
+try { if (fs.existsSync && fs.existsSync(path.join(PUBLIC_DIR, 'cafe.html'))) CAFE_SITE = require('./cafe-site.js'); } catch { CAFE_SITE = null; }
 function seoFile(p, req) {
   const base = PUBLIC_URL || (HOST_RE.test(req.headers.host || '') ? `http://${req.headers.host}` : '');
   if (p === '/robots.txt') return ['text/plain; charset=utf-8', `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /quan-tri\nDisallow: /object\nDisallow: /api/\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`];
-  if (p === '/sitemap.xml') return ['application/xml; charset=utf-8', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url></urlset>\n`];
+  if (p === '/sitemap.xml') return ['application/xml; charset=utf-8', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>${CAFE_SITE ? `<url><loc>${base}/dao-gio-lanh</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>` : ''}</urlset>\n`];
   return null;
 }
 function staticFile(file, cb) {
@@ -720,7 +873,8 @@ function staticFile(file, cb) {
     fs.readFile(file, (e, data) => {
       if (e) return cb(e);
       if (PUBLIC_URL && file === PUBLIC_DIR + 'index.html') data = Buffer.from(withPublicUrl(data.toString('utf8')));
-      const text = /\.(js|css|html|svg|json)$/.test(file);
+      if (CAFE_SITE && file === PUBLIC_DIR + 'cafe.html') data = Buffer.from(CAFE_SITE.renderCafePage(data.toString('utf8'), CAFE, PUBLIC_URL));
+      const text = /\.(js|css|html|svg|json|xml|txt)$/.test(file);
       const f = { mtime: st.mtimeMs, size: st.size, data, gz: text && data.length > 1024 ? zlib.gzipSync(data, { level: 9 }) : null, etag: `"${st.size.toString(36)}-${Math.floor(st.mtimeMs).toString(36)}"` };
       if (STATIC.size > 200) STATIC.clear();
       STATIC.set(file, f); cb(null, f);
@@ -749,6 +903,7 @@ function originAllowed(origin, host) {
 const wss = new WebSocketServer({
   server, maxPayload: LIMIT.maxPayload, perMessageDeflate: false,
   verifyClient: ({ origin, req }, done) => {
+    if (!GAME_ON) return done(false, 503, 'Game tạm đóng');
     if (!originAllowed(origin, req.headers.host)) return done(false, 403, 'Forbidden origin');
     if (wss.clients.size >= LIMIT.maxConnections) return done(false, 503, 'Server full');
     if ((connPerIp.get(ipOf(req)) || 0) >= LIMIT.maxConnPerIp) return done(false, 429, 'Too many connections');
@@ -802,7 +957,7 @@ function cleanBio(s) {
 const isColor = c => /^#[0-9a-fA-F]{6}$/.test(c);
 const send = (ws, m) => { if (ws.readyState === 1) ws.send(JSON.stringify(m)); };
 const broadcast = (m, except) => { const s = JSON.stringify(m); for (const c of online.values()) if (c !== except && c.ws.readyState === 1) c.ws.send(s); };
-const publicInfo = c => ({ id: c.id, name: c.d.name, look: c.d.look, bio: c.d.bio, status: c.d.status, title: c.d.title || '', role: c.d.role || 'player', pet: petOut(c) });
+const publicInfo = c => ({ id: c.id, name: c.d.name, look: c.d.look, bio: c.d.bio, status: c.d.status, title: c.d.title || '', role: c.d.role || 'player', pet: petOut(c), phone: c.d.phoneNo || '' });
 const sendInv = c => send(c.ws, { t: 'inv', gold: c.d.gold, change: c.d.change | 0, inv: c.d.inv, hats: c.d.hats, hat: c.d.look.hat });
 const sys = (c, text) => send(c.ws, { t: 'chat', k: 'sys', text });
 
@@ -935,10 +1090,11 @@ function handleJoin(ws, m, ip, opts = {}) {
   if (sess && !opts.account) { sess.token = token; }
   if (sess) { sess.seen = Date.now(); saveSession(opts.sid); }
   dirty = true;
-  const c = { id: 'p' + (nextId++), ws, d, ip, admin: !!(opts.account && ADMIN_USERS.has(opts.account.toLowerCase())), fly: false, dir: 'down', moving: false, lastMove: Date.now(), moveBudget: LIMIT.moveBurst, lastChat: 0, lastOoc: 0, lastAct: 0 };
+  assignPhone(d);
+  const c = { id: 'p' + (nextId++), ws, d, ip, account: opts.account || null, admin: !!(opts.account && ADMIN_USERS.has(opts.account.toLowerCase())), fly: false, dir: 'down', moving: false, lastMove: Date.now(), moveBudget: LIMIT.moveBurst, lastChat: 0, lastOoc: 0, lastAct: 0 };
   online.set(c.id, c);
   send(ws, {
-    t: 'welcome', id: c.id, token, name: d.name, account: opts.account || null, w: W, h: H,
+    t: 'welcome', id: c.id, token, name: d.name, account: opts.account || null, phoneNo: d.phoneNo, w: W, h: H,
     map: Array.from(map, v => String.fromCharCode(65 + v)).join(''),
     houses, lamps, items: ITEMS, hats: HATS, speed: SPEED,
     cafe: { ...CAFE, menu: CAFE.menu.map(m => ({ ...m, items: m.items.map(it => [it[0], it[1], it[2], it[3] || '', cafeGold(it[1])]) })), fee: GAME.phoneFee, maxQty: GAME.cafeMaxQty, open: GAME.cafeOpen },
@@ -958,6 +1114,7 @@ function handleJoin(ws, m, ip, opts = {}) {
   sendQuests(c);
   if (GAME.welcome) sys(c, '📢 ' + GAME.welcome);
   send(ws, { t: 'phone', list: d.phone.filter(x => x && typeof x.t === 'string').slice(-PHONE_MAX) });
+  send(ws, { t: 'dms', list: dmOut(d) });
   broadcast({ t: 'pjoin', p: publicInfo(c) }, c);
   broadcast({ t: 'chat', k: 'sys', text: `${name} đã xuất hiện ở quảng trường.` });
   return c;
@@ -1075,6 +1232,7 @@ function handle(c, m) {
       const it = ITEMS[m.item];
       send(c.ws, { t: 'fx', x: Math.floor(c.d.x), y: Math.floor(c.d.y - 0.5), k: 'pop', i: it.icon });
       sendNear(c, 10, { t: 'chat', k: 'me', from: c.id, name: c.d.name, text: `${c.d.name} nhâm nhi ly ${it.name}... thơm quá!` });
+      break;
     }
     case 'report': { // điện thoại của quản trị viên: báo cáo công việc & doanh thu
       if (!c.admin || now - (c.lastReport || 0) < 1000) return;
@@ -1091,6 +1249,20 @@ function handle(c, m) {
       const at = Math.max(now + 600 + Math.min(1400, reply.length * 12), (c.smsNext || 0) + 400); // trả lời lần lượt, đúng thứ tự
       c.smsNext = at;
       setTimeout(() => { if (online.get(c.id) === c) phonePush(c, 'a', reply); }, at - now);
+      break;
+    }
+    case 'dm': { // nhắn tin cho người chơi khác theo số điện thoại trong game (người kia offline thì lưu lại, vào game sẽ thấy)
+      const to = typeof m.to === 'string' ? m.to.replace(/\D/g, '') : '', text = cleanText(m.text, 220);
+      if (!PHONE_RE.test(to) || !text || now - (c.lastDm || 0) < 1000) return;
+      c.lastDm = now;
+      const tok = phoneIndex.get(to), od = tok && saves[tok];
+      if (!od || od.banned) return send(c.ws, { t: 'dmerr', no: to, text: 'Số máy này không tồn tại.' });
+      if (od === c.d) return send(c.ws, { t: 'dmerr', no: to, text: 'Đây là số của chính bạn.' });
+      const mine = assignPhone(c.d);
+      dmPush(c.d, to, od.name, 'm', text, now); dmPush(od, mine, c.d.name, 'o', text, now);
+      dirty = true; dirtyTokens.add(od.token);
+      send(c.ws, { t: 'dm', no: to, n: od.name, m: { f: 'm', t: text, at: now } });
+      for (const o of online.values()) if (o.d === od) send(o.ws, { t: 'dm', no: mine, n: c.d.name, m: { f: 'o', t: text, at: now } });
       break;
     }
     case 'sell': {
@@ -1542,6 +1714,34 @@ function phonePush(c, f, text) {
   dirty = true;
   send(c.ws, { t: 'sms', m: msg });
 }
+// ---------------- Số điện thoại trong game: mỗi nhân vật một số riêng, gắn cố định với ID (token) nhân vật ----------------
+// Dạng 0448xxxxxx, tính từ token nên ổn định; trùng thì dò số kế tiếp. Người chơi nhắn tin cho nhau bằng số này.
+const PHONE_RE = /^0448\d{6}$/;
+const phoneIndex = new Map(); // số -> token
+function assignPhone(d) {
+  if (!d || typeof d.token !== 'string') return '';
+  if (typeof d.phoneNo === 'string' && PHONE_RE.test(d.phoneNo) && (!phoneIndex.has(d.phoneNo) || phoneIndex.get(d.phoneNo) === d.token)) { phoneIndex.set(d.phoneNo, d.token); return d.phoneNo; }
+  let h = 2166136261; for (const ch of 'phone:' + d.token) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  let no = '';
+  for (let k = 0; k < 1000000; k++) { no = '0448' + String((h + k * 7919) % 1000000).padStart(6, '0'); if (!phoneIndex.has(no)) break; }
+  d.phoneNo = no; phoneIndex.set(no, d.token); dirty = true; dirtyTokens.add(d.token);
+  return no;
+}
+for (const d of Object.values(saves)) if (d && typeof d.phoneNo === 'string' && PHONE_RE.test(d.phoneNo) && !phoneIndex.has(d.phoneNo)) phoneIndex.set(d.phoneNo, d.token); // giữ số cũ trước
+for (const d of Object.values(saves)) assignPhone(d);
+// Tin nhắn giữa người chơi: d.dm = { số bên kia: { n: tên, l: [{ f: 'm' (mình gửi) | 'o' (người kia), t, at }] } }
+const DM_MAX = 40, DM_THREADS = 30;
+const dmLast = th => (th && th.l && th.l.length ? th.l[th.l.length - 1].at : 0);
+function dmPush(d, peer, name, f, text, at) {
+  if (!d.dm || typeof d.dm !== 'object' || Array.isArray(d.dm)) d.dm = {};
+  const th = own(d.dm, peer) && d.dm[peer] && Array.isArray(d.dm[peer].l) ? d.dm[peer] : (d.dm[peer] = { n: name, l: [] });
+  th.n = String(name || '').slice(0, 20); th.l.push({ f, t: text, at });
+  while (th.l.length > DM_MAX) th.l.shift();
+  const keys = Object.keys(d.dm);
+  if (keys.length > DM_THREADS) { keys.sort((a, b) => dmLast(d.dm[a]) - dmLast(d.dm[b])); for (const k of keys.slice(0, keys.length - DM_THREADS)) delete d.dm[k]; }
+}
+const dmOut = d => (d.dm && typeof d.dm === 'object' ? Object.entries(d.dm).filter(([k, th]) => PHONE_RE.test(k) && th && Array.isArray(th.l))
+  .map(([no, th]) => ({ no, n: th.n || '', l: th.l.filter(x => x && typeof x.t === 'string').slice(-DM_MAX) })).sort((a, b) => dmLast(b) - dmLast(a)) : []);
 const fold = s => s.normalize('NFKD').replace(/\p{M}/gu, '').replace(/[đĐ]/g, 'd').toLowerCase();
 const pick = a => a[Math.floor(Math.random() * a.length)];
 function gameHour() { return ((((Date.now() - START) / DAY_MS) + 0.3) % 1) * 24; }
@@ -1651,6 +1851,31 @@ function handleChat(c, text) {
       send(c.ws, { t: 'chat', k: 'pm', ...base, name: `→ ${o.d.name}`, text: msg });
       break;
     }
+    case '/doimatkhau': case '/doimk': case '/passwd': { // đổi mật khẩu tài khoản: /doimatkhau <mật khẩu cũ> <mật khẩu mới>
+      // Lệnh này không bao giờ phát ra chat: chỉ người gõ nhận được câu trả lời hệ thống.
+      const acc = c.account && accounts.get(c.account.toLowerCase());
+      if (!acc) return sys(c, 'Chỉ nhân vật đăng nhập bằng tài khoản mới đổi được mật khẩu.');
+      if (authBlocked(c.ip)) return sys(c, 'Thử sai quá nhiều lần, hãy đợi vài phút rồi thử lại.');
+      const parts = rest.split(' ');
+      if (parts.length !== 2) return sys(c, 'Cú pháp: /doimatkhau <mật khẩu cũ> <mật khẩu mới> (mật khẩu không có dấu cách).');
+      const [oldPw, newPw] = parts;
+      if (newPw.length < 8 || newPw.length > 64) return sys(c, 'Mật khẩu mới phải từ 8 đến 64 ký tự.');
+      if (newPw === oldPw) return sys(c, 'Mật khẩu mới phải khác mật khẩu cũ.');
+      if (c.pwBusy) return;
+      c.pwBusy = true;
+      (async () => {
+        try {
+          const h = await scrypt(oldPw, acc.salt);
+          if (!crypto.timingSafeEqual(h, Buffer.from(acc.hash, 'hex'))) { authFail(c.ip); return sys(c, 'Mật khẩu cũ không đúng.'); }
+          const salt = crypto.randomBytes(16).toString('hex');
+          acc.salt = salt; acc.hash = (await scrypt(newPw, salt)).toString('hex');
+          saveAccount(acc);
+          sys(c, '🔐 Đã đổi mật khẩu. Lần sau đăng nhập hãy dùng mật khẩu mới.');
+        } catch (e) { console.error('Đổi mật khẩu thất bại', e); sys(c, 'Chưa đổi được mật khẩu, hãy thử lại.'); }
+        finally { c.pwBusy = false; }
+      })();
+      break;
+    }
     case '/admin': { // gõ /admin <ADMIN_KEY> để mở quyền xây dựng (cần đặt biến môi trường ADMIN_KEY dài từ 12 ký tự)
       if (authBlocked(c.ip)) return sys(c, 'Thử sai quá nhiều lần, hãy đợi vài phút rồi thử lại.');
       const kb = Buffer.from(rest), ab = Buffer.from(ADMIN_KEY), ok = ab.length >= 12 && kb.length === ab.length && crypto.timingSafeEqual(kb, ab);
@@ -1677,7 +1902,7 @@ function handleChat(c, text) {
       if (!d) return sys(c, 'Không tìm thấy người chơi này. Cú pháp: /hoso <tên>');
       const role = { vip: '⭐ Khách VIP', staff: '☕ Nhân viên Cafe 448', dj: '🎧 DJ' }[d.role] || '🙂 Người chơi';
       const bio = String(d.bio || '').replace(/<[^>]*>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().slice(0, 160);
-      sys(c, `🪪 ${d.name}${d.title ? ` · ${d.title}` : ''} · ${role} · ❤️ ${(d.likes || []).length}${d.status ? ` · "${d.status}"` : ''}${bio ? ` · ${bio}` : ''}`);
+      sys(c, `🪪 ${d.name}${d.title ? ` · ${d.title}` : ''} · ${role}${d.phoneNo ? ` · 📱 ${d.phoneNo}` : ''} · ❤️ ${(d.likes || []).length}${d.status ? ` · "${d.status}"` : ''}${bio ? ` · ${bio}` : ''}`);
       break;
     }
     case '/thich': case '/like': { // thả tim hồ sơ người khác, mỗi người một lần
@@ -2025,8 +2250,78 @@ function handlePet(c, m, now) {
 }
 
 // ---------------- Vòng lặp server ----------------
-let last = Date.now(), lastFarmTick = 0, lastState = '', lastStateAt = 0;
-setInterval(() => {
+// Gói vị trí theo tầm nhìn: mỗi người chỉ nhận người chơi quanh mình, và chỉ nhận ai vừa đổi trạng thái.
+// Gói 'v': p = người chơi [số id, x*100, y*100, cờ], n = NPC [id, x*100, y*100, cờ], a = thú cưng [số id chủ, x*100, y*100, cờ],
+// g = người ra khỏi tầm nhìn (client xoá), ga = thú cưng đã cất. Cờ: hướng (0 lên, 1 xuống, 2 trái, 3 phải) | 4 đang đi | 8 đang bay | 16 đang ngồi.
+// Gần (nearR ô, tối đa near người): 10 lần/giây. Xa hơn tới farR ô: 1 lần/giây. Ngoài farR: không gửi. Cứ 2 giây gửi lại đủ một lần để bắt kịp nếu rớt gói.
+const VIEW = {
+  near: Number(process.env.VIEW_NEAR) || 25, nearR: Number(process.env.VIEW_NEAR_R) || 12, farR: Number(process.env.VIEW_R) || 24,
+  farEvery: 10, keyEvery: 20, cell: 8,
+};
+const DIRN = { up: 0, down: 1, left: 2, right: 3 };
+let viewTick = 0;
+function sendViews() {
+  viewTick++;
+  const q = v => Math.round(v * 100), G = VIEW.cell, grid = new Map(), list = [...online.values()];
+  const R2 = VIEW.farR * VIEW.farR, N2 = VIEW.nearR * VIEW.nearR, RC = Math.ceil(VIEW.farR / G);
+  for (const c of list) {
+    c.vKey = q(c.d.x) + ',' + q(c.d.y) + ',' + ((DIRN[c.dir] ?? 1) | (c.moving ? 4 : 0) | (c.fly ? 8 : 0) | (c.sit ? 16 : 0));
+    c.vNum = c.id.slice(1); c.vEnt = '[' + c.vNum + ',' + c.vKey + ']';
+    const pp = c.petPos;
+    c.pKey = pp ? q(pp.x) + ',' + q(pp.y) + ',' + ((DIRN[pp.dir] ?? 1) | (pp.moving ? 4 : 0)) : '';
+    c.pEnt = pp ? '[' + c.vNum + ',' + c.pKey + ']' : '';
+    const k = Math.floor(c.d.x / G) * 4096 + Math.floor(c.d.y / G);
+    let b = grid.get(k); if (!b) grid.set(k, b = []); b.push(c);
+  }
+  const npcRows = npcs.map(n => [n.id, q(n.x) + ',' + q(n.y) + ',' + ((DIRN[n.dir] ?? 1) | (n.moving ? 4 : 0)), n.x, n.y]);
+  const far = viewTick % VIEW.farEvery === 0;
+  for (const c of list) {
+    if (c.ws.readyState !== 1) continue;
+    if (!c.vSeen) { c.vSeen = new Map(); c.vStamp = new Map(); c.vPh = viewTick % VIEW.keyEvery; }
+    const seen = c.vSeen, stamp = c.vStamp, key = (viewTick + c.vPh) % VIEW.keyEvery === 0;
+    const P = [], A = [], N = [], g = [], ga = [];
+    const pet = (o, send) => {
+      const sk = 'a' + o.id, old = seen.get(sk);
+      if (o.pKey) { if (old === undefined || key || (send && old !== o.pKey)) { seen.set(sk, o.pKey); A.push(o.pEnt); } }
+      else if (old !== undefined) { seen.delete(sk); ga.push(o.vNum); }
+    };
+    pet(c, true);
+    const gx = Math.floor(c.d.x / G), gy = Math.floor(c.d.y / G);
+    let nearN = 0;
+    for (let ix = gx - RC; ix <= gx + RC; ix++) for (let iy = gy - RC; iy <= gy + RC; iy++) {
+      const b = grid.get(ix * 4096 + iy); if (!b) continue;
+      for (const o of b) {
+        if (o === c) continue;
+        const dx = o.d.x - c.d.x, dy = o.d.y - c.d.y, dd = dx * dx + dy * dy;
+        if (dd > R2) continue;
+        if (far) stamp.set(o.id, viewTick); // ai ra khỏi tầm nhìn: xét mỗi giây một lần cho nhẹ CPU
+        const near = dd <= N2 && nearN < VIEW.near; if (near) nearN++;
+        const old = seen.get(o.id), go = key || old === undefined || (old !== o.vKey && (near || far));
+        if (go) { seen.set(o.id, o.vKey); P.push(o.vEnt); }
+        pet(o, go);
+      }
+    }
+    if (far) for (const id of seen.keys()) if (id[0] === 'p' && stamp.get(id) !== viewTick) {
+      stamp.delete(id); seen.delete(id); g.push(id.slice(1));
+      seen.delete('a' + id);
+    }
+    for (const [id, nk, nx, ny] of npcRows) { // NPC luôn gửi (ít), gần thì nhanh, xa thì chậm
+      const dx = nx - c.d.x, dy = ny - c.d.y, old = seen.get(id);
+      if (key || old === undefined || (old !== nk && (far || dx * dx + dy * dy <= N2))) { seen.set(id, nk); N.push('["' + id + '",' + nk + ']'); }
+    }
+    if (!P.length && !N.length && !A.length && !g.length && !ga.length) continue;
+    let s = '{"t":"v"';
+    if (P.length) s += ',"p":[' + P.join(',') + ']';
+    if (N.length) s += ',"n":[' + N.join(',') + ']';
+    if (A.length) s += ',"a":[' + A.join(',') + ']';
+    if (g.length) s += ',"g":[' + g.join(',') + ']';
+    if (ga.length) s += ',"ga":[' + ga.join(',') + ']';
+    c.ws.send(s + '}');
+  }
+}
+
+let last = Date.now(), lastFarmTick = 0;
+if (GAME_ON) setInterval(() => {
   const now = Date.now();
   const dt = Math.min(0.5, (now - last) / 1000);
   tickNpcs((now - last) / 1000); tickCafe(dt); tickBuilder(now, dt); tickPets(dt); last = now;
@@ -2042,19 +2337,7 @@ setInterval(() => {
     map[idx(r.x, r.y)] = r.v; broadcast({ t: 'tile', x: r.x, y: r.y, v: r.v });
   }
   if (!online.size) return;
-  const r2 = v => Math.round(v * 100) / 100;
-  const a = [];
-  for (const c of online.values()) if (c.petPos) a.push([c.id, r2(c.petPos.x), r2(c.petPos.y), c.petPos.dir, c.petPos.moving ? 1 : 0]);
-  const s = JSON.stringify({
-    t: 's',
-    p: [...online.values()].map(c => [c.id, r2(c.d.x), r2(c.d.y), c.dir, c.moving ? 1 : 0, c.fly ? 1 : 0, c.sit ? 1 : 0]),
-    n: npcs.map(n => [n.id, r2(n.x), r2(n.y), n.dir, n.moving ? 1 : 0]),
-    a,
-  });
-  // Không ai nhúc nhích thì không gửi lại y nguyên gói cũ (vẫn gửi 1 lần/giây để máy mới vào hay vừa rớt gói bắt kịp)
-  if (s === lastState && now - lastStateAt < 1000) return;
-  lastState = s; lastStateAt = now;
-  for (const c of online.values()) if (c.ws.readyState === 1) c.ws.send(s);
+  sendViews();
 }, 100);
 
 process.on('SIGINT', () => { persist(true); setTimeout(() => process.exit(0), 300); });
@@ -2062,12 +2345,14 @@ process.on('SIGTERM', () => { persist(true); setTimeout(() => process.exit(0), 3
 
 // Trang quản trị Cafe 448: bài viết, sản phẩm, người dùng, số liệu (xem cms.js). Bản chơi thử trong trình duyệt không có file này.
 {
+  try { feedback = require('./feedback.js')({ dataDir: DATA_DIR, ipOf, securityHeaders }); } catch (e) { console.warn('Không bật được trang góp ý:', e && e.message); }
   let createCms = null;
   try { createCms = require('./cms.js'); } catch { createCms = null; }
   if (typeof createCms === 'function') {
     cms = createCms({
+      gameOn: GAME_ON, repoPosts: () => (ssr ? ssr.repo : []), opsStatus,
       db, dataDir: DATA_DIR, accounts, saves, online, adminUsers: ADMIN_USERS, adminKey: ADMIN_KEY, scrypt, dummySalt: DUMMY_SALT,
-      authBlocked, authFail, ipOf, securityHeaders, isHttps, cleanBio, salesReport, applyGameConfig,
+      authBlocked, authFail, ipOf, securityHeaders, isHttps, cleanBio, salesReport, feedback, applyGameConfig,
       markDirty: () => { dirty = true; },
       onProfileChange: d => {
         for (const c of online.values()) if (c.d === d) {
@@ -2085,7 +2370,7 @@ server.listen(...listenArgs, () => {
   if (migrated) { persist(true); console.log('📦 Đã chuyển dữ liệu nhân vật từ players.json sang database data/game.db'); }
   console.log(`🗄️  Dữ liệu lưu tại: ${db ? DB_FILE + ' (SQLite)' : SAVE_FILE + ' (JSON)'} · xem tại http://localhost:${PORT}/admin`);
   if (cms) console.log(`🧭 Trang quản trị Cafe 448: http://localhost:${PORT}/quan-tri (đăng nhập bằng tài khoản trong ADMIN_USERS hoặc ADMIN_KEY)`);
-  console.log(`🌍 Thế giới đang chạy tại http://localhost:${PORT}`);
+  console.log(GAME_ON ? `🌍 Thế giới đang chạy tại http://localhost:${PORT}` : `☕ Website Cafe 448 tại http://localhost:${PORT} (game tạm tắt, bật bằng GAME=1)`);
   { const b = builderStatus(); console.log(`🏗️  Kỹ sư Bảo: ${b.done}/${b.total} bước (${b.pct}%), ${builder.projects.length} hạng mục, xong sau khoảng ${b.leftText}`); }
   console.log(farm ? `🌾 Trại Gió Lành: ruộng ${farm.w}×${farm.h} ô tại (${farm.x - CX}, ${farm.y - CY}) so với quảng trường, ${plots.size} ô đang trồng` : '🌾 Không tìm được chỗ làm ruộng trên bản đồ này');
   for (const list of Object.values(os.networkInterfaces())) for (const a of list || []) {

@@ -1,6 +1,63 @@
-# Đảo Gió Lành — Web game thế giới mở nhập vai (multiplayer)
+# Cafe 448 (cafe448.com)
+
+Website quán Cafe 448, 448 Tây Sơn, Đống Đa, Hà Nội.
+
+| Thư mục | Nội dung |
+|---|---|
+| **`app/`** | **Website đang dùng**: trang khách, đặt món, blog, góp ý, quản trị, nhân viên. Xem `app/README.md` |
+| `web/content/blog/` | Bài blog của đội nội dung. Xem `web/README.md` |
+| `cafe-data.json` | Thông tin quán và menu gốc |
+| `ops/` | Lịch trình và báo cáo của các đội |
+| `deploy/` | Đưa lên Google Cloud |
+| `server.js`, `cms.js`, `public/`, `web/src/`, `site/`, `ssr/` | Website cũ và game Đảo Gió Lành, giữ lại để quay về khi cần |
+
+## Đưa lên mạng
+
+Mở [Cloud Shell](https://shell.cloud.google.com) rồi chạy:
+
+```bash
+cd "$(mktemp -d)" && git clone -q --depth 1 https://github.com/giangbay/dao-gio-lanh.git . && DOMAIN=cafe448.com bash deploy/gce-deploy.sh
+```
+
+Lệnh tự tìm máy chủ đang có, cập nhật rồi in địa chỉ website và tài khoản quản trị ban đầu. Đổi mật khẩu: bấm "Quên mật khẩu?" ở trang đăng nhập, thư gửi về email quản trị.
+
+- **Quay về website cũ:** chạy lại lệnh trên, thêm `SITE=legacy` trước chữ `bash`. Dùng lại website mới: `SITE=new`. Dữ liệu hai bên đều giữ nguyên, góp ý của khách dùng chung. Bài viết và số liệu của website cũ chỉ được chép sang website mới một lần, lúc chuyển lần đầu.
+- **Tự cập nhật:** 5 phút một lần, máy chủ lấy bản mới trên nhánh `main`. Bài blog mới lên ngay, không khởi động lại. Khi website đổi, bản mới được chạy thử ở cổng phụ trước; chạy thử hỏng thì website đang có vẫn chạy và bản đó bị bỏ qua cho tới khi có bản sửa. Tắt: `AUTO_UPDATE=0`.
+- **Sao lưu:** cơ sở dữ liệu mỗi đêm lúc 3:30 (giữ 7 bản) và trước mỗi lần cập nhật (giữ 5 bản), ở `/var/lib/cafe448/backups`. Ổ đĩa được chụp lại mỗi ngày, giữ 7 ngày.
+- **Mật khẩu** được tạo ngay trên máy chủ, ở `/etc/cafe448` (chỉ root đọc được). Gmail gửi thư: `/var/lib/dao-gio-lanh/pos.env` với `GMAIL_USER`, `GMAIL_APP_PASSWORD`. Không đưa bí mật vào repo hay metadata.
+- **Tạo máy mới** (có tính phí): `CREATE=1 DOMAIN=cafe448.com bash deploy/gce-deploy.sh`, rồi trỏ bản ghi A của tên miền về IP in ra.
+
+Trên máy chủ (`gcloud compute ssh dao-gio-lanh`):
+
+```bash
+sudo cafe448-status              # website nào đang chạy, bản nào; thêm --login để xem tài khoản ban đầu
+sudo journalctl -u cafe448 -n 50 # nhật ký website
+sudo cafe448-backup              # sao lưu ngay
+```
+
+Khôi phục một bản sao lưu:
+
+```bash
+zcat /var/lib/cafe448/backups/<tên file>.sql.gz | sudo docker exec -i cafe448-mysql sh -c 'MYSQL_PWD="$MYSQL_PASSWORD" mysql -u"$MYSQL_USER" "$MYSQL_DATABASE"'
+```
+
+Kiểm tra các script này: `npm run test:deploy`.
+
+---
+
+# Website cũ và game Đảo Gió Lành
+
+Phần dưới đây là tài liệu của website cũ và game (đang tắt, bật lại bằng `GAME=1`).
+
+## Đảo Gió Lành — Web game thế giới mở nhập vai (multiplayer)
 
 Prototype game online: nhiều người chơi cùng đi lại trên một hòn đảo sinh ngẫu nhiên, nhập vai qua chat, thu thập tài nguyên, buôn bán và trang trí nhân vật.
+
+## Website Cafe 448 (trang chủ)
+- `/` là website quán Cafe 448 (`public/cafe.html`, `cafe.css`, `cafe.js`). Menu, địa chỉ, hotline lấy từ hằng `CAFE` trong `server.js` và được ghép vào trang lúc phục vụ (`cafe-site.js`), nên sửa menu ở một chỗ là cả game lẫn website đổi theo.
+- Bài viết (trạng thái *published*, nền tảng *web*) và sản phẩm từ trang `/quan-tri` tự hiện ở mục "Tin mới từ quán" và "Mua mang về"; chưa có thì hai mục này ẩn.
+- Game Đảo Gió Lành nằm ở `/dao-gio-lanh` (mở thẳng màn hình đăng nhập). Nút "Đăng nhập và chơi" ở mục Trò chơi của website dẫn tới đó; đăng xuất hoặc "Về trang chủ" quay lại website.
+- Chỗ còn chờ thông tin thật (giờ mở cửa, ảnh quán, link mạng xã hội) được đánh dấu bằng ô gạch vàng `.todo` trong `cafe.html`.
 
 ## Chạy thử
 ```bash
@@ -98,10 +155,14 @@ Kỹ sư không xây đè lên người đang đứng. Admin vẫn sửa đè đ
 
 Mở `http://<địa chỉ server>/quan-tri` trên máy tính hoặc điện thoại. Đăng nhập bằng tài khoản game có tên trong `ADMIN_USERS`, hoặc bằng `ADMIN_KEY`. Giao diện Bootstrap 5, biểu đồ Chart.js có hiệu ứng (tải từ CDN, có kiểm tra toàn vẹn SRI), chế độ sáng/tối.
 
-- **Tổng quan:** 4 thẻ số liệu đếm lên kèm biểu đồ nhỏ, vòng tiến độ mục tiêu tuần (bài viết, video, lượt xem), biểu đồ lượt xem và lượt nhấp 12 tuần, phễu bài viết theo trạng thái, doanh thu Cafe 448 trong game 7 ngày, số bài theo nền tảng, lịch đăng 12 tuần dạng ô màu, bài sắp đăng, hoạt động gần đây, chủ đề và hàng sắp hết.
-- **Bài viết:** xem dạng bảng (sắp xếp theo cột, đổi trạng thái ngay trên dòng) hoặc kanban (kéo thẻ sang cột khác để đổi trạng thái). Lọc theo trạng thái, nền tảng, định dạng (bài viết, video, ảnh), chủ đề, có số đếm cạnh mỗi lựa chọn. Tìm kiếm không cần gõ dấu ("ca phe den" ra "Cà phê đen"). Chọn nhiều bài để đổi trạng thái, nền tảng, chủ đề hoặc xoá cùng lúc. Trình soạn có xem trước kết quả Google, đếm chữ, tự tạo đường dẫn.
-- **Sản phẩm:** thẻ có thanh tồn kho, lọc hàng sắp hết (≤ 3), giá VND và giá bằng vàng trong game.
-- **Người dùng:** tìm nhân vật/tài khoản, lọc theo vai trò và trạng thái (online, có tài khoản, bị khoá), đặt vai trò (Người chơi, Khách VIP, Nhân viên, DJ), danh hiệu, vàng, tiểu sử, khoá nhân vật. Người chơi gõ `/hoso tên` để xem hồ sơ và `/thich tên` để thả tim.
+- **Tổng quan:** 4 thẻ số liệu đếm lên kèm biểu đồ nhỏ, vòng tiến độ mục tiêu tuần (bài viết, video, lượt xem), biểu đồ lượt xem và lượt nhấp 12 tuần, phễu bài viết theo trạng thái, bài của đội chờ duyệt, số bài theo nền tảng, lịch đăng 12 tuần dạng ô màu, bài sắp đăng (cả bài của đội đã lên lịch), hoạt động gần đây, chủ đề và hàng sắp hết. Khi bật game (`GAME=1`) có thêm số nhân vật và doanh thu Cafe 448 trong game.
+- **Lịch trình & kết nối:** kế hoạch theo tuần, các đội tự động (lịch chạy, lần chạy gần nhất), tài khoản đã nối và báo cáo gần nhất, đọc từ `ops/status.json`.
+- **Bài viết:** xem dạng bảng (sắp xếp theo cột, đổi trạng thái ngay trên dòng) hoặc kanban (kéo thẻ sang cột khác để đổi trạng thái). Lọc theo trạng thái, nền tảng, loại bài (bài viết, video, ảnh), chủ đề, có số đếm cạnh mỗi lựa chọn. Tìm kiếm không cần gõ dấu ("ca phe den" ra "Cà phê đen"). Chọn nhiều bài để đổi trạng thái, nền tảng, loại bài hoặc xoá cùng lúc.
+  - **Trình soạn bài toàn màn hình** (`public/admin/editor.js`): tiêu đề lớn, chèn ảnh và video (kéo thả, dán, thư viện ảnh đã tải), YouTube, ảnh bìa, xem trước trên Google, nút Đăng bài. Ảnh được thu nhỏ và đổi sang WebP trước khi tải lên. Nội dung lưu dạng HTML, máy chủ lọc lại; bài Markdown cũ vẫn mở được.
+  - **Bài của đội:** bài blog đội nội dung viết trong repo. Đọc bài, góp ý, bấm Duyệt hoặc Yêu cầu sửa. Bài chỉ lên web khi đã duyệt và đã đến ngày đăng (sớm nhất 7 ngày sau ngày duyệt); đến ngày mà chưa duyệt thì bài tự đăng, trừ khi đang có yêu cầu sửa.
+- **Góp ý:** góp ý khách gửi ở `/gop-y` (tên, số điện thoại, nội dung, tối đa 2 ảnh), đánh dấu đã đọc, số góp ý chưa đọc hiện trên thanh bên.
+- **Sản phẩm:** thẻ có thanh tồn kho, lọc hàng sắp hết (≤ 3), giá VND; giá bằng vàng trong game khi bật game.
+- **Người dùng** (chỉ hiện khi bật game): tìm nhân vật/tài khoản, lọc theo vai trò và trạng thái (online, có tài khoản, bị khoá), đặt vai trò (Người chơi, Khách VIP, Nhân viên, DJ), danh hiệu, vàng, tiểu sử, khoá nhân vật. Người chơi gõ `/hoso tên` để xem hồ sơ và `/thich tên` để thả tim.
 - **Số liệu:** nhập số liệu mỗi tuần cho từng nền tảng (cùng tuần và nền tảng sẽ ghi đè), biểu đồ cột chồng lượt xem và biểu đồ người theo dõi.
 - **Phím tắt:** `Ctrl K` mở bảng lệnh (tìm bài, chuyển trang, tạo mới), `/` vào ô tìm, `n` tạo mới, `Ctrl Enter` lưu trong trình soạn.
 
@@ -119,15 +180,18 @@ Mở `http://<địa chỉ server>/quan-tri` trên máy tính hoặc điện tho
 
 | Bảng | Nội dung | Chỉ mục |
 |---|---|---|
-| `cms_post` | bài viết, kịch bản | `slug` (không trùng), `(status, publish_at)`, `(platform, format)`, `updated`, `publish_at` (chỉ bài đã có ngày) |
-| `cms_post_fts` | tìm kiếm toàn văn FTS5, bỏ dấu | 3 trigger giữ khớp với `cms_post` |
+| `cms_post` | bài viết, kịch bản; `media` là loại bài (bài viết, video, ảnh), `format` là cách viết (`html` từ trình soạn thảo, `md` bài cũ), `body_text` là chữ thuần để trích đoạn và tìm kiếm | `slug` (không trùng), `(status, publish_at)`, `(platform, media)`, `updated`, `publish_at` (chỉ bài đã có ngày) |
+| `cms_post_fts` | tìm kiếm toàn văn FTS5 trên tiêu đề, từ khoá, `body_text`; bỏ dấu | 3 trigger giữ khớp với `cms_post` |
+| `cms_review` | góp ý và quyết định duyệt cho bài của đội (khoá là đường dẫn bài), lịch sử góp ý dạng JSON | khoá chính |
 | `cms_product` | sản phẩm (giá, tồn kho không âm) | `(status, category)`, `updated` |
 | `cms_metric` | số liệu tuần, mỗi tuần + nền tảng một dòng | khoá `(week, platform)`, `(platform, week)` |
 | `cms_object` | tham số, mỗi tham số một dòng JSON, ghi ai sửa lúc nào | khoá chính |
 | `cms_audit` | nhật ký thao tác (giữ 5.000 dòng mới nhất) | `at` |
 | `cms_meta` | phiên bản cấu trúc | |
 
-View `cms_v_metric_week` (cộng số liệu theo tuần) và `cms_v_post_pipeline` (bài theo trạng thái và nền tảng). Máy không có SQLite thì dùng `data/cms.json` với cùng cách lọc, sắp xếp và tìm kiếm. Dữ liệu của bản trước (bảng `cms`) được tự chuyển sang các bảng mới ở lần chạy đầu, bảng cũ giữ lại tên `cms_v1_backup`.
+View `cms_v_metric_week` (cộng số liệu theo tuần) và `cms_v_post_pipeline` (bài theo trạng thái và nền tảng). Máy không có SQLite thì dùng `data/cms.json` với cùng cách lọc, sắp xếp và tìm kiếm. Dữ liệu của bản trước (bảng `cms`) được tự chuyển sang các bảng mới ở lần chạy đầu, bảng cũ giữ lại tên `cms_v1_backup`. Bảng `cms_post` của bản 2 (cột `format` chứa loại bài) được thêm cột `media`, `body_text` và chỉ mục tìm kiếm được dựng lại.
+
+- Ảnh, video tải lên nằm ở `DATA_DIR/uploads/<năm-tháng>/`, phục vụ ở `/uploads/...` (ảnh tối đa 10 MB, video 80 MB; máy chủ kiểm tra loại file theo nội dung).
 
 - API công khai cho website: `/api/public/posts` (bài Web/Blog đã đăng), `/api/public/products`, `/api/public/site`, `/api/public/profile?name=...`.
 - Phiên quản trị hết hạn sau 12 giờ, mọi thao tác ghi phải cùng nguồn và có header `X-CMS`. Kiểm thử: `npm run test:cms`.
@@ -153,28 +217,10 @@ Biến môi trường liên quan:
 - `TRUST_PROXY=1` — bật khi chạy sau reverse proxy (Nginx, Render, Railway...) để giới hạn theo đúng IP người chơi.
 - `ALLOWED_ORIGINS=https://a.com,https://b.com` — cho phép thêm trang web khác kết nối WebSocket.
 - `DATA_DIR` — thư mục lưu dữ liệu (mặc định `data/`).
+- `MAX_CONNECTIONS` (mặc định 800), `MAX_CONN_PER_IP` (mặc định 40, đủ cho khách dùng chung Wi-Fi quán), `NEW_CHARS_PER_IP_HOUR` (mặc định 8) — giới hạn kết nối và tạo nhân vật.
+- `VIEW_R` (mặc định 24 ô), `VIEW_NEAR_R` (12 ô), `VIEW_NEAR` (25 người) — tầm nhìn khi gửi vị trí: người trong `VIEW_NEAR_R` ô được cập nhật 10 lần/giây, xa hơn tới `VIEW_R` ô 1 lần/giây, ngoài đó không gửi.
 
 Chạy bộ kiểm thử tấn công: `npm run test:security`
 
 ## Đưa lên mạng
 Cần host hỗ trợ Node.js + WebSocket chạy liên tục (VPS, Render, Railway, Fly.io...). Chạy `npm start`; host thường tự cấp biến `PORT`. Nên đặt sau HTTPS (game tự dùng `wss://`).
-
-## Chạy trên Google Cloud (Compute Engine)
-
-Mở [Cloud Shell](https://shell.cloud.google.com) rồi chạy:
-
-```bash
-git clone https://github.com/giangbay/dao-gio-lanh.git && cd dao-gio-lanh
-gcloud config set project <PROJECT_ID>
-DOMAIN=game.ten-mien.vn ADMIN_USERS=quanly bash deploy/gce-deploy.sh
-```
-
-- **Có tên miền (nên dùng khi chia sẻ công khai)**: đặt `DOMAIN`, rồi trỏ bản ghi DNS `A` của tên miền về IP tĩnh mà script in ra. Máy ảo tự cài Caddy, tự xin chứng chỉ HTTPS (Let's Encrypt) và chuyển tiếp vào game; game chỉ nghe ở `127.0.0.1:8080`. Không có `DOMAIN` thì game chạy HTTP ở cổng 80: mật khẩu đi qua mạng không mã hoá, chỉ nên dùng để thử.
-- Ổ đĩa được chụp snapshot mỗi ngày, giữ 7 ngày (lịch `dao-gio-lanh-daily`).
-- Bí mật (`ADMIN_KEY`, `POS_MYSQL_URL`) để trong `/var/lib/dao-gio-lanh/pos.env` (`chmod 600`), rồi `sudo systemctl restart dao-gio-lanh`. Không đưa vào metadata hay vào repo.
-- Tạo máy ảo `e2-micro` (Debian 12) ở `us-central1-a`, thuộc gói miễn phí của Google Cloud, kèm IP tĩnh và tường lửa mở cổng 80 và 443.
-- Máy ảo tự cài Node.js 22, chạy game bằng systemd (tự bật lại khi lỗi hoặc khởi động lại). Dữ liệu SQLite nằm ở `/var/lib/dao-gio-lanh` trên ổ đĩa của máy, không mất khi khởi động lại.
-- Cập nhật code mới nhất từ GitHub: chạy lại `bash deploy/gce-deploy.sh`.
-- Đổi vùng hoặc tên: `ZONE=asia-southeast1-b NAME=dao-gio-lanh bash deploy/gce-deploy.sh` (ngoài 3 vùng ở Mỹ thì máy ảo sẽ tính phí).
-- Xem log: `gcloud compute ssh dao-gio-lanh --zone us-central1-a --command 'sudo journalctl -u dao-gio-lanh -n 50'`.
-- Trang `/admin` chỉ mở từ chính máy chủ: `gcloud compute ssh dao-gio-lanh --zone us-central1-a -- -L 8080:localhost:80`, rồi mở `http://localhost:8080/admin` (khi có `DOMAIN` thì dùng `-L 8080:localhost:8080`).

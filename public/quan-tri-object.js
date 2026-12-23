@@ -203,13 +203,13 @@
 
   // ---- Database ----
   const USE = {
-    cms_post_slug: 'Đường dẫn bài viết không trùng', cms_post_status: 'Lọc theo trạng thái, kanban, phễu bài viết', cms_post_platform: 'Lọc nền tảng và định dạng, biểu đồ nền tảng',
+    cms_post_slug: 'Đường dẫn bài viết không trùng', cms_post_status: 'Lọc theo trạng thái, kanban, phễu bài viết', cms_post_platform: 'Lọc nền tảng và loại bài (bài viết, video, ảnh), biểu đồ nền tảng',
     cms_post_updated: 'Sắp xếp "mới cập nhật"', cms_post_calendar: 'Lịch đăng, Sắp đăng, mục tiêu tuần (chỉ mục một phần, bỏ bài chưa có ngày)',
     cms_product_status: 'Lọc sản phẩm theo trạng thái và danh mục, sắp hết hàng', cms_product_updated: 'Sắp xếp sản phẩm mới cập nhật',
     cms_metric_platform: 'Biểu đồ số liệu theo nền tảng và tuần', cms_audit_at: 'Hoạt động gần đây ở Tổng quan',
   };
   const TABLE_NOTE = {
-    cms_post: 'Bài viết và kịch bản cho blog, Facebook, TikTok, YouTube, X.', cms_product: 'Sản phẩm của cửa hàng (hàng Nga, đồ của quán).', cms_metric: 'Số liệu mạng xã hội mỗi tuần, mỗi nền tảng một dòng.',
+    cms_post: 'Bài viết và kịch bản cho blog, Facebook, TikTok, YouTube, X.', cms_review: 'Góp ý và quyết định duyệt cho bài blog của đội nội dung.', cms_product: 'Sản phẩm của cửa hàng (hàng Nga, đồ của quán).', cms_metric: 'Số liệu mạng xã hội mỗi tuần, mỗi nền tảng một dòng.',
     cms_object: 'Tham số chỉnh ở trang này, mỗi tham số một dòng JSON.', cms_audit: 'Nhật ký ai sửa gì, giữ 5.000 dòng gần nhất.', cms_meta: 'Phiên bản cấu trúc database.',
     cms_post_fts: 'Chỉ mục tìm kiếm toàn văn (FTS5), không phân biệt dấu.', cms_v1_backup: 'Bản sao bảng cũ trước khi chuyển sang cấu trúc mới.',
   };

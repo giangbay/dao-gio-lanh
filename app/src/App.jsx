@@ -1,0 +1,100 @@
+import { lazy, Suspense, useEffect, useRef } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
+import { fetchApi } from "./api.js";
+import PageDock from "./components/PageDock.jsx";
+import ScrollToLocation from "./components/ScrollToLocation.jsx";
+import { RouteMetadata } from "./components/SeoMetadata.jsx";
+import SiteFooter from "./components/SiteFooter.jsx";
+import SiteHeader from "./components/SiteHeader.jsx";
+import { useAuth } from "./context/AuthContext.jsx";
+import { OrderProvider } from "./context/OrderContext.jsx";
+import { ShiftNotificationProvider } from "./context/ShiftNotificationContext.jsx";
+import { SiteProvider } from "./context/SiteContext.jsx";
+import { StaffOrdersProvider } from "./context/StaffOrdersContext.jsx";
+import { useSmoothLinks } from "./pageMotion.js";
+import AppRoutes from "./routes/AppRoutes.jsx";
+import { STATION_PATH, useStationPopup, useStationPopupView } from "./stationPopup.js";
+import { useReveal } from "./useReveal.js";
+import { BARE_PAGES, usesWorkShell } from "./workPages.js";
+
+// Khung làm việc có bộ kiểu riêng, chỉ nhân viên và quản trị viên tải.
+const WorkShell = lazy(() => import("./components/WorkShell.jsx"));
+
+export default function App() {
+  const { user } = useAuth();
+  const station = useStationPopup(useLocation());
+  const StationPopup = useStationPopupView(station.isMounted);
+
+  return (
+    <SiteProvider>
+      <OrderProvider>
+        <ShiftNotificationProvider user={user}>
+          <StaffOrdersProvider>
+            {/* Khi màn hình gọi món mở nổi lên trên, trang phía sau vẫn đứng yên ở địa chỉ và chỗ đang cuộn của nó. */}
+            <div className="page-under" inert={station.isOpen}>
+              <Routes location={station.shown}>
+                <Route path="*" element={<Page user={user} isCounted={station.isUnderVisited} />} />
+              </Routes>
+            </div>
+            {station.isOpen && <PageViewTracker pathname={STATION_PATH} />}
+            {StationPopup && <StationPopup isOpen={station.isOpen} onClose={station.close} onClosed={station.onClosed} />}
+          </StaffOrdersProvider>
+        </ShiftNotificationProvider>
+      </OrderProvider>
+    </SiteProvider>
+  );
+}
+
+function Page({ user, isCounted }) {
+  const { pathname } = useLocation();
+  return (
+    <>
+      <RouteMetadata />
+      {isCounted && <PageViewTracker pathname={pathname} />}
+      {BARE_PAGES.test(pathname) ? (
+        <AppRoutes />
+      ) : usesWorkShell(pathname, user) ? (
+        <Suspense fallback={null}><WorkShell /></Suspense>
+      ) : (
+        <PublicShell isHome={pathname === "/"} />
+      )}
+    </>
+  );
+}
+
+function PublicShell({ isHome }) {
+  useReveal();
+  useSmoothLinks();
+  return (
+    <div className="app-shell site">
+      <SiteHeader />
+      <main className={`app-main${isHome ? " is-home-page" : ""}`}>
+        <AppRoutes />
+        <SiteFooter />
+      </main>
+      <PageDock />
+      <ScrollToLocation />
+    </div>
+  );
+}
+
+function PageViewTracker({ pathname }) {
+  const lastPath = useRef("");
+
+  useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
+    if (/^\/(admin|login|reset-password|chat|shifts|orders|payroll|hoa-don)(\/|$)/.test(pathname)) {
+      return;
+    }
+
+    fetchApi("/analytics/page-view", {
+      method: "POST",
+      body: JSON.stringify({ path: pathname }),
+    }).catch((error) => {
+      console.error("Could not record the page view.", error);
+    });
+  }, [pathname]);
+
+  return null;
+}

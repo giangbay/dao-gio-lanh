@@ -1,0 +1,277 @@
+{
+  "name": "Cafe 448",
+  "tagline": "Cà phê, nước ép, sinh tố và trà ở 448 Tây Sơn.",
+  "est": "448 TÂY SƠN · ĐỐNG ĐA · HÀ NỘI",
+  "canva": "https://www.canva.com/d/MkEqaKWfZOF2cfM",
+  "hours": "📞 Hotline 0348 211 711",
+  "topping": "Topping +5k",
+  "note": "Giá theo menu tại quán",
+  "menu": [
+    {
+      "id": "coffee",
+      "no": "01",
+      "title": "Cà phê",
+      "sub": "Coffee",
+      "icon": "☕",
+      "items": [
+        [
+          "Cà phê đen",
+          22,
+          "Black coffee"
+        ],
+        [
+          "Cà phê nâu",
+          25,
+          "Milk coffee"
+        ],
+        [
+          "Bạc xỉu",
+          30,
+          "White coffee"
+        ],
+        [
+          "Cà phê muối",
+          35,
+          "Salt coffee"
+        ],
+        [
+          "Coldbrew",
+          25,
+          "Cold brew"
+        ]
+      ]
+    },
+    {
+      "id": "juice",
+      "no": "02",
+      "title": "Nước ép trái cây",
+      "sub": "Fruits juice",
+      "icon": "🍉",
+      "items": [
+        [
+          "Nước ép dưa hấu",
+          30,
+          "Watermelon"
+        ],
+        [
+          "Nước dừa",
+          40,
+          "Coconut"
+        ],
+        [
+          "Nước chanh",
+          20,
+          "Lemon"
+        ],
+        [
+          "Nước ép mix",
+          40,
+          "Mix"
+        ],
+        [
+          "Nước ép táo",
+          35,
+          "Apple"
+        ],
+        [
+          "Nước ép ổi",
+          35,
+          "Guava"
+        ],
+        [
+          "Nước ép cam",
+          35,
+          "Orange"
+        ],
+        [
+          "Nước ép bưởi",
+          35,
+          "Pomelo"
+        ],
+        [
+          "Nước ép lê",
+          35,
+          "Pear"
+        ],
+        [
+          "Nước ép chanh leo",
+          35,
+          "Passion fruit"
+        ],
+        [
+          "Nước ép dứa",
+          35,
+          "Pineapple"
+        ],
+        [
+          "Nước ép lựu",
+          35,
+          "Pomegranate"
+        ]
+      ]
+    },
+    {
+      "id": "smoothie",
+      "no": "03",
+      "title": "Sinh tố",
+      "sub": "Smoothie",
+      "icon": "🥭",
+      "items": [
+        [
+          "Sinh tố bơ",
+          40,
+          "Avocado"
+        ],
+        [
+          "Sinh tố chuối",
+          40,
+          "Banana"
+        ],
+        [
+          "Sinh tố dâu",
+          40,
+          "Strawberry"
+        ],
+        [
+          "Sinh tố xoài",
+          40,
+          "Mango"
+        ],
+        [
+          "Sinh tố việt quất",
+          40,
+          "Blueberries"
+        ],
+        [
+          "Chanh tuyết",
+          40,
+          "Lemon iced"
+        ]
+      ]
+    },
+    {
+      "id": "tea",
+      "no": "04",
+      "title": "Trà",
+      "sub": "Tea",
+      "icon": "🍑",
+      "items": [
+        [
+          "Trà chanh",
+          25,
+          "Lemon tea"
+        ],
+        [
+          "Trà hoa cúc",
+          25,
+          "Chamomile tea"
+        ],
+        [
+          "Trà dâu",
+          25,
+          "Strawberry tea"
+        ],
+        [
+          "Trà gừng",
+          25,
+          "Ginger tea"
+        ],
+        [
+          "Trà Thái xanh",
+          35,
+          "Thai green tea"
+        ],
+        [
+          "Trà Thái đỏ",
+          35,
+          "Thai red tea"
+        ],
+        [
+          "Trà đào cam sả",
+          40,
+          "Orange peach tea"
+        ]
+      ]
+    },
+    {
+      "id": "yogurt",
+      "no": "05",
+      "title": "Sữa chua & nhâm nhi",
+      "sub": "Yogurt & snack",
+      "icon": "🥣",
+      "items": [
+        [
+          "Sữa chua",
+          35,
+          "Yogurt"
+        ],
+        [
+          "Hướng dương",
+          20,
+          "Sunflower seed"
+        ]
+      ]
+    }
+  ],
+  "phone": "0348 211 711",
+  "address": {
+    "street": "448 Tây Sơn",
+    "district": "Đống Đa",
+    "city": "Hà Nội"
+  },
+  "openingHours": "7:00 – 22:00 mỗi ngày",
+  "social": {
+    "facebook": "https://www.facebook.com/448tayson",
+    "tiktok": ""
+  },
+  "photos": [
+    {
+      "key": "tang-1",
+      "src": "/photos/quan-tang-1.jpg",
+      "webp": [480, 800, 1200],
+      "url": "https://cafe448.com/photos/quan-tang-1.jpg",
+      "alt": "Tầng 1 Cafe 448: tường gỗ, sàn gỗ sáng, bàn ghế cao và quầy bar trắng phía trong",
+      "width": 1200,
+      "height": 1600
+    },
+    {
+      "key": "quay-bar",
+      "src": "/photos/quay-pha-che.jpg",
+      "webp": [480, 800, 1200],
+      "url": "https://cafe448.com/photos/quay-pha-che.jpg",
+      "alt": "Quầy pha chế Cafe 448: máy xay cà phê, máy pha, tủ mát trái cây và kệ búp bê Nga",
+      "width": 1200,
+      "height": 1600
+    },
+    {
+      "key": "tang-2",
+      "src": "/photos/tang-2-sofa-ban-cong.jpg",
+      "webp": [480, 800, 1200],
+      "url": "https://cafe448.com/photos/tang-2-sofa-ban-cong.jpg",
+      "alt": "Tầng 2 Cafe 448: sofa xanh, tường gạch, cây hoa đào và cửa kính lùa ra ban công",
+      "width": 1200,
+      "height": 1600
+    },
+    {
+      "key": "mat-tien",
+      "src": "/photos/mat-tien-448-tay-son.jpg",
+      "url": "https://cafe448.com/photos/mat-tien-448-tay-son.jpg",
+      "alt": "Mặt tiền Cafe 448 số 448 Tây Sơn buổi tối, biển Café 448 Tay Son",
+      "width": 1200,
+      "height": 1600
+    },
+    {
+      "key": "quay-bar-2",
+      "src": "/photos/quay-bar-goc-nghieng.jpg",
+      "url": "https://cafe448.com/photos/quay-bar-goc-nghieng.jpg",
+      "alt": "Góc quầy bar Cafe 448 với kệ búp bê lật đật và tủ mát trái cây",
+      "width": 1089,
+      "height": 1600
+    }
+  ],
+  "hoursSpec": {
+    "opens": "07:00",
+    "closes": "22:00"
+  },
+  "mapsCid": "16418253114972448333"
+}

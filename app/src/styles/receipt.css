@@ -1,0 +1,233 @@
+/* Hoá đơn khổ 80mm và 58mm. Cỡ chữ tính cho máy in nhiệt: chỉ mực đen, không nền, không bóng. */
+.receipt {
+  box-sizing: border-box;
+  padding: 5mm 4mm 4mm;
+  background: #fff;
+  color: #000;
+  font: 500 13px/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.receipt[data-narrow] {
+  padding-inline: 2.5mm;
+  font-size: 11.5px;
+}
+
+.receipt :is(p, dl, dd, h2) {
+  margin: 0;
+}
+
+.receipt header,
+.receipt footer,
+.receipt-qr,
+.receipt-paid,
+.receipt h2 {
+  text-align: center;
+}
+
+.receipt .receipt-brand {
+  font: 800 24px/1.15 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.receipt h2 {
+  margin: 10px 0 8px;
+  padding: 6px 0;
+  border-top: 1px dashed #000;
+  border-bottom: 1px dashed #000;
+  font: 750 17px/1.2 var(--display);
+  letter-spacing: 0;
+}
+
+.receipt dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.receipt dd {
+  font-weight: 650;
+  text-align: right;
+}
+
+.receipt table {
+  width: 100%;
+  margin-top: 9px;
+  border-collapse: collapse;
+}
+
+.receipt th {
+  padding: 5px 0;
+  border-top: 1px solid #000;
+  border-bottom: 1px solid #000;
+  font-weight: 650;
+  text-align: right;
+}
+
+.receipt td {
+  padding: 4px 0;
+  border-bottom: 1px dotted #888;
+  text-align: right;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.receipt :is(th, td):first-child {
+  padding-right: 6px;
+  text-align: left;
+  white-space: normal;
+}
+
+.receipt :is(th, td):nth-child(n + 3) {
+  padding-left: 7px;
+}
+
+.receipt-total {
+  padding-top: 8px;
+}
+
+.receipt-total > div:first-child {
+  font-size: 1.32em;
+  font-weight: 750;
+}
+
+.receipt-total > div:first-child dd {
+  font-weight: 800;
+}
+
+.receipt-paid {
+  margin-top: 8px !important;
+  padding: 5px 0;
+  border: 1px solid #000;
+  font-weight: 700;
+}
+
+.receipt-note {
+  margin-top: 8px !important;
+}
+
+.receipt-qr {
+  margin-top: 10px;
+}
+
+.receipt-qr .qr {
+  width: 27mm;
+}
+
+.receipt-qr .qr path {
+  fill: #000;
+}
+
+.receipt footer {
+  margin-top: 9px;
+}
+
+.receipt-print {
+  display: none;
+}
+
+/* ---------- Xem trước ---------- */
+.receipt-sheet .drawer-body {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  padding: 0;
+}
+
+.receipt-desk {
+  display: grid;
+  flex: 1;
+  overflow-y: auto;
+  justify-content: safe center;
+  align-items: start;
+  padding: 24px 16px 40px;
+  background: #dfe6f1;
+}
+
+.receipt-desk .receipt,
+.receipt-page .receipt {
+  box-shadow: var(--shadow-2);
+  animation: receipt-out 0.5s var(--ease);
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) bottom / 14px 7px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) bottom / 14px 7px repeat-x;
+}
+
+@keyframes receipt-out {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(-14px); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.receipt-actions {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px calc(18px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+
+.receipt-actions .segmented button {
+  flex: 1;
+}
+
+/* ---------- Trang hoá đơn của khách ---------- */
+.receipt-page {
+  display: grid;
+  min-height: 100dvh;
+  align-content: start;
+  justify-items: center;
+  gap: 20px;
+  padding: 28px 16px 48px;
+  background: #dfe6f1;
+}
+
+.receipt-page > p {
+  max-width: 44ch;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.receipt-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .receipt {
+    animation: none !important;
+  }
+}
+
+@media print {
+  body.prints-receipt {
+    background: #fff;
+  }
+
+  body.prints-receipt > :not(.receipt-print) {
+    display: none !important;
+  }
+
+  body.prints-receipt .receipt-print {
+    display: block;
+  }
+
+  .receipt-page {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .receipt-page .receipt {
+    margin: 0 auto;
+    box-shadow: none;
+    animation: none;
+    -webkit-mask: none;
+    mask: none;
+  }
+
+  .receipt-page-actions {
+    display: none;
+  }
+}

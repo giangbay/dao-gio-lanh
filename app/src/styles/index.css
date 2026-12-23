@@ -1,0 +1,13 @@
+/* Bộ kiểu gốc (styles.css, cafe.css) nằm ở lớp "goc", nên kiểu mới bên dưới luôn thắng mà không cần viết nặng tay. */
+@layer goc;
+@import "../../styles.css" layer(goc);
+@import "../../cafe.css" layer(goc);
+@import "./fonts.css";
+@import "./base.css";
+@import "./site.css";
+@import "./tour.css";
+@import "./policy.css";
+@import "./product.css";
+@import "./panels.css";
+@import "./magazine.css";
+@import "./hover.css";

@@ -6,13 +6,18 @@
   "scripts": {
     "start": "node server.js",
     "test:security": "node test/security.js",
-    "test:cms": "node test/cms.js"
+    "test:cms": "node test/cms.js",
+    "test:deploy": "bash test/deploy.sh",
+    "build:web": "npm --prefix web ci && npm --prefix web run build"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "marked": "^14.1.4",
     "mysql2": "^3.26.6",
+    "nodemailer": "^6.10.1",
+    "sanitize-html": "^2.19.0",
     "ws": "^8.23.2"
   }
 }

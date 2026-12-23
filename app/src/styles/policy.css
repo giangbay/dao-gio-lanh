@@ -1,0 +1,580 @@
+/* Trang Cách đặt món: mỗi mục một bên chữ, một bên hình. */
+.site :is(.policy-hero, .policy-section) {
+  display: block;
+  min-height: 0;
+  padding-block: clamp(48px, 7vw, 92px);
+}
+
+.site .policy-hero > .container {
+  max-width: none;
+}
+
+.policy-row {
+  display: grid;
+  align-items: center;
+  gap: clamp(32px, 6vw, 88px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.policy-row.is-flipped > .scene {
+  order: -1;
+}
+
+.policy-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 26px;
+}
+
+.policy-jump a {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+  color: var(--plate-dark);
+  font-weight: 640;
+  line-height: 44px;
+  transition: box-shadow 0.25s, transform 0.25s var(--ease);
+}
+
+.policy-jump a:hover {
+  box-shadow: var(--shadow-2);
+  transform: translateY(-2px);
+}
+
+.policy-section .hero-448-actions {
+  margin-top: 26px;
+}
+
+.scene {
+  position: relative;
+  margin: 0;
+}
+
+/* Ba chặng nối nhau bằng nét đứt */
+.scene-journey {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.scene-journey div {
+  display: grid;
+  width: 128px;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.scene-journey span {
+  display: grid;
+  width: 112px;
+  height: 112px;
+  place-items: center;
+  border-radius: 34px;
+  background: var(--plate-soft);
+  color: var(--plate);
+}
+
+.scene-journey .icon {
+  width: 50px;
+  height: 50px;
+}
+
+.scene-journey .plate {
+  background: radial-gradient(120% 90% at 25% 0%, #3f77d4, transparent 62%), var(--plate);
+  color: #fff;
+  font-size: 40px;
+}
+
+.scene-journey .is-cup span {
+  background: var(--bulb);
+  color: var(--night);
+}
+
+.scene-journey div:nth-child(1) span { rotate: -4deg; }
+.scene-journey div:nth-child(5) span { rotate: 4deg; }
+
+.scene-journey b {
+  font: 700 17px/1.25 var(--display);
+  text-wrap: balance;
+}
+
+.scene-journey > i {
+  flex: 1 1 24px;
+  max-width: 70px;
+  margin-top: 58px;
+  border-top: 4px dotted #a9bfe2;
+}
+
+/* Điện thoại đặt món thật: màn hình gọi món nằm trong khung máy */
+.site .policy-section:has(.phone-frame) {
+  padding-block: 18px;
+  background: linear-gradient(200deg, #dfeafb, var(--mist) 60%);
+}
+
+.policy-section:has(.phone-frame) .policy-row {
+  gap: clamp(28px, 4vw, 64px);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+}
+
+.scene-order {
+  display: grid;
+  padding: 16px 20px;
+  border-radius: 36px;
+  background: radial-gradient(90% 70% at 70% 0%, #5c91e6, transparent), var(--plate);
+  justify-items: center;
+}
+
+.phone-frame {
+  position: relative;
+  width: min(410px, 100%);
+  height: clamp(540px, calc(100dvh - var(--app-chrome-height) - 68px), 800px);
+  padding: 9px;
+  border-radius: 48px;
+  background: #0a1430;
+  box-shadow:
+    inset 0 0 0 2px #33456f,
+    0 34px 70px -20px rgb(6 14 36 / 80%),
+    0 10px 26px rgb(6 14 36 / 45%);
+}
+
+/* Nút nguồn và nút âm lượng bên hông */
+.phone-frame::before,
+.phone-frame::after {
+  position: absolute;
+  z-index: -1;
+  top: 150px;
+  right: -3px;
+  width: 6px;
+  height: 74px;
+  border-radius: 3px;
+  background: #0a1430;
+  content: "";
+}
+
+.phone-frame::after {
+  top: 120px;
+  right: auto;
+  left: -3px;
+  height: 110px;
+}
+
+.phone-notch {
+  position: absolute;
+  z-index: 8;
+  top: 17px;
+  left: 50%;
+  width: 96px;
+  height: 22px;
+  border-radius: 12px;
+  background: #0a1430;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.phone-screen {
+  position: relative;
+  overflow: hidden;
+  height: 100%;
+  padding-top: 38px;
+  border-radius: 40px;
+  background: var(--night);
+  isolation: isolate;
+}
+
+.phone-screen .station-box {
+  height: 100%;
+  animation: fade-in 0.5s ease;
+}
+
+.phone-screen .station-title {
+  display: none;
+}
+
+.phone-screen .station .search-box {
+  min-width: 0;
+  flex: 1;
+  order: 0;
+}
+
+/* Chữ của trang bên ngoài không được phóng to chữ trong điện thoại. */
+.site .phone-screen p {
+  max-width: none;
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.site .phone-screen .station-menu h2 {
+  font-size: 23px;
+}
+
+.site .phone-screen .station-ticket h2 {
+  font-size: 19px;
+}
+
+.site .phone-screen .station-ticket {
+  inset: 12px 0 0;
+}
+
+.site .phone-screen .cart-pay {
+  padding: 18px 16px 12px;
+}
+
+.site .phone-screen .station-ticket .customer-order-item {
+  padding-block: 9px;
+}
+
+.site .policy-note {
+  display: flex;
+  max-width: 460px;
+  align-items: center;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+  color: var(--ink);
+  font-weight: 600;
+  gap: 13px;
+}
+
+.policy-note .icon {
+  flex: none;
+  padding: 4px;
+  border-radius: 9px;
+  background: var(--leaf);
+  color: #fff;
+}
+
+.phone-screen .station-menu {
+  overscroll-behavior: auto;
+}
+
+.phone {
+  display: grid;
+  height: 100%;
+  align-content: start;
+  gap: 12px;
+  padding: 18px 16px 26px;
+  background: var(--paper);
+}
+
+.phone header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 720 19px/1.2 var(--display);
+}
+
+.site .phone p {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 640;
+  line-height: 1.3;
+}
+
+.phone img {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  object-fit: cover;
+}
+
+.phone p > span {
+  flex: 1;
+}
+
+.phone small {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.phone p > b {
+  min-width: 30px;
+  border-radius: 9px;
+  background: var(--mist);
+  line-height: 30px;
+  text-align: center;
+}
+
+.site .phone .phone-choice {
+  gap: 0;
+  padding: 3px;
+  border-radius: 12px;
+  background: #dfe8f6;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 32px;
+  text-align: center;
+}
+
+.phone-choice span:first-child {
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--plate-dark);
+}
+
+.site .phone .phone-total {
+  justify-content: space-between;
+  font-weight: 500;
+}
+
+.phone-total strong {
+  font: 760 22px/1 var(--display);
+}
+
+.phone-send {
+  border-radius: 14px;
+  background: var(--plate);
+  color: #fff;
+  font-weight: 660;
+  line-height: 46px;
+  text-align: center;
+}
+
+.scene-tag {
+  position: absolute;
+  top: 58px;
+  right: max(-16px, -2vw);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 18px 12px 13px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--shadow-3);
+  font-weight: 660;
+}
+
+.scene-tag .icon,
+.scene-privacy .is-yes .icon {
+  padding: 4px;
+  border-radius: 9px;
+  background: var(--leaf);
+  color: #fff;
+}
+
+/* Ảnh thật của quán, có tờ phiếu hoặc biển số đè lên */
+.scene-photo > img {
+  display: block;
+  width: 100%;
+  height: clamp(320px, 34vw, 440px);
+  border-radius: var(--r-large);
+  box-shadow: var(--shadow-2);
+  object-fit: cover;
+}
+
+.scene-slip {
+  position: absolute;
+  right: max(-16px, -2vw);
+  bottom: 30px;
+  width: 232px;
+  padding: 18px 20px 26px;
+  background: var(--paper);
+  filter: drop-shadow(0 16px 26px rgb(14 29 60 / 34%));
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}
+
+.scene-slip small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.scene-slip strong {
+  display: block;
+  font: 780 36px/1.1 var(--display);
+  letter-spacing: -0.03em;
+}
+
+.scene-slip ol {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0 0;
+  padding: 12px 0 0 20px;
+  border-top: 1px dashed #cad6e8;
+  font-weight: 620;
+}
+
+.scene-slip li::marker {
+  color: var(--plate);
+  font-weight: 760;
+}
+
+.scene-photo.is-call > img {
+  object-position: 60% 60%;
+}
+
+.scene-photo .plate {
+  position: absolute;
+  bottom: -18px;
+  left: 26px;
+  font-size: clamp(27px, 3.2vw, 40px);
+  rotate: -3deg;
+}
+
+/* Thẻ thông tin có khoá */
+.scene-privacy {
+  display: grid;
+  gap: 20px;
+}
+
+.id-card {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding: 26px 30px 28px;
+  border-radius: 26px;
+  background: var(--paper);
+  box-shadow: var(--shadow-2);
+}
+
+.site .id-card p {
+  margin: 0;
+  color: var(--ink);
+  font: 700 25px/1.25 var(--display);
+}
+
+.id-card small {
+  display: block;
+  color: var(--muted);
+  font: 500 15px/1.4 var(--sans);
+}
+
+.id-lock {
+  position: absolute;
+  top: -18px;
+  right: 26px;
+  display: grid;
+  width: 66px;
+  height: 66px;
+  place-items: center;
+  border-radius: 21px;
+  background: var(--bulb);
+  box-shadow: 0 12px 26px -8px rgb(160 110 0 / 60%);
+  color: var(--night);
+}
+
+.id-lock .icon {
+  width: 32px;
+  height: 32px;
+}
+
+.scene-privacy ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: 1fr 1fr;
+  list-style: none;
+}
+
+.scene-privacy li {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--mist);
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.scene-privacy .is-yes {
+  background: var(--leaf-soft);
+  color: #245b43;
+}
+
+.scene-privacy li .icon {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+}
+
+.scene-privacy li:not(.is-yes) .icon {
+  padding: 5px;
+  border-radius: 9px;
+  background: #cfd9ea;
+  color: var(--night);
+}
+
+.scene-privacy b {
+  display: block;
+  color: var(--ink);
+}
+
+@media (max-width: 900px) {
+  .policy-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .policy-row.is-flipped > .scene {
+    order: 0;
+  }
+
+  .scene-tag {
+    top: 14px;
+    right: 8px;
+  }
+
+  .policy-section:has(.phone-frame) .policy-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .phone-frame {
+    height: min(720px, calc(100dvh - var(--app-chrome-height) - 24px));
+  }
+
+  .scene-slip {
+    right: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .scene-order {
+    padding: 12px 8px;
+    border-radius: 44px;
+  }
+
+  .phone-frame {
+    padding: 6px;
+    border-radius: 38px;
+  }
+
+  .phone-screen {
+    border-radius: 33px;
+  }
+
+  .scene-journey div {
+    width: 98px;
+  }
+
+  .scene-journey span {
+    width: 84px;
+    height: 84px;
+    border-radius: 27px;
+  }
+
+  .scene-journey .plate {
+    font-size: 30px;
+  }
+
+  .scene-journey > i {
+    margin-top: 42px;
+  }
+
+  .scene-journey b {
+    font-size: 15px;
+  }
+
+  .scene-privacy ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
