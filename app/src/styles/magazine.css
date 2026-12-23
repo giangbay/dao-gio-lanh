@@ -160,7 +160,7 @@
   max-width: 17ch;
   font-size: clamp(2.3rem, 4.5cqw, 4.3rem);
   letter-spacing: -0.034em;
-  line-height: 1.13;
+  line-height: 1.2; /* dấu tiếng Việt cần khoảng hở, đừng siết thêm */
 }
 
 .mag-hero-deck p {
@@ -638,7 +638,7 @@
 .tile.is-tall :is(h2, h3) {
   font-size: clamp(1.8rem, 3.1cqi, 2.9rem);
   letter-spacing: -0.03em;
-  line-height: 1.15;
+  line-height: 1.19;
 }
 
 .tile.is-lead .tile-photo,
