@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { STATION_POPUP, STATION_WIDTH } from "./pages/station/stationWidth.js";
+import { STATION_POPUP } from "./pages/station/stationWidth.js";
 
 export const STATION_PATH = "/dat-mon";
 const HOME = { pathname: "/", search: "", hash: "", state: null, key: "nen-trang-chu" };
@@ -24,11 +24,11 @@ export function useStationPopupView(isNeeded) {
   return isNeeded ? View ?? loaded : null;
 }
 
-/** Bấm "Đặt món": mở màn hình gọi món ngay trên trang đang xem. Điện thoại vẫn theo liên kết tới /menu. */
+/** Bấm "Đặt món": mở màn hình gọi món ngay trên trang đang xem. Mở ở thẻ mới thì theo liên kết tới /menu. */
 export function useOpenStation(location) {
   const navigate = useNavigate();
   return (event) => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || !window.matchMedia(STATION_WIDTH).matches) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
     opener.element = event.currentTarget;
     navigate(STATION_PATH, { state: { under: location } });
@@ -37,13 +37,18 @@ export function useOpenStation(location) {
 
 /**
  * /dat-mon mở từ trong website thì nằm trên trang đang xem (`under`). Mở thẳng địa chỉ trên máy tính thì
- * nằm trên trang chủ; mở thẳng trên máy tính bảng thì chiếm cả màn hình, không có trang phía sau.
+ * nằm trên trang chủ; mở thẳng trên máy tính bảng hay điện thoại thì chiếm cả màn hình, không có trang phía sau.
  */
 export function useStationPopup(location) {
   const navigate = useNavigate();
   const isStation = location.pathname === STATION_PATH;
   const cameFrom = isStation ? location.state?.under : null;
-  const under = cameFrom ?? (isStation && window.matchMedia(STATION_POPUP).matches ? HOME : null);
+  // Quyết định một lần cho mỗi lượt mở, để kéo nhỏ cửa sổ giữa chừng không làm đổi trang.
+  const directUnder = useMemo(
+    () => (isStation && window.matchMedia(STATION_POPUP).matches ? HOME : null),
+    [isStation, location.key],
+  );
+  const under = cameFrom ?? directUnder;
   const isOpen = Boolean(under);
   // Còn hiện thêm một nhịp sau khi đóng để kịp thu lại.
   const [isMounted, setIsMounted] = useState(isOpen);

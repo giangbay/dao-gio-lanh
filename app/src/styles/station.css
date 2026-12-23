@@ -9,13 +9,23 @@
 
 .station {
   --photo: 1.16;
+  --edge: 22px;
+  position: relative;
   display: grid;
   overflow: hidden;
   height: 100%;
   background: #eef2f9;
-  grid-template-columns: 112px minmax(0, 1fr) 384px;
+  grid-template: "rail head ticket" auto "rail menu ticket" minmax(0, 1fr) / 112px minmax(0, 1fr) 384px;
   overscroll-behavior: none;
   touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Ba thứ này chỉ dùng ở khung hẹp, xem cuối tệp. */
+.station-bar,
+.station-leave,
+.station-fold {
+  display: none;
 }
 
 /* ---------- Nằm trên trang đang xem ---------- */
@@ -133,6 +143,7 @@
 /* ---------- Cột nhóm món ---------- */
 .station-rail {
   display: flex;
+  grid-area: rail;
   min-height: 0;
   flex-direction: column;
   align-items: center;
@@ -164,15 +175,15 @@
 .station-groups::before {
   position: absolute;
   top: 0;
-  right: 0;
   left: 0;
+  width: var(--mark-width, 0);
   height: var(--mark-height, 0);
   border-radius: 18px;
   background: radial-gradient(120% 90% at 25% 0%, #3f77d4, transparent 62%), var(--plate);
   box-shadow: 0 12px 24px -12px rgb(0 0 0 / 70%);
   content: "";
-  transform: translateY(var(--mark-top, 0));
-  transition: transform 0.5s var(--spring), height 0.3s var(--ease), opacity 0.2s;
+  transform: translate(var(--mark-left, 0), var(--mark-top, 0));
+  transition: transform 0.45s var(--ease), width 0.3s var(--ease), height 0.3s var(--ease), opacity 0.2s;
 }
 
 .station-groups[data-marked="none"]::before {
@@ -228,28 +239,18 @@
 }
 
 /* ---------- Vùng món ---------- */
-.station-menu {
-  overflow-y: auto;
-  min-width: 0;
-  padding: 0 22px 48px;
-  overscroll-behavior: contain;
-  scrollbar-color: #b9cbe8 transparent;
-  scrollbar-width: thin;
-}
-
 .station-head {
-  position: sticky;
-  z-index: 4;
-  top: 0;
+  position: relative;
   display: flex;
   overflow: hidden;
+  min-width: 0;
   min-height: 108px;
   align-items: center;
   gap: 20px;
-  margin: 0 -22px;
-  padding: 14px 22px;
+  padding: 14px var(--edge);
   background: var(--night);
   color: #fff;
+  grid-area: head;
 }
 
 /* Ảnh của nhóm đang xem, chuyển mờ dần khi cuộn sang nhóm khác. */
@@ -280,7 +281,7 @@
   transform: none;
 }
 
-.station-head > :not(.station-scene) {
+.station-head > :not(.station-scene):not(.search-box) {
   position: relative;
 }
 
@@ -341,13 +342,85 @@
   font-weight: 620;
 }
 
-.station-menu section {
-  padding-top: 8px;
-  scroll-margin-top: 104px;
+/*
+ * Mỗi nhóm món là một trang cao bằng vùng cuộn: vuốt một cái là sang nhóm kế, và nhóm cuối cũng lên được tới đầu.
+ * Nhóm dài hơn màn hình thì cuộn tự do bên trong, tới cuối mới sang nhóm sau.
+ */
+.station-menu {
+  position: relative;
+  overflow-y: auto;
+  min-width: 0;
+  grid-area: menu;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-color: #b9cbe8 transparent;
+  scrollbar-width: thin;
 }
 
-.station-menu section + section {
-  padding-top: 26px;
+.station-menu > :not(section) {
+  margin: 16px var(--edge);
+}
+
+.station-menu section {
+  display: flex;
+  min-height: 100%;
+  padding: 16px var(--edge) 14px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  view-timeline: --trang-mon;
+}
+
+.menu-list {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* Trang đang rời lùi nhẹ ra sau, trang tới trồi lên: chuyển động đi theo đúng tay vuốt. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .menu-list {
+      animation: list-arrive linear backwards, list-leave linear forwards;
+      animation-range: entry, exit;
+      animation-timeline: --trang-mon;
+    }
+  }
+}
+
+@keyframes list-arrive {
+  from { transform: translateY(56px) scale(0.95); opacity: 0.1; }
+}
+
+@keyframes list-leave {
+  to { transform: translateY(40px) scale(0.93); opacity: 0; }
+}
+
+.next-list {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  align-self: center;
+  margin-top: auto;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--plate);
+  cursor: pointer;
+  font: 640 15px/1.2 var(--sans);
+  transition: background 0.2s;
+}
+
+.menu-list .dishes {
+  margin-bottom: 14px;
+}
+
+.next-list .icon {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.3s var(--spring);
 }
 
 .station-menu h2 {
@@ -522,6 +595,7 @@
 /* ---------- Cột đơn: tờ giấy gọi món, phần tính tiền nằm dưới mép xé ---------- */
 .station-ticket {
   z-index: 1;
+  grid-area: ticket;
   display: flex;
   overflow: hidden;
   min-height: 0;
@@ -563,6 +637,11 @@
 
 .station-close {
   margin-right: -8px;
+}
+
+.station-ticket .order-cancel {
+  padding-inline: 4px;
+  white-space: nowrap;
 }
 
 .station-ticket .ticket-empty {
@@ -713,6 +792,14 @@ body:has(.station) .shift-notification:not(:last-child) {
     transform: rotate(90deg) scale(1.08);
   }
 
+  .next-list:hover {
+    background: #dfe8f6;
+  }
+
+  .next-list:hover .icon {
+    transform: translateY(4px);
+  }
+
   .dish.is-picked:hover {
     box-shadow: 0 0 0 3px var(--plate), var(--shadow-2);
   }
@@ -727,26 +814,17 @@ body:has(.station) .shift-notification:not(:last-child) {
 /* iPad nằm ngang: thu hẹp cột đơn để đủ bốn món một hàng */
 @container station (max-width: 1250px) {
   .station {
+    --edge: 18px;
     grid-template-columns: 104px minmax(0, 1fr) 348px;
-  }
-
-  .station-menu {
-    padding-inline: 18px;
   }
 
   .station-head {
     min-height: 96px;
     gap: 16px;
-    margin-inline: -18px;
-    padding-inline: 18px;
   }
 
   .station-head h1 {
     font-size: 25px;
-  }
-
-  .station-menu section {
-    scroll-margin-top: 92px;
   }
 
   .dishes {
@@ -758,18 +836,13 @@ body:has(.station) .shift-notification:not(:last-child) {
 /* Máy tính bảng dựng dọc */
 @container station (max-width: 1000px) {
   .station {
+    --edge: 14px;
     grid-template-columns: 90px minmax(0, 1fr) 308px;
-  }
-
-  .station-menu {
-    padding-inline: 14px;
   }
 
   .station-head {
     flex-wrap: wrap;
     gap: 8px 12px;
-    margin-inline: -14px;
-    padding-inline: 14px;
   }
 
   .station-head h1 {
@@ -784,10 +857,6 @@ body:has(.station) .shift-notification:not(:last-child) {
     max-width: none;
     flex-basis: 100%;
     order: 3;
-  }
-
-  .station-menu section {
-    scroll-margin-top: 124px;
   }
 
   .dishes {
@@ -808,11 +877,7 @@ body:has(.station) .shift-notification:not(:last-child) {
     font-size: 20px;
   }
 
-  .station-ticket :is(.ticket-scroll, .customer-order-form.cart-scroll) {
-    padding-inline: 16px;
-  }
-
-  .station-ticket :is(.ticket-pay, .cart-pay) {
+  .station-ticket :is(.ticket-scroll, .customer-order-form.cart-scroll, .ticket-pay, .cart-pay) {
     padding-inline: 16px;
   }
 
@@ -834,7 +899,14 @@ body:has(.station) .shift-notification:not(:last-child) {
   }
 }
 
-/* Máy tính bảng nằm ngang nhưng thấp: rút gọn cột nhóm để không phải cuộn */
+/* iPad mini dựng dọc: nhường chỗ cho tên trang */
+@container station (max-width: 800px) {
+  .station-status :is(.open-now, .station-staff) {
+    display: none;
+  }
+}
+
+/* Khung nằm ngang nhưng thấp: rút gọn để còn chỗ cho món */
 @container station (max-height: 720px) {
   .station-groups button {
     min-height: 74px;
@@ -847,9 +919,233 @@ body:has(.station) .shift-notification:not(:last-child) {
   }
 }
 
-/* iPad mini dựng dọc: nhường chỗ cho tên trang */
-@container station (max-width: 800px) {
-  .station-status :is(.open-now, .station-staff) {
+@container station (max-height: 480px) and (min-width: 720px) {
+  .station {
+    --photo: 1.7;
+  }
+
+  .station-head {
+    min-height: 64px;
+    flex-wrap: nowrap;
+    padding-block: 8px;
+  }
+
+  .station .search-box {
+    flex-basis: 100px;
+    order: 0;
+  }
+
+  .station-status .open-now {
     display: none;
+  }
+
+  .station-ticket > header {
+    min-height: 56px;
+    padding-block: 6px;
+  }
+
+  .station-ticket :is(.ticket-pay, .cart-pay) {
+    padding-top: 18px;
+    padding-bottom: 10px;
+  }
+
+  .station-ticket .customer-order-note {
+    display: none;
+  }
+}
+
+/* ---------- Điện thoại và cửa sổ hẹp: một cột, đơn trượt từ dưới lên ---------- */
+@container station (max-width: 719px) {
+  .station {
+    grid-template: "head" auto "rail" auto "menu" minmax(0, 1fr) "bar" auto / minmax(0, 1fr);
+  }
+
+  .station-head {
+    min-height: 0;
+    gap: 10px;
+    padding-block: calc(10px + env(safe-area-inset-top)) 10px;
+  }
+
+  .station-head h1 {
+    flex: 1;
+    font-size: 22px;
+  }
+
+  .station-leave {
+    display: inline-grid;
+    order: 2;
+  }
+
+  .station-rail {
+    padding: 0;
+    background: var(--paper);
+    box-shadow: 0 8px 18px -14px rgb(14 29 60 / 50%);
+    z-index: 1;
+  }
+
+  .station-brand,
+  .station-rail-tool {
+    display: none;
+  }
+
+  .station-groups {
+    display: flex;
+    width: 100%;
+    flex: none;
+    gap: 4px;
+    overflow: auto hidden;
+    overscroll-behavior: contain;
+    padding: 8px var(--edge);
+  }
+
+  .station-groups::before {
+    border-radius: 14px;
+    box-shadow: none;
+  }
+
+  .station-groups button {
+    display: flex;
+    width: auto;
+    min-height: 48px;
+    flex: none;
+    align-items: center;
+    gap: 9px;
+    padding: 0 14px 0 6px;
+    color: var(--muted);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  .station-groups [aria-current] {
+    color: #fff;
+  }
+
+  .station-groups img {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    opacity: 1;
+  }
+
+  .station-groups [aria-current] img {
+    transform: none;
+  }
+
+  .dishes {
+    grid-template-columns: repeat(auto-fill, minmax(min(140px, 42%), 1fr));
+  }
+
+  /* Thanh dưới cùng luôn có mặt, nên chọn món đầu tiên không làm menu nhảy. */
+  .station-bar {
+    display: flex;
+    min-height: 60px;
+    align-items: center;
+    gap: 10px;
+    margin: 8px var(--edge) calc(10px + env(safe-area-inset-bottom));
+    padding: 0 18px 0 14px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--plate);
+    box-shadow: 0 14px 26px -14px rgb(29 79 163 / 90%);
+    color: #fff;
+    cursor: pointer;
+    font: 660 17px/1.2 var(--sans);
+    grid-area: bar;
+    text-align: left;
+    transition: background 0.25s, color 0.25s;
+  }
+
+  .station-bar:disabled {
+    background: #dfe8f6;
+    box-shadow: none;
+    color: var(--muted);
+    cursor: default;
+  }
+
+  .station-bar .station-count {
+    margin: 0;
+  }
+
+  /* Vẫn giữ chỗ trên thanh, vì món đầu tiên bay về đây. */
+  .station-bar .station-count[data-empty] {
+    width: 0;
+    min-width: 0;
+    margin-right: -10px;
+    padding-inline: 0;
+  }
+
+  .station-bar span {
+    flex: 1;
+  }
+
+  .station-bar strong {
+    font: 760 20px/1 var(--display);
+    animation: total-in 0.32s var(--ease);
+  }
+
+  .station-bar .icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .station-bar:disabled .icon {
+    display: none;
+  }
+
+  /* Đơn: tờ giấy trượt lên trên menu. Khi gập thì ẩn hẳn để phím Tab không đi vào. */
+  .station::after {
+    position: absolute;
+    z-index: 5;
+    background: rgb(7 15 35 / 62%);
+    content: "";
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+  }
+
+  .station[data-ticket]::after {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .station-ticket {
+    position: absolute;
+    z-index: 6;
+    border-radius: 26px 26px 0 0;
+    box-shadow: 0 -20px 50px -20px rgb(0 0 0 / 50%);
+    inset: 44px 0 0;
+    transform: translateY(102%);
+    transition: transform 0.45s var(--ease), visibility 0s 0.45s;
+    visibility: hidden;
+  }
+
+  .station[data-ticket] .station-ticket {
+    transform: none;
+    transition: transform 0.45s var(--ease);
+    visibility: visible;
+  }
+
+  .station-ticket > header,
+  .station-ticket > :not(header) {
+    animation: none;
+  }
+
+  .station-close {
+    display: none;
+  }
+
+  .station-fold {
+    display: inline-grid;
+    margin-right: -4px;
+    rotate: 90deg;
+  }
+
+  .station-ticket .customer-order-item img {
+    display: block;
+  }
+
+  .station-ticket .ticket-pay .icon {
+    display: inline;
   }
 }

@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import CustomerCart from "../../components/CustomerCart.jsx";
 import EmptyTicket from "../../components/EmptyTicket.jsx";
 import Icon from "../../components/Icon.jsx";
@@ -13,15 +12,11 @@ import Ticket, { TicketDone } from "../counter/Ticket.jsx";
 import { useCounterOrder } from "../counter/useCounterOrder.js";
 import { useTicket } from "../counter/useTicket.js";
 import StationLayout from "./StationLayout.jsx";
-import { STATION_WIDTH } from "./stationWidth.js";
 
 /** /dat-mon: khách tự gọi món; nhân viên đã đăng nhập thì thu tiền và in hoá đơn ngay tại đây. */
 export default function OrderStation() {
   const { user, loading } = useAuth();
-  // Màn hình này cần chỗ cho ba cột. Điện thoại dùng trang menu, vốn đã làm cho màn hình nhỏ.
-  const [isWide] = useState(() => window.matchMedia(STATION_WIDTH).matches);
   if (loading) return <p className="resource-message container">Đang mở màn hình gọi món…</p>;
-  if (!isWide) return <Navigate to={isWorker(user) ? "/orders/new" : "/menu"} replace />;
   return isWorker(user) ? <StaffStation user={user} /> : <GuestStation />;
 }
 
@@ -41,6 +36,8 @@ function GuestStation() {
       onQuantity={(item, quantity) => cart.updateQuantity(item.id, quantity)}
       heading="Hôm nay uống gì?"
       count={cartCount}
+      total={cart.total}
+      isDone={Boolean(result)}
       status={(
         <>
           {isKnown && <span className={`open-now${isOpenNow ? " is-open" : ""}`}>{isOpenNow ? "Đang mở cửa" : "Đang nghỉ"}</span>}
@@ -77,6 +74,8 @@ function StaffStation({ user }) {
       onQuantity={(item, quantity) => ticket.setQuantity(item.id, quantity)}
       heading="Chọn món"
       count={done ? 0 : ticket.count}
+      total={ticket.total}
+      isDone={Boolean(done)}
       status={(
         <>
           <span className="station-staff">{user.name}</span>
