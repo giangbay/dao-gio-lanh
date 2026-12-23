@@ -103,16 +103,18 @@ function RobotChat({ tour, onClose }) {
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
   }, [lines]);
 
-  function ask(question) {
-    const reply = robotReply(question, { menu, isOpenNow });
+  function ask(question, label = question) {
+    const about = lines.findLast((line) => line.about)?.about;
+    const reply = robotReply(question, { menu, isOpenNow, last: about, turn: lines.length });
     if (reply.action?.lead && !tour.lead(reply.action.lead)) reply.text = "Lối đó đang bị đồ đạc chắn, mình chưa đi qua được.";
     if (reply.action && "follow" in reply.action) tour.follow(reply.action.follow);
-    setLines((current) => [...current.slice(-20), { from: "me", text: question }, { from: "robot", ...reply }]);
+    setLines((current) => [...current.slice(-20), { from: "me", text: label }, { from: "robot", ...reply }]);
   }
-  function add(item) {
-    addToOrder(item);
-    setLines((current) => [...current.slice(-20), { from: "me", text: `Thêm ${item.name}` }, {
-      from: "robot", text: `Đã thêm ${item.name} vào giỏ. Bạn mở giỏ hàng để gửi đơn nhé.`, chips: [{ label: "Gợi ý món", say: "Gợi ý món" }, { label: "Dẫn mình ra ban công", say: "Dẫn mình ra ban công" }],
+  function add(item, count = 1) {
+    addToOrder(item, false, count);
+    const what = count > 1 ? `${count} phần ${item.name}` : item.name;
+    setLines((current) => [...current.slice(-20), { from: "me", text: `Thêm ${what}` }, {
+      from: "robot", about: item.name, text: `Đã thêm ${what} vào giỏ. Bạn mở giỏ hàng để gửi đơn nhé.`, chips: [{ label: "Gọi kèm gì?", say: "Gọi kèm gì cho hợp?" }, { label: "Gợi ý món", say: "Gợi ý món" }, { label: "Dẫn mình ra ban công", say: "Dẫn mình ra ban công" }],
     }]);
   }
 
@@ -129,11 +131,11 @@ function RobotChat({ tour, onClose }) {
         {last.chips?.map((chip) => (chip.link ? (
           <Link key={chip.label} to={chip.link}>{chip.label}</Link>
         ) : (
-          <button key={chip.label} type="button" className={chip.add ? "is-add" : ""} onClick={() => (chip.add ? add(chip.add) : ask(chip.say))}>{chip.label}</button>
+          <button key={chip.label} type="button" className={chip.add ? "is-add" : ""} onClick={() => (chip.add ? add(chip.add, chip.count) : ask(chip.say, chip.label))}>{chip.label}</button>
         )))}
       </div>
       <form onSubmit={(event) => { event.preventDefault(); if (draft.trim()) ask(draft.trim()); setDraft(""); }}>
-        <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={160} placeholder="Hỏi món, giá, chỗ ngồi…" aria-label="Câu hỏi cho robot" enterKeyHint="send" />
+        <input value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={160} placeholder="Hỏi món, cách pha, chỗ ngồi…" aria-label="Câu hỏi cho robot" enterKeyHint="send" />
         <button type="submit" aria-label="Gửi"><Icon name="send" /></button>
       </form>
     </section>
@@ -172,7 +174,7 @@ export default function TourWalk({ tour, walk, chatOpen, onChat }) {
               <Icon name="robot" /> {robot === "coming" ? "Robot đang tới…" : arrived && nearRobot ? "Nói chuyện" : "Gọi robot"}{!up && !down && <kbd>E</kbd>}
             </button>
           </div>
-          <p className="tour-keys">Đi bằng phím W A S D hoặc mũi tên, hoặc bấm xuống sàn để đi tới đó. Kéo để xoay.</p>
+          <p className="tour-keys">Đi bằng phím W A S D hoặc mũi tên, hoặc bấm xuống sàn. Giữ chuột phải rồi kéo để xoay góc nhìn.</p>
         </>
       )}
       {chatOpen && <RobotChat tour={tour} onClose={() => onChat(false)} />}

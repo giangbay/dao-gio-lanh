@@ -67,7 +67,7 @@ export function FurniturePanel({ tour, items }) {
             <button type="button" disabled={!items.removed} onClick={() => restore()}>Khôi phục đồ đã xoá{items.removed ? ` (${items.removed})` : ""}</button>
             <button type="button" onClick={() => reset()}>Đặt lại bố trí</button>
           </div>
-          <p>Bố trí chỉ lưu trên máy này, người khác không thấy.</p>
+          <p>Giữ chuột phải rồi kéo để xoay góc nhìn. Bố trí chỉ lưu trên máy này, người khác không thấy.</p>
         </>
       )}
     </div>

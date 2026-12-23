@@ -411,6 +411,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
   let pinch = 0;
   let grabbed = null; // món đồ đang kéo, cùng chỗ bắt đầu
   let pressed = null; // món đồ dưới ngón tay lúc chạm xuống
+  let turning = false; // đang giữ chuột phải: chỉ xoay góc nhìn, không chọn hay dời gì
   let hinted = false;
   const spread = () => {
     const [a, b] = [...pointers.values()];
@@ -437,7 +438,8 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
   }
 
   function pressDown(event) {
-    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (event.pointerType === "mouse" && event.button === 1) return;
+    turning = event.pointerType === "mouse" && (event.button === 2 || event.ctrlKey);
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     canvas.setPointerCapture(event.pointerId);
     if (pointers.size === 2) {
@@ -447,7 +449,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
     if (pointers.size !== 1) return;
     travelled = 0;
     hinted = false;
-    pressed = status.mode === "edit" ? findUp(objectAt(event), "item") : null;
+    pressed = status.mode === "edit" && !turning ? findUp(objectAt(event), "item") : null;
     if (!pressed) return;
     choose(pressed);
     if (pressed.userData.item.locked) return;
@@ -509,7 +511,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
   function release(event) {
     if (!pointers.delete(event.pointerId)) return;
     dropItem();
-    if (event.type === "pointerup" && pointers.size === 0 && travelled < 6 && !pressed) tap(event);
+    if (event.type === "pointerup" && pointers.size === 0 && travelled < 6 && !pressed && !turning) tap(event);
     if (status.auto) requestDraw();
   }
   function tap(event) {
@@ -563,6 +565,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
   listen(canvas, "pointerup", release);
   listen(canvas, "pointercancel", release);
   listen(canvas, "wheel", wheel, { passive: false });
+  listen(canvas, "contextmenu", (event) => event.preventDefault());
   listen(document, "visibilitychange", requestDraw);
   listen(canvas, "webglcontextlost", () => onLost());
 

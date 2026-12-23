@@ -16,7 +16,9 @@ const files = ["src", "server", "index.html", "styles.css", "cafe.css"].flatMap(
 
 test("không sót chữ của dự án cũ và điều chưa xác minh về quán", () => {
   const found = files.flatMap((file) => {
-    const match = readFileSync(file, "utf8").match(/Mộc|images\.unsplash\.com|Wi-?fi|ngoài trời|★★★★★/i);
+    // Mẫu nhận biết câu hỏi của robot, has(/…/), không phải chữ hiện cho khách. Robot trả lời "chưa có thông tin", xem robot.test.js.
+    const shown = file.endsWith("robotTalk.js") ? readFileSync(file, "utf8").replace(/has\(\/[^\n]*?\/\)/g, "") : readFileSync(file, "utf8");
+    const match = shown.match(/Mộc|images\.unsplash\.com|Wi-?fi|ngoài trời|★★★★★/i);
     return match ? [`${relative(appRoot, file)}: ${match[0]}`] : [];
   });
   assert.deepEqual(found, []);

@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { FLOORS } from "../tour/floors.js";
 import Icon from "./Icon.jsx";
 import { FloorPanel, FurniturePanel, ViewBar } from "./TourControls.jsx";
-import TourWalk from "./TourWalk.jsx";
 
 // Máy chủ chỉ dựng phần chữ và ảnh tĩnh, nên bản dựng của máy chủ không kéo theo three.
 const loadTour = import.meta.env.SSR ? null : () => import("../tour/tour.js");
+// Phần đi dạo và lời robot khá nhiều chữ, chỉ tải khi khách bấm Đi dạo hoặc Gọi robot.
+const TourWalk = lazy(() => import("./TourWalk.jsx"));
 const MODEL_LABEL = "Mô hình 3D căn nhà bốn tầng của Cafe 448";
 const FIRST_VIEW = { mode: "look", open: false, focus: null, side: null, auto: false, shown: [true, true, true, true], walls: "auto" };
 const NO_ITEMS = { selected: null, removed: 0, allLocked: false };
@@ -159,6 +160,9 @@ export default function ShopTour() {
   }, [mode]);
 
   const controls = running && entered;
+  useEffect(() => {
+    if (controls && window.matchMedia("(hover: hover)").matches) say("Giữ chuột phải rồi kéo để xoay góc nhìn");
+  }, [controls]);
   return (
     <section className="tour" id="tham-quan-3d" data-section-label="Tham quan 3D" aria-labelledby="tour-heading">
       <header className="container tour-head">
@@ -182,7 +186,7 @@ export default function ShopTour() {
           {controls && mode !== "walk" && <FloorPanel tour={tour.current} view={view} />}
           {controls && mode === "look" && <ViewBar tour={tour.current} view={view} />}
           {controls && mode === "edit" && <FurniturePanel tour={tour.current} items={items} />}
-          {controls && mode === "walk" && <TourWalk tour={tour.current} walk={walk} chatOpen={chatOpen} onChat={setChatOpen} />}
+          {controls && mode === "walk" && <Suspense fallback={null}><TourWalk tour={tour.current} walk={walk} chatOpen={chatOpen} onChat={setChatOpen} /></Suspense>}
           {controls && (
             <div className="tour-actions">
               {mode === "look" && (
