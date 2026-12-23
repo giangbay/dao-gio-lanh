@@ -115,7 +115,12 @@ export default function HomePage() {
           <div className="group-tiles">
             {groups.map((group, index) => (
               <Link className={`group-tile is-${group.value}`} to={`/menu#nhom-${group.value}`} key={group.value} data-reveal style={{ "--order": index }}>
-                <StockPhoto name={`nhom-${group.value}`} sizes="(max-width: 760px) 100vw, 600px" alt="" />
+                {/* Ô đầu rộng cả hàng trên điện thoại, các ô sau rộng nửa hàng (hai ô đầu nửa, ba ô sau một phần ba trên máy tính). */}
+                <StockPhoto
+                  name={`nhom-${group.value}`}
+                  sizes={index === 0 ? "(max-width: 640px) 100vw, 600px" : index === 1 ? "(max-width: 640px) 50vw, 600px" : "(max-width: 640px) 50vw, 400px"}
+                  alt=""
+                />
                 <span>
                   <strong>{group.label}</strong>
                   {group.items.length} món, từ {formatPrice(Math.min(...group.items.map((item) => item.price)))}
