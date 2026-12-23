@@ -29,6 +29,7 @@ npm test                 # cần MySQL thử ở cổng 3399, xem dưới
 - **Dashboard**: `/admin`, số liệu từ `server/routes/dashboard.js`, biểu đồ ở `src/pages/admin/dashboard/charts.jsx`.
 - **Ảnh minh hoạ** (Unsplash): khai báo ở `src/stockPhotos.json`, tải về bằng `npm run stock-photos`. Mỗi ảnh phải có tên tác giả và liên kết; trang `/chinh-sach#nguon-anh` tự liệt kê. Món nào quán tải ảnh thật lên thì dùng ảnh thật.
 - **Ảnh chia sẻ** Facebook, Zalo: `node scripts/make-og-image.mjs`.
+- **Tham quan quán 3D** (`/space#tham-quan-3d`): mô hình ở `src/tour/building.js`, góc nhìn và lời giới thiệu từng tầng ở `src/tour/floors.js`. Chỉ tải khi khách bấm "Xem 3D". Sửa mô hình xong thì chụp lại ảnh tĩnh: `node scripts/make-tour-poster.mjs`. Giữ `three` ở bản 0.128: bản mới tính ánh sáng khác, màu sẽ lệch.
 
 **Phải commit cả `build/`**: máy chủ không có bước build. `npm test` báo lỗi nếu quên build lại.
 

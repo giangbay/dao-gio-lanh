@@ -1,0 +1,215 @@
+/* ---------- Tham quan quán 3D (trang Không gian) ---------- */
+.site .space-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+}
+
+.site .tour {
+  padding-block: 0 clamp(44px, 5.6vw, 80px);
+  background: var(--paper);
+  scroll-margin-top: 24px;
+}
+
+.site .tour-head {
+  margin-bottom: 24px;
+}
+
+.site .tour-head h2 {
+  margin: 0;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+}
+
+.site .tour-head p {
+  max-width: 62ch;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 17.5px;
+  line-height: 1.6;
+}
+
+.site .tour-stage {
+  position: relative;
+  overflow: hidden;
+  height: min(68dvh, 620px);
+  border-radius: var(--r-large);
+  background: #cfe3ec;
+  box-shadow: var(--shadow-2);
+}
+
+.site .tour-canvas,
+.site .tour-cover {
+  position: absolute;
+  inset: 0;
+}
+
+.site .tour-canvas:focus-visible {
+  outline-offset: -4px;
+}
+
+.site .tour-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  /* Vuốt dọc vẫn cuộn trang, vuốt ngang để xoay. */
+  touch-action: pan-y;
+}
+
+.site .tour-canvas canvas:active {
+  cursor: grabbing;
+}
+
+.site .tour-cover {
+  display: grid;
+  place-items: center;
+}
+
+.site .tour-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.site .tour-open {
+  min-height: 56px;
+  padding-inline: 28px;
+  font-size: 18px;
+}
+
+.site .tour-open:disabled {
+  background: var(--paper);
+  color: var(--ink);
+  cursor: progress;
+}
+
+.site .tour-message {
+  position: relative;
+  max-width: 34ch;
+  margin: 20px;
+  padding: 16px 20px;
+  border-radius: var(--r-card);
+  background: var(--paper);
+  box-shadow: var(--shadow-2);
+  color: var(--ink);
+  font-size: 16px;
+  text-align: center;
+}
+
+.site .tour-tools {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: flex;
+  gap: 8px;
+}
+
+.site .tour-tools button {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+  color: var(--ink);
+  cursor: pointer;
+  place-items: center;
+}
+
+.site .tour-tools button:hover {
+  background: var(--plate-soft);
+}
+
+.site .tour-tools .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.site .tour-tools .is-left {
+  rotate: 180deg;
+}
+
+.site .tour-floors {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.site .tour-floors button {
+  min-height: 48px;
+  padding: 0 4px;
+  border: 1px solid #c7d5ec;
+  border-radius: var(--r-control);
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  font: 650 16px/1.2 var(--sans);
+}
+
+.site .tour-floors button:hover {
+  border-color: var(--plate);
+}
+
+.site .tour-floors button[aria-pressed="true"] {
+  border-color: var(--plate);
+  background: var(--plate-soft);
+  color: var(--plate-dark);
+}
+
+.site .tour-floors button:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.site .tour-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px 32px;
+  margin-top: 18px;
+}
+
+.site .tour-foot p {
+  margin: 0;
+}
+
+.site .tour-note {
+  color: var(--ink);
+  font-size: 17.5px;
+  font-weight: 600;
+}
+
+.site .tour-hint {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.site .tour-foot .button {
+  flex: none;
+}
+
+@media (max-width: 760px) {
+  .site .tour-stage {
+    height: min(62dvh, 480px);
+    border-radius: var(--r-card);
+  }
+
+  .site .tour-floors {
+    grid-template-columns: 1.7fr repeat(4, 1fr);
+    gap: 6px;
+  }
+
+  .site .tour-floors button {
+    font-size: 14.5px;
+  }
+
+  .site .tour-foot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

@@ -17,7 +17,7 @@ const STATIC_PAGES = {
   },
   "/space": {
     title: "Không gian Cafe 448 · Hai tầng và ban công ở 448 Tây Sơn",
-    description: "Tầng 1 có quầy bar chữ U, tầng 2 có sofa, bàn dài cho nhóm và ban công nhìn xuống phố Tây Sơn. Xem ảnh thật của quán.",
+    description: "Tầng 1 có quầy bar chữ U, tầng 2 có sofa, bàn dài cho nhóm và ban công nhìn xuống phố Tây Sơn. Xem ảnh thật và tham quan quán bằng mô hình 3D.",
     image: "/photos/tang-2-sofa-ban-cong.jpg",
   },
   "/story": {

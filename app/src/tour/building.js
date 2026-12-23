@@ -47,7 +47,7 @@ function plate(tx, w, h, bg, fg, fs) {
   g.font = `700 ${fs || Math.round(c.height * 0.5)}px "Hanken Grotesk Variable", Arial, sans-serif`;
   g.textAlign = "center";
   g.textBaseline = "middle";
-  g.fillText(tx, c.width / 2, c.height / 2 + 2);
+  g.fillText(tx, c.width / 2, c.height / 2 + 2, c.width * 0.92);
   const t = new THREE.CanvasTexture(c);
   t.anisotropy = 4;
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t }));

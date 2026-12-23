@@ -150,8 +150,11 @@ export default function HomePage() {
       <section className="home-block" id="khong-gian" aria-labelledby="home-space">
         <div className="container">
           <header className="block-head" data-reveal>
-            <h2 id="home-space">Một căn nhà nhỏ hai tầng</h2>
-            <Link className="text-link" to="/space">Xem các góc ngồi</Link>
+            <h2 id="home-space">Hai tầng cà phê trong một căn nhà nhỏ</h2>
+            <div className="space-links">
+              <Link className="text-link" to="/space#tham-quan-3d">Tham quan quán 3D</Link>
+              <Link className="text-link" to="/space">Xem các góc ngồi</Link>
+            </div>
           </header>
           <div className="corners">
             {CORNERS.map((corner, index) => (

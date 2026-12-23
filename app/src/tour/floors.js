@@ -4,7 +4,7 @@ const view = (id, label, note, height, radius, theta, phi) => ({ id, label, note
 export const TOUR_VIEWS = [
   view("all", "Toàn cảnh", "Căn nhà có bốn tầng. Khách ngồi ở tầng 1 và tầng 2.", 6.5, 25, -0.75, 1.15),
   view("1", "Tầng 1", "Quầy bar, bàn cao và lối lên tầng 2.", 1.6, 11.5, -0.95, 1.32),
-  view("2", "Tầng 2", "Tường gạch, sofa xanh, cây hoa đào và ban công nhìn xuống phố.", 4.9, 11.5, -0.95, 1.25),
+  view("2", "Tầng 2", "Tường gạch, sofa xanh, cây hoa đào và ban công nhìn xuống phố.", 4.9, 10.5, -0.95, 1.37),
   view("3", "Tầng 3", "Khu riêng của quán, không phải chỗ ngồi cho khách.", 8.2, 11.5, -0.95, 1.28),
   view("4", "Tầng 4", "Kho của quán, không phải chỗ ngồi cho khách.", 11.5, 11.5, -0.95, 1.28),
 ];
@@ -16,6 +16,6 @@ const DESIGN_ASPECT = 1.4;
 export function viewRadius({ radius, id }, aspect) {
   if (aspect >= DESIGN_ASPECT) return radius;
   // Toàn cảnh là khối cao và hẹp, nên khung dọc gần như đã vừa.
-  const reach = id === "all" ? 0.35 : 0.75;
+  const reach = id === "all" ? 0.2 : 0.75;
   return radius * (1 + (DESIGN_ASPECT / aspect - 1) * reach);
 }
