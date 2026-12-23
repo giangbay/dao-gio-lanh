@@ -249,7 +249,8 @@ export function OrderProvider({ children }) {
       setToppings(0);
       setNote("");
       setClientKey(null);
-      setIsOrderPanelOpen(true);
+      // Ở màn hình gọi món, đơn vừa gửi đã hiện ngay trong cột bên phải.
+      if (!BARE_PAGES.test(pathname)) setIsOrderPanelOpen(true);
     } catch (requestError) {
       setOrderError(requestError.message);
       if (requestError.status === 409) refreshSite();

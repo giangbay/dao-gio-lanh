@@ -120,7 +120,7 @@ export default function CustomerCart({ anotherLabel }) {
       </div>
       <div className="cart-pay">
         {(cart.error || !cart.canOrder) && <p className="form-message form-message-error" role="alert">{cart.error || cart.closedMessage}</p>}
-        <div className="customer-order-total"><span>Tạm tính</span><strong>{formatPrice(cart.total)}</strong></div>
+        <div className="customer-order-total"><span>Tạm tính</span><strong key={cart.total}>{formatPrice(cart.total)}</strong></div>
         <button className="button customer-order-submit" type="submit" disabled={cart.isSubmitting || !cart.canOrder}>
           {cart.isSubmitting ? "Đang gửi đơn…" : cart.isAtTable ? "Gọi món" : "Gửi đơn cho quán"}
         </button>

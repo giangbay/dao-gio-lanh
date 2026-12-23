@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import CustomerCart from "../../components/CustomerCart.jsx";
+import EmptyTicket from "../../components/EmptyTicket.jsx";
 import Icon from "../../components/Icon.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useOrder } from "../../context/OrderContext.jsx";
@@ -24,15 +25,6 @@ export default function OrderStation() {
   return isWorker(user) ? <StaffStation user={user} /> : <GuestStation />;
 }
 
-function EmptyTicket() {
-  return (
-    <div className="ticket-empty">
-      <Icon name="receipt" />
-      <p><strong>Chưa có món nào</strong>Bấm vào món để thêm vào đơn. Bấm nhiều lần để tăng số ly.</p>
-    </div>
-  );
-}
-
 function GuestStation() {
   const { menu, loading, error } = useMenu();
   const { addToOrder, cart, cartCount } = useOrder();
@@ -47,6 +39,8 @@ function GuestStation() {
       quantityOf={(id) => cart.items.find((item) => item.id === id)?.quantity ?? 0}
       onAdd={(item) => addToOrder(item)}
       onQuantity={(item, quantity) => cart.updateQuantity(item.id, quantity)}
+      heading="Hôm nay uống gì?"
+      count={cartCount}
       status={(
         <>
           {isKnown && <span className={`open-now${isOpenNow ? " is-open" : ""}`}>{isOpenNow ? "Đang mở cửa" : "Đang nghỉ"}</span>}
@@ -81,6 +75,8 @@ function StaffStation({ user }) {
       quantityOf={(id) => (done ? 0 : ticket.quantityOf(id))}
       onAdd={add}
       onQuantity={(item, quantity) => ticket.setQuantity(item.id, quantity)}
+      heading="Chọn món"
+      count={done ? 0 : ticket.count}
       status={(
         <>
           <span className="station-staff">{user.name}</span>

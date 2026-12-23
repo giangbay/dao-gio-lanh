@@ -4,7 +4,7 @@ import { HOURS_LABEL, PHONE, PHONE_TEL } from "../cafe.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useOrder } from "../context/OrderContext.jsx";
 import { useSite } from "../context/SiteContext.jsx";
-import { STATION_WIDTH } from "../pages/station/stationWidth.js";
+import { loadStationPopup, useOpenStation } from "../stationPopup.js";
 import Icon from "./Icon.jsx";
 
 const LINKS = [
@@ -89,20 +89,14 @@ export function AccountMenu({ user }) {
 
 export default function SiteHeader() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
   const { user } = useAuth();
   const { hasShop, isKnown, isOpenNow } = useSite();
   const { cartCount, activeOrder, setIsOrderPanelOpen } = useOrder();
   const links = hasShop ? [LINKS[0], { to: "/shop", label: "Cửa hàng" }, ...LINKS.slice(1)] : LINKS;
   const hasCart = cartCount > 0 || Boolean(activeOrder);
-  const navigate = useNavigate();
-
-  // Máy tính bảng và máy tính mở màn hình gọi món ba cột; điện thoại tới trang menu như cũ.
-  function openStation(event) {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || !window.matchMedia(STATION_WIDTH).matches) return;
-    event.preventDefault();
-    navigate("/dat-mon");
-  }
+  const openStation = useOpenStation(location);
 
   useEffect(() => setIsMenuOpen(false), [pathname]);
   useEffect(() => {
@@ -125,14 +119,20 @@ export default function SiteHeader() {
               {isOpenNow ? "Đang mở cửa" : "Đang nghỉ"}
             </span>
           )}
-          {hasCart ? (
+          <Link
+            className={`button button-small site-order${hasCart ? " has-cart" : ""}`}
+            to="/menu"
+            onPointerEnter={loadStationPopup}
+            onClick={openStation}
+          >
+            Đặt món
+          </Link>
+          {hasCart && (
             <button className="cart-button" type="button" key={cartCount} onClick={() => setIsOrderPanelOpen(true)}>
               <Icon name="bag" />
               <span className="cart-button-text">{activeOrder ? `Đơn #${activeOrder.id}` : "Giỏ hàng"}</span>
               {cartCount > 0 && <b aria-label={`${cartCount} món`}>{cartCount}</b>}
             </button>
-          ) : (
-            <Link className="button button-small site-order" to="/menu" onClick={openStation}>Đặt món</Link>
           )}
           {user ? <AccountMenu user={user} /> : (
             <Link className="icon-button site-login" to="/login" aria-label="Đăng nhập"><Icon name="user" /></Link>

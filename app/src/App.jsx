@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { fetchApi } from "./api.js";
 import ScrollToLocation from "./components/ScrollToLocation.jsx";
 import { RouteMetadata } from "./components/SeoMetadata.jsx";
@@ -11,6 +11,7 @@ import { ShiftNotificationProvider } from "./context/ShiftNotificationContext.js
 import { SiteProvider } from "./context/SiteContext.jsx";
 import { StaffOrdersProvider } from "./context/StaffOrdersContext.jsx";
 import AppRoutes from "./routes/AppRoutes.jsx";
+import { STATION_PATH, useStationPopup, useStationPopupView } from "./stationPopup.js";
 import { useReveal } from "./useReveal.js";
 import { BARE_PAGES, usesWorkShell } from "./workPages.js";
 
@@ -19,27 +20,43 @@ const WorkShell = lazy(() => import("./components/WorkShell.jsx"));
 
 export default function App() {
   const { user } = useAuth();
-  const { pathname } = useLocation();
-  const isWork = usesWorkShell(pathname, user);
+  const station = useStationPopup(useLocation());
+  const StationPopup = useStationPopupView(station.isMounted);
 
   return (
     <SiteProvider>
       <OrderProvider>
         <ShiftNotificationProvider user={user}>
           <StaffOrdersProvider>
-            <RouteMetadata />
-            <PageViewTracker />
-            {BARE_PAGES.test(pathname) ? (
-              <AppRoutes />
-            ) : isWork ? (
-              <Suspense fallback={null}><WorkShell /></Suspense>
-            ) : (
-              <PublicShell isHome={pathname === "/"} />
-            )}
+            {/* Khi màn hình gọi món mở nổi lên trên, trang phía sau vẫn đứng yên ở địa chỉ và chỗ đang cuộn của nó. */}
+            <div className="page-under" inert={station.isOpen}>
+              <Routes location={station.shown}>
+                <Route path="*" element={<Page user={user} isCounted={station.isUnderVisited} />} />
+              </Routes>
+            </div>
+            {station.isOpen && <PageViewTracker pathname={STATION_PATH} />}
+            {StationPopup && <StationPopup isOpen={station.isOpen} onClose={station.close} onClosed={station.onClosed} />}
           </StaffOrdersProvider>
         </ShiftNotificationProvider>
       </OrderProvider>
     </SiteProvider>
+  );
+}
+
+function Page({ user, isCounted }) {
+  const { pathname } = useLocation();
+  return (
+    <>
+      <RouteMetadata />
+      {isCounted && <PageViewTracker pathname={pathname} />}
+      {BARE_PAGES.test(pathname) ? (
+        <AppRoutes />
+      ) : usesWorkShell(pathname, user) ? (
+        <Suspense fallback={null}><WorkShell /></Suspense>
+      ) : (
+        <PublicShell isHome={pathname === "/"} />
+      )}
+    </>
   );
 }
 
@@ -57,8 +74,7 @@ function PublicShell({ isHome }) {
   );
 }
 
-function PageViewTracker() {
-  const { pathname } = useLocation();
+function PageViewTracker({ pathname }) {
   const lastPath = useRef("");
 
   useEffect(() => {

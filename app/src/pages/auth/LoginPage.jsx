@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { ForgotPasswordForm } from "../../components/ForgotPasswordForm.jsx";
 
+const HOME_OF = { admin: "/admin", staff: "/shifts" };
+
 export default function LoginPage() {
   const { user, loading, signIn, register } = useAuth();
-  const navigate = useNavigate();
   const location = useLocation();
   const [mode, setMode] = useState("login");
   const [showForgotPassword, setShowForgotPassword] = useState(false);
@@ -15,33 +16,15 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  if (!loading && user) {
-    return (
-      <Navigate
-        to={user.role === "admin" ? "/admin" : user.role === "staff" ? "/shifts" : "/chat"}
-        replace
-      />
-    );
-  }
+  // Đăng nhập xong (hoặc đã đăng nhập sẵn) thì về trang vừa rời đi, không có thì về khu của mình.
+  if (!loading && user) return <Navigate to={location.state?.from ?? HOME_OF[user.role] ?? "/chat"} replace />;
 
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
     setIsSubmitting(true);
     try {
-      const signedInUser = mode === "register"
-        ? await register({ name, email, password })
-        : await signIn({ email, password });
-      const destination = location.state?.from;
-      navigate(
-        destination ??
-          (signedInUser.role === "admin"
-            ? "/admin"
-            : signedInUser.role === "staff"
-              ? "/shifts"
-              : "/chat"),
-        { replace: true },
-      );
+      await (mode === "register" ? register({ name, email, password }) : signIn({ email, password }));
     } catch (requestError) {
       setError(requestError.message);
     } finally {

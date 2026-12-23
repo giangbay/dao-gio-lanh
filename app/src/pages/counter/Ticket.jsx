@@ -1,4 +1,5 @@
 import { useState } from "react";
+import EmptyTicket from "../../components/EmptyTicket.jsx";
 import Icon from "../../components/Icon.jsx";
 import ReceiptButton from "../../components/ReceiptButton.jsx";
 import { formatPrice } from "../../format.js";
@@ -42,14 +43,7 @@ function SaveChanges({ order, total, isSaving, isEmpty, onSave, onLeave }) {
 export default function Ticket({ ticket, order, error, isSaving, onCreate, onSave, onLeave }) {
   const { lines, toppings, toppingPrice, total, count, fulfillment, change } = ticket;
 
-  if (lines.length === 0 && !order) {
-    return (
-      <div className="ticket-empty">
-        <Icon name="receipt" />
-        <p><strong>Chưa có món nào</strong>Bấm vào món để thêm vào đơn. Bấm nhiều lần để tăng số ly.</p>
-      </div>
-    );
-  }
+  if (lines.length === 0 && !order) return <EmptyTicket />;
 
   return (
     <div className="ticket-form">
@@ -96,7 +90,7 @@ export default function Ticket({ ticket, order, error, isSaving, onCreate, onSav
 
       <div className="ticket-pay">
         {error && <p className="form-message form-message-error" role="alert">{error}</p>}
-        <p><span>{count} món{toppings > 0 && `, ${toppings} topping`}</span><strong>{formatPrice(total)}</strong></p>
+        <p><span>{count} món{toppings > 0 && `, ${toppings} topping`}</span><strong key={total}>{formatPrice(total)}</strong></p>
         {order ? (
           <SaveChanges order={order} total={total} isSaving={isSaving} isEmpty={lines.length === 0} onSave={onSave} onLeave={onLeave} />
         ) : (

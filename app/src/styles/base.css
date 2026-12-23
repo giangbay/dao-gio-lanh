@@ -52,6 +52,11 @@ body {
   line-height: 1.6;
 }
 
+/* Bọc trang đang xem để khoá lại khi có cửa sổ nổi lên trên; không tạo thêm khung. */
+.page-under {
+  display: contents;
+}
+
 .app-shell {
   background: var(--paper);
 }

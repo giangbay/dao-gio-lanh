@@ -123,6 +123,14 @@
   margin-right: 6px;
 }
 
+/* Đã có giỏ hàng: nút Đặt món vẫn mở lại được màn hình gọi món, nhường màu đậm cho giỏ. */
+.site-order.has-cart {
+  border-color: var(--line);
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+  color: var(--plate-dark);
+}
+
 .cart-button {
   display: inline-flex;
   min-height: 44px;
@@ -2410,5 +2418,17 @@
   .site-foot-brand,
   .site-foot address {
     grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 1000px) {
+  .cart-button-text {
+    display: none;
+  }
+}
+
+@media (max-width: 719px) {
+  .site-order.has-cart {
+    display: none;
   }
 }

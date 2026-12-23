@@ -1,0 +1,61 @@
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { STATION_POPUP, STATION_WIDTH } from "./pages/station/stationWidth.js";
+
+export const STATION_PATH = "/dat-mon";
+const HOME = { pathname: "/", search: "", hash: "", state: null, key: "nen-trang-chu" };
+
+/** Nút vừa mở màn hình gọi món: cửa sổ bung ra từ đây và thu về đây. */
+export const opener = { element: null };
+
+let loaded = null;
+/** Tải trước mã của cửa sổ khi con trỏ chạm nút, để bấm là mở ngay. */
+export const loadStationPopup = () => import("./pages/station/StationPopup.jsx").then((module) => (loaded = module.default));
+
+/**
+ * Cửa sổ gọi món khi đã tải xong. Không dùng React.lazy: React giữ phần tải sau thêm 0,3 giây
+ * trước khi cho hiện, kể cả khi đã tải trước.
+ */
+export function useStationPopupView(isNeeded) {
+  const [View, setView] = useState(() => loaded);
+  useEffect(() => {
+    if (isNeeded && !View) loadStationPopup().then((view) => setView(() => view));
+  }, [isNeeded, View]);
+  return isNeeded ? View ?? loaded : null;
+}
+
+/** Bấm "Đặt món": mở màn hình gọi món ngay trên trang đang xem. Điện thoại vẫn theo liên kết tới /menu. */
+export function useOpenStation(location) {
+  const navigate = useNavigate();
+  return (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || !window.matchMedia(STATION_WIDTH).matches) return;
+    event.preventDefault();
+    opener.element = event.currentTarget;
+    navigate(STATION_PATH, { state: { under: location } });
+  };
+}
+
+/**
+ * /dat-mon mở từ trong website thì nằm trên trang đang xem (`under`). Mở thẳng địa chỉ trên máy tính thì
+ * nằm trên trang chủ; mở thẳng trên máy tính bảng thì chiếm cả màn hình, không có trang phía sau.
+ */
+export function useStationPopup(location) {
+  const navigate = useNavigate();
+  const isStation = location.pathname === STATION_PATH;
+  const cameFrom = isStation ? location.state?.under : null;
+  const under = cameFrom ?? (isStation && window.matchMedia(STATION_POPUP).matches ? HOME : null);
+  const isOpen = Boolean(under);
+  // Còn hiện thêm một nhịp sau khi đóng để kịp thu lại.
+  const [isMounted, setIsMounted] = useState(isOpen);
+  if (isOpen && !isMounted) setIsMounted(true);
+
+  return {
+    shown: under ?? location,
+    isOpen,
+    isMounted,
+    // Trang phía sau chỉ là nền khi mở thẳng địa chỉ, nên không tính là một lượt xem.
+    isUnderVisited: !isOpen || Boolean(cameFrom),
+    close: () => (cameFrom ? navigate(-1) : navigate("/", { replace: true })),
+    onClosed: useCallback(() => setIsMounted(false), []),
+  };
+}
