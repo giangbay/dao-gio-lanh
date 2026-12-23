@@ -30,6 +30,8 @@ export function createSeoRouter({ getMenu }) {
 
   // Địa chỉ của website trước.
   router.get(["/quan-tri", "/quan-tri.html"], (_request, response) => response.redirect(302, "/admin"));
+  // Trang tham số của bản quản trị cũ nằm ở /object; nay ở /admin/object.
+  router.get(["/object", "/quan-tri/object"], (_request, response) => response.redirect(302, "/admin/object"));
   router.get(["/dao-gio-lanh", "/index.html"], (_request, response) => response.redirect(301, "/"));
   // Ảnh của nhóm món từng có tên nửa Anh nửa Việt (nhom-tea). Bài đã chia sẻ còn trỏ tới tên cũ.
   router.get(/^\/photos\/minh-hoa\/(nhom-[a-z]+)(-\d+\.webp)$/, (request, response, next) => {
@@ -67,7 +69,7 @@ export function createSeoRouter({ getMenu }) {
 
   router.get("/robots.txt", (_request, response) => {
     response.type("text/plain").send(
-      `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /quan-tri\nDisallow: /api/\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+      `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /quan-tri\nDisallow: /object\nDisallow: /api/\nSitemap: ${SITE_URL}/sitemap.xml\n`,
     );
   });
   return router;

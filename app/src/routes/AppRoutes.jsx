@@ -44,6 +44,7 @@ const AdminReviewPage = lazy(() => import("../pages/admin/content/AdminReviewPag
 const AdminFeedbackPage = lazy(() => import("../pages/admin/content/AdminFeedbackPage.jsx"));
 const AdminMetricsPage = lazy(() => import("../pages/admin/content/AdminMetricsPage.jsx"));
 const AdminOpsPage = lazy(() => import("../pages/admin/content/AdminOpsPage.jsx"));
+const AdminObjectPage = lazy(() => import("../pages/admin/AdminObjectPage.jsx"));
 
 export default function AppRoutes() {
   return (
@@ -82,6 +83,7 @@ export default function AppRoutes() {
           <Route path="orders" element={<OrderManagementSection />} />
           <Route path="revenue" element={<AdminRevenuePage />} />
           <Route path="health" element={<AdminHealthPage />} />
+          <Route path="object" element={<AdminObjectPage />} />
           <Route path="seo" element={<AdminSeoPage />} />
           <Route path="analytics" element={<AdminAnalyticsPage />} />
           <Route path="payroll" element={<Navigate to="/shifts#bang-cong" replace />} />

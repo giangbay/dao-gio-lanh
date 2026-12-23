@@ -35,6 +35,7 @@ export const ADMIN_NAV = [
       { to: "/admin/seo", label: "Tình trạng SEO", icon: "search" },
       { to: "/admin/ops", label: "Lịch trình, kết nối", icon: "clock" },
       { to: "/admin/health", label: "Sức khoẻ website", icon: "health" },
+      { to: "/admin/object", label: "Tham số & database", icon: "sliders" },
     ],
   },
 ];
