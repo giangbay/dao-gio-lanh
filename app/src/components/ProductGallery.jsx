@@ -62,7 +62,7 @@ export default function ProductGallery({ photos, label }) {
               <img
                 src={photo.url}
                 srcSet={srcSetOf(stockPhotoOf(photo.url))}
-                sizes="(max-width: 860px) 92vw, 400px"
+                sizes="(max-width: 700px) 92vw, 400px"
                 alt={photo.alt}
                 width="800"
                 height="1000"

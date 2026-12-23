@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { after, before, test } from "node:test";
+import { getMenuItemPath, slugifyMenuName } from "../src/menuSlug.js";
+import { MAX_PHOTOS, postsAbout, productGuide, productPhotos, similarProducts } from "../src/productGuides.js";
 import { STOCK_PHOTOS } from "../src/stockPhotos.js";
 import { startApp } from "./helpers.js";
 
@@ -39,17 +41,46 @@ test("mỗi nhóm món có trang riêng: tiêu đề có giá thật, đủ món
   assert.equal(titles.size, 5);
 });
 
-test("sitemap có năm nhóm và chỉ các món đã có chữ để đọc; món lạ trả 404", async () => {
+test("sitemap có năm nhóm và đủ 32 món; món lạ trả 404", async () => {
   const { html: xml } = await get("/sitemap.xml");
   const paths = [...xml.matchAll(/<loc>https:\/\/cafe448\.com([^<]*)<\/loc>/g)].map((match) => match[1]);
   for (const slug of Object.keys(GROUPS)) assert.ok(paths.includes(`/menu/${slug}`), slug);
   const items = paths.filter((path) => /^\/menu\/.+-\d+$/.test(path));
-  assert.deepEqual(items.map((path) => path.replace(/-\d+$/, "")), ["/menu/nuoc-ep-chanh-leo"]);
-  const sample = await get(items[0]);
+  assert.equal(items.length, 32);
+  const sample = await get(items.find((path) => path.includes("chanh-leo")));
   assert.doesNotMatch(sample.html, /content="noindex/);
   assert.match(sample.html, /Về nước ép chanh leo/);
   assert.equal(ldOf(sample.html).at(-1).itemListElement.length, 4);
   assert.equal((await get("/menu/tra-khong-co")).status, 404);
+});
+
+test("món nào cũng có 3 đến 5 ảnh, chữ giới thiệu và ít nhất 2 bài nói về công dụng", async () => {
+  const { data: menu } = await app.api("/api/menu");
+  const { data: posts } = await app.api("/api/blog");
+  const benefits = posts.filter(({ tag }) => tag === "Công dụng");
+  for (const item of menu) {
+    const photos = productPhotos(item);
+    assert.ok(photos.length >= 3 && photos.length <= MAX_PHOTOS, `${item.name}: ${photos.length} ảnh`);
+    assert.ok(productGuide(item), item.name);
+    assert.equal(similarProducts(item, menu).items.length, 3, item.name);
+    assert.ok(postsAbout(item, benefits, 9).length >= 2, `${item.name} có ${postsAbout(item, benefits, 9).length} bài công dụng`);
+  }
+  const names = new Set(menu.map(({ name }) => slugifyMenuName(name)));
+  for (const post of benefits) for (const name of post.items) assert.ok(names.has(name), `${post.slug} ghi món lạ ${name}`);
+});
+
+test("trang nhóm: thanh nhóm đứng đầu trang, có chuyện nguồn gốc; trang món có nút topping và cột bài viết", async () => {
+  for (const slug of Object.keys(GROUPS)) {
+    const { html } = await get(`/menu/${slug}`);
+    assert.ok(html.indexOf('class="menu-bar"') < html.indexOf('class="menu-head'), slug);
+    assert.match(html, /id="chuyen"[\s\S]*Vì sao có trong menu[\s\S]*Nguồn: /, slug);
+  }
+  const { data: menu } = await app.api("/api/menu");
+  const page = (name) => get(getMenuItemPath(menu.find((item) => item.name === name)));
+  const { html } = await page("Trà gừng");
+  assert.match(html, /Thêm topping <b>\+5\.000đ/);
+  assert.match(html, /Đọc về món này<\/h2>(<ul>)?(<li>[\s\S]*?<\/li>){2}/);
+  assert.doesNotMatch((await page("Hướng dương")).html, /Thêm topping/);
 });
 
 test("ảnh nhóm món tên cũ chuyển sang tên mới, ảnh mới tải được", async () => {
@@ -64,8 +95,8 @@ const photosIn = (html) => [...html.matchAll(/<img[^>]*?src="([^"]+\.(?:webp|jpg
 
 test("không trang mới nào dùng một ảnh hai lần, và mỗi bài viết có ảnh bìa riêng", async () => {
   const { html: xml } = await get("/sitemap.xml");
-  const sample = /\/menu\/nuoc-ep-chanh-leo-\d+/.exec(xml)[0];
-  for (const path of ["/chinh-sach", sample, ...Object.keys(GROUPS).map((slug) => `/menu/${slug}`)]) {
+  const items = [...xml.matchAll(/\/menu\/[a-z-]+-\d+/g)].map(([path]) => path);
+  for (const path of ["/chinh-sach", ...items, ...Object.keys(GROUPS).map((slug) => `/menu/${slug}`)]) {
     const photos = photosIn((await get(path)).html);
     assert.ok(photos.length >= 3, `${path} có ${photos.length} ảnh`);
     assert.deepEqual(photos.filter((photo, index) => photos.indexOf(photo) !== index), [], path);

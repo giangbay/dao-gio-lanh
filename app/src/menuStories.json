@@ -1,1 +1,186 @@
-{}
+{
+  "coffee": {
+    "title": "Từ rừng Ethiopia tới Tây Nguyên",
+    "intro": "Hạt cà phê đi qua Yemen, lên tàu buôn, rồi mới bén rễ ở Tây Nguyên.",
+    "origin": [
+      [
+        "Ethiopia và Yemen",
+        "Cà phê arabica có gốc ở rừng tây nam Ethiopia. Giữa thế kỷ 15, hạt được đưa qua Biển Đỏ sang Yemen và lần đầu trồng để buôn bán."
+      ],
+      [
+        "Việt Nam, năm 1857",
+        "Một số linh mục Pháp mang cà phê chè (arabica) vào, trồng thử từ Hà Nam tới Quảng Trị. Năm 1908 có thêm cà phê vối (robusta) và cà phê mít."
+      ],
+      [
+        "Tây Nguyên",
+        "Cà phê vối hợp đất và khí hậu nơi đây. Năm 2022, năm tỉnh Tây Nguyên có khoảng 639.000 ha, gần 90% diện tích cà phê cả nước."
+      ]
+    ],
+    "why": "Năm món đi từ đậm tới dịu, để ai cũng có ly hợp vị: cà phê đen và coldbrew cho người không thích sữa, cà phê nâu cho người muốn đậm mà êm, bạc xỉu cho người mới tập uống, cà phê muối cho hôm muốn đổi vị. Giá từ 22k tới 35k, uống hằng ngày hay lâu lâu thưởng thức đều có món để chọn.",
+    "sources": [
+      [
+        "World Coffee Research, Yemeni coffee",
+        "https://worldcoffeeresearch.org/news/2020/yemeni-coffee-how-genetically-diverse-is-it"
+      ],
+      [
+        "Tạp chí Công Thương, Quê hương mới của cà phê vối",
+        "https://tapchicongthuong.vn/que-huong-moi-cua-ca-phe-voi-la-o-tay-nguyen-viet-nam-103137.htm"
+      ]
+    ]
+  },
+  "yogurt": {
+    "title": "Túi da của dân du mục và bông hoa mặt trời",
+    "intro": "Hai món nhâm nhi, hai quê xa nhau: sữa chua từ Tây Á, hạt hướng dương từ Bắc Mỹ.",
+    "origin": [
+      [
+        "Tây Á và Trung Đông",
+        "Chuyện kể rằng dân du mục đựng sữa trong túi da, sữa lên men và để được lâu hơn. Chữ yogurt được cho là gốc Thổ Nhĩ Kỳ, nghĩa là làm đặc lại."
+      ],
+      [
+        "Đầu thế kỷ 20",
+        "Nhà khoa học Bulgaria Stamen Grigorov tìm ra loại vi khuẩn làm sữa thành sữa chua. Ngày nay sữa chua vẫn được làm từ vi khuẩn này cùng một loại nữa."
+      ],
+      [
+        "Bắc Mỹ, rồi vòng qua Nga",
+        "Người bản địa ở miền đông Bắc Mỹ thuần hoá hướng dương từ hàng nghìn năm trước. Khoảng năm 1500 cây sang châu Âu làm cảnh, tới Nga mới được trồng nhiều để ép dầu và cắn hạt."
+      ]
+    ],
+    "why": "Đây là nhóm dành cho lúc bạn đã có đồ uống mà vẫn muốn nhấm nháp thêm. Sữa chua 35k mềm, mát, hợp ăn một mình khi hơi đói. Hướng dương 20k khô, bùi, hợp đặt giữa bàn cho cả nhóm.",
+    "sources": [
+      [
+        "Harvard Nutrition Source, Yogurt",
+        "https://nutritionsource.hsph.harvard.edu/food-features/yogurt/"
+      ],
+      [
+        "Iowa State University Extension, Sunflowers",
+        "https://yardandgarden.extension.iastate.edu/how-to/sunflowers-native-american-staple-modern-garden-favorite"
+      ],
+      [
+        "National Sunflower Association, History",
+        "https://www.sunflowernsa.com/all-about/history/"
+      ],
+      [
+        "Harter và cộng sự, Nature 2004",
+        "https://doi.org/10.1038/nature02710"
+      ]
+    ]
+  },
+  "juice": {
+    "title": "Những loại quả đi nửa vòng trái đất",
+    "intro": "Trong nhóm nước ép có quả vốn mọc gần Việt Nam, có quả phải vượt đại dương mới tới đây.",
+    "origin": [
+      [
+        "Đông Nam Á và Nam Trung Quốc",
+        "Bưởi được xem là cây bản địa của bán đảo Mã Lai và các đảo Đông Nam Á. Cam ngọt không có dạng mọc hoang, và được cho là hình thành gần vùng biên giới Trung Quốc và Việt Nam."
+      ],
+      [
+        "Châu Mỹ",
+        "Ổi, dứa và chanh leo đều có gốc ở châu Mỹ. Người Tây Ban Nha mang ổi và dứa tới Philippines, riêng dứa là từ thế kỷ 16; chanh leo đến thế kỷ 19 mới lan rộng."
+      ],
+      [
+        "Dứa vào Việt Nam",
+        "Dứa thường được cho là vào Đông Dương từ thế kỷ 16, theo chân người Bồ Đào Nha và Ấn Độ. Đến 1936–1937, giống Smooth Cayenne và các nhà máy chế biến quanh Sài Gòn mới tạo bước ngoặt cho nghề trồng dứa."
+      ]
+    ],
+    "why": "Nhóm này dành cho lúc bạn không muốn cà phê: 12 món đi từ chua gắt (chanh, chanh leo) tới ngọt dịu (táo, lê, dưa hấu), nên cả bàn dễ chọn mỗi người một vị. Giá cũng trải từ 20k cho nước chanh tới 40k cho nước dừa và ly mix. Muốn giải khát nhanh thì có dưa hấu và nước dừa, muốn vị đậm hơn thì có ổi, dứa, lựu.",
+    "sources": [
+      [
+        "PROSEA: Citrus maxima (bưởi)",
+        "https://uses.plantnet-project.org/en/Citrus_maxima_(PROSEA)"
+      ],
+      [
+        "PROSEA: Citrus sinensis (cam)",
+        "https://uses.plantnet-project.org/en/Citrus_sinensis_(PROSEA)"
+      ],
+      [
+        "PROSEA: Psidium guajava (ổi)",
+        "https://uses.plantnet-project.org/en/Psidium_guajava_(PROSEA)"
+      ],
+      [
+        "PROSEA: Ananas comosus (dứa)",
+        "https://uses.plantnet-project.org/en/Ananas_comosus_(PROSEA)"
+      ],
+      [
+        "PROSEA: Passiflora edulis (chanh leo)",
+        "https://uses.plantnet-project.org/en/Passiflora_edulis_(PROSEA)"
+      ],
+      [
+        "ISHS: Pineapple Production in South Vietnam",
+        "https://ishs.org/ishs-article/425_12/"
+      ],
+      [
+        "CIRAD: Pineapple growing in Vietnam (PDF)",
+        "https://agritrop.cirad.fr/476230/1/ID476230.pdf"
+      ]
+    ]
+  },
+  "smoothie": {
+    "title": "Năm loại quả, năm chặng đường tới ly",
+    "intro": "Bơ, chuối, dâu, xoài, việt quất đến từ những vùng đất rất xa nhau, và mỗi quả bén rễ ở Việt Nam theo một cách.",
+    "origin": [
+      [
+        "Bơ: từ Mexico, Trung Mỹ",
+        "Cây bơ được cho là có gốc ở Mexico hoặc Trung Mỹ. Nó theo người Pháp tới Việt Nam vào khoảng những năm 1940 và hợp nhất với đất đỏ bazan Tây Nguyên."
+      ],
+      [
+        "Chuối: từ New Guinea",
+        "Dấu vết ở đầm Kuk, New Guinea cho thấy con người đã trồng chuối cách đây khoảng 6.500 đến 7.000 năm. Ở Việt Nam, chuối nay có hơn 163.000 ha."
+      ],
+      [
+        "Dâu: hai loài hoang châu Mỹ",
+        "Dâu tây ngày nay là cây lai của hai loài dâu hoang châu Mỹ, mới khoảng 300 năm tuổi. Ở miền Bắc, Sơn La có hơn 740 ha, nhiều nhất ở Mai Sơn và Mộc Châu."
+      ],
+      [
+        "Xoài: Ấn Độ và Đông Nam Á",
+        "Phân tích gen cho thấy xoài trồng có hai nhóm lớn, một của Ấn Độ, một của Đông Nam Á. Riêng tỉnh Đồng Tháp có gần 17.000 ha xoài, với những tên quen như Cao Lãnh, cát Hoà Lộc."
+      ],
+      [
+        "Việt quất: trẻ nhất nhóm",
+        "Loại quả Bắc Mỹ này chỉ được hái ngoài rừng cho tới khi nhà thực vật học Frederick Coville lai giống thành công năm 1911. Ở Việt Nam, việt quất chưa phổ biến như bốn loại kia; riêng hàng từ Mỹ năm 2025 khoảng 237 tấn."
+      ]
+    ],
+    "why": "Sáu món cùng giá 40k nên bạn chỉ cần chọn theo vị. Bơ béo và đặc, chuối với xoài ngọt, dâu và việt quất chua ngọt, mỗi ly hợp một kiểu thèm khác nhau. Chanh tuyết đứng chung nhóm cho người muốn thứ gì thật lạnh, thật chua và không đặc.",
+    "sources": [
+      [
+        "Avocados, Harvard Nutrition Source",
+        "https://nutritionsource.hsph.harvard.edu/avocados/"
+      ],
+      [
+        "Lãi cao từ trồng bơ trái vụ, VnExpress",
+        "https://vnexpress.net/lai-cao-tu-trong-bo-trai-vu-2733649.html"
+      ],
+      [
+        "Origins of agriculture at Kuk Swamp, Science 2003 (tra trên PubMed)",
+        "https://doi.org/10.1126/science.1085255"
+      ],
+      [
+        "Kiến nghị đưa cây chuối ra khỏi danh mục cây trồng chính, báo Nhân Dân",
+        "https://nhandan.vn/kien-nghi-dua-cay-chuoi-ra-khoi-danh-muc-cay-trong-chinh-post930075.html"
+      ],
+      [
+        "Origin and evolution of the octoploid strawberry genome, Nature Genetics 2019 (tra trên PubMed)",
+        "https://doi.org/10.1038/s41588-019-0356-4"
+      ],
+      [
+        "Nắng nóng kéo dài, hàng trăm hecta dâu tây Sơn La thiệt hại, báo Tiền Phong",
+        "https://tienphong.vn/nang-nong-keo-dai-hang-tram-hecta-dau-tay-son-la-thiet-hai-post1894816.tpo"
+      ],
+      [
+        "Population genomic analysis of mango, New Phytologist 2019 (tra trên PubMed)",
+        "https://doi.org/10.1111/nph.15731"
+      ],
+      [
+        "Đồng Tháp: Chuẩn hoá vùng trồng để nâng giá trị cây ăn quả, VietnamPlus",
+        "https://www.vietnamplus.vn/dong-thap-chuan-hoa-vung-trong-de-nang-gia-tri-cay-an-qua-post1153162.vnp"
+      ],
+      [
+        "Blueberry Growing Comes to the National Agricultural Library, USDA AgResearch Magazine",
+        "https://agresearchmag.ars.usda.gov/2011/may/nal"
+      ],
+      [
+        "Việt quất Mỹ đắt khách tại Việt Nam, Trung tâm WTO và Hội nhập VCCI",
+        "https://trungtamwto.vn/chuyen-de/33968-viet-quat-my-dat-khach-tai-viet-nam-xuat-khau-tang-160"
+      ]
+    ]
+  }
+}

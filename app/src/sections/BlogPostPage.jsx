@@ -8,7 +8,9 @@ import ResourceStatus from "../components/ResourceStatus.jsx";
 import ScrollProgress from "../components/ScrollProgress.jsx";
 import SeoMetadata from "../components/SeoMetadata.jsx";
 import { formatDate } from "../format.js";
+import { slugifyMenuName } from "../menuSlug.js";
 import { postMeta } from "../seo.js";
+import { stockPhotoOf, stockSrc } from "../stockPhotos.js";
 import { BlogNextSteps } from "./BlogPage.jsx";
 import NotFoundPage from "./NotFoundPage.jsx";
 
@@ -44,8 +46,12 @@ export default function BlogPostPage() {
     );
   }
 
+  // Món của bài lên trước, rồi tới các món khác có nhắc tên.
   const text = post.html.toLowerCase();
-  const drinks = menu.filter((item) => text.includes(item.name.toLowerCase())).slice(0, 8);
+  const isMain = (item) => Boolean(post.items?.includes(slugifyMenuName(item.name)));
+  const drinks = menu.filter((item) => isMain(item) || text.includes(item.name.toLowerCase()))
+    .sort((a, b) => isMain(b) - isMain(a)).slice(0, 8);
+  const cover = stockPhotoOf(post.cover);
 
   return (
     <>
@@ -65,9 +71,12 @@ export default function BlogPostPage() {
           </p>
         </header>
         <div className="post-cover container">
-          <img src={post.cover.replace(/-800\.webp$/, "-1200.webp")} alt={post.coverAlt} width="1200" height="675" fetchPriority="high" />
+          <img src={cover ? stockSrc(cover.key, 1200) : post.cover} alt={post.coverAlt} width="1200" height="675" fetchPriority="high" />
         </div>
         <ArticleBody html={post.html} />
+        {post.tag === "Công dụng" && (
+          <p className="post-note container">Bài tổng hợp từ các nguồn ghi ở trên, để tham khảo khi chọn món, không thay lời khuyên của bác sĩ.</p>
+        )}
       </article>
       {drinks.length > 0 && (
         <section className="home-block is-mist" aria-labelledby="mon-trong-bai">

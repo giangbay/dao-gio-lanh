@@ -36,6 +36,11 @@ export function assignCovers(posts) {
       covers.set(post.slug, { cover: post.cover, coverAlt: post.title });
       continue;
     }
+    // Bài có ảnh chọn riêng: khai báo tên "bia-<đường dẫn bài>" trong src/stockPhotos.json.
+    if (STOCK_PHOTOS[`bia-${post.slug}`]) {
+      covers.set(post.slug, stock(`bia-${post.slug}`));
+      continue;
+    }
     const haystack = `${post.slug} ${slugify(post.tag || "")}`;
     const fitting = RULES.find(([pattern]) => pattern.test(haystack))?.[1] ?? [];
     const chosen = [...fitting, ...ANY].find(({ cover }) => !used.has(cover)) ?? fitting[0] ?? ANY[0];

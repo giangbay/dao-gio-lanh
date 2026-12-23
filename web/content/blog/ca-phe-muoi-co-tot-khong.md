@@ -6,7 +6,7 @@ tag: Công dụng
 keywords: cà phê muối có tốt không, cà phê muối bao nhiêu calo, công dụng cà phê muối, cà phê muối có hại không, uống cà phê muối có béo không
 mon: ca-phe-muoi
 ---
-Cà phê muối làm bạn tỉnh nhờ caffeine, no hơi lâu hơn cà phê đen nhờ kem và sữa, và dễ uống hơn vì muối làm dịu vị đắng. Nó hợp làm món thưởng thức thỉnh thoảng hơn là ly uống nhiều lần trong ngày. Lý do nằm ở từng lớp trong ly, ta đi từ trên xuống.
+Cà phê muối làm bạn tỉnh nhờ caffeine, cho nhiều năng lượng hơn cà phê đen nhờ kem và sữa, và dễ uống hơn vì muối làm dịu vị đắng. Nó hợp làm món thưởng thức thỉnh thoảng hơn là ly uống nhiều lần trong ngày. Lý do nằm ở từng lớp trong ly, ta đi từ trên xuống.
 
 ## Lớp trên: kem béo
 
@@ -26,7 +26,7 @@ Muối ở đây là chuyện của vị. Nó không làm ly cà phê bổ hơn.
 
 ## Lớp giữa: cà phê
 
-Đây là phần khiến bạn tỉnh. Caffeine chặn tín hiệu buồn ngủ trong não, uống xong thường thấy rõ trong vòng một giờ. Lớp kem che bớt vị đắng nên bạn dễ quên rằng bên dưới vẫn là cà phê đậm. Đừng lấy độ êm của ly để đoán lượng caffeine.
+Đây là phần khiến bạn tỉnh. Caffeine kích thích hệ thần kinh trung ương và [lên cao nhất trong máu trong vòng một giờ](https://medlineplus.gov/caffeine.html). Lớp kem che bớt vị đắng nên bạn dễ quên rằng bên dưới vẫn là cà phê đậm. Đừng lấy độ êm của ly để đoán lượng caffeine.
 
 Với người lớn khoẻ mạnh, [FDA](https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much) dẫn mốc 400 mg caffeine mỗi ngày từ mọi nguồn. Bao nhiêu ly thì chạm mốc, xem bài [uống cà phê mấy ly một ngày](/blog/uong-ca-phe-may-ly-mot-ngay).
 
@@ -45,10 +45,10 @@ Nhờ có chất béo và đường, ly này hợp khi bạn hơi đói giữa b
 - Bạn bị **huyết áp cao, bệnh thận, bệnh tim** hoặc được dặn ăn nhạt: hỏi bác sĩ trước, vì món này vừa có muối vừa có caffeine.
 - Bạn đang **kiểm soát mỡ máu hoặc đường huyết**: kem và sữa đặc là hai thứ cần để ý.
 - Bạn **dị ứng đạm sữa bò**: nên tránh. Người khó tiêu lactose thì hỏi quán dùng loại kem gì.
-- Bạn **mang thai**: tính caffeine của ly này vào giới hạn 200 mg một ngày.
+- Bạn **mang thai**: tính caffeine của ly này vào giới hạn [200 mg một ngày](https://www.acog.org/womens-health/experts-and-stories/ask-acog/how-much-coffee-can-i-drink-while-pregnant).
 - Bạn uống **sau 5 giờ chiều** mà dễ mất ngủ: để dành cho sáng mai.
 
-Muốn vị mặn béo mà nhẹ hơn, bạn dặn "ít kem, ít sữa đặc". Muốn bớt béo hẳn, [cold brew](/blog/coldbrew-cong-dung) là lựa chọn không kem, không sữa. Còn nên khuấy đều hay nhấp từng lớp thì bài [cà phê muối là gì](/blog/ca-phe-muoi-la-gi) đã nói kỹ.
+Muốn vị mặn béo mà nhẹ hơn, bạn dặn "ít kem, ít sữa đặc". Muốn bớt béo hẳn, [cold brew](/blog/coldbrew-cong-dung) là lựa chọn thường không kem, không sữa. Còn nên khuấy đều hay nhấp từng lớp thì bài [cà phê muối là gì](/blog/ca-phe-muoi-la-gi) đã nói kỹ.
 
 Ở Cafe 448, cà phê muối có giá 35k. Quán nằm tại 448 Tây Sơn, Đống Đa, Hà Nội, phục vụ từ 7:00 – 22:00. Muốn hỏi về loại kem hay lượng muối, bạn hỏi ở quầy hoặc gọi hotline 0348 211 711.
 

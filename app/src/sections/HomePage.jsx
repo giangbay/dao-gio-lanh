@@ -60,6 +60,12 @@ function HeroTicket({ items }) {
   );
 }
 
+/** Ba bài ở trang chủ: mỗi chủ đề một bài mới nhất, thiếu thì lấy thêm bài mới. */
+function homePosts(posts) {
+  const firsts = posts.filter((post, index) => posts.findIndex(({ tag }) => tag === post.tag) === index);
+  return [...firsts, ...posts.filter((post) => !firsts.includes(post))].slice(0, 3);
+}
+
 export default function HomePage() {
   const { data: items, loading, error } = useApiResource("/menu");
   const { data: posts } = useApiResource("/blog");
@@ -195,7 +201,7 @@ export default function HomePage() {
               <Link className="text-link" to="/blog">Tất cả bài viết</Link>
             </header>
             <div className="story-grid">
-              {posts.slice(0, 3).map((post, index) => <BlogCard post={post} key={post.slug} order={index} />)}
+              {homePosts(posts).map((post, index) => <BlogCard post={post} key={post.slug} order={index} />)}
             </div>
           </div>
         </section>

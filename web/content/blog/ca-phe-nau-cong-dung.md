@@ -44,12 +44,12 @@ Có hai lúc nên tránh:
 
 ## 5. Uống lúc đói có sao không?
 
-Tuỳ bụng của bạn. Caffeine làm dạ dày tiết thêm axit, có khi gây khó chịu hoặc ợ nóng. Harvard cũng ghi nhận rằng uống khi bụng rỗng thì caffeine vào máu nhanh hơn, nên cảm giác bồn chồn có thể rõ hơn. Nếu từng bị cồn cào, ăn nhẹ một chút rồi hãy uống.
+Tuỳ bụng của bạn. Caffeine [làm dạ dày tiết thêm axit](https://medlineplus.gov/caffeine.html), có khi gây khó chịu hoặc ợ nóng. [Harvard](https://nutritionsource.hsph.harvard.edu/caffeine/) cũng ghi nhận rằng uống khi bụng rỗng thì caffeine có thể ngấm nhanh hơn so với uống cùng bữa sáng. Nếu từng bị cồn cào, ăn nhẹ một chút rồi hãy uống.
 
 ## 6. Ai nên uống ít, hoặc đổi món?
 
 - **Người có tiểu đường hoặc được dặn hạn chế đường:** hỏi bác sĩ xem lượng sữa đặc bao nhiêu là hợp. Cách đơn giản là chuyển sang cà phê đen không đường.
-- **Phụ nữ mang thai:** giữ tổng caffeine cả ngày dưới 200 mg, tính cả trà và nước ngọt có ga. Đây cũng là mức [Hội Sản phụ khoa Mỹ](https://www.acog.org/womens-health/experts-and-stories/ask-acog/how-much-coffee-can-i-drink-while-pregnant) nhắc tới.
+- **Phụ nữ mang thai:** giữ tổng caffeine cả ngày dưới 200 mg, tính cả trà và nước cola. Đây cũng là mức [Hội Sản phụ khoa Mỹ](https://www.acog.org/womens-health/experts-and-stories/ask-acog/how-much-coffee-can-i-drink-while-pregnant) nhắc tới.
 - **Người dị ứng đạm sữa bò:** món này không hợp, vì sữa đặc làm từ sữa bò.
 - **Người có huyết áp cao, loạn nhịp, hay lo âu:** hỏi bác sĩ về mức caffeine của mình.
 
@@ -57,7 +57,7 @@ Tuỳ bụng của bạn. Caffeine làm dạ dày tiết thêm axit, có khi gâ
 
 Khi gọi, bạn có thể dặn "ít sữa" hoặc "đậm cà phê". Vị sẽ đắng hơn một chút, bù lại bớt đường. Còn nếu bạn thích nhiều sữa hẳn, đọc bài [bạc xỉu có tốt không](/blog/bac-xiu-co-tot-khong) để so hai món.
 
-Cà phê nâu trong [menu cà phê của Cafe 448](/menu/ca-phe) giá 25k. Bạn ghé 448 Tây Sơn, Đống Đa, Hà Nội trong khoảng 7:00 – 22:00, hoặc gọi 0348 211 711 để hỏi trước.
+Cà phê nâu trong [menu cà phê của Cafe 448](/menu/ca-phe) giá 25k. Sáng nào tiện đường, bạn tới 448 Tây Sơn, Đống Đa, Hà Nội (mở 7:00 – 22:00) gọi một ly. Có gì thắc mắc, gọi hotline 0348 211 711.
 
 ## Nguồn tham khảo
 

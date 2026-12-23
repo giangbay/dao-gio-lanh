@@ -56,6 +56,12 @@ test("admin lưu được món không có ảnh, không có phần giới thiệ
     body: { name: "Món lỗi", category: "juice", price: 35000, galleryImages: [{ url: "javascript:alert(1)", alt: "ảnh" }] },
   });
   assert.equal(badImage.status, 400);
+  const photos = (count) => Array.from({ length: count }, (_, index) => ({ url: `/uploads/2026-12/anh-${index}.webp`, alt: `ảnh ${index + 1}` }));
+  const tooMany = await app.api("/api/admin/menu", {
+    method: "POST", cookie, body: { name: "Món nhiều ảnh", category: "juice", price: 35000, galleryImages: photos(6) },
+  });
+  assert.equal(tooMany.status, 400);
+  assert.match(tooMany.data.error, /tối đa 5 hình ảnh/);
   const badCategory = await app.api("/api/admin/menu", { method: "POST", cookie, body: { name: "Món lỗi", category: "milk", price: 1 } });
   assert.equal(badCategory.status, 400);
 });

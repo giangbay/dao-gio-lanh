@@ -14,7 +14,7 @@
   gap: 16px;
   padding: 12px 14px;
   border-radius: 22px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 26%, #fff), #fff 70%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 13%, #fff), #fff 62%);
   box-shadow: var(--shadow-1);
 }
 
@@ -190,6 +190,12 @@
   height: 38px;
   border-radius: 11px;
   object-fit: cover;
+}
+
+.dish-groups .icon {
+  width: 20px;
+  height: 20px;
+  margin-left: 11px;
 }
 
 .dish-groups button:hover {

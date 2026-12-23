@@ -3,7 +3,7 @@
 .product {
   --tone: #a9c4f0;
   overflow: clip;
-  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 11%, #fff), #fff 420px);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tone) 8%, #fff), #fff 380px);
 }
 
 .product-frame {
@@ -497,10 +497,10 @@
   }
 }
 
-/* Máy tính bảng nằm ngang: cột phải xuống thành hai khối cạnh nhau */
+/* Máy tính bảng: cột phải xuống thành hai khối cạnh nhau */
 @media (max-width: 1100px) {
   .product-frame {
-    grid-template: "top top" 40px "gallery copy" auto "side side" auto / minmax(0, 400px) minmax(0, 1fr);
+    grid-template: "top top" 40px "gallery copy" auto "side side" auto / minmax(0, clamp(290px, 40vw, 400px)) minmax(0, 1fr);
   }
 
   .product-side {
@@ -557,8 +557,8 @@ body:has(.product) .customer-order-toggle {
   display: none;
 }
 
-/* ---------- Điện thoại và máy tính bảng dựng dọc ---------- */
-@media (max-width: 860px) {
+/* ---------- Điện thoại ---------- */
+@media (max-width: 700px) {
   .product-frame {
     display: block;
     padding: 6px 0 30px;
@@ -588,7 +588,7 @@ body:has(.product) .customer-order-toggle {
 
   .gallery-track {
     display: flex;
-    height: clamp(210px, calc(100dvh - 490px), 560px);
+    height: clamp(156px, calc(100dvh - 494px), 330px);
     aspect-ratio: auto;
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -606,8 +606,15 @@ body:has(.product) .customer-order-toggle {
     transition: none;
   }
 
+  /* Cột ảnh nhỏ cao đúng bằng ảnh chính, nhiều ảnh thì cuộn trong cột. */
   .gallery-thumbs {
+    height: 0;
+    min-height: 100%;
+    margin: -4px;
+    padding: 4px;
     gap: 6px;
+    overflow-y: auto;
+    scrollbar-width: none;
   }
 
   .gallery-thumbs button {
@@ -696,13 +703,16 @@ body:has(.product) .customer-order-toggle {
     margin-top: 24px;
   }
 
-  .product-about dl {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (max-width: 640px) {
   .product-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .product-about dl {
     grid-template-columns: minmax(0, 1fr);
   }
 }

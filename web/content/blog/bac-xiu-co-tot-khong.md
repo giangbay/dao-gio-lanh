@@ -50,7 +50,7 @@ Cùng cỡ ly, bạc xỉu thường dùng ít cà phê hơn nên caffeine cũng
 
 **Người phải theo dõi đường huyết.** Hỏi bác sĩ trước, và luôn dặn ít sữa đặc.
 
-**Phụ nữ mang thai.** Bạc xỉu dễ giữ trong giới hạn 200 mg caffeine một ngày hơn cà phê đậm, nhưng vẫn phải cộng cùng trà, sô cô la và nước ngọt đã dùng.
+**Phụ nữ mang thai.** Bạc xỉu dễ giữ trong giới hạn 200 mg caffeine một ngày (mức EFSA và Hội Sản phụ khoa Mỹ cùng đưa ra) hơn cà phê đậm, nhưng vẫn phải cộng cùng trà, sô cô la và nước ngọt đã dùng.
 
 ## Ba câu nên nói khi gọi
 

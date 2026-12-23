@@ -198,7 +198,7 @@ export default function ProductEditor({ item, onSaved, onClose }) {
             <div className="dish-groups" role="group" aria-label="Nhóm món">
               {MENU_CATEGORIES.map(({ value, label }) => (
                 <button key={value} type="button" aria-pressed={draft.category === value} onClick={() => set({ category: value })}>
-                  <img src={displayImage(getCategoryIllustration(value), 480)} alt="" loading="lazy" />{label}
+                  {isShopCategory(value) ? <Icon name="shop" /> : <img src={displayImage(getCategoryIllustration(value), 480)} alt="" loading="lazy" />}{label}
                 </button>
               ))}
             </div>

@@ -591,12 +591,24 @@
   background: #fff;
 }
 
-/* Máy cảm ứng không có rê chuột: mũi tên hiện sẵn, nhỏ hơn. */
+/* Máy cảm ứng không có rê chuột: mũi tên hiện sẵn, nằm ở hai góc dưới để không cản ngón tay đang vuốt ảnh. */
 @media (hover: none) {
   .card-turn {
-    width: 34px;
-    height: 34px;
-    opacity: 0.9;
+    top: auto;
+    right: 6px;
+    bottom: 6px;
+    width: 36px;
+    height: 36px;
+    opacity: 0.94;
+    translate: none;
+  }
+
+  .card-turn.is-back {
+    left: 6px;
+  }
+
+  .card-dots {
+    bottom: 16px;
   }
 }
 
@@ -1106,6 +1118,7 @@
 }
 
 .menu-bar nav {
+  position: relative;
   display: flex;
   overflow-x: auto;
   flex: 1;
@@ -2762,4 +2775,15 @@
   .group-story dl div {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.blog-more {
+  margin: 34px 0 0;
+  text-align: center;
+}
+
+.post-note {
+  max-width: 760px;
+  color: var(--muted);
+  font-size: 15px;
 }

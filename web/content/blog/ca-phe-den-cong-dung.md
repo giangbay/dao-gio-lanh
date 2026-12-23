@@ -21,17 +21,17 @@ Bảng dưới tính cho một tách cà phê đen pha máy lọc khoảng 240 m
 | Magie | khoảng 7 mg |
 | Vitamin B2 | khoảng 0,18 mg |
 
-Cà phê phin thường ít nước và đậm hơn, nên con số của ly phin sẽ khác. Loại hạt cũng làm thay đổi nhiều: hạt robusta xanh có khoảng 1,2–2,4% caffeine, còn arabica khoảng 0,9–1,5%, theo [một bài tổng quan năm 2021](https://doi.org/10.3390/foods10061208). Muốn biết ly ở quán pha từ hạt gì, bạn hỏi ở quầy.
+Cà phê phin thường ít nước và đậm hơn, nên con số của ly phin sẽ khác. Loại hạt cũng làm thay đổi nhiều: hạt robusta xanh có khoảng 1,2–2,4% caffeine, còn arabica khoảng 0,9–1,5%, theo [một bài tổng quan năm 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8228209/). Muốn biết ly ở quán pha từ hạt gì, bạn hỏi ở quầy.
 
 ## Vì sao uống xong thấy tỉnh?
 
 Trong não có một chất tên là adenosine, góp phần tạo cảm giác buồn ngủ. Caffeine chiếm chỗ bám của chất này nên cơn buồn ngủ bị đẩy lùi. Theo [Trường Y tế Công cộng Harvard](https://nutritionsource.hsph.harvard.edu/caffeine/), caffeine lên cao nhất trong máu sau khoảng 15 phút tới 2 giờ, rồi ở lại từ 1,5 tới 9,5 giờ tuỳ người.
 
-Khoảng cách 1,5 và 9,5 giờ rất lớn. Nó giải thích vì sao có người uống tối vẫn ngủ ngon, có người uống lúc ba giờ chiều đã trằn trọc.
+Khoảng cách 1,5 và 9,5 giờ rất lớn. Nó phần nào giải thích vì sao có người uống tối vẫn ngủ ngon, có người uống lúc ba giờ chiều đã trằn trọc.
 
 ## Còn các chất chống oxy hoá?
 
-Cà phê có nhiều hợp chất từ thực vật, nổi bật là axit chlorogenic. Trong phòng thí nghiệm, nhóm chất này chống oxy hoá. Vào cơ thể người thì tác dụng tới đâu vẫn đang được tìm hiểu, nên đừng coi ly cà phê là phần thay cho rau và quả.
+Cà phê có nhiều hợp chất từ thực vật, nổi bật là axit chlorogenic, thuộc nhóm polyphenol [có khả năng chống oxy hoá](https://nutritionsource.hsph.harvard.edu/food-features/coffee/). Vào cơ thể người thì tác dụng tới đâu vẫn đang được tìm hiểu, nên đừng coi ly cà phê là phần thay cho rau và quả.
 
 ## Nghiên cứu lớn nói gì về người uống cà phê?
 
@@ -50,12 +50,12 @@ Phin dùng lưới kim loại, không có giấy. Chúng tôi chưa tìm đượ
 
 ## Uống ít lại hoặc hỏi bác sĩ trước nếu bạn
 
-- **Đang mang thai hoặc cho con bú.** Mức hay được khuyên trong thai kỳ là dưới 200 mg caffeine mỗi ngày.
-- **Thiếu sắt.** Uống 150–250 ml cà phê cùng bữa ăn làm cơ thể hấp thu sắt kém đi 24–73% trong các thử nghiệm mà Viện Linus Pauling dẫn lại. Bạn nên tách ly cà phê ra khỏi bữa cơm.
+- **Đang mang thai hoặc cho con bú.** [Hội Sản phụ khoa Mỹ](https://www.acog.org/womens-health/experts-and-stories/ask-acog/how-much-coffee-can-i-drink-while-pregnant) lấy mốc dưới 200 mg caffeine mỗi ngày cho thai kỳ.
+- **Thiếu sắt.** Uống 150–250 ml cà phê cùng bữa ăn làm cơ thể hấp thu sắt không heme (loại có nhiều trong thực vật) kém đi 24–73% trong các thử nghiệm mà Viện Linus Pauling dẫn lại. Bạn nên tách ly cà phê ra khỏi bữa cơm.
 - **Uống thuốc tuyến giáp levothyroxine.** Cà phê uống cùng lúc có thể làm thuốc hấp thu kém ở một số người.
 - **Hay hồi hộp, lo âu, mất ngủ, trào ngược, loạn nhịp hoặc huyết áp cao.** [MedlinePlus](https://medlineplus.gov/caffeine.html) xếp các nhóm này vào diện nên hỏi bác sĩ về caffeine.
 
-Với người lớn khoẻ mạnh, mốc hay được dẫn là không quá 400 mg caffeine mỗi ngày. Cách chia mốc đó ra từng ly có trong bài [uống cà phê mấy ly một ngày là vừa](/blog/uong-ca-phe-may-ly-mot-ngay).
+Với người lớn khoẻ mạnh, mốc [FDA dẫn](https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much) là 400 mg caffeine mỗi ngày. Cách chia mốc đó ra từng ly có trong bài [uống cà phê mấy ly một ngày là vừa](/blog/uong-ca-phe-may-ly-mot-ngay).
 
 ## Gọi thế nào để giữ phần tốt?
 

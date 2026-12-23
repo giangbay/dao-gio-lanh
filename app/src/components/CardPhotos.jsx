@@ -17,12 +17,21 @@ export default function CardPhotos({ item, ...photo }) {
   const [active, setActive] = useState(0);
   const path = getMenuItemPath(item);
   const open = () => setIsOpened(true);
+  // Ảnh đang trượt tới: bấm nhanh nhiều lần thì cộng dồn, không bị tính lại từ ảnh cũ.
+  const heading = useRef(null);
 
   function turn(step) {
     const track = trackRef.current;
-    const next = (active + step + photos.length) % photos.length;
+    const next = ((heading.current ?? active) + step + photos.length) % photos.length;
+    heading.current = next;
     open();
     track.scrollTo({ left: next * track.clientWidth, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
+
+  function onScroll({ currentTarget: track }) {
+    const at = Math.round(track.scrollLeft / track.clientWidth);
+    setActive(at);
+    if (at === heading.current) heading.current = null;
   }
 
   return (
@@ -32,7 +41,8 @@ export default function CardPhotos({ item, ...photo }) {
         ref={trackRef}
         onPointerEnter={open}
         onTouchStart={open}
-        onScroll={(event) => setActive(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}
+        onPointerDown={() => { heading.current = null; }}
+        onScroll={onScroll}
       >
         {photos.map((entry, index) => {
           const stock = stockPhotoOf(entry.url);

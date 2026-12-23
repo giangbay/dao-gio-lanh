@@ -25,12 +25,16 @@ export function BlogNextSteps() {
   );
 }
 
+/** Số bài hiện mỗi lần, để trang nhiều bài vẫn mở nhanh. Google đọc đủ bài từ sitemap. */
+const PAGE = 13;
+
 export default function BlogPage() {
   const { data: posts, loading, error } = useApiResource("/blog");
   const [tag, setTag] = useState("");
+  const [shown, setShown] = useState(PAGE);
   const tags = [...new Set(posts.map((post) => post.tag).filter(Boolean))];
   const visible = tag ? posts.filter((post) => post.tag === tag) : posts;
-  const [first, ...rest] = visible;
+  const [first, ...rest] = visible.slice(0, shown);
 
   return (
     <>
@@ -42,7 +46,7 @@ export default function BlogPage() {
             {tags.length > 1 && (
               <div className="tag-filter" role="group" aria-label="Lọc theo chủ đề">
                 {["", ...tags].map((name) => (
-                  <button key={name || "tat-ca"} type="button" aria-pressed={tag === name} onClick={() => setTag(name)}>{name || "Tất cả"}</button>
+                  <button key={name || "tat-ca"} type="button" aria-pressed={tag === name} onClick={() => { setTag(name); setShown(PAGE); }}>{name || "Tất cả"}</button>
                 ))}
               </div>
             )}
@@ -53,6 +57,9 @@ export default function BlogPage() {
           <div className="story-grid">
             {rest.map((post, index) => <BlogCard post={post} headingLevel="h2" order={index} key={post.slug} />)}
           </div>
+          {visible.length > shown && (
+            <p className="blog-more"><button className="button button-outline" type="button" onClick={() => setShown(shown + PAGE - 1)}>Xem thêm, còn {visible.length - shown} bài</button></p>
+          )}
         </div>
       </section>
       <BlogNextSteps />

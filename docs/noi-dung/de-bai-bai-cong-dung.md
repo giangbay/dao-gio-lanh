@@ -2,14 +2,14 @@
 
 Bạn viết bài cho blog của Cafe 448, quán ở 448 Tây Sơn, Đống Đa, Hà Nội. Mỗi món trên web sẽ có một cột "Đọc về món này" cạnh ảnh món. Chủ quán yêu cầu: mỗi món có ít nhất 2 bài nói về **công dụng** của đồ uống đó.
 
-Thư mục dự án: `/home/user/dao-gio-lanh`. Đọc trước khi viết (chỉ đọc):
+Đọc trước khi viết (chỉ đọc):
 - `web/content/seo/ke-hoach.md` (giọng văn, bài đã có), `web/content/seo/chuyen-quan.md`
 - `cafe-data.json` (giá, địa chỉ, giờ mở cửa: nguồn duy nhất cho thông tin quán; giá trong đó tính bằng nghìn đồng)
 - `web/content/blog/bac-xiu-la-gi.md` (mẫu về cách trình bày) và các bài đã có về nhóm món của bạn
 
 ## Được ghi gì, ở đâu
 - Bài viết: tạo tệp mới `web/content/blog/<slug>.md`, đúng các slug được giao. Không sửa, xoá bài đã có.
-- Phần chữ cho trang món và chuyện của nhóm: một tệp JSON trong `/tmp/claude-0/s/227368266852/scratchpad/noi-dung/`, tên được giao.
+- Phần chữ cho trang món và chuyện của nhóm: `app/src/productGuides.json` và `app/src/menuStories.json`.
 - Ngoài hai chỗ đó không sửa gì khác. Không commit, không push, không build, không chạy máy chủ, không đăng mạng xã hội, không gọi thêm agent khác. Không đăng nhập hay gửi gì lên cafe448.com.
 
 ## Sự thật là quan trọng nhất
@@ -33,7 +33,7 @@ Thư mục dự án: `/home/user/dao-gio-lanh`. Đọc trước khi viết (ch�
 ---
 title: <dưới 60 ký tự, có tên món và ý "công dụng / có tốt không / uống lúc nào">
 description: <120–155 ký tự>
-date: 2026-12-23
+date: <ngày đăng, giờ Việt Nam>
 tag: Công dụng
 keywords: <3–5 cụm người Việt hay tìm>
 mon: <slug món, cách nhau bằng dấu phẩy, ví dụ: nuoc-ep-cam, nuoc-ep-buoi>
