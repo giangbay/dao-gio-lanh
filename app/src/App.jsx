@@ -12,7 +12,7 @@ import { SiteProvider } from "./context/SiteContext.jsx";
 import { StaffOrdersProvider } from "./context/StaffOrdersContext.jsx";
 import AppRoutes from "./routes/AppRoutes.jsx";
 import { useReveal } from "./useReveal.js";
-import { usesWorkShell } from "./workPages.js";
+import { BARE_PAGES, usesWorkShell } from "./workPages.js";
 
 // Khung làm việc có bộ kiểu riêng, chỉ nhân viên và quản trị viên tải.
 const WorkShell = lazy(() => import("./components/WorkShell.jsx"));
@@ -29,7 +29,9 @@ export default function App() {
           <StaffOrdersProvider>
             <RouteMetadata />
             <PageViewTracker />
-            {isWork ? (
+            {BARE_PAGES.test(pathname) ? (
+              <AppRoutes />
+            ) : isWork ? (
               <Suspense fallback={null}><WorkShell /></Suspense>
             ) : (
               <PublicShell isHome={pathname === "/"} />
@@ -62,7 +64,7 @@ function PageViewTracker() {
   useEffect(() => {
     if (lastPath.current === pathname) return;
     lastPath.current = pathname;
-    if (/^\/(admin|login|reset-password|chat|shifts|orders|payroll)(\/|$)/.test(pathname)) {
+    if (/^\/(admin|login|reset-password|chat|shifts|orders|payroll|hoa-don)(\/|$)/.test(pathname)) {
       return;
     }
 

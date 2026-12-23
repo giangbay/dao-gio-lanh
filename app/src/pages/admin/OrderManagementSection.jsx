@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { PushInvite } from "../../components/AlertsMenu.jsx";
 import Icon from "../../components/Icon.jsx";
+import ReceiptButton from "../../components/ReceiptButton.jsx";
 import { fetchApi } from "../../api.js";
 import { useSite } from "../../context/SiteContext.jsx";
 import { useStaffOrders } from "../../context/StaffOrdersContext.jsx";
@@ -51,6 +52,7 @@ function OrderCard({ order, actions }) {
       )}
       <footer>
         <strong>{formatPrice(order.total)}</strong>
+        <ReceiptButton order={order} className="order-edit">Hoá đơn</ReceiptButton>
         {next && (
           <>
             <Link className="order-edit" to={`/orders/${order.id}/edit`}>Sửa</Link>
@@ -151,7 +153,7 @@ export default function OrderManagementSection({ id = "orders" }) {
                     <td>{order.customerName}<small>{order.customerPhone || (order.channel === "counter" ? "Tại quầy" : "")}</small></td>
                     <td>{order.items.map(({ name, quantity }) => `${quantity} ${name}`).join(", ")}</td>
                     <td><span className={`status is-${order.status}`}>{ORDER_STATUS_LABELS[order.status]}</span></td>
-                    <td>{formatPrice(order.total)}</td>
+                    <td>{formatPrice(order.total)}{order.status === "completed" && <ReceiptButton order={order} className="order-edit">Hoá đơn</ReceiptButton>}</td>
                   </tr>
                 ))}
               </tbody>

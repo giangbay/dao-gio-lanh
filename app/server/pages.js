@@ -7,7 +7,9 @@ import { asyncRoute } from "./http.js";
 import { APP_ROOT } from "./paths.js";
 
 const CACHE_MS = 30_000;
-const PRIVATE_PAGES = /^\/(?:admin|login|reset-password|chat|shifts|orders|payroll)(?:\/|$)/;
+const PRIVATE_PAGES = /^\/(?:admin|login|reset-password|chat|shifts|orders|payroll|dat-mon|hoa-don)(?:\/|$)/;
+// Thêm vào màn hình chính như một ứng dụng: máy tính bảng ở quán mở màn hình gọi món, nhân viên mở khu quản lý.
+const manifestOf = (path) => (path.startsWith("/hoa-don") ? null : path === "/dat-mon" ? "/goi-mon.webmanifest" : "/quan-ly.webmanifest");
 // Dữ liệu từng trang cần, theo đường dẫn API mà trang đó gọi.
 const PAGE_DATA = {
   "/": ["/menu", "/blog"],
@@ -78,8 +80,9 @@ export async function createPages({ getMenu, getSite }) {
     response.setHeader("Cache-Control", "no-cache");
     if (PRIVATE_PAGES.test(path)) {
       response.setHeader("X-Robots-Tag", "noindex");
-      // Trang làm việc thêm được vào màn hình chính như một ứng dụng, để nhận thông báo trên iPhone.
-      response.type("html").send(fill(pageMeta(path) ?? notFoundMeta(path), "", "").replace("</head>", '<link rel="manifest" href="/quan-ly.webmanifest" /></head>'));
+      const manifest = manifestOf(path);
+      const html = fill(pageMeta(path) ?? notFoundMeta(path), "", "");
+      response.type("html").send(manifest ? html.replace("</head>", `<link rel="manifest" href="${manifest}" /></head>`) : html);
       return;
     }
     const page = await getPage(path);

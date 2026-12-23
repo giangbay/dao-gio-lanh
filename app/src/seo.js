@@ -54,6 +54,8 @@ const PRIVATE_TITLES = [
   [/^\/reset-password$/, "Đặt lại mật khẩu · Cafe 448"],
   [/^\/chat$/, "Cộng đồng Cafe 448"],
   [/^\/(shifts|payroll)$/, "Ca làm · Cafe 448"],
+  [/^\/dat-mon$/, "Gọi món · Cafe 448"],
+  [/^\/hoa-don\/[\w-]+$/, "Hoá đơn · Cafe 448"],
   [/^\/orders$/, "Đơn hàng · Cafe 448"],
   [/^\/orders\/\d+\/edit$/, "Sửa đơn · Cafe 448"],
   [/^\/orders\/new$/, "Tạo đơn tại quầy · Cafe 448"],

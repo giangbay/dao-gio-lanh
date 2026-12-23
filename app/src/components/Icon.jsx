@@ -41,6 +41,8 @@ const PATHS = {
   transfer: <><path d="M4 9h15m-4-4 4 4-4 4" /><path d="M20 16H8m3-3-3 3 3 3" /></>,
   qr: <><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z" /><path d="M14 14h2v2m4-2v3m-6 3h3m3 0v.01M17 17h.01" /></>,
   print: <><path d="M7 9V3h10v6" /><path d="M7 17H4v-8h16v8h-3" /><path d="M7 14h10v7H7z" /></>,
+  expand: <path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5" />,
+  shrink: <path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5" />,
   receipt: <><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M12 8v6m-3-3h6" /></>,
   seat: <><path d="M6 12V5h12v7M4 12h16v4H4zM6 16v4m12-4v4" /></>,
 };

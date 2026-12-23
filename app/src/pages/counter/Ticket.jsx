@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Icon from "../../components/Icon.jsx";
+import ReceiptButton from "../../components/ReceiptButton.jsx";
 import { formatPrice } from "../../format.js";
 import { PAYMENT_LABELS } from "../admin/orderActions.js";
 
@@ -118,15 +119,14 @@ function suggestCash(total) {
   return [...new Set(rounded)].filter((amount) => amount > total).sort((a, b) => a - b).slice(0, 4);
 }
 
-function ChangeHelper({ total }) {
-  const [given, setGiven] = useState(0);
+function ChangeHelper({ total, given, onGiven }) {
   const amounts = suggestCash(total);
   return (
     <div className="ticket-change">
       <h3>Khách đưa</h3>
       <div>
         {amounts.map((amount) => (
-          <button key={amount} type="button" aria-pressed={given === amount} onClick={() => setGiven(amount)}>{amount / 1000}k</button>
+          <button key={amount} type="button" aria-pressed={given === amount} onClick={() => onGiven(amount)}>{amount / 1000}k</button>
         ))}
       </div>
       <p role="status">{given ? <>Trả lại <strong key={given}>{formatPrice(given - total)}</strong></> : "Bấm số tiền để tính tiền thừa"}</p>
@@ -136,6 +136,7 @@ function ChangeHelper({ total }) {
 
 /** Màn hình sau khi tạo đơn: mã đơn, tiền thừa, đơn tiếp theo. */
 export function TicketDone({ order, onNext, onDeliver, onCancel, isSaving, error }) {
+  const [given, setGiven] = useState(0);
   return (
     <div className="ticket-done" role="status">
       <span className="ticket-done-mark" aria-hidden="true"><Icon name="check" /></span>
@@ -146,9 +147,10 @@ export function TicketDone({ order, onNext, onDeliver, onCancel, isSaving, error
           Tổng tiền đã lưu khác với lúc bạn bấm ({formatPrice(order.expected)}). Bạn xem lại đơn #{order.id} ở bảng đơn trước khi thu tiền.
         </p>
       )}
-      {order.payment === "cash" && <ChangeHelper total={order.total} />}
+      {order.payment === "cash" && <ChangeHelper total={order.total} given={given} onGiven={setGiven} />}
       {error && <p className="form-message form-message-error" role="alert">{error}</p>}
       <button className="button" type="button" autoFocus onClick={onNext}><Icon name="plus" />Đơn tiếp theo</button>
+      <ReceiptButton clientKey={order.clientKey} given={given} />
       <button className="button button-outline" type="button" disabled={isSaving} onClick={onDeliver}>
         <Icon name="check" />{order.payment ? "Đã giao món" : "Đã giao và thu tiền"}
       </button>
@@ -172,6 +174,7 @@ export function EditDone({ result, onClose }) {
         </div>
       )}
       <button className="button" type="button" autoFocus onClick={onClose}>Về bảng đơn</button>
+      {result.clientKey && <ReceiptButton clientKey={result.clientKey}>In hoá đơn mới</ReceiptButton>}
     </div>
   );
 }

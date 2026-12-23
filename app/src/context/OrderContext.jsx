@@ -8,15 +8,15 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 import { fetchApi } from "../api.js";
 import { createClientKey } from "../clientKey.js";
-import { STREET } from "../cafe.js";
+import { TOPPING_PRICE } from "../cafe.js";
 import { formatPrice } from "../format.js";
 import { isShopCategory } from "../menuCategories.js";
+import CustomerCart from "../components/CustomerCart.jsx";
 import Drawer from "../components/Drawer.jsx";
 import Icon from "../components/Icon.jsx";
-import { tableLabel } from "../tableLabel.js";
 import { useAuth } from "./AuthContext.jsx";
 import { useSite } from "./SiteContext.jsx";
-import { WORK_PAGES } from "../workPages.js";
+import { BARE_PAGES, WORK_PAGES } from "../workPages.js";
 
 const OrderContext = createContext(null);
 const STORAGE_KEY = "cafe448:don-hang";
@@ -24,14 +24,6 @@ const STORAGE_KEY = "cafe448:don-hang";
 const TABLE_LASTS = 3 * 60 * 60 * 1000;
 const READY_TITLE = "Món xong rồi! · Cafe 448";
 const FINISHED_STATUSES = ["completed", "cancelled"];
-const STATUS_MESSAGES = {
-  pending: "Đơn đã tới quán, đang chờ nhân viên bắt đầu làm.",
-  preparing: "Quán đang làm món cho bạn.",
-  ready: "Món xong rồi, mời bạn ra quầy nhận!",
-  completed: "Bạn đã nhận món. Cảm ơn bạn đã ghé quán!",
-  cancelled: "Quán đã huỷ đơn này. Bạn hỏi nhân viên tại quầy hoặc đặt lại nhé.",
-};
-
 const SHORT_STATUS = {
   pending: "đã gửi",
   preparing: "đang làm",
@@ -66,6 +58,7 @@ export function OrderProvider({ children }) {
   // Khoá của giỏ hiện tại: gửi lại cùng khoá thì quán chỉ nhận một đơn.
   const [clientKey, setClientKey] = useState(null);
   const [cartItems, setCartItems] = useState([]);
+  const [toppings, setToppings] = useState(0);
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [fulfillment, setFulfillment] = useState("takeaway");
@@ -82,7 +75,7 @@ export function OrderProvider({ children }) {
   const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
   const cartTotal = cartItems.reduce(
     (total, item) => total + Number(item.price) * item.quantity,
-    0,
+    toppings * TOPPING_PRICE,
   );
   const hasShopProducts = cartItems.some((item) => isShopCategory(item.category));
   const isOnlyShopOrder =
@@ -104,6 +97,7 @@ export function OrderProvider({ children }) {
     if (typeof saved.customerPhone === "string") setCustomerPhone(saved.customerPhone);
     if (typeof saved.customerName === "string") setCustomerName(saved.customerName);
     if (typeof saved.note === "string") setNote(saved.note);
+    if (Number.isSafeInteger(saved.toppings)) setToppings(Math.max(0, Math.min(20, saved.toppings)));
     if (saved.table?.until > Date.now()) setTable((current) => current ?? saved.table);
     const savedItems = Array.isArray(saved.cartItems) ? saved.cartItems : [];
     if (savedItems.length === 0) {
@@ -136,8 +130,8 @@ export function OrderProvider({ children }) {
 
   useEffect(() => {
     if (!isRestored) return;
-    save({ cartItems, clientKey, customerName, customerPhone, note, orderResult, table });
-  }, [isRestored, cartItems, clientKey, customerName, customerPhone, note, orderResult, table]);
+    save({ cartItems, toppings, clientKey, customerName, customerPhone, note, orderResult, table });
+  }, [isRestored, cartItems, toppings, clientKey, customerName, customerPhone, note, orderResult, table]);
 
   // Vừa quét mã trên bàn: hỏi máy chủ mã này là bàn nào, rồi bỏ mã khỏi địa chỉ.
   const scannedCode = new URLSearchParams(search).get("ban");
@@ -241,6 +235,7 @@ export function OrderProvider({ children }) {
           tableNumber: effectiveFulfillment === "dine_in" ? tableNumber : "",
           ...(isAtTable ? { tableCode: table.code, customerName: undefined, customerPhone: undefined } : {}),
           note,
+          toppings,
           clientKey,
           items: cartItems.map((item) => ({
             menuItemId: item.id,
@@ -251,6 +246,7 @@ export function OrderProvider({ children }) {
       setOrderResult({ ...result, clientKey, fulfillment: effectiveFulfillment, table: isAtTable ? table.name : tableNumber });
       setOrderIncludesProducts(includesProducts);
       setCartItems([]);
+      setToppings(0);
       setNote("");
       setClientKey(null);
       setIsOrderPanelOpen(true);
@@ -274,180 +270,41 @@ export function OrderProvider({ children }) {
         activeOrder: orderResult,
         isOrderPanelOpen,
         setIsOrderPanelOpen,
+        // Phần dưới dành cho giỏ hàng (CustomerCart) và màn hình gọi món.
+        cart: {
+          items: cartItems,
+          total: cartTotal,
+          updateQuantity,
+          clear: () => {
+            setCartItems([]);
+            setToppings(0);
+          },
+          toppings,
+          setToppings: (value) => setToppings(Math.max(0, Math.min(20, value))),
+          note, setNote, customerName, setCustomerName, customerPhone, setCustomerPhone,
+          fulfillment: effectiveFulfillment, setFulfillment, tableNumber, setTableNumber,
+          isAtTable, isOnlyShopOrder, hasShopProducts,
+          submit: submitOrder, isSubmitting: isSubmittingOrder, error: orderError,
+          canOrder: orderingOpen, closedMessage: orderingMessage,
+          result: orderResult, resultHasProducts: orderIncludesProducts,
+          finish: () => {
+            setOrderResult(null);
+            setIsOrderPanelOpen(false);
+          },
+        },
       }}
     >
       {children}
-      {/* Giỏ hàng là của khách, không che nút làm việc ở trang quản trị. */}
-      {(cartCount > 0 || orderResult) && !WORK_PAGES.test(pathname) && (
+      {/* Giỏ hàng là của khách, không che nút làm việc ở trang quản trị hay màn hình gọi món. */}
+      {(cartCount > 0 || orderResult) && !WORK_PAGES.test(pathname) && !BARE_PAGES.test(pathname) && (
         <>
           {isOrderPanelOpen && (
-            <Drawer
-              className="cart"
-              title={orderResult ? `Đơn #${orderResult.id}` : "Giỏ hàng của bạn"}
-              onClose={() => setIsOrderPanelOpen(false)}
-            >
-              {orderResult ? (
-                <div className="customer-order-thank-you" role="status">
-                  <span className={`order-confirmation-mark${orderResult.status === "ready" ? " is-ready" : ""}`} aria-hidden="true"><Icon name="check" /></span>
-                  <h3>
-                    {orderIncludesProducts
-                      ? "Cảm ơn bạn đã đặt hàng!"
-                      : "Cảm ơn bạn đã đặt món!"}
-                  </h3>
-                  <p className="customer-order-status">
-                    {orderResult.status === "ready" && orderResult.fulfillment === "dine_in"
-                      ? "Món xong rồi, quán đang mang ra bàn cho bạn."
-                      : STATUS_MESSAGES[orderResult.status] ?? STATUS_MESSAGES.pending}
-                  </p>
-                  <p>Tổng đơn: {formatPrice(orderResult.total)}</p>
-                  {!FINISHED_STATUSES.includes(orderResult.status) && (
-                    <p>
-                      {orderResult.fulfillment === "dine_in"
-                        ? `Quán mang món ra ${orderResult.table ? tableLabel(orderResult.table) : "bàn"}. Bạn trả tiền ở quầy, đọc mã đơn #${orderResult.id}.`
-                        : `Bạn đọc mã đơn #${orderResult.id} ở quầy, trả tiền và nhận món tại quán, ${STREET}.`}
-                    </p>
-                  )}
-                  <button
-                    className="button button-outline"
-                    type="button"
-                    onClick={() => {
-                      setOrderResult(null);
-                      setIsOrderPanelOpen(false);
-                    }}
-                  >
-                    {orderIncludesProducts ? "Tiếp tục mua sắm" : "Tiếp tục xem menu"}
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <div className="customer-order-items">
-                    {cartItems.map((item) => (
-                      <div className="customer-order-item" key={item.id}>
-                        <img src={item.image} alt="" loading="lazy" />
-                        <div>
-                          <strong>{item.name}</strong>
-                          <span>{formatPrice(item.price)}</span>
-                          {item.status === "soldout" && (
-                            <span className="customer-order-soldout">Vừa hết, bạn bỏ món này nhé</span>
-                          )}
-                        </div>
-                        <div className="customer-order-quantity">
-                          <button
-                            type="button"
-                            aria-label={`Giảm số lượng ${item.name}`}
-                            onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                          >
-                            −
-                          </button>
-                          <span>{item.quantity}</span>
-                          <button
-                            type="button"
-                            aria-label={`Tăng số lượng ${item.name}`}
-                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                            disabled={item.quantity >= 20}
-                          >
-                            +
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                    <div className="customer-order-total">
-                      <span>Tạm tính</span>
-                      <strong>{formatPrice(cartTotal)}</strong>
-                    </div>
-                  </div>
-                  <form className="customer-order-form" onSubmit={submitOrder}>
-                    {isAtTable && (
-                      <p className="order-table">
-                        <span className="plate">{table.name}</span>
-                        <span><strong>Gọi cho {tableLabel(table.name)}</strong>Quán mang ra tận bàn.</span>
-                        <button className="text-link" type="button" onClick={() => setTable(null)}>Đổi</button>
-                      </p>
-                    )}
-                    {!isAtTable && (
-                      <>
-                        <label htmlFor="order-customer-name">Tên người nhận</label>
-                        <input
-                          id="order-customer-name"
-                          value={customerName}
-                          onChange={(event) => setCustomerName(event.target.value)}
-                          minLength={2}
-                          maxLength={120}
-                          autoComplete="name"
-                          required
-                        />
-                        <label htmlFor="order-customer-phone">Số điện thoại</label>
-                        <input
-                          id="order-customer-phone"
-                          type="tel"
-                          value={customerPhone}
-                          onChange={(event) => setCustomerPhone(event.target.value)}
-                          maxLength={40}
-                          autoComplete="tel"
-                          required
-                        />
-                        <label htmlFor="order-fulfillment">
-                          {hasShopProducts ? "Hình thức nhận" : "Nhận món"}
-                        </label>
-                        <select
-                          id="order-fulfillment"
-                          value={effectiveFulfillment}
-                          onChange={(event) => setFulfillment(event.target.value)}
-                        >
-                          <option value="takeaway">
-                            {hasShopProducts ? "Nhận tại quán" : "Mang đi"}
-                          </option>
-                          {!isOnlyShopOrder && (
-                            <option value="dine_in">Dùng tại quán</option>
-                          )}
-                        </select>
-                        {effectiveFulfillment === "dine_in" && (
-                          <>
-                            <label htmlFor="order-table-number">Số bàn</label>
-                            <input
-                              id="order-table-number"
-                              value={tableNumber}
-                              onChange={(event) => setTableNumber(event.target.value)}
-                              maxLength={20}
-                              required
-                            />
-                          </>
-                        )}
-                      </>
-                    )}
-                    <label htmlFor="order-note">Ghi chú (không bắt buộc)</label>
-                    <textarea
-                      id="order-note"
-                      value={note}
-                      onChange={(event) => setNote(event.target.value)}
-                      maxLength={300}
-                      rows={2}
-                      placeholder={isAtTable ? "Ví dụ: ít đường, ít đá" : "Ví dụ: ít đường, 15 phút nữa tôi tới lấy"}
-                    />
-                    {(orderError || !orderingOpen) && (
-                      <p className="form-message form-message-error" role="alert">
-                        {orderError || orderingMessage}
-                      </p>
-                    )}
-                    <button
-                      className="button customer-order-submit"
-                      type="submit"
-                      disabled={isSubmittingOrder || !orderingOpen}
-                    >
-                      {isSubmittingOrder ? "Đang gửi đơn…" : isAtTable ? "Gọi món" : "Gửi đơn cho quán"}
-                    </button>
-                    <p className="customer-order-note">
-                      {isAtTable
-                        ? "Không cần đăng nhập. Bạn trả tiền ở quầy."
-                        : "Không cần đăng nhập. Trả tiền ở quầy khi nhận món. Quán chưa giao tận nơi."}
-                    </p>
-                  </form>
-                </>
-              )}
+            <Drawer className="cart" title={orderResult ? `Đơn #${orderResult.id}` : "Giỏ hàng của bạn"} onClose={() => setIsOrderPanelOpen(false)}>
+              <CustomerCart />
             </Drawer>
           )}
           <button
-            className={`customer-order-toggle${orderResult?.status === "ready" ? " is-ready" : ""}`}
+            className={`customer-order-toggle${isOrderReady ? " is-ready" : ""}`}
             key={`${cartCount}${orderResult?.status ?? ""}`}
             type="button"
             aria-expanded={isOrderPanelOpen}

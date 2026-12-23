@@ -497,7 +497,7 @@ app.post(
       response.status(400).json({ error: "Đường dẫn trang quá dài." });
       return;
     }
-    if (/^\/(admin|login|chat|shifts|orders|payroll)(\/|$)/.test(path)) {
+    if (/^\/(admin|login|chat|shifts|orders|payroll|hoa-don)(\/|$)/.test(path)) {
       response.status(204).end();
       return;
     }
@@ -697,6 +697,36 @@ app.get(
   }),
 );
 
+/** Hoá đơn cho khách xem bằng khoá riêng của đơn (mã QR trên hoá đơn). Không kèm số điện thoại, tên nhân viên. */
+app.get(
+  "/api/orders/receipt/:clientKey",
+  asyncRoute(async (request, response) => {
+    const order = CLIENT_KEY.test(request.params.clientKey)
+      ? await one(
+          `SELECT id, ${ORDER_STATUS} AS status, total, payment, fulfillment, table_number AS tableNumber,
+             customer_name AS customerName, note, created_at AS createdAt
+           FROM orders WHERE client_key = ?`,
+          [request.params.clientKey],
+        )
+      : null;
+    response.setHeader("Cache-Control", "no-store");
+    if (!order) {
+      response.status(404).json({ error: "Không tìm thấy hoá đơn này." });
+      return;
+    }
+    const items = await many(
+      "SELECT item_name AS name, quantity, unit_price AS unitPrice FROM order_items WHERE order_id = ? ORDER BY id",
+      [order.id],
+    );
+    response.json({
+      ...order,
+      id: Number(order.id),
+      total: Number(order.total),
+      items: items.map((item) => ({ name: item.name, quantity: Number(item.quantity), unitPrice: Number(item.unitPrice) })),
+    });
+  }),
+);
+
 app.post(
   "/api/orders",
   orderWriteLimiter,
@@ -776,7 +806,12 @@ app.post(
         .json({ error: "Vui lòng nhập số bàn từ 1 đến 20 ký tự." });
       return;
     }
-    const { items, total } = await priceItems(request.body.items);
+    const toppings = request.body.toppings ?? 0;
+    if (!Number.isSafeInteger(toppings) || toppings < 0 || toppings > 20) {
+      response.status(400).json({ error: "Số topping cần từ 0 đến 20." });
+      return;
+    }
+    const { items, total } = await priceItems(request.body.items, { toppings });
     const { isNew, payment: _payment, ...order } = await saveOrder({
       userId: sessionUser?.id,
       channel: "web",
@@ -813,7 +848,7 @@ app.get(
   requireStaffOrAdmin,
   asyncRoute(async (request, response) => {
     const orders = await many(`
-      SELECT orders.id, channel, customer_name AS customerName, customer_phone AS customerPhone,
+      SELECT orders.id, client_key AS clientKey, channel, customer_name AS customerName, customer_phone AS customerPhone,
         fulfillment, table_number AS tableNumber, ${ORDER_STATUS} AS status, total, payment, note,
         mail_status AS mailStatus, creators.name AS createdBy, orders.created_at AS createdAt
       FROM orders

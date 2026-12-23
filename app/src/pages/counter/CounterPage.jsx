@@ -1,5 +1,5 @@
 import "../../styles/counter.css";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { fetchApi } from "../../api.js";
 import Drawer from "../../components/Drawer.jsx";
@@ -10,7 +10,9 @@ import { useStaffOrders } from "../../context/StaffOrdersContext.jsx";
 import { formatPrice } from "../../format.js";
 import { MENU_CATEGORIES } from "../../menuCategories.js";
 import { matcher } from "../../plainText.js";
+import { useMenu } from "../../useMenu.js";
 import Ticket, { EditDone, TicketDone } from "./Ticket.jsx";
+import { useCounterOrder } from "./useCounterOrder.js";
 import { useTicket } from "./useTicket.js";
 
 const WIDE = "(min-width: 1060px)";
@@ -24,22 +26,6 @@ function useIsWide() {
     return () => media.removeEventListener("change", update);
   }, []);
   return isWide;
-}
-
-function useMenu() {
-  const [state, setState] = useState({ menu: [], loading: true, error: "" });
-  const load = useCallback(
-    () => fetchApi("/menu")
-      .then((menu) => setState({ menu, loading: false, error: "" }))
-      .catch((error) => setState((current) => ({ ...current, loading: false, error: error.message }))),
-    [],
-  );
-  useEffect(() => {
-    load();
-    window.addEventListener("focus", load);
-    return () => window.removeEventListener("focus", load);
-  }, [load]);
-  return { ...state, reload: load };
 }
 
 const canEdit = (order) => ["awaiting_payment", "pending", "preparing", "ready"].includes(order.status);
@@ -72,17 +58,22 @@ function EditOrder({ id, board }) {
 function Counter({ order, board }) {
   const navigate = useNavigate();
   const { menu, loading, error: menuError, reload: reloadMenu } = useMenu();
-  const { reload: reloadOrders } = useStaffOrders();
   const ticket = useTicket(menu, order);
   const isWide = useIsWide();
   const searchRef = useRef(null);
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("");
-  const [done, setDone] = useState(null);
   // Sửa đơn trên điện thoại thì mở sẵn tờ đơn, vì phần lớn là bớt món hay đổi số ly.
   const [isOpen, setIsOpen] = useState(Boolean(order));
-  const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState("");
+  const { done, setDone, error, setError, isSaving, run, create, next, deliver, cancel } = useCounterOrder(ticket, {
+    reloadMenu,
+    onNext() {
+      setIsOpen(false);
+      setQuery("");
+      // Trên điện thoại không gọi bàn phím lên khi chưa cần.
+      if (isWide) searchRef.current?.focus();
+    },
+  });
 
   const groups = useMemo(() => MENU_CATEGORIES.filter(({ value }) => menu.some((item) => item.category === value)), [menu]);
   const shown = useMemo(() => {
@@ -97,69 +88,24 @@ function Counter({ order, board }) {
     ticket.add(item.id);
   }
 
-  async function run(work) {
-    setError("");
-    setIsSaving(true);
-    try {
-      await work();
-    } catch (requestError) {
-      setError(requestError.message);
-      if (requestError.unavailable) await reloadMenu();
-    } finally {
-      setIsSaving(false);
-      reloadOrders();
-    }
-  }
-
-  const create = (payment) => run(async () => {
-    const { clientKey, fulfillment, tableNumber, customerName, customerPhone, note, toppings, lines } = ticket;
-    const created = await fetchApi("/staff/orders", {
-      method: "POST",
-      body: JSON.stringify({
-        clientKey, fulfillment, tableNumber, customerName, customerPhone, note, toppings, payment,
-        items: lines.map((line) => ({ menuItemId: line.id, quantity: line.quantity })),
-      }),
-    });
-    setDone({ ...created, expected: ticket.total });
-    ticket.clear();
-  });
-
   const save = () => run(async () => {
     const { seen, fulfillment, tableNumber, customerName, customerPhone, note } = ticket;
-    setDone(await fetchApi(`/staff/orders/${order.id}`, {
+    const saved = await fetchApi(`/staff/orders/${order.id}`, {
       method: "PUT",
       body: JSON.stringify({
         seen, fulfillment, tableNumber, note, customerPhone, toppings: ticket.newToppings, items: ticket.toItems(),
         customerName: customerName || order.customerName,
       }),
-    }));
+    });
+    setDone({ ...saved, clientKey: order.clientKey });
   });
   const leave = () => navigate(`${board}#don-${order.id}`);
-
-  const setStatus = (status) => run(async () => {
-    await fetchApi(`/orders/${done.id}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
-    next();
-  });
-
-  function cancel() {
-    const warning = done.payment ? " Bạn nhớ trả lại tiền cho khách." : "";
-    if (window.confirm(`Huỷ đơn #${done.id}?${warning}`)) setStatus("cancelled");
-  }
-
-  function next() {
-    setDone(null);
-    setError("");
-    setIsOpen(false);
-    setQuery("");
-    // Trên điện thoại không gọi bàn phím lên khi chưa cần.
-    if (isWide) searchRef.current?.focus();
-  }
 
   const editPanel = done
     ? <EditDone result={done} onClose={leave} />
     : <Ticket ticket={ticket} order={order} error={error} isSaving={isSaving} onSave={save} onLeave={leave} />;
   const panel = order ? editPanel : done
-    ? <TicketDone order={done} onNext={next} onDeliver={() => setStatus("completed")} onCancel={cancel} isSaving={isSaving} error={error} />
+    ? <TicketDone order={done} onNext={next} onDeliver={deliver} onCancel={cancel} isSaving={isSaving} error={error} />
     : <Ticket ticket={ticket} error={error} isSaving={isSaving} onCreate={create} />;
 
   const title = order ? (done ? "Đã lưu" : `Đơn #${order.id}`) : done ? "Đã tạo đơn" : "Đơn mới";

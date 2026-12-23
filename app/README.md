@@ -24,7 +24,7 @@ npm run build            # tạo lại app/build
 npm test                 # cần MySQL thử ở cổng 3399, xem dưới
 ```
 
-- **Kiểu dáng**: `src/styles/base.css` (màu, chữ, nút, chuyển động dùng chung), `site.css` (trang khách), `work.css` (quản trị, nhân viên; khách không tải), `shifts.css` (lịch ca), `counter.css` (tạo đơn tại quầy). `styles.css` và `cafe.css` là bộ kiểu gốc, nằm ở lớp dưới nên kiểu mới luôn thắng.
+- **Kiểu dáng**: `src/styles/base.css` (màu, chữ, nút, chuyển động dùng chung), `site.css` (trang khách), `work.css` (quản trị, nhân viên; khách không tải), `shifts.css` (lịch ca), `counter.css` (tạo đơn tại quầy), `station.css` (gọi món trên máy tính bảng), `receipt.css` (hoá đơn), `tables.css` (bàn và mã QR). `styles.css` và `cafe.css` là bộ kiểu gốc, nằm ở lớp dưới nên kiểu mới luôn thắng.
 - **Khung trang**: khách dùng `SiteHeader`; quản trị và nhân viên dùng `WorkShell` (cột điều hướng, tìm nhanh Ctrl K, thanh dưới trên điện thoại). Danh sách trang làm việc ở `src/workNav.js`.
 - **Dashboard**: `/admin`, số liệu từ `server/routes/dashboard.js`, biểu đồ ở `src/pages/admin/dashboard/charts.jsx`.
 - **Ảnh minh hoạ** (Unsplash): khai báo ở `src/stockPhotos.json`, tải về bằng `npm run stock-photos`. Mỗi ảnh phải có tên tác giả và liên kết; trang `/chinh-sach#nguon-anh` tự liệt kê. Món nào quán tải ảnh thật lên thì dùng ảnh thật.
@@ -74,6 +74,8 @@ Không bịa thông tin quán: giá, món, giờ mở cửa và khuyến mãi ch
 - Lương tạm tính (`src/payroll.js`): 20.000đ/giờ cho 5 giờ đầu của ca, 30.000đ/giờ cho phần vượt. Chỉ tính ca có đủ giờ vào, giờ ra và đã được quản trị viên xác nhận.
 - Xếp ca: quản trị viên xếp ca thay nhân viên ở `/shifts`, ca được duyệt sẵn; cả ca đã qua trong tuần. Mọi thay đổi do người khác làm được báo ngay và lưu trong "Thay đổi gần đây".
 - Bàn và mã QR (`/admin/tables`): mỗi bàn một mã ngẫu nhiên, địa chỉ `cafe448.com/ban/<mã>`. Khách quét mã thì không cần nhập tên, số điện thoại. Đổi tên bàn là tạo bàn mới, phải in lại mã.
+- Màn hình gọi món cho máy tính bảng (`/dat-mon`, mã ở `src/pages/station/`): nút Đặt món mở trang này khi màn hình rộng từ 720px, hẹp hơn thì về `/menu`. Khách tự gọi món; nhân viên đã đăng nhập thì thu tiền và in hoá đơn tại đây. Phần đơn dùng chung với giỏ hàng (`CustomerCart`) và trang Tạo đơn (`Ticket`, `useCounterOrder`).
+- Hoá đơn (`src/components/Receipt.jsx`): in khổ 80mm hoặc 58mm bằng hộp thoại in của trình duyệt; đơn chưa trả tiền ghi "Phiếu tạm tính". Khách xem ở `/hoa-don/<khoá của đơn>`. Đây là phiếu của quán, không phải hoá đơn điện tử gửi cơ quan thuế.
 - Thông báo về máy (web push): bật ở chuông trên đầu trang, từng máy một. iPhone phải thêm trang vào màn hình chính trước. Khoá gửi nằm trong bảng `settings` (`push-keys`); xoá khoá thì mọi máy phải bật lại. Không đưa tên hay số điện thoại khách vào thông báo.
 - Sửa đơn chưa giao: `/orders/<số đơn>/edit`. Món đã gọi giữ giá lúc gọi. Ai sửa gì được lưu ở bảng `order_changes`.
 - Đơn hàng đi qua: mới (`pending`), đang làm (`preparing`), xong chờ giao (`ready`), đã giao (`completed`). Khách trên web được mời ra lấy ở bước `ready`. Trong bảng, `ready` là đơn `preparing` đã có `ready_at`.

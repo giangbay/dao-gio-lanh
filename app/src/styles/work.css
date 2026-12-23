@@ -336,40 +336,6 @@
   font-size: 16px;
 }
 
-.segmented {
-  display: inline-flex;
-  max-width: 100%;
-  overflow-x: auto;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 15px;
-  background: #dfe7f4;
-  scrollbar-width: none;
-}
-
-.segmented button {
-  min-height: 38px;
-  flex: 0 0 auto;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 11px;
-  background: none;
-  color: #3e4d69;
-  cursor: pointer;
-  font: 620 15px/1 var(--sans);
-  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
-}
-
-.segmented button:hover {
-  color: var(--plate-dark);
-}
-
-.segmented button[aria-pressed="true"] {
-  background: var(--paper);
-  box-shadow: var(--shadow-1);
-  color: var(--plate-dark);
-}
-
 [role="switch"] {
   position: relative;
   width: 50px;
@@ -1463,6 +1429,10 @@
 
 .order-edit {
   display: inline-flex;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: var(--sans);
   min-height: 40px;
   align-items: center;
   padding: 0 10px;
@@ -1474,21 +1444,6 @@
 
 .order-edit:hover {
   background: var(--plate-soft);
-}
-
-.order-cancel {
-  min-height: 40px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  color: var(--danger);
-  cursor: pointer;
-  font: 620 14px/1 var(--sans);
-}
-
-.order-cancel:hover {
-  background: var(--danger-soft);
 }
 
 .history {

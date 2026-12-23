@@ -1540,6 +1540,62 @@
   background: var(--plate-dark);
 }
 
+.cart .drawer-body {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  padding: 0;
+}
+
+.cart-form {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.customer-order-form.cart-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  align-content: start;
+  overscroll-behavior: contain;
+  padding: 4px 22px 20px;
+  scrollbar-width: thin;
+}
+
+.cart-scroll .segmented {
+  overflow: visible;
+  margin-top: 12px;
+}
+
+.cart-scroll .segmented button {
+  flex: 1;
+}
+
+.cart-pay {
+  padding: 14px 22px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.cart-pay .customer-order-total {
+  padding: 0 0 12px;
+}
+
+.cart-pay .customer-order-submit {
+  width: 100%;
+}
+
+.cart-pay .form-message {
+  margin-bottom: 12px;
+}
+
+.cart-pay .customer-order-note {
+  margin: 10px 0 0;
+  text-align: center;
+}
+
 .customer-order-items,
 .customer-order-form,
 .customer-order-thank-you {
@@ -1682,7 +1738,7 @@
 }
 
 .customer-order-thank-you .button {
-  margin-top: 16px;
+  min-width: 220px;
 }
 
 .order-confirmation-mark {
