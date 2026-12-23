@@ -7,10 +7,11 @@ function mergeKey({ material, castShadow, receiveShadow, userData }) {
   return [material.type, material.roughness, material.side, castShadow, receiveShadow].join("|");
 }
 
-function joinMeshes(meshes) {
+function joinMeshes(root, meshes) {
+  const toRoot = root.matrixWorld.clone().invert();
   const parts = meshes.map((mesh) => {
     const geometry = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
-    return { geometry: geometry.applyMatrix4(mesh.matrixWorld), color: mesh.material.color };
+    return { geometry: geometry.applyMatrix4(mesh.matrixWorld).applyMatrix4(toRoot), color: mesh.material.color };
   });
   const count = parts.reduce((sum, { geometry }) => sum + geometry.attributes.position.count, 0);
   const position = new Float32Array(count * 3);
@@ -37,19 +38,20 @@ function joinMeshes(meshes) {
   return Object.assign(new THREE.Mesh(geometry, material), { castShadow, receiveShadow });
 }
 
-/** Gộp mọi khối trong scene, trừ những nhóm còn chuyển động (cửa). */
-export function mergeStill(scene, movingGroups) {
-  scene.updateMatrixWorld(true);
+/** Gộp mọi khối bên trong root, trừ những nhóm được dời hay mở riêng. */
+export function mergeStill(root, separate = []) {
+  root.updateWorldMatrix(true, true);
+  const apart = new Set(separate);
   const batches = new Map();
   (function collect(object) {
-    if (movingGroups.includes(object)) return;
+    if (apart.has(object)) return;
     const key = object.isMesh ? mergeKey(object) : null;
     if (key) batches.set(key, [...(batches.get(key) ?? []), object]);
     object.children.forEach(collect);
-  })(scene);
+  })(root);
   for (const meshes of batches.values()) {
     if (meshes.length < 2) continue;
-    scene.add(joinMeshes(meshes));
+    root.add(joinMeshes(root, meshes));
     for (const mesh of meshes) {
       mesh.parent.remove(mesh);
       mesh.geometry.dispose();

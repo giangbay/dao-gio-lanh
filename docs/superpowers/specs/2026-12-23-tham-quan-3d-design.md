@@ -14,7 +14,7 @@ Giang có ứng dụng Windows riêng "Cafe Anh Giang – Tham quan 3D" (một t
 - Ghi rõ đây là hình minh hoạ.
 
 ## Không làm
-- Không có chức năng dời, khoá, xoá đồ ở trang khách.
+- ~~Không có chức năng dời, khoá, xoá đồ ở trang khách.~~ Đổi theo yêu cầu cùng ngày, xem cuối trang.
 - Không sửa ứng dụng Windows hay trang Claude của Giang.
 - Không đụng tới màn hình gọi món và hoá đơn đang chờ duyệt ở nhánh `claude/sleepy-cerf-7bsy46`.
 
@@ -31,3 +31,11 @@ Trang Không gian chậm đi với khách không xem 3D; điện thoại bị k�
 - Lăn chuột trong khung vẫn cuộn trang; phóng to bằng nút, chụm hai ngón hoặc Ctrl + lăn.
 - Tiêu đề trang chủ "Một căn nhà nhỏ hai tầng" đổi thành "Hai tầng cà phê trong một căn nhà nhỏ", vì mô hình cho thấy căn nhà có bốn tầng.
 - Lời mô tả tầng 3 (khu riêng) và tầng 4 (kho) lấy từ chính mô hình của Giang; Giang xác nhận trước khi lên mạng.
+
+## Bổ sung cùng ngày: giống ứng dụng Windows
+Giang chọn "Match the Windows app". Nguồn: bản mới nhất của trang Claude "Cafe Anh Giang – Tham quan 3D"; mô hình không đổi so với bản đã dùng.
+
+- Khung trong trang giữ gọn như cũ, thêm nút **Toàn màn hình**. Bản toàn màn hình có đủ menu của ứng dụng: chọn tầng, điều hướng giữ để lặp, tự động xoay, hiện hoặc ẩn tường trái và mái, chế độ sắp xếp đồ (dời, xoay, đổi tầng, khoá, xoá, khôi phục, đặt lại), phím tắt.
+- Bố trí của khách chỉ lưu trên máy của họ. Đóng toàn màn hình thì tắt chế độ sắp xếp và ẩn lại tường, mái.
+- Tên và biển vẫn là Cafe 448, đúng biển thật.
+- Phủ kín cửa sổ bằng CSS thay vì Fullscreen API, vì iPhone không hỗ trợ API đó cho khung trong trang.
