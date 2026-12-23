@@ -578,6 +578,7 @@
 
 .story-row dl > div {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   padding: 6px 12px;
   gap: 12px;

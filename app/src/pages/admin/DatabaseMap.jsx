@@ -74,7 +74,7 @@ export default function DatabaseMap({ tables }) {
   const inStory = new Map(story ? story.steps.map(({ table }, index) => [table, index + 1]) : []);
   const focus = hovered || picked;
   const isLit = (name) => (picked ? name === picked || links.some((link) => [link.from, link.table].includes(picked) && [link.from, link.table].includes(name)) : inStory.has(name));
-  const isLinkLit = (link) => (picked ? [link.from, link.table].includes(picked) : inStory.has(link.from) && inStory.has(link.table));
+  const isLinkLit = (link) => (picked ? [link.from, link.table].includes(picked) : inStory.has(link.table) && story.steps.some(({ table: name, pair }) => name === link.from && pair?.[link.column]));
   const table = byName.get(picked);
 
   function choose(id) {
