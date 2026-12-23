@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T14:30:00+07:00",
+  "updated": "2026-12-23T17:45:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -27,7 +27,7 @@
           "status": "ok"
         },
         {
-          "text": "Bài 4 · 5 · 6 (T2, T4, T6) · 23/12: đã đăng bài cà phê muối",
+          "text": "Bài 4 · 5 · 6 (T2, T4, T6) · 23/12: đã đăng bài cà phê muối là gì, bạc xỉu là gì",
           "status": "run"
         },
         {
@@ -85,16 +85,16 @@
       "name": "Nội dung SEO",
       "desc": "blog + bài Google Business Profile",
       "schedule": "Mỗi ngày 7:37 · 11:37 · 17:37",
-      "lastRun": "2026-12-23T14:30:00+07:00",
-      "lastResult": "Bài \"Cà phê muối là gì?\" đã đăng 23/12; Giang bỏ bước duyệt, từ 24/12 chạy 3 lượt mỗi ngày"
+      "lastRun": "2026-12-23T17:45:00+07:00",
+      "lastResult": "Lượt tối 23/12: đăng bài \"Bạc xỉu là gì?\"; Facebook đã đăng qua Buffer; Google chờ Giang duyệt trên Supermetrics"
     },
     {
       "icon": "🛠️",
       "name": "Web",
       "desc": "vá lỗi, tốc độ, SEO kỹ thuật",
       "schedule": "10:41 và 16:41 mỗi ngày",
-      "lastRun": "2026-12-23T11:05:00+07:00",
-      "lastResult": "Kết nối MySQL của website luôn dùng giờ UTC, giờ đơn và dashboard không lệch khi MySQL đặt múi giờ khác; test 63/63"
+      "lastRun": "2026-12-23T16:55:00+07:00",
+      "lastResult": "Ảnh nhóm món nhẹ hơn: thanh nhóm ở /menu dùng bản 240px, ô nhóm trên trang chủ chọn đúng cỡ; test 68/68"
     },
     {
       "icon": "⏰",
@@ -106,7 +106,7 @@
     }
   ],
   "lighthouse": {
-    "performance": 76,
+    "performance": 79,
     "accessibility": 100,
     "bestPractices": 100,
     "seo": 100,
@@ -172,6 +172,18 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-23T17:45:00+07:00",
+      "who": "Đội nội dung SEO",
+      "text": "Lượt tối: đăng bài \"Bạc xỉu là gì? Nguồn gốc tên gọi và khác cà phê sữa ra sao\" (bài kiến thức), thêm liên kết từ bài so sánh cà phê. Bài mạng xã hội về đồ uống không cà phê buổi tối: Facebook đã đăng qua Buffer (ảnh mặt tiền), Google Business Profile chờ Giang duyệt. Chưa đọc được góp ý (trang góp ý không mở được từ máy chạy).",
+      "commit": ""
+    },
+    {
+      "at": "2026-12-23T16:55:00+07:00",
+      "who": "Đội web",
+      "text": "Website mới (app/): 5 ảnh nhóm món có thêm bản 240px cho thanh nhóm món ở /menu (trước tải bản 480px cho ô 40px), ô nhóm trên trang chủ chọn ảnh vừa nửa hàng trên điện thoại. Trang chủ nhẹ hơn 172 KB, menu nhẹ hơn 148 KB (Lighthouse điện thoại). Đã thử đặt món, đơn tự hiện ở /admin/orders, đổi trạng thái được. Lighthouse điện thoại đo cục bộ: tốc độ 79 (menu 79), SEO 100",
+      "commit": ""
+    },
     {
       "at": "2026-12-23T14:30:00+07:00",
       "who": "Đội nội dung SEO",
@@ -279,18 +291,6 @@
       "who": "Claude",
       "text": "Web: sửa thứ bậc đề mục ở /blog và vùng điều hướng cho thanh liên hệ nhanh trên điện thoại (axe-core sạch)",
       "commit": "3aaf463"
-    },
-    {
-      "at": "2026-12-21T04:20:00+07:00",
-      "who": "Claude",
-      "text": "Trình soạn bài mới (ảnh, video, YouTube), mục Lịch trình & kết nối, hình minh hoạ và hiệu ứng; bỏ phần game còn sót",
-      "commit": ""
-    },
-    {
-      "at": "2026-12-21T03:45:00+07:00",
-      "who": "Claude",
-      "text": "Lighthouse: tốc độ 98, truy cập 100, SEO 100",
-      "commit": "668fb04"
     }
   ]
 }

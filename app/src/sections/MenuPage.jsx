@@ -103,7 +103,7 @@ export default function MenuPage() {
                   setSort("menu");
                 }}
               >
-                <StockPhoto name={`nhom-${group.value}`} sizes="44px" alt="" loading="eager" />
+                <StockPhoto name={`nhom-${group.value}`} sizes="64px" alt="" loading="eager" />
                 {group.label}
                 <small>{group.items.length}</small>
               </Link>
