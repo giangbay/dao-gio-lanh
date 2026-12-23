@@ -32,6 +32,8 @@ function parsePost(file) {
     tag: meta.tag || "",
     keywords: meta.keywords || "",
     cover: meta.cover || "",
+    // Các món bài này nói tới (tên món trong đường dẫn), để hiện ở cột "Đọc về món này".
+    items: (meta.mon || "").split(",").map((name) => name.trim()).filter(Boolean),
     draft: meta.draft === "true",
     // review: chờ duyệt; scheduled: đã duyệt, đội đã sửa, chờ tới ngày. Không có status: bài cũ, đăng theo ngày.
     status: ["review", "scheduled"].includes(meta.status) ? meta.status : "",

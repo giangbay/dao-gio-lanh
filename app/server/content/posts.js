@@ -126,8 +126,8 @@ export function publicPosts() {
   ].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 
-const cardOf = (covers) => ({ slug, title, description, date, updated, tag, minutes }) => ({
-  slug, title, description, date, updated, tag, minutes,
+const cardOf = (covers) => ({ slug, title, description, date, updated, tag, minutes, items }) => ({
+  slug, title, description, date, updated, tag, minutes, ...(items?.length && { items }),
   ...covers.get(slug),
 });
 

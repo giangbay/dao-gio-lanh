@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useApiResource } from "../api.js";
 import BlogCard from "../components/BlogCard.jsx";
 import DrinkCard from "../components/DrinkCard.jsx";
+import GroupStory from "../components/GroupStory.jsx";
 import Icon from "../components/Icon.jsx";
 import MenuBar from "../components/MenuBar.jsx";
 import ResourceStatus from "../components/ResourceStatus.jsx";
@@ -28,6 +29,8 @@ export default function MenuGroupPage({ category }) {
 
   return (
     <>
+      <MenuBar groups={groups} current={category.value} isPage />
+
       <section className="menu-head is-group" aria-labelledby="ten-nhom">
         <StockPhoto name={category.headPhoto} sizes="100vw" loading="eager" fetchPriority="high" alt="" />
         <div className="container">
@@ -47,8 +50,6 @@ export default function MenuGroupPage({ category }) {
         </div>
       </section>
 
-      <MenuBar groups={groups} current={category.value} isPage />
-
       <section className="menu-body" aria-label={`Các món ${category.label.toLowerCase()}`}>
         <div className="container">
           <ResourceStatus loading={loading} error={error} />
@@ -61,6 +62,8 @@ export default function MenuGroupPage({ category }) {
           {items.some((item) => isIllustration(item.image)) && <p className="menu-photo-note">Ảnh món là ảnh minh hoạ, ly thật ở quán có thể khác đôi chút.</p>}
         </div>
       </section>
+
+      {items.length > 0 && <GroupStory category={category} />}
 
       {items.length > 0 && (
         <section className="group-guide home-block is-mist">

@@ -11,6 +11,7 @@ export const BEVERAGE_CATEGORIES = CAFE.menu.map(({ id, title, sub }) => ({
   path: `/menu/${SLUGS[id]}`,
   photo: `menu-${SLUGS[id]}`, // ảnh nhỏ trên thanh nhóm
   headPhoto: `dau-${SLUGS[id]}`, // ảnh đầu trang riêng của nhóm
+  storyPhoto: `chuyen-${SLUGS[id]}`, // ảnh cạnh chuyện của nhóm
 }));
 
 export const SHOP_CATEGORIES = [

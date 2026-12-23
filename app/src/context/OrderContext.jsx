@@ -187,12 +187,13 @@ export function OrderProvider({ children }) {
     };
   }, [isOrderReady]);
 
-  const addToOrder = useCallback((item, openPanel = false, quantity = 1) => {
+  const addToOrder = useCallback((item, openPanel = false, quantity = 1, extraToppings = 0) => {
     setClientKey((current) => current ?? createClientKey());
     setOrderResult(null);
     setOrderIncludesProducts(false);
     setOrderError("");
     setIsOrderPanelOpen(openPanel);
+    if (extraToppings > 0) setToppings((current) => Math.min(current + extraToppings, 20));
     setCartItems((current) => {
       const existingItem = current.find((cartItem) => cartItem.id === item.id);
       if (existingItem) {

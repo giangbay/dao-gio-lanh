@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useApiResource } from "../api.js";
 import DrinkCard from "../components/DrinkCard.jsx";
+import { GroupStoryTeaser } from "../components/GroupStory.jsx";
 import Icon from "../components/Icon.jsx";
 import MenuBar from "../components/MenuBar.jsx";
 import { Photo } from "../components/Photo.jsx";
@@ -82,6 +83,15 @@ export default function MenuPage() {
 
   return (
     <>
+      <MenuBar groups={groups} current={flatList ? null : currentGroup}>
+        <label className="menu-sort-by">
+          <span className="visually-hidden">Sắp xếp</span>
+          <select value={sort} onChange={(event) => setSort(event.target.value)}>
+            {Object.entries(SORTS).map(([value, { label }]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+      </MenuBar>
+
       <section className="menu-head" id="thuc-don" aria-labelledby="menu-heading">
         <Photo photo={PHOTOS.barCorner} sizes="100vw" loading="eager" fetchPriority="high" alt="" />
         <div className="container">
@@ -99,15 +109,6 @@ export default function MenuPage() {
           </label>
         </div>
       </section>
-
-      <MenuBar groups={groups} current={flatList ? null : currentGroup}>
-        <label className="menu-sort-by">
-          <span className="visually-hidden">Sắp xếp</span>
-          <select value={sort} onChange={(event) => setSort(event.target.value)}>
-            {Object.entries(SORTS).map(([value, { label }]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-        </label>
-      </MenuBar>
 
       <section className="menu-body" id="menu-catalog" aria-label="Danh sách món">
         <div className="container">
@@ -149,6 +150,7 @@ export default function MenuPage() {
                     <DrinkCard item={item} order={index} key={item.id} loading={groupIndex === 0 && index < 4 ? "eager" : "lazy"} />
                   ))}
                 </div>
+                <GroupStoryTeaser category={group} />
               </section>
             ))
           )}

@@ -17,7 +17,7 @@ import {
   MENU_CATEGORIES,
   SHOP_CATEGORIES,
 } from "../src/menuCategories.js";
-import { hasStory } from "../src/productGuides.js";
+import { hasStory, MAX_PHOTOS } from "../src/productGuides.js";
 import { SITE_URL } from "../src/cafe.js";
 import { displayImage } from "../src/stockPhotos.js";
 import { now, vietnamDate, vietnamDateTime } from "./clock.js";
@@ -265,8 +265,8 @@ function validateMenuItem(body) {
   if (!MENU_STATUSES.includes(status)) {
     return { error: "Trạng thái món không hợp lệ." };
   }
-  if (!Array.isArray(galleryImages) || galleryImages.length > 3) {
-    return { error: "Mỗi món có tối đa 3 hình ảnh." };
+  if (!Array.isArray(galleryImages) || galleryImages.length > MAX_PHOTOS) {
+    return { error: `Mỗi món có tối đa ${MAX_PHOTOS} hình ảnh.` };
   }
 
   const validatedGallery = [];

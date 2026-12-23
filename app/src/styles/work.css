@@ -1712,42 +1712,6 @@
   gap: 8px;
 }
 
-.admin-product-form {
-  display: grid;
-  gap: 8px;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.admin-product-form > label:not(.admin-best-seller-option) {
-  margin-top: 10px;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 620;
-}
-
-.admin-product-form > :is(input, select, textarea) {
-  width: 100%;
-}
-
-.admin-product-form-actions {
-  position: sticky;
-  z-index: 3;
-  bottom: -28px;
-  display: flex;
-  gap: 10px;
-  margin: 8px -24px -28px;
-  padding: 16px 24px;
-  border-top: 1px solid var(--line);
-  background: rgb(255 255 255 / 94%);
-}
-
-.admin-product-form-actions .button {
-  flex: 1;
-}
-
 /* ---------- Tìm nhanh ---------- */
 .palette {
   width: min(620px, calc(100vw - 32px));
@@ -2084,7 +2048,7 @@
 }
 
 /* Thanh định dạng của ô soạn thảo */
-.drawer .rich-text-toolbar {
+.dish .rich-text-toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
@@ -2094,8 +2058,8 @@
   background: var(--mist);
 }
 
-.drawer .rich-text-toolbar button,
-.drawer .rich-text-preview-toggle {
+.dish .rich-text-toolbar button,
+.dish .rich-text-preview-toggle {
   min-height: 36px;
   padding: 0 11px;
   border: 0;
@@ -2106,42 +2070,10 @@
   font: 600 14px/1 var(--sans);
 }
 
-.drawer .rich-text-toolbar button:hover,
-.drawer .rich-text-preview-toggle:hover {
+.dish .rich-text-toolbar button:hover,
+.dish .rich-text-preview-toggle:hover {
   background: var(--plate-soft);
   color: var(--plate-dark);
-}
-
-.drawer .admin-gallery-fields {
-  display: grid;
-  gap: 10px;
-  margin: 14px 0 0;
-  padding: 16px 18px 18px;
-  border: 0;
-  border-radius: 18px;
-  background: var(--mist);
-}
-
-.drawer .admin-gallery-fields legend {
-  float: left;
-  font-size: 15px;
-  font-weight: 620;
-}
-
-.drawer .admin-gallery-image-fields {
-  display: grid;
-  gap: 6px;
-  padding: 12px 0 0;
-  border: 0;
-  border-top: 1px solid var(--line);
-  background: none;
-}
-
-.drawer .admin-product-preview {
-  overflow: hidden;
-  border: 0;
-  border-radius: 18px;
-  box-shadow: var(--shadow-1);
 }
 
 /* ---------- Màn hình nhỏ ---------- */

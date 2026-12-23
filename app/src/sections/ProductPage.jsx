@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ADDRESS, HOURS_LABEL, TOPPING_PRICE } from "../cafe.js";
-import BlogCard from "../components/BlogCard.jsx";
 import Icon from "../components/Icon.jsx";
 import MenuReviews from "../components/MenuReviews.jsx";
-import PhotoStrip from "../components/PhotoStrip.jsx";
+import ProductGallery from "../components/ProductGallery.jsx";
 import { RichTextContent } from "../components/RichTextEditor.jsx";
 import SeoMetadata from "../components/SeoMetadata.jsx";
 import { DrinkPhoto } from "../components/StockPhoto.jsx";
@@ -13,44 +12,66 @@ import { useOrder } from "../context/OrderContext.jsx";
 import { formatPrice } from "../format.js";
 import { getMenuCategory, isShopCategory } from "../menuCategories.js";
 import { getMenuItemPath } from "../menuSlug.js";
-import { productGuide, productNeighbours, productPhotos, productTone, similarProducts } from "../productGuides.js";
+import { postsAbout, productGuide, productNeighbours, productPhotos, productTone, similarProducts, takesTopping } from "../productGuides.js";
 import { menuItemMeta } from "../seo.js";
 
 const MAX = 20;
 
-/** Chọn số ly rồi thêm vào giỏ; nút ghi sẵn tổng tiền. */
-function BuyRow({ item }) {
+function Stepper({ name, value, min = 0, disabled, onChange }) {
+  return (
+    <div className="buy-count" role="group" aria-label={name}>
+      <button type="button" aria-label={`Bớt một ${name.toLowerCase()}`} disabled={disabled || value === min} onClick={() => onChange(value - 1)}><Icon name="minus" /></button>
+      <b key={value} aria-live="polite">{value}</b>
+      <button type="button" aria-label={`Thêm một ${name.toLowerCase()}`} disabled={disabled || value === MAX} onClick={() => onChange(value + 1)}><Icon name="plus" /></button>
+    </div>
+  );
+}
+
+/** Chọn topping, số ly rồi thêm vào giỏ; nút ghi sẵn tổng tiền gồm cả topping. */
+function Buy({ item }) {
   const { addToOrder } = useOrder();
   const [quantity, setQuantity] = useState(1);
-  const [added, setAdded] = useState(0);
+  const [toppings, setToppings] = useState(0);
+  const [added, setAdded] = useState("");
   const timer = useRef(0);
   const isSoldOut = item.status === "soldout";
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   function add() {
-    addToOrder(item, false, quantity);
-    setAdded(quantity);
+    addToOrder(item, false, quantity, toppings);
+    setAdded(toppings ? `Đã thêm ${quantity} món, ${toppings} topping` : `Đã thêm ${quantity} vào giỏ`);
     setQuantity(1);
+    setToppings(0);
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setAdded(0), 1800);
+    timer.current = window.setTimeout(() => setAdded(""), 2000);
   }
 
   return (
     <div className="buy">
-      <div className="buy-count" role="group" aria-label="Số lượng">
-        <button type="button" aria-label="Bớt một" disabled={quantity === 1 || isSoldOut} onClick={() => setQuantity(quantity - 1)}><Icon name="minus" /></button>
-        <b key={quantity} aria-live="polite">{quantity}</b>
-        <button type="button" aria-label="Thêm một" disabled={quantity === MAX || isSoldOut} onClick={() => setQuantity(quantity + 1)}><Icon name="plus" /></button>
+      {takesTopping(item) && (
+        toppings === 0 ? (
+          <button className="buy-topping" type="button" disabled={isSoldOut} onClick={() => setToppings(1)}>
+            <Icon name="plus" /> Thêm topping <b>+{formatPrice(TOPPING_PRICE)}</b>
+          </button>
+        ) : (
+          <div className="buy-topping is-on">
+            <span>Topping <b>+{formatPrice(toppings * TOPPING_PRICE)}</b></span>
+            <Stepper name="Phần topping" value={toppings} onChange={setToppings} />
+          </div>
+        )
+      )}
+      <div className="buy-row">
+        <Stepper name="Ly" value={quantity} min={1} disabled={isSoldOut} onChange={setQuantity} />
+        <button className={`button buy-add${added ? " is-added" : ""}`} type="button" disabled={isSoldOut} onClick={add}>
+          <Icon name={added ? "check" : "bag"} />
+          {isSoldOut ? "Tạm hết" : added || <>Thêm vào giỏ <span>{formatPrice(item.price * quantity + toppings * TOPPING_PRICE)}</span></>}
+        </button>
       </div>
-      <button className={`button buy-add${added ? " is-added" : ""}`} type="button" disabled={isSoldOut} onClick={add}>
-        <Icon name={added ? "check" : "bag"} />
-        {isSoldOut ? "Tạm hết" : added ? `Đã thêm ${added} vào giỏ` : <>Thêm vào giỏ <span>{formatPrice(item.price * quantity)}</span></>}
-      </button>
     </div>
   );
 }
 
-/** Trang sản phẩm: ảnh, giá và nút đặt gọn trong một màn hình; phần đọc thêm nằm bên dưới. */
+/** Trang sản phẩm: ảnh, giá, nút đặt, món tương ứng và bài viết gọn trong một màn hình. */
 export default function ProductPage({ item, items, posts }) {
   const { user } = useAuth();
   const isShopItem = isShopCategory(item.category);
@@ -58,6 +79,7 @@ export default function ProductPage({ item, items, posts }) {
   const guide = productGuide(item);
   const [before, after] = productNeighbours(item, items);
   const similar = similarProducts(item, items);
+  const reading = isShopItem ? [] : postsAbout(item, posts);
   const lead = item.description || guide?.lead;
 
   return (
@@ -79,7 +101,7 @@ export default function ProductPage({ item, items, posts }) {
             )}
           </div>
 
-          <PhotoStrip key={item.id} photos={productPhotos(item)} label={`Ảnh ${item.name}`} />
+          <ProductGallery key={item.id} photos={productPhotos(item)} label={`Ảnh ${item.name}`} />
 
           <div className="product-copy">
             <div className="product-name">
@@ -88,29 +110,46 @@ export default function ProductPage({ item, items, posts }) {
             </div>
             <p className="product-price">{formatPrice(item.price)}</p>
             {lead && <p className="product-lead">{lead}</p>}
-            <BuyRow key={item.id} item={item} />
+            <Buy key={item.id} item={item} />
             <ul className="product-facts">
-              {!isShopItem && <li><Icon name="plus" /><span>Topping {formatPrice(TOPPING_PRICE)} một phần, chọn trong giỏ</span></li>}
               <li><Icon name="cup" /><span>{isShopItem ? "Đặt trước, nhận tại quán" : "Mang đi hoặc dùng tại quán"}</span></li>
               <li><Icon name="pin" /><span>{ADDRESS}, {HOURS_LABEL}</span></li>
             </ul>
+            {user?.role === "admin" && <Link className="text-link" to={`/admin/menu?edit=${encodeURIComponent(item.id)}`}>Sửa món này</Link>}
+          </div>
+
+          <aside className="product-side">
             {similar.items.length > 0 && (
-              <div className="product-similar">
-                <h2>{similar.title}</h2>
+              <section aria-labelledby="mon-tuong-ung">
+                <h2 id="mon-tuong-ung">{similar.title}</h2>
                 <ul>
                   {similar.items.map((entry) => (
                     <li key={entry.id}>
                       <Link to={getMenuItemPath(entry)}>
                         <DrinkPhoto item={entry} sizes="64px" alt="" />
-                        <span>{entry.name}<b>{formatPrice(entry.price)}</b></span>
+                        <span>{entry.name}<small>{formatPrice(entry.price)}</small></span>
                       </Link>
                     </li>
                   ))}
                 </ul>
-              </div>
+              </section>
             )}
-            {user?.role === "admin" && <Link className="text-link" to={`/admin/menu?edit=${encodeURIComponent(item.id)}`}>Sửa món này trong trang quản trị</Link>}
-          </div>
+            {reading.length > 0 && (
+              <section aria-labelledby="doc-ve-mon">
+                <h2 id="doc-ve-mon">Đọc về món này</h2>
+                <ul>
+                  {reading.map((post) => (
+                    <li key={post.slug}>
+                      <Link to={`/blog/${post.slug}`}>
+                        <img src={post.cover.replace(/-800\.webp$/, "-480.webp")} alt="" width="120" height="120" loading="lazy" decoding="async" />
+                        <span>{post.title}<small>{post.minutes} phút đọc</small></span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </aside>
         </div>
       </section>
 
@@ -126,15 +165,6 @@ export default function ProductPage({ item, items, posts }) {
       )}
 
       <section className="product-reviews"><div className="container"><MenuReviews menuId={item.id} menuName={item.name} /></div></section>
-
-      {posts.length > 0 && !isShopItem && (
-        <section className="home-block" aria-labelledby="doc-them">
-          <div className="container">
-            <header className="block-head"><h2 id="doc-them">Đọc thêm</h2><Link className="text-link" to="/blog">Tất cả bài viết</Link></header>
-            <div className="story-grid">{posts.map((post, index) => <BlogCard post={post} order={index} key={post.slug} />)}</div>
-          </div>
-        </section>
-      )}
     </>
   );
 }

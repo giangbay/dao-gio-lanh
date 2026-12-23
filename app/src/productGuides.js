@@ -1,34 +1,38 @@
-// Phần giới thiệu mặc định của từng món, viết lại từ các bài blog của quán. Trang quản trị có ghi mô tả hay
-// giới thiệu riêng cho món thì phần đó được dùng trước.
-// Đang làm mẫu một món; duyệt xong sẽ viết cho các món còn lại.
-import { getMenuCategory } from "./menuCategories.js";
+// Chữ có sẵn trên trang của từng món, do đội nội dung viết từ menu và bài blog của quán (src/productGuides.json).
+// Trang quản trị có ghi mô tả hay giới thiệu riêng cho món thì phần đó được dùng trước.
+import { getMenuCategory, isShopCategory } from "./menuCategories.js";
 import { slugifyMenuName } from "./menuSlug.js";
+import GUIDES from "./productGuides.json" with { type: "json" };
 import { STOCK_PHOTOS, stockPhotoOf, stockSrc } from "./stockPhotos.js";
 
-const GUIDES = {
-  "nuoc-ep-chanh-leo": {
-    lead: "Chua thanh, thơm, uống vào thấy tỉnh. Hợp khi bạn muốn một ly mát mà không bị no.",
-    similarTitle: "Cũng chua thanh",
-    similar: ["nuoc-ep-cam", "nuoc-ep-buoi", "nuoc-ep-dua"],
-    about: [
-      ["Vị ra sao", "Chanh leo thuộc nhóm nước ép chua thanh của quán, cùng với cam, bưởi và dứa. Đây thường là những loại quả uống vào thấy tỉnh nhất."],
-      ["Hợp lúc nào", "Nước ép loãng và thanh nên uống nhanh, không bị no. Đi cùng người uống cà phê, bạn vẫn có một ly đúng vị mình."],
-      ["Muốn đặc hơn", "Sinh tố xay cả thịt quả nên đặc và no hơn. Thích vị chua ngọt, bạn thử sinh tố dâu hoặc sinh tố việt quất."],
-    ],
-  },
-};
+/** Số ảnh thật tối đa cho một món; máy chủ cũng kiểm tra theo số này. */
+export const MAX_PHOTOS = 5;
 
 export const productGuide = (item) => GUIDES[slugifyMenuName(item.name)];
 
 /** Món đã có chữ để đọc, do quán viết hoặc có sẵn, thì mới mời Google lập chỉ mục. */
 export const hasStory = (item) => Boolean(item.introduction || productGuide(item));
 
+/** Món thêm topping được: đồ uống và sữa chua, trừ hạt hướng dương và đồ mang về của cửa hàng. */
+export const takesTopping = (item) => !isShopCategory(item.category) && slugifyMenuName(item.name) !== "huong-duong";
+
+const plain = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
+
+/** Bài viết về món: bài chỉ nói riêng món này lên trước, rồi tới bài nói chung nhiều món; thiếu thì lấy bài có nhắc tên món. */
+export function postsAbout(item, posts, limit = 3) {
+  const slug = slugifyMenuName(item.name);
+  const own = posts.filter((post) => post.items?.includes(slug)).sort((a, b) => a.items.length - b.items.length);
+  const name = plain(item.name);
+  const named = posts.filter((post) => !own.includes(post) && plain(`${post.title} ${post.description}`).includes(name));
+  return [...own, ...named].slice(0, limit);
+}
+
 /** Các ảnh để trình chiếu: ảnh quán tải lên, không thì bộ ảnh minh hoạ của món. */
 export function productPhotos(item) {
   if (item.galleryImages.length) return item.galleryImages.map(({ url, alt }) => ({ url, alt }));
   const main = stockPhotoOf(item.image);
   if (!main) return [{ url: item.image, alt: item.imageAlt }];
-  return [main, ...(main.slides ?? []).map((key) => STOCK_PHOTOS[key])].map((photo) => ({ url: stockSrc(photo.key, 1200), alt: photo.alt, credit: photo }));
+  return [main, ...(main.slides ?? []).map((key) => STOCK_PHOTOS[key])].map((photo) => ({ url: stockSrc(photo.key, 800), alt: photo.alt, credit: photo }));
 }
 
 export const productTone = (item) => stockPhotoOf(item.image)?.tone;
