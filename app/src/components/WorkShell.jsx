@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext.jsx";
 import { useStaffOrders } from "../context/StaffOrdersContext.jsx";
 import AppRoutes from "../routes/AppRoutes.jsx";
 import { ADMIN_NAV, ADMIN_TABS, isCurrent, MAIN_TAB, STAFF_NAV, STAFF_TABS } from "../workNav.js";
+import AlertsMenu from "./AlertsMenu.jsx";
 import CommandPalette from "./CommandPalette.jsx";
 import Icon from "./Icon.jsx";
 import ScrollToLocation from "./ScrollToLocation.jsx";
@@ -43,7 +44,7 @@ function NavLinkRow({ link, badges, pathname, hash }) {
 export default function WorkShell() {
   const { user } = useAuth();
   const { pathname, hash } = useLocation();
-  const { connected, soundOn, toggleSound } = useStaffOrders();
+  const { connected } = useStaffOrders();
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const isAdmin = user?.role === "admin";
@@ -54,6 +55,11 @@ export default function WorkShell() {
   const badges = useWorkBadges(isAdmin, pathname);
   const row = { badges, pathname, hash };
 
+  // Vào từ trang của khách thì trang chưa có tệp mô tả ứng dụng, iPhone cần nó khi thêm vào màn hình chính.
+  useEffect(() => {
+    if (document.querySelector('link[rel="manifest"]')) return;
+    document.head.append(Object.assign(document.createElement("link"), { rel: "manifest", href: "/quan-ly.webmanifest" }));
+  }, []);
   useEffect(() => setIsSheetOpen(false), [pathname, hash]);
   useEffect(() => {
     if (!isReady) return undefined;
@@ -98,9 +104,7 @@ export default function WorkShell() {
             <span className={`work-live${connected ? "" : " is-off"}`} role="status">
               {connected ? "Đơn mới tự hiện" : "Mất kết nối, đang nối lại"}
             </span>
-            <button className="icon-button" type="button" aria-pressed={soundOn} aria-label={soundOn ? "Tắt chuông đơn mới" : "Bật chuông đơn mới"} title={soundOn ? "Chuông đơn mới đang bật" : "Chuông đơn mới đang tắt"} onClick={toggleSound}>
-              <Icon name={soundOn ? "bell" : "mute"} />
-            </button>
+            <AlertsMenu />
             <Link className="icon-button work-visit" to="/" aria-label="Xem website như khách" title="Xem website"><Icon name="external" /></Link>
             <AccountMenu user={user} />
           </header>

@@ -6,11 +6,13 @@ import Icon from "../components/Icon.jsx";
 import { Photo } from "../components/Photo.jsx";
 import ResourceStatus from "../components/ResourceStatus.jsx";
 import { StockPhoto } from "../components/StockPhoto.jsx";
+import { useOrder } from "../context/OrderContext.jsx";
 import { useSite } from "../context/SiteContext.jsx";
 import { HOURS_LABEL, TOPPING_NOTE } from "../cafe.js";
 import { formatPrice } from "../format.js";
 import { BEVERAGE_CATEGORIES, getMenuCategoryLabel, isIllustration, isShopCategory } from "../menuCategories.js";
 import { PHOTOS } from "../photos.js";
+import { tableLabel } from "../tableLabel.js";
 
 // Bỏ dấu tiếng Việt để "ca phe" vẫn tìm ra "Cà phê".
 function normalizeText(value) {
@@ -48,6 +50,7 @@ function useCurrentGroup(groups, isGrouped) {
 export default function MenuPage() {
   const { data: items, loading, error } = useApiResource("/menu");
   const { isKnown, orderingOpen, orderingMessage, hasShop } = useSite();
+  const { table, tableProblem, leaveTable } = useOrder();
   const [searchQuery, setSearchQuery] = useState("");
   const [sort, setSort] = useState("menu");
   const drinks = useMemo(() => items.filter((item) => !isShopCategory(item.category)), [items]);
@@ -117,6 +120,14 @@ export default function MenuPage() {
 
       <section className="menu-body" id="menu-catalog" aria-label="Danh sách món">
         <div className="container">
+          {table && (
+            <p className="menu-table" role="status">
+              <span className="plate">{table.name}</span>
+              <span><strong>Bạn đang ngồi ở {tableLabel(table.name)}</strong>Chọn món rồi bấm gọi, quán mang ra bàn.</span>
+              <button className="text-link" type="button" onClick={leaveTable}>Không phải</button>
+            </p>
+          )}
+          {tableProblem && <p className="menu-notice" role="status"><Icon name="seat" /> {tableProblem}</p>}
           {isKnown && !orderingOpen && <p className="menu-notice" role="status"><Icon name="clock" /> {orderingMessage}</p>}
           <ResourceStatus loading={loading} error={error} />
           {flatList ? (

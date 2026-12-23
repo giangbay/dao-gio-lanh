@@ -1,6 +1,6 @@
 import "../../styles/counter.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { fetchApi } from "../../api.js";
 import Drawer from "../../components/Drawer.jsx";
 import Icon from "../../components/Icon.jsx";
@@ -10,7 +10,7 @@ import { useStaffOrders } from "../../context/StaffOrdersContext.jsx";
 import { formatPrice } from "../../format.js";
 import { MENU_CATEGORIES } from "../../menuCategories.js";
 import { matcher } from "../../plainText.js";
-import Ticket, { TicketDone } from "./Ticket.jsx";
+import Ticket, { EditDone, TicketDone } from "./Ticket.jsx";
 import { useTicket } from "./useTicket.js";
 
 const WIDE = "(min-width: 1060px)";
@@ -42,24 +42,45 @@ function useMenu() {
   return { ...state, reload: load };
 }
 
+const canEdit = (order) => ["awaiting_payment", "pending", "preparing", "ready"].includes(order.status);
+
+/** /orders/new tạo đơn mới, /orders/12/edit sửa đơn đã tạo. */
 export default function CounterPage() {
   const { user, loading } = useAuth();
+  const { id } = useParams();
   if (loading) return <p className="resource-message">Đang xác minh phiên đăng nhập…</p>;
-  if (!user) return <Navigate to="/login" replace state={{ from: "/orders/new" }} />;
+  if (!user) return <Navigate to="/login" replace state={{ from: id ? "/orders" : "/orders/new" }} />;
   if (!["staff", "admin"].includes(user.role)) return <Navigate to="/menu" replace />;
-  return <Counter />;
+  return id ? <EditOrder id={Number(id)} board={user.role === "admin" ? "/admin/orders" : "/orders"} /> : <Counter />;
 }
 
-function Counter() {
+function EditOrder({ id, board }) {
+  const { orders, loading } = useStaffOrders();
+  const found = orders.find((entry) => entry.id === id);
+  // Giữ đơn như lúc mở ra, để người khác đổi trạng thái đơn không làm mất phần đang sửa.
+  const [opened, setOpened] = useState(null);
+  const order = opened ?? found;
+  useEffect(() => {
+    if (found) setOpened((current) => current ?? found);
+  }, [found]);
+
+  if (order && canEdit(order)) return <Counter key={order.id} order={order} board={board} />;
+  if (loading) return <p className="resource-message">Đang mở đơn…</p>;
+  return <Navigate to={found ? `${board}#don-${id}` : board} replace />;
+}
+
+function Counter({ order, board }) {
+  const navigate = useNavigate();
   const { menu, loading, error: menuError, reload: reloadMenu } = useMenu();
   const { reload: reloadOrders } = useStaffOrders();
-  const ticket = useTicket(menu);
+  const ticket = useTicket(menu, order);
   const isWide = useIsWide();
   const searchRef = useRef(null);
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState("");
   const [done, setDone] = useState(null);
-  const [isOpen, setIsOpen] = useState(false);
+  // Sửa đơn trên điện thoại thì mở sẵn tờ đơn, vì phần lớn là bớt món hay đổi số ly.
+  const [isOpen, setIsOpen] = useState(Boolean(order));
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -71,6 +92,7 @@ function Counter() {
 
   function add(item) {
     setError("");
+    if (done && order) return;
     if (done) next();
     ticket.add(item.id);
   }
@@ -91,16 +113,28 @@ function Counter() {
 
   const create = (payment) => run(async () => {
     const { clientKey, fulfillment, tableNumber, customerName, customerPhone, note, toppings, lines } = ticket;
-    const order = await fetchApi("/staff/orders", {
+    const created = await fetchApi("/staff/orders", {
       method: "POST",
       body: JSON.stringify({
         clientKey, fulfillment, tableNumber, customerName, customerPhone, note, toppings, payment,
-        items: lines.map(({ item, quantity }) => ({ menuItemId: item.id, quantity })),
+        items: lines.map((line) => ({ menuItemId: line.id, quantity: line.quantity })),
       }),
     });
-    setDone({ ...order, expected: ticket.total });
+    setDone({ ...created, expected: ticket.total });
     ticket.clear();
   });
+
+  const save = () => run(async () => {
+    const { seen, fulfillment, tableNumber, customerName, customerPhone, note } = ticket;
+    setDone(await fetchApi(`/staff/orders/${order.id}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        seen, fulfillment, tableNumber, note, customerPhone, toppings: ticket.newToppings, items: ticket.toItems(),
+        customerName: customerName || order.customerName,
+      }),
+    }));
+  });
+  const leave = () => navigate(`${board}#don-${order.id}`);
 
   const setStatus = (status) => run(async () => {
     await fetchApi(`/orders/${done.id}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
@@ -121,15 +155,20 @@ function Counter() {
     if (isWide) searchRef.current?.focus();
   }
 
-  const panel = done
+  const editPanel = done
+    ? <EditDone result={done} onClose={leave} />
+    : <Ticket ticket={ticket} order={order} error={error} isSaving={isSaving} onSave={save} onLeave={leave} />;
+  const panel = order ? editPanel : done
     ? <TicketDone order={done} onNext={next} onDeliver={() => setStatus("completed")} onCancel={cancel} isSaving={isSaving} error={error} />
     : <Ticket ticket={ticket} error={error} isSaving={isSaving} onCreate={create} />;
+
+  const title = order ? (done ? "Đã lưu" : `Đơn #${order.id}`) : done ? "Đã tạo đơn" : "Đơn mới";
 
   return (
     <div className="counter">
       <section className="counter-menu" aria-label="Chọn món">
         <header className="page-head">
-          <h1>Tạo đơn tại quầy</h1>
+          <h1>{order ? `Sửa đơn #${order.id}` : "Tạo đơn tại quầy"}</h1>
           <label className="search-box">
             <Icon name="search" />
             <span className="visually-hidden">Tìm món</span>
@@ -184,10 +223,10 @@ function Counter() {
       </section>
 
       {isWide && (
-        <aside className="counter-ticket" aria-label="Đơn đang tạo">
+        <aside className="counter-ticket" aria-label={title}>
           <header>
-            <h2>{done ? "Đã tạo đơn" : "Đơn mới"}</h2>
-            {!done && ticket.count > 0 && <button className="order-cancel" type="button" onClick={ticket.clear}>Xoá hết</button>}
+            <h2>{title}</h2>
+            {!done && !order && ticket.count > 0 && <button className="order-cancel" type="button" onClick={ticket.clear}>Xoá hết</button>}
           </header>
           {panel}
         </aside>
@@ -198,7 +237,7 @@ function Counter() {
         </button>
       )}
       {!isWide && isOpen && (
-        <Drawer className="counter-drawer" title={done ? "Đã tạo đơn" : "Đơn mới"} onClose={() => (done ? next() : setIsOpen(false))}>{panel}</Drawer>
+        <Drawer className="counter-drawer" title={title} onClose={() => (!done ? setIsOpen(false) : order ? leave() : next())}>{panel}</Drawer>
       )}
     </div>
   );

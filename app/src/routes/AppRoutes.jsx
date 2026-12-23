@@ -29,6 +29,7 @@ const AdminHealthPage = lazy(() => import("../pages/admin/AdminHealthPage.jsx"))
 const AdminMenuSection = lazy(() => import("../pages/admin/AdminMenuSection.jsx"));
 const AdminRevenuePage = lazy(() => import("../pages/admin/AdminRevenuePage.jsx"));
 const AdminSeoPage = lazy(() => import("../pages/admin/AdminSeoPage.jsx"));
+const AdminTablesPage = lazy(() => import("../pages/admin/AdminTablesPage.jsx"));
 const AdminStaffPage = lazy(() => import("../pages/admin/AdminStaffPage.jsx"));
 const OrderManagementSection = lazy(() => import("../pages/admin/OrderManagementSection.jsx"));
 const AdminPostsPage = lazy(() => import("../pages/admin/content/AdminPostsPage.jsx"));
@@ -75,11 +76,13 @@ export default function AppRoutes() {
           <Route path="seo" element={<AdminSeoPage />} />
           <Route path="analytics" element={<AdminAnalyticsPage />} />
           <Route path="payroll" element={<Navigate to="/shifts#bang-cong" replace />} />
+          <Route path="tables" element={<AdminTablesPage />} />
           <Route path="staff" element={<AdminStaffPage />} />
           <Route path="accounts" element={<AdminAccountsPage />} />
         </Route>
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/orders/new" element={<CounterPage />} />
+        <Route path="/orders/:id/edit" element={<CounterPage />} />
         <Route path="/payroll" element={<StaffPayrollPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

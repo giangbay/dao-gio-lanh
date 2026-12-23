@@ -6,6 +6,7 @@ import "../../styles/shifts.css";
 import DayCarousel from "../../components/DayCarousel.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useShiftNotifications } from "../../context/ShiftNotificationContext.jsx";
+import ShiftChanges from "./ShiftChanges.jsx";
 import ShiftSlot from "./ShiftSlot.jsx";
 import StaffPayrollSection from "./StaffPayrollSection.jsx";
 
@@ -110,6 +111,9 @@ function StaffScheduleContent({ user }) {
   } = useApiResource("/staff-shifts");
   const [activeRegistrationSlot, setActiveRegistrationSlot] = useState("");
   const [registrationNote, setRegistrationNote] = useState("");
+  const isAdmin = user.role === "admin";
+  const [staff, setStaff] = useState([]);
+  const [assigneeId, setAssigneeId] = useState("");
   const [submitError, setSubmitError] = useState("");
   const [realtimeError, setRealtimeError] = useState("");
   const [submittingSlot, setSubmittingSlot] = useState("");
@@ -159,6 +163,13 @@ function StaffScheduleContent({ user }) {
     return () => socket.disconnect();
   }, [setShifts, user.role]);
 
+  useEffect(() => {
+    if (!isAdmin) return;
+    fetchApi("/admin/users")
+      .then((users) => setStaff(users.filter(({ role }) => ["staff", "admin"].includes(role)).sort((a, b) => a.name.localeCompare(b.name, "vi"))))
+      .catch((requestError) => setSubmitError(requestError.message));
+  }, [isAdmin]);
+
   async function registerShift(shiftDate, shiftOption, note = "") {
     setSubmitError("");
     const slotKey = `${shiftDate}:${shiftOption.startTime}`;
@@ -172,6 +183,7 @@ function StaffScheduleContent({ user }) {
           startTime: shiftOption.startTime,
           endTime: shiftOption.endTime,
           note: note.trim(),
+          ...(isAdmin ? { userId: Number(assigneeId) } : {}),
         }),
       });
       setShifts((existing) => [
@@ -181,7 +193,9 @@ function StaffScheduleContent({ user }) {
       setActiveRegistrationSlot("");
       setRegistrationNote("");
       notify(
-        `Đã gửi đăng ký ca ${shift.startTime}–${shift.endTime} ngày ${showDate(shift.shiftDate)}.`,
+        isAdmin
+          ? `Đã xếp ca ${shift.startTime}–${shift.endTime} ngày ${showDate(shift.shiftDate)} cho ${shift.staffName}.`
+          : `Đã gửi đăng ký ca ${shift.startTime}–${shift.endTime} ngày ${showDate(shift.shiftDate)}.`,
       );
     } catch (requestError) {
       setSubmitError(requestError.message);
@@ -305,6 +319,7 @@ function StaffScheduleContent({ user }) {
       <ShiftSlot
         key={option.startTime}
         option={option}
+        isAdmin={isAdmin}
         isMine={slotShifts.some((shift) => String(shift.userId) === String(user.id))}
         isPast={day.isPast || (day.isToday && todayTime >= option.endTime)}
         isLoading={loading}
@@ -326,12 +341,16 @@ function StaffScheduleContent({ user }) {
         onOpen={() => {
           setSubmitError("");
           setRegistrationNote("");
+          setAssigneeId("");
           setActiveRegistrationSlot(slotKey);
         }}
         form={
           activeRegistrationSlot === slotKey
             ? {
                 note: registrationNote,
+                staff,
+                staffId: assigneeId,
+                onStaff: setAssigneeId,
                 onNote: setRegistrationNote,
                 isSaving: submittingSlot === slotKey,
                 onSubmit: () => registerShift(day.key, option, registrationNote),
@@ -360,7 +379,7 @@ function StaffScheduleContent({ user }) {
             </h1>
             <p>
               {user.role === "admin"
-                ? "Duyệt đăng ký ca và theo dõi lịch làm việc hai tuần."
+                ? "Xếp ca, duyệt đăng ký và theo dõi lịch làm việc hai tuần."
                 : "Chọn ca trống tuần này hoặc tuần sau, mỗi ca tối đa 2 người."}
             </p>
           </div>
@@ -448,6 +467,7 @@ function StaffScheduleContent({ user }) {
                 ))}
               </DayCarousel>
             )}
+            <ShiftChanges />
           </section>
 
           <div className="shift-workspace-side">

@@ -1,0 +1,16 @@
+{
+  "name": "Cafe 448 Quản lý",
+  "short_name": "448 Quản lý",
+  "description": "Đơn hàng, ca làm và số liệu của quán.",
+  "lang": "vi",
+  "start_url": "/orders",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#eef2f9",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/icons/448-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/448-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/448-512-kin.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

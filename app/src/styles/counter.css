@@ -273,6 +273,23 @@
   letter-spacing: -0.03em;
 }
 
+.ticket-pay > .ticket-difference {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--amber-soft);
+  color: #6b4300;
+}
+
+.ticket-pay > .ticket-difference strong {
+  color: inherit;
+  font-size: 19px;
+}
+
+.ticket-lines .ticket-none {
+  padding: 18px 0;
+  color: var(--muted);
+}
+
 .ticket-pay > div {
   display: grid;
   gap: 8px;
@@ -284,7 +301,7 @@
   padding: 0 10px;
 }
 
-.ticket-pay .button:last-child {
+.ticket-pay .button:nth-child(3) {
   min-height: 44px;
   font-size: 15px;
   grid-column: 1 / -1;

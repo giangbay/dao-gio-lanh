@@ -78,7 +78,8 @@ export async function createPages({ getMenu, getSite }) {
     response.setHeader("Cache-Control", "no-cache");
     if (PRIVATE_PAGES.test(path)) {
       response.setHeader("X-Robots-Tag", "noindex");
-      response.type("html").send(fill(pageMeta(path) ?? notFoundMeta(path), "", ""));
+      // Trang làm việc thêm được vào màn hình chính như một ứng dụng, để nhận thông báo trên iPhone.
+      response.type("html").send(fill(pageMeta(path) ?? notFoundMeta(path), "", "").replace("</head>", '<link rel="manifest" href="/quan-ly.webmanifest" /></head>'));
       return;
     }
     const page = await getPage(path);

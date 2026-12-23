@@ -378,17 +378,6 @@
   margin-left: auto;
 }
 
-.slot-cancel {
-  min-height: 40px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  color: var(--danger);
-  cursor: pointer;
-  font: 620 14px/1 var(--sans);
-}
-
 .slot-form {
   display: grid;
   gap: 6px;
@@ -401,7 +390,7 @@
   font-weight: 620;
 }
 
-.slot-form textarea {
+.slot-form :is(textarea, select) {
   width: 100%;
   resize: vertical;
 }
@@ -425,10 +414,6 @@
   .slot-register:hover:enabled,
   .slot-approve:hover:enabled {
     background: var(--plate-dark);
-  }
-
-  .slot-cancel:hover:enabled {
-    background: var(--danger-soft);
   }
 
   .slot-form .slot-cancel:hover:enabled {
@@ -513,6 +498,10 @@
   .slot-form > div {
     display: grid;
   }
+
+  .slot-form select {
+    padding-inline: 8px;
+  }
 }
 
 @media (min-width: 1300px) {
@@ -562,6 +551,60 @@
   .slot {
     transform: none;
   }
+}
+
+/* ---------- Thay đổi gần đây ---------- */
+.shift-changes {
+  position: relative;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.shift-changes summary {
+  cursor: pointer;
+  font: 700 17px/1.5 var(--display);
+}
+
+.shift-changes summary b {
+  margin-left: 6px;
+  padding: 3px 9px;
+  border-radius: 10px;
+  background: var(--bulb);
+  color: var(--night);
+  font: 700 13px/1 var(--sans);
+}
+
+.shift-changes ul {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shift-changes li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  background: var(--mist);
+  font-size: 15px;
+}
+
+.shift-changes li.is-new {
+  background: var(--amber-soft);
+}
+
+.shift-changes li.is-cancelled span {
+  color: var(--danger);
+}
+
+.shift-changes time {
+  color: var(--muted);
+  font-size: 14px;
 }
 
 /* ---------- Bảng công ---------- */
@@ -746,10 +789,6 @@
   justify-content: flex-end;
   gap: 4px;
   grid-area: actions;
-}
-
-.slot-cancel.is-quiet {
-  color: var(--plate);
 }
 
 .hours-form {

@@ -87,8 +87,8 @@ export function StaffOrdersProvider({ children }) {
       });
       socket.on("orders:changed", ({ id, reason }) => {
         reload();
-        if (reason !== "created") return;
-        notify(`Có đơn mới #${id}`);
+        if (!["created", "waiting"].includes(reason)) return;
+        notify(reason === "created" ? `Có đơn mới #${id}` : `Đơn #${id} chờ hơn 3 phút chưa ai nhận`);
         if (soundOnRef.current) ring();
       });
     });

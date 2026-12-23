@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { fetchApi } from "../api.js";
+import { disablePush } from "../push.js";
 
 const AuthContext = createContext(null);
 
@@ -39,6 +40,8 @@ export function AuthProvider({ children }) {
   }
 
   async function signOut() {
+    // Đăng xuất hẳn thì máy này thôi nhận thông báo của quán; hết phiên tự nhiên thì vẫn nhận.
+    await disablePush().catch(() => {});
     await fetchApi("/auth/logout", { method: "POST" });
     setUser(null);
     setAuthError("");

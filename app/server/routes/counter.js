@@ -2,12 +2,12 @@
 import express from "express";
 import { requireAuth, requireStaffOrAdmin } from "../auth.js";
 import { asyncRoute, userError } from "../http.js";
-import { CLIENT_KEY, getOrderByClientKey, priceItems, saveOrder, text } from "../orders.js";
+import { CLIENT_KEY, getOrderByClientKey, priceItems, reviseOrder, saveOrder, text } from "../orders.js";
 
 const PAYMENTS = ["cash", "transfer"];
 const WALK_IN = "Khách lẻ";
 
-function readTicket(body = {}) {
+function readTicket(body = {}, { isNew = true } = {}) {
   const ticket = {
     clientKey: body.clientKey,
     fulfillment: body.fulfillment,
@@ -19,7 +19,7 @@ function readTicket(body = {}) {
     toppings: body.toppings ?? 0,
   };
   const problem =
-    (!CLIENT_KEY.test(ticket.clientKey ?? "") && "Đơn hàng không hợp lệ.") ||
+    (isNew && !CLIENT_KEY.test(ticket.clientKey ?? "") && "Đơn hàng không hợp lệ.") ||
     (!["dine_in", "takeaway"].includes(ticket.fulfillment) && "Vui lòng chọn tại quán hoặc mang đi.") ||
     (ticket.tableNumber.length > 20 && "Số bàn tối đa 20 ký tự.") ||
     (ticket.customerName.length > 120 && "Tên khách tối đa 120 ký tự.") ||
@@ -48,6 +48,17 @@ export function createCounterRouter({ announceOrder }) {
     });
     response.status(isNew ? 201 : 200).json(order);
     if (isNew) announceOrder(order.id, "counter");
+  }));
+
+  router.put("/api/staff/orders/:id", requireAuth, requireStaffOrAdmin, asyncRoute(async (request, response) => {
+    const id = Number(request.params.id);
+    if (!Number.isSafeInteger(id) || id < 1) throw userError(400, "Đơn hàng không hợp lệ.");
+    const { clientKey: _key, payment: _payment, ...details } = readTicket(request.body, { isNew: false });
+    // Không gửi tên hay số điện thoại nghĩa là giữ như cũ, không phải xoá đi.
+    for (const field of ["customerName", "customerPhone"]) if (request.body?.[field] === undefined) details[field] = null;
+    const result = await reviseOrder(id, { ...details, seen: request.body.seen, items: request.body.items }, request.user);
+    response.json(result);
+    announceOrder(id, "updated");
   }));
 
   return router;

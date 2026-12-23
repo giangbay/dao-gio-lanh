@@ -46,6 +46,8 @@ docker run -d --name cafe448-test -p 127.0.0.1:3399:3306 -e MYSQL_ROOT_PASSWORD=
 | `src/cafe.js` | Tên, địa chỉ, hotline, liên hệ (đọc từ `../cafe-data.json`) |
 | `server/index.js` | API tài khoản, menu, đơn hàng, ca làm, bảng tin |
 | `server/orders.js`, `server/routes/counter.js` | Tính giá và lưu đơn (dùng chung cho web và quầy), API tạo đơn tại quầy |
+| `server/push.js`, `server/reminders.js`, `public/sw.js` | Thông báo về máy của nhân viên, nhắc đơn chờ quá 3 phút |
+| `server/tables.js` | Bàn và mã QR |
 | `server/routes/content.js`, `server/content/` | Blog, duyệt bài, nhập dữ liệu cũ |
 | `server/pages.js`, `server/routes/seo.js` | Chữ và thẻ có sẵn trong HTML, sitemap, RSS, robots, đường dẫn cũ |
 | `server/feedback.js`, `media.js`, `mailer.js` | Góp ý, ảnh và video tải lên, gửi thư |
@@ -70,6 +72,10 @@ Không bịa thông tin quán: giá, món, giờ mở cửa và khuyến mãi ch
 - Lịch ca: đăng ký được tuần này và tuần sau (`getScheduleRange` trong `server/index.js`).
 - Bảng công: mọi ca đã vào làm mà chưa xác nhận đều nằm trong "Chờ bạn xác nhận", dù ở tháng nào (`UNCONFIRMED_SHIFTS`). Nhân viên quên bấm thì quản trị viên nhập giờ giúp.
 - Lương tạm tính (`src/payroll.js`): 20.000đ/giờ cho 5 giờ đầu của ca, 30.000đ/giờ cho phần vượt. Chỉ tính ca có đủ giờ vào, giờ ra và đã được quản trị viên xác nhận.
+- Xếp ca: quản trị viên xếp ca thay nhân viên ở `/shifts`, ca được duyệt sẵn; cả ca đã qua trong tuần. Mọi thay đổi do người khác làm được báo ngay và lưu trong "Thay đổi gần đây".
+- Bàn và mã QR (`/admin/tables`): mỗi bàn một mã ngẫu nhiên, địa chỉ `cafe448.com/ban/<mã>`. Khách quét mã thì không cần nhập tên, số điện thoại. Đổi tên bàn là tạo bàn mới, phải in lại mã.
+- Thông báo về máy (web push): bật ở chuông trên đầu trang, từng máy một. iPhone phải thêm trang vào màn hình chính trước. Khoá gửi nằm trong bảng `settings` (`push-keys`); xoá khoá thì mọi máy phải bật lại. Không đưa tên hay số điện thoại khách vào thông báo.
+- Sửa đơn chưa giao: `/orders/<số đơn>/edit`. Món đã gọi giữ giá lúc gọi. Ai sửa gì được lưu ở bảng `order_changes`.
 - Đơn hàng đi qua: mới (`pending`), đang làm (`preparing`), xong chờ giao (`ready`), đã giao (`completed`). Khách trên web được mời ra lấy ở bước `ready`. Trong bảng, `ready` là đơn `preparing` đã có `ready_at`.
 - Doanh thu chỉ tính đơn đã hoàn tất, gồm đơn trên web (`channel = web`) và đơn tạo tại quầy (`channel = counter`).
 - `/shop` ẩn cho tới khi có sản phẩm thật đang bán.
@@ -89,7 +95,7 @@ Màn hình `/orders/new` và phần mềm bán hàng trên máy POS sau này dù
 }
 ```
 
-Trả về `{ id, status, total, payment }`. Giá luôn lấy từ menu trên máy chủ. Đơn vào thẳng trạng thái `preparing` và có thể chuyển thẳng sang `completed`, không phụ thuộc giờ mở cửa hay công tắc nhận đơn trên web. Món hết thì trả lỗi 409 kèm `unavailable`. Đổi trạng thái bằng `PATCH /api/orders/:id/status`; máy khác nhận tin `orders:changed` qua Socket.IO.
+Trả về `{ id, status, total, payment }`. Giá luôn lấy từ menu trên máy chủ. Đơn vào thẳng trạng thái `preparing` và có thể chuyển thẳng sang `completed`, không phụ thuộc giờ mở cửa hay công tắc nhận đơn trên web. Món hết thì trả lỗi 409 kèm `unavailable`. Sửa đơn bằng `PUT /api/staff/orders/:id` (xem `reviseOrder` trong `server/orders.js`). Đổi trạng thái bằng `PATCH /api/orders/:id/status`; máy khác nhận tin `orders:changed` qua Socket.IO.
 
 ## Đưa lên mạng
 

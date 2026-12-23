@@ -30,6 +30,12 @@ import { createContentRouter } from "./routes/content.js";
 import { CLIENT_KEY, getOrderByClientKey, ORDER_STATUS, priceItems, saveOrder } from "./orders.js";
 import { createCounterRouter } from "./routes/counter.js";
 import { createDashboardRouter, UNCONFIRMED_SHIFTS } from "./routes/dashboard.js";
+import { createPushRouter } from "./routes/push.js";
+import { createTablesRouter } from "./routes/tables.js";
+import { pushToAdmins, pushToUser, pushToWorkers } from "./push.js";
+import { startOrderReminders } from "./reminders.js";
+import { findTable } from "./tables.js";
+import { tableLabel } from "../src/tableLabel.js";
 import { createSeoRouter, sitemapEntries } from "./routes/seo.js";
 import { currentCommit } from "./ops.js";
 import { getOrderingState, isOpenNow, setSetting } from "./settings.js";
@@ -171,6 +177,8 @@ app.use(createSeoRouter({ getMenu: getPublicMenu }));
 app.use(createDashboardRouter());
 app.use(express.json({ limit: "32kb" }));
 app.use(createCounterRouter({ announceOrder }));
+app.use(createPushRouter());
+app.use(createTablesRouter());
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -669,7 +677,8 @@ app.put(
 
 function announceOrder(id, reason) {
   // Chỉ báo mã đơn. Trang quản lý tự tải chi tiết bằng tài khoản của mình.
-  // reason "created" là khách đặt trên web (máy nhân viên reo chuông), "counter" là đơn tạo tại quầy.
+  // reason "created" là khách đặt trên web và "waiting" là đơn chờ quá lâu (máy nhân viên reo chuông),
+  // "counter" là đơn tạo tại quầy, "updated" là đơn đổi trạng thái hoặc được sửa.
   io.to("orders:staff").emit("orders:changed", { id, reason });
 }
 
@@ -693,20 +702,24 @@ app.post(
   orderWriteLimiter,
   asyncRoute(async (request, response) => {
     const sessionUser = await getSessionUser(readSessionToken(request));
+    // Khách quét mã trên bàn: số bàn lấy theo mã, không cần để lại tên và số điện thoại.
+    const isFromTable = request.body?.tableCode !== undefined;
+    const table = isFromTable ? await findTable(request.body.tableCode) : null;
     const customerName =
-      typeof request.body?.customerName === "string"
+      (typeof request.body?.customerName === "string"
         ? request.body.customerName.trim()
-        : (sessionUser?.name ?? "");
+        : (sessionUser?.name ?? "")) || (table ? "Khách tại bàn" : "");
     const customerPhone =
       typeof request.body?.customerPhone === "string"
         ? request.body.customerPhone.trim()
         : "";
     const phoneDigits = customerPhone.replace(/\D/g, "");
-    const fulfillment = request.body?.fulfillment;
+    const fulfillment = table ? "dine_in" : request.body?.fulfillment;
     const tableNumber =
-      typeof request.body?.tableNumber === "string"
+      table?.name ??
+      (typeof request.body?.tableNumber === "string"
         ? request.body.tableNumber.trim()
-        : "";
+        : "");
     const note =
       typeof request.body?.note === "string" ? request.body.note.trim() : "";
     const clientKey = request.body?.clientKey ?? null;
@@ -726,6 +739,10 @@ app.post(
       response.status(409).json({ error: ordering.message });
       return;
     }
+    if (isFromTable && !table) {
+      response.status(400).json({ error: "Mã bàn này không còn dùng. Bạn quét lại mã trên bàn hoặc tự nhập số bàn nhé.", tableCode: "unknown" });
+      return;
+    }
     if (note.length > 300) {
       response.status(400).json({ error: "Ghi chú tối đa 300 ký tự." });
       return;
@@ -737,7 +754,8 @@ app.post(
         .json({ error: "Tên người nhận cần có từ 2 đến 120 ký tự." });
       return;
     }
-    if (!/^[+\d().\s-]{7,40}$/.test(customerPhone) || phoneDigits.length < 7) {
+    const mayOmitPhone = table && !customerPhone;
+    if (!mayOmitPhone && (!/^[+\d().\s-]{7,40}$/.test(customerPhone) || phoneDigits.length < 7)) {
       response
         .status(400)
         .json({ error: "Vui lòng nhập số điện thoại hợp lệ." });
@@ -776,6 +794,12 @@ app.post(
     if (!isNew) return;
     const { id } = order;
     announceOrder(id, "created");
+    pushToWorkers({
+      title: `Đơn mới #${id}`,
+      body: `${items.reduce((sum, item) => sum + item.quantity, 0)} món, ${total.toLocaleString("vi-VN")}đ, ${fulfillment === "dine_in" ? tableLabel(tableNumber) : "mang đi"}`,
+      url: `/orders#don-${id}`,
+      tag: `don-${id}`,
+    });
     // Gửi mail sau khi đã trả lời khách; mail lỗi không được làm hỏng đơn.
     sendOrderMail({ id, customerName, customerPhone, fulfillment, tableNumber, note, total, items })
       .then((mailStatus) => execute("UPDATE orders SET mail_status = ? WHERE id = ?", [mailStatus, id]))
@@ -800,7 +824,7 @@ app.get(
     const orderIds = orders.map((order) => Number(order.id));
     const orderItems = orderIds.length
       ? await many(
-          `SELECT order_id AS orderId, item_name AS name, quantity,
+          `SELECT id, order_id AS orderId, menu_item_id AS menuItemId, item_name AS name, quantity,
             unit_price AS unitPrice
           FROM order_items
           WHERE order_id IN (${orderIds.map(() => "?").join(", ")})
@@ -813,12 +837,23 @@ app.get(
       const orderId = Number(item.orderId);
       const items = itemsByOrder.get(orderId) ?? [];
       items.push({
+        id: Number(item.id),
+        menuItemId: item.menuItemId === null ? null : Number(item.menuItemId),
         name: item.name,
         quantity: Number(item.quantity),
         unitPrice: Number(item.unitPrice),
       });
       itemsByOrder.set(orderId, items);
     }
+    const changes = orderIds.length
+      ? await many(
+          `SELECT order_id AS orderId, actor_name AS \`by\`, summary, old_total AS oldTotal, new_total AS newTotal, created_at AS at
+           FROM order_changes WHERE order_id IN (${orderIds.map(() => "?").join(", ")}) ORDER BY id`,
+          orderIds,
+        )
+      : [];
+    // Đơn sửa nhiều lần thì chỉ cần lần gần nhất trên thẻ đơn.
+    const lastChange = new Map(changes.map(({ orderId, ...change }) => [Number(orderId), change]));
     const [revenue, completedTransactions] =
       request.user.role === "admin"
         ? await Promise.all([
@@ -847,6 +882,7 @@ app.get(
         id: Number(order.id),
         total: Number(order.total),
         items: itemsByOrder.get(Number(order.id)) ?? [],
+        change: lastChange.get(Number(order.id)) ?? null,
       })),
       revenue: revenue
         ? {
@@ -1426,6 +1462,41 @@ app.get(
   }),
 );
 
+const describeShift = (shift) => `${shift.startTime}–${shift.endTime} ngày ${shortDate(shift.shiftDate)}`;
+
+/** Báo ngay trên trang đang mở và về điện thoại đã bật thông báo. */
+function tellShiftOwner(actor, staffId, message) {
+  io.to(`staff-shift:user:${staffId}`).emit("staff-shift:notification", { actorId: actor.id, message: `${message}.` });
+  pushToUser(staffId, { title: message, body: "Bấm để xem lịch ca.", url: "/shifts", tag: "ca" });
+}
+function tellAdmins(actor, message) {
+  io.to("staff-shift:admins").emit("staff-shift:notification", { actorId: actor.id, message: `${message}.` });
+  pushToAdmins({ title: message, body: "Bấm để xem lịch ca.", url: "/shifts", tag: "ca" }, actor.id);
+}
+
+/** Thay đổi lịch ca do người khác làm trong 14 ngày qua, để ai không mở trang lúc đó vẫn biết. */
+app.get(
+  "/api/staff-shifts/changes",
+  requireAuth,
+  requireStaffOrAdmin,
+  asyncRoute(async (request, response) => {
+    const isAdmin = request.user.role === "admin";
+    const changes = await many(
+      `SELECT id, IF(action = 'registered' AND actor_id <> staff_id, 'assigned', action) AS action,
+         actor_name AS actorName, staff_name AS staffName,
+         DATE_FORMAT(shift_date, '%Y-%m-%d') AS shiftDate,
+         TIME_FORMAT(start_time, '%H:%i') AS startTime, TIME_FORMAT(end_time, '%H:%i') AS endTime,
+         created_at AS createdAt
+       FROM staff_shift_history
+       WHERE actor_id <> ? AND created_at > DATE_SUB(NOW(), INTERVAL 14 DAY) ${isAdmin ? "" : "AND staff_id = ?"}
+       ORDER BY id DESC LIMIT 20`,
+      isAdmin ? [request.user.id] : [request.user.id, request.user.id],
+    );
+    response.setHeader("Cache-Control", "no-store");
+    response.json(changes);
+  }),
+);
+
 app.post(
   "/api/staff-shifts",
   chatWriteLimiter,
@@ -1462,13 +1533,24 @@ app.post(
       return;
     }
     const today = vietnamDate();
-    if (shiftDate < today || shiftDate > getScheduleRange(today)[1]) {
+    const isAdmin = request.user.role === "admin";
+    // Quản trị viên xếp ca cho người khác; nhân viên chỉ đăng ký cho mình.
+    const staff = isAdmin && request.body?.userId !== undefined
+      ? await one("SELECT id, name FROM users WHERE id = ? AND role IN ('staff', 'admin')", [Number(request.body.userId) || 0])
+      : request.user;
+    if (!staff) {
+      response.status(400).json({ error: "Vui lòng chọn nhân viên cho ca này." });
+      return;
+    }
+    const isAssigned = String(staff.id) !== String(request.user.id);
+    const [firstDay, lastDay] = getScheduleRange(today);
+    if (shiftDate < (isAssigned ? firstDay : today) || shiftDate > lastDay) {
       response.status(400).json({
         error: "Chỉ có thể đăng ký ca trong tuần này và tuần sau.",
       });
       return;
     }
-    if (shiftDate === today && vietnamDateTime().slice(11, 16) >= endTime) {
+    if (!isAssigned && shiftDate === today && vietnamDateTime().slice(11, 16) >= endTime) {
       response.status(400).json({ error: "Ca làm này đã kết thúc." });
       return;
     }
@@ -1512,19 +1594,19 @@ app.post(
       }
       if (
         registeredShifts.some(
-          (shift) => String(shift.userId) === String(request.user.id),
+          (shift) => String(shift.userId) === String(staff.id),
         )
       ) {
-        response.status(409).json({ error: "Bạn đã đăng ký ca này rồi." });
+        response.status(409).json({ error: isAssigned ? `${staff.name} đã có ca này rồi.` : "Bạn đã đăng ký ca này rồi." });
         return;
       }
 
       const [result] = await connection.execute(
         `
-        INSERT INTO staff_shifts (user_id, shift_date, start_time, end_time, note)
-        VALUES (?, ?, ?, ?, ?)
+        INSERT INTO staff_shifts (user_id, shift_date, start_time, end_time, note, is_approved)
+        VALUES (?, ?, ?, ?, ?, ?)
       `,
-        [request.user.id, shiftDate, startTime, endTime, note],
+        [staff.id, shiftDate, startTime, endTime, note, isAssigned ? 1 : 0],
       );
       const [rows] = await connection.execute(
         `
@@ -1548,12 +1630,14 @@ app.post(
       await connection.execute(
         `
         INSERT INTO staff_shift_history
-          (shift_id, actor_name, staff_name, action, shift_date, start_time, end_time)
-        VALUES (?, ?, ?, 'registered', ?, ?, ?)
+          (shift_id, actor_id, actor_name, staff_id, staff_name, action, shift_date, start_time, end_time)
+        VALUES (?, ?, ?, ?, ?, 'registered', ?, ?, ?)
       `,
         [
           result.insertId,
+          request.user.id,
           request.user.name,
+          staff.id,
           shift.staffName,
           shiftDate,
           startTime,
@@ -1564,10 +1648,11 @@ app.post(
       transactionStarted = false;
 
       io.to("staff-shift:schedule").emit("staff-shift:created", shift);
-      io.to("staff-shift:admins").emit("staff-shift:notification", {
-        actorId: request.user.id,
-        message: `${shift.staffName} vừa đăng ký ca ${shift.startTime}–${shift.endTime} ngày ${shortDate(shift.shiftDate)}.`,
-      });
+      if (isAssigned) {
+        tellShiftOwner(request.user, staff.id, `Bạn được xếp ca ${describeShift(shift)}`);
+      } else {
+        tellAdmins(request.user, `${shift.staffName} đăng ký ca ${describeShift(shift)}`);
+      }
       io.to("staff-shift:schedule").emit("staff-shift:history-updated");
       response.status(201).json(shift);
     } catch (error) {
@@ -1676,12 +1761,14 @@ app.patch(
       await execute(
         `
         INSERT INTO staff_shift_history
-          (shift_id, actor_name, staff_name, action, shift_date, start_time, end_time)
-        VALUES (?, ?, ?, 'approved', ?, ?, ?)
+          (shift_id, actor_id, actor_name, staff_id, staff_name, action, shift_date, start_time, end_time)
+        VALUES (?, ?, ?, ?, ?, 'approved', ?, ?, ?)
       `,
         [
           shiftId,
+          request.user.id,
           request.user.name,
+          shift.userId,
           shift.staffName,
           shift.shiftDate,
           shift.startTime,
@@ -1700,15 +1787,9 @@ app.patch(
     }
 
     io.to("staff-shift:schedule").emit("staff-shift:approval-updated", { id: shiftId, isApproved: true });
-    const approvalMessage = `Ca ${shift.startTime}–${shift.endTime} ngày ${shortDate(shift.shiftDate)} của ${shift.staffName} đã được xác nhận.`;
-    io.to(`staff-shift:user:${shift.userId}`).emit("staff-shift:notification", {
-      actorId: request.user.id,
-      message: approvalMessage,
-    });
-    io.to("staff-shift:admins").emit("staff-shift:notification", {
-      actorId: request.user.id,
-      message: approvalMessage,
-    });
+    if (String(shift.userId) !== String(request.user.id)) {
+      tellShiftOwner(request.user, shift.userId, `Ca ${describeShift(shift)} của bạn đã được duyệt`);
+    }
     io.to("staff-shift:schedule").emit("staff-shift:history-updated");
     response.json({ id: shiftId, isApproved: true });
   }),
@@ -2072,12 +2153,14 @@ app.delete(
       await connection.execute(
         `
         INSERT INTO staff_shift_history
-          (shift_id, actor_name, staff_name, action, shift_date, start_time, end_time)
-        VALUES (?, ?, ?, 'cancelled', ?, ?, ?)
+          (shift_id, actor_id, actor_name, staff_id, staff_name, action, shift_date, start_time, end_time)
+        VALUES (?, ?, ?, ?, ?, 'cancelled', ?, ?, ?)
       `,
         [
           shiftId,
+          request.user.id,
           request.user.name,
+          shift.userId,
           shift.staffName,
           shift.shiftDate,
           shift.startTime,
@@ -2092,6 +2175,11 @@ app.delete(
       connection.release();
     }
 
+    if (String(shift.userId) !== String(request.user.id)) {
+      tellShiftOwner(request.user, shift.userId, `Quản trị viên huỷ ca ${describeShift(shift)} của bạn`);
+    } else {
+      tellAdmins(request.user, `${shift.staffName} huỷ ca ${describeShift(shift)}`);
+    }
     io.to("staff-shift:schedule").emit("staff-shift:deleted", { id: shiftId });
     io.to("staff-shift:schedule").emit("staff-shift:history-updated");
     response.status(204).end();
@@ -2510,12 +2598,14 @@ app.use((error, _request, response, _next) => {
   response.status(500).json({ error: "Máy chủ gặp lỗi khi xử lý yêu cầu." });
 });
 
+const stopReminders = startOrderReminders({ announceOrder });
 const host = process.env.HOST?.trim() || undefined;
 const server = httpServer.listen({ port, host }, () => {
   console.log(`Cafe 448 đang chạy tại http://localhost:${port}`);
 });
 
 function shutdown() {
+  stopReminders();
   io.close(() => {
     server.close(async () => {
       await closeDatabase();

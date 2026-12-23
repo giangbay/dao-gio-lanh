@@ -5,7 +5,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { fetchApi } from "../api.js";
 import { createClientKey } from "../clientKey.js";
 import { STREET } from "../cafe.js";
@@ -13,12 +13,15 @@ import { formatPrice } from "../format.js";
 import { isShopCategory } from "../menuCategories.js";
 import Drawer from "../components/Drawer.jsx";
 import Icon from "../components/Icon.jsx";
+import { tableLabel } from "../tableLabel.js";
 import { useAuth } from "./AuthContext.jsx";
 import { useSite } from "./SiteContext.jsx";
 import { WORK_PAGES } from "../workPages.js";
 
 const OrderContext = createContext(null);
 const STORAGE_KEY = "cafe448:don-hang";
+// Khách ngồi lại chừng này sau khi quét mã trên bàn; lâu hơn thì có thể đã về.
+const TABLE_LASTS = 3 * 60 * 60 * 1000;
 const READY_TITLE = "Món xong rồi! · Cafe 448";
 const FINISHED_STATUSES = ["completed", "cancelled"];
 const STATUS_MESSAGES = {
@@ -54,7 +57,8 @@ function save(value) {
 }
 
 export function OrderProvider({ children }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { orderingOpen, orderingMessage, refreshSite } = useSite();
   const [isRestored, setIsRestored] = useState(false);
@@ -66,6 +70,9 @@ export function OrderProvider({ children }) {
   const [customerPhone, setCustomerPhone] = useState("");
   const [fulfillment, setFulfillment] = useState("takeaway");
   const [tableNumber, setTableNumber] = useState("");
+  // Bàn khách đang ngồi, có từ mã QR trên bàn: { name, code, until }.
+  const [table, setTable] = useState(null);
+  const [tableProblem, setTableProblem] = useState("");
   const [orderResult, setOrderResult] = useState(null);
   const [orderIncludesProducts, setOrderIncludesProducts] = useState(false);
   const [isOrderPanelOpen, setIsOrderPanelOpen] = useState(false);
@@ -80,7 +87,8 @@ export function OrderProvider({ children }) {
   const hasShopProducts = cartItems.some((item) => isShopCategory(item.category));
   const isOnlyShopOrder =
     cartItems.length > 0 && cartItems.every((item) => isShopCategory(item.category));
-  const effectiveFulfillment = isOnlyShopOrder ? "takeaway" : fulfillment;
+  const isAtTable = Boolean(table) && !isOnlyShopOrder;
+  const effectiveFulfillment = isOnlyShopOrder ? "takeaway" : isAtTable ? "dine_in" : fulfillment;
 
   useEffect(() => {
     if (user?.name) setCustomerName((current) => current || user.name);
@@ -96,6 +104,7 @@ export function OrderProvider({ children }) {
     if (typeof saved.customerPhone === "string") setCustomerPhone(saved.customerPhone);
     if (typeof saved.customerName === "string") setCustomerName(saved.customerName);
     if (typeof saved.note === "string") setNote(saved.note);
+    if (saved.table?.until > Date.now()) setTable((current) => current ?? saved.table);
     const savedItems = Array.isArray(saved.cartItems) ? saved.cartItems : [];
     if (savedItems.length === 0) {
       setIsRestored(true);
@@ -127,8 +136,24 @@ export function OrderProvider({ children }) {
 
   useEffect(() => {
     if (!isRestored) return;
-    save({ cartItems, clientKey, customerName, customerPhone, note, orderResult });
-  }, [isRestored, cartItems, clientKey, customerName, customerPhone, note, orderResult]);
+    save({ cartItems, clientKey, customerName, customerPhone, note, orderResult, table });
+  }, [isRestored, cartItems, clientKey, customerName, customerPhone, note, orderResult, table]);
+
+  // Vừa quét mã trên bàn: hỏi máy chủ mã này là bàn nào, rồi bỏ mã khỏi địa chỉ.
+  const scannedCode = new URLSearchParams(search).get("ban");
+  useEffect(() => {
+    if (!scannedCode) return;
+    fetchApi(`/tables/${encodeURIComponent(scannedCode)}`)
+      .then(({ name }) => {
+        setTable({ name, code: scannedCode, until: Date.now() + TABLE_LASTS });
+        setTableProblem("");
+      })
+      .catch((error) => {
+        setTable(null);
+        setTableProblem(error.status === 404 ? "Mã trên bàn này không còn dùng. Bạn vẫn đặt món được và tự nhập số bàn." : error.message);
+      })
+      .finally(() => navigate(pathname, { replace: true }));
+  }, [scannedCode]);
 
   // Theo dõi đơn vừa gửi để khách biết khi quán làm xong hoặc huỷ.
   const trackedKey =
@@ -214,6 +239,7 @@ export function OrderProvider({ children }) {
           customerPhone,
           fulfillment: effectiveFulfillment,
           tableNumber: effectiveFulfillment === "dine_in" ? tableNumber : "",
+          ...(isAtTable ? { tableCode: table.code, customerName: undefined, customerPhone: undefined } : {}),
           note,
           clientKey,
           items: cartItems.map((item) => ({
@@ -222,7 +248,7 @@ export function OrderProvider({ children }) {
           })),
         }),
       });
-      setOrderResult({ ...result, clientKey, fulfillment: effectiveFulfillment });
+      setOrderResult({ ...result, clientKey, fulfillment: effectiveFulfillment, table: isAtTable ? table.name : tableNumber });
       setOrderIncludesProducts(includesProducts);
       setCartItems([]);
       setNote("");
@@ -231,6 +257,7 @@ export function OrderProvider({ children }) {
     } catch (requestError) {
       setOrderError(requestError.message);
       if (requestError.status === 409) refreshSite();
+      if (requestError.tableCode) setTable(null);
     } finally {
       setIsSubmittingOrder(false);
     }
@@ -240,6 +267,9 @@ export function OrderProvider({ children }) {
     <OrderContext.Provider
       value={{
         addToOrder,
+        table,
+        tableProblem,
+        leaveTable: () => setTable(null),
         cartCount,
         activeOrder: orderResult,
         isOrderPanelOpen,
@@ -272,8 +302,9 @@ export function OrderProvider({ children }) {
                   <p>Tổng đơn: {formatPrice(orderResult.total)}</p>
                   {!FINISHED_STATUSES.includes(orderResult.status) && (
                     <p>
-                      Bạn đọc mã đơn #{orderResult.id} ở quầy, trả tiền và nhận
-                      món tại quán, {STREET}.
+                      {orderResult.fulfillment === "dine_in"
+                        ? `Quán mang món ra ${orderResult.table ? tableLabel(orderResult.table) : "bàn"}. Bạn trả tiền ở quầy, đọc mã đơn #${orderResult.id}.`
+                        : `Bạn đọc mã đơn #${orderResult.id} ở quầy, trả tiền và nhận món tại quán, ${STREET}.`}
                     </p>
                   )}
                   <button
@@ -326,51 +357,62 @@ export function OrderProvider({ children }) {
                     </div>
                   </div>
                   <form className="customer-order-form" onSubmit={submitOrder}>
-                    <label htmlFor="order-customer-name">Tên người nhận</label>
-                    <input
-                      id="order-customer-name"
-                      value={customerName}
-                      onChange={(event) => setCustomerName(event.target.value)}
-                      minLength={2}
-                      maxLength={120}
-                      autoComplete="name"
-                      required
-                    />
-                    <label htmlFor="order-customer-phone">Số điện thoại</label>
-                    <input
-                      id="order-customer-phone"
-                      type="tel"
-                      value={customerPhone}
-                      onChange={(event) => setCustomerPhone(event.target.value)}
-                      maxLength={40}
-                      autoComplete="tel"
-                      required
-                    />
-                    <label htmlFor="order-fulfillment">
-                      {hasShopProducts ? "Hình thức nhận" : "Nhận món"}
-                    </label>
-                    <select
-                      id="order-fulfillment"
-                      value={effectiveFulfillment}
-                      onChange={(event) => setFulfillment(event.target.value)}
-                    >
-                      <option value="takeaway">
-                        {hasShopProducts ? "Nhận tại quán" : "Mang đi"}
-                      </option>
-                      {!isOnlyShopOrder && (
-                        <option value="dine_in">Dùng tại quán</option>
-                      )}
-                    </select>
-                    {effectiveFulfillment === "dine_in" && (
+                    {isAtTable && (
+                      <p className="order-table">
+                        <span className="plate">{table.name}</span>
+                        <span><strong>Gọi cho {tableLabel(table.name)}</strong>Quán mang ra tận bàn.</span>
+                        <button className="text-link" type="button" onClick={() => setTable(null)}>Đổi</button>
+                      </p>
+                    )}
+                    {!isAtTable && (
                       <>
-                        <label htmlFor="order-table-number">Số bàn</label>
+                        <label htmlFor="order-customer-name">Tên người nhận</label>
                         <input
-                          id="order-table-number"
-                          value={tableNumber}
-                          onChange={(event) => setTableNumber(event.target.value)}
-                          maxLength={20}
+                          id="order-customer-name"
+                          value={customerName}
+                          onChange={(event) => setCustomerName(event.target.value)}
+                          minLength={2}
+                          maxLength={120}
+                          autoComplete="name"
                           required
                         />
+                        <label htmlFor="order-customer-phone">Số điện thoại</label>
+                        <input
+                          id="order-customer-phone"
+                          type="tel"
+                          value={customerPhone}
+                          onChange={(event) => setCustomerPhone(event.target.value)}
+                          maxLength={40}
+                          autoComplete="tel"
+                          required
+                        />
+                        <label htmlFor="order-fulfillment">
+                          {hasShopProducts ? "Hình thức nhận" : "Nhận món"}
+                        </label>
+                        <select
+                          id="order-fulfillment"
+                          value={effectiveFulfillment}
+                          onChange={(event) => setFulfillment(event.target.value)}
+                        >
+                          <option value="takeaway">
+                            {hasShopProducts ? "Nhận tại quán" : "Mang đi"}
+                          </option>
+                          {!isOnlyShopOrder && (
+                            <option value="dine_in">Dùng tại quán</option>
+                          )}
+                        </select>
+                        {effectiveFulfillment === "dine_in" && (
+                          <>
+                            <label htmlFor="order-table-number">Số bàn</label>
+                            <input
+                              id="order-table-number"
+                              value={tableNumber}
+                              onChange={(event) => setTableNumber(event.target.value)}
+                              maxLength={20}
+                              required
+                            />
+                          </>
+                        )}
                       </>
                     )}
                     <label htmlFor="order-note">Ghi chú (không bắt buộc)</label>
@@ -380,7 +422,7 @@ export function OrderProvider({ children }) {
                       onChange={(event) => setNote(event.target.value)}
                       maxLength={300}
                       rows={2}
-                      placeholder="Ví dụ: ít đường, 15 phút nữa tôi tới lấy"
+                      placeholder={isAtTable ? "Ví dụ: ít đường, ít đá" : "Ví dụ: ít đường, 15 phút nữa tôi tới lấy"}
                     />
                     {(orderError || !orderingOpen) && (
                       <p className="form-message form-message-error" role="alert">
@@ -392,11 +434,12 @@ export function OrderProvider({ children }) {
                       type="submit"
                       disabled={isSubmittingOrder || !orderingOpen}
                     >
-                      {isSubmittingOrder ? "Đang gửi đơn…" : "Gửi đơn cho quán"}
+                      {isSubmittingOrder ? "Đang gửi đơn…" : isAtTable ? "Gọi món" : "Gửi đơn cho quán"}
                     </button>
                     <p className="customer-order-note">
-                      Không cần đăng nhập. Trả tiền ở quầy khi nhận món. Quán chưa
-                      giao tận nơi.
+                      {isAtTable
+                        ? "Không cần đăng nhập. Bạn trả tiền ở quầy."
+                        : "Không cần đăng nhập. Trả tiền ở quầy khi nhận món. Quán chưa giao tận nơi."}
                     </p>
                   </form>
                 </>

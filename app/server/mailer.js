@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import nodemailer from "nodemailer";
 import { ADDRESS, SITE_NAME, SITE_URL } from "../src/cafe.js";
 import { DATA_DIR } from "./paths.js";
+import { tableLabel } from "../src/tableLabel.js";
 
 // Hộp thư của quán, giống nơi trang góp ý cũ đang gửi tới.
 const DEFAULT_SHOP_MAILBOX = "toidencafe@gmail.com";
@@ -93,13 +94,13 @@ const money = (value) => `${Number(value).toLocaleString("vi-VN")}đ`;
 /** Báo đơn mới cho quán. Trả "off" khi máy chủ chưa có tài khoản gửi mail. */
 export async function sendOrderMail(order) {
   if (!isMailConfigured()) return "off";
-  const place = order.fulfillment === "dine_in" ? `Tại quán, bàn ${order.tableNumber}` : "Mang đi";
+  const place = order.fulfillment === "dine_in" ? `Tại quán, ${tableLabel(order.tableNumber)}` : "Mang đi";
   const lines = order.items.map((item) => [`${item.name} × ${item.quantity}`, money(item.quantity * item.unitPrice)]);
   const link = `${SITE_URL}/admin/orders`;
   const text = [
     `Đơn #${order.id} · ${money(order.total)}`,
     place,
-    `${order.customerName} · ${order.customerPhone}`,
+    [order.customerName, order.customerPhone].filter(Boolean).join(" · "),
     "",
     ...lines.map(([name, price]) => `${name}: ${price}`),
     ...(order.note ? ["", `Ghi chú: ${order.note}`] : []),

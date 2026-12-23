@@ -209,6 +209,28 @@ export async function initializeDatabase() {
         REFERENCES orders(id) ON DELETE CASCADE
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+    CREATE TABLE IF NOT EXISTS order_changes (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      order_id BIGINT UNSIGNED NOT NULL,
+      actor_name VARCHAR(60) NOT NULL,
+      summary VARCHAR(500) NOT NULL,
+      old_total INT UNSIGNED NOT NULL,
+      new_total INT UNSIGNED NOT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT order_changes_order_fk FOREIGN KEY (order_id)
+        REFERENCES orders(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+    CREATE TABLE IF NOT EXISTS push_subscriptions (
+      id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      user_id BIGINT UNSIGNED NOT NULL,
+      endpoint_hash CHAR(64) NOT NULL UNIQUE,
+      subscription JSON NOT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT push_subscriptions_user_fk FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
     CREATE TABLE IF NOT EXISTS locations (
       id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
       name VARCHAR(120) NOT NULL,
@@ -337,6 +359,9 @@ export async function initializeDatabase() {
   if (!orderColumnNames.has("ready_at")) {
     await database.query("ALTER TABLE orders ADD COLUMN ready_at DATETIME NULL AFTER status");
   }
+  if (!orderColumnNames.has("reminded_at")) {
+    await database.query("ALTER TABLE orders ADD COLUMN reminded_at DATETIME NULL AFTER ready_at");
+  }
   if (!orderColumnNames.has("created_by")) {
     await database.query(`
       ALTER TABLE orders
@@ -350,6 +375,19 @@ export async function initializeDatabase() {
     SET orders.customer_name = users.name
     WHERE orders.customer_name = ''
   `);
+
+  const [orderItemColumns] = await database.query("SHOW COLUMNS FROM order_items LIKE 'menu_item_id'");
+  if (orderItemColumns.length === 0) {
+    await database.query("ALTER TABLE order_items ADD COLUMN menu_item_id BIGINT UNSIGNED NULL AFTER order_id");
+  }
+  const [historyColumns] = await database.query("SHOW COLUMNS FROM staff_shift_history LIKE 'staff_id'");
+  if (historyColumns.length === 0) {
+    await database.query(`
+      ALTER TABLE staff_shift_history
+      ADD COLUMN actor_id BIGINT UNSIGNED NULL AFTER shift_id,
+      ADD COLUMN staff_id BIGINT UNSIGNED NULL AFTER actor_name
+    `);
+  }
 
   const [categoryColumn] = await database.query(
     "SHOW COLUMNS FROM menu_items LIKE 'category'",

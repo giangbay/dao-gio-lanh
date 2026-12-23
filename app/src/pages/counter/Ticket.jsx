@@ -1,24 +1,47 @@
 import { useState } from "react";
-import { TOPPING_PRICE } from "../../cafe.js";
 import Icon from "../../components/Icon.jsx";
 import { formatPrice } from "../../format.js";
 import { PAYMENT_LABELS } from "../admin/orderActions.js";
 
-function Stepper({ name, quantity, onChange }) {
+function Stepper({ name, quantity, canAdd = true, onChange }) {
   return (
     <span className="stepper">
       <button type="button" aria-label={`Bớt ${name}`} disabled={quantity === 0} onClick={() => onChange(quantity - 1)}><Icon name="minus" /></button>
       <b key={quantity}>{quantity}</b>
-      <button type="button" aria-label={`Thêm ${name}`} onClick={() => onChange(quantity + 1)}><Icon name="plus" /></button>
+      <button type="button" aria-label={`Thêm ${name}`} disabled={!canAdd} onClick={() => onChange(quantity + 1)}><Icon name="plus" /></button>
     </span>
   );
 }
 
-/** Đơn đang gõ: các món, thông tin nhận món và ba nút tạo đơn theo cách khách trả tiền. */
-export default function Ticket({ ticket, error, isSaving, onCreate }) {
-  const { lines, toppings, total, count, fulfillment, change } = ticket;
+function getLineNote({ price, quantity, isSoldOut, isKept }) {
+  if (!isSoldOut) return formatPrice(price * quantity);
+  return isKept ? `${formatPrice(price * quantity)}, đã hết nên không gọi thêm được` : "Vừa báo hết, bạn bỏ món này";
+}
 
-  if (lines.length === 0) {
+/** Lưu đơn đang sửa: tổng mới và chênh lệch so với trước. */
+function SaveChanges({ order, total, isSaving, isEmpty, onSave, onLeave }) {
+  const difference = total - order.total;
+  return (
+    <>
+      {difference !== 0 && (
+        <p className="ticket-difference">
+          <span>{order.payment ? (difference > 0 ? "Thu thêm của khách" : "Trả lại khách") : difference > 0 ? "Tăng so với lúc đầu" : "Giảm so với lúc đầu"}</span>
+          <strong>{formatPrice(Math.abs(difference))}</strong>
+        </p>
+      )}
+      <div>
+        <button className="button button-outline" type="button" disabled={isSaving} onClick={onLeave}>Không sửa nữa</button>
+        <button className="button" type="button" disabled={isSaving || isEmpty} onClick={onSave}><Icon name="check" />{isSaving ? "Đang lưu…" : "Lưu đơn"}</button>
+      </div>
+    </>
+  );
+}
+
+/** Đơn đang gõ: các món, thông tin nhận món và ba nút tạo đơn theo cách khách trả tiền. */
+export default function Ticket({ ticket, order, error, isSaving, onCreate, onSave, onLeave }) {
+  const { lines, toppings, toppingPrice, total, count, fulfillment, change } = ticket;
+
+  if (lines.length === 0 && !order) {
     return (
       <div className="ticket-empty">
         <Icon name="receipt" />
@@ -31,17 +54,18 @@ export default function Ticket({ ticket, error, isSaving, onCreate }) {
     <div className="ticket-form">
       <div className="ticket-scroll">
         <ul className="ticket-lines">
-          {lines.map(({ item, quantity }) => (
-            <li key={item.id} className={item.status === "soldout" ? "is-soldout" : undefined}>
+          {lines.length === 0 && <li className="ticket-none">Chưa còn món nào. Khách không lấy nữa thì bạn huỷ đơn ở bảng đơn.</li>}
+          {lines.map((line) => (
+            <li key={line.id} className={line.isSoldOut && !line.isKept ? "is-soldout" : undefined}>
               <span>
-                <strong>{item.name}</strong>
-                <small>{item.status === "soldout" ? "Vừa báo hết, bạn bỏ món này" : formatPrice(item.price * quantity)}</small>
+                <strong>{line.name}</strong>
+                <small>{getLineNote(line)}</small>
               </span>
-              <Stepper name={item.name} quantity={quantity} onChange={(next) => ticket.setQuantity(item.id, next)} />
+              <Stepper name={line.name} quantity={line.quantity} canAdd={line.canAdd} onChange={(next) => ticket.setQuantity(line.id, next)} />
             </li>
           ))}
           <li className="ticket-topping">
-            <span><strong>Topping</strong><small>{formatPrice(TOPPING_PRICE)} một phần</small></span>
+            <span><strong>Topping</strong><small>{formatPrice(toppingPrice)} một phần</small></span>
             <Stepper name="topping" quantity={toppings} onChange={ticket.setToppings} />
           </li>
         </ul>
@@ -72,11 +96,15 @@ export default function Ticket({ ticket, error, isSaving, onCreate }) {
       <div className="ticket-pay">
         {error && <p className="form-message form-message-error" role="alert">{error}</p>}
         <p><span>{count} món{toppings > 0 && `, ${toppings} topping`}</span><strong>{formatPrice(total)}</strong></p>
-        <div>
-          <button className="button" type="button" disabled={isSaving} onClick={() => onCreate("cash")}><Icon name="cash" />Thu tiền mặt</button>
-          <button className="button" type="button" disabled={isSaving} onClick={() => onCreate("transfer")}><Icon name="transfer" />Chuyển khoản</button>
-          <button className="button button-outline" type="button" disabled={isSaving} onClick={() => onCreate(null)}>Tạo đơn, thu tiền sau</button>
-        </div>
+        {order ? (
+          <SaveChanges order={order} total={total} isSaving={isSaving} isEmpty={lines.length === 0} onSave={onSave} onLeave={onLeave} />
+        ) : (
+          <div>
+            <button className="button" type="button" disabled={isSaving} onClick={() => onCreate("cash")}><Icon name="cash" />Thu tiền mặt</button>
+            <button className="button" type="button" disabled={isSaving} onClick={() => onCreate("transfer")}><Icon name="transfer" />Chuyển khoản</button>
+            <button className="button button-outline" type="button" disabled={isSaving} onClick={() => onCreate(null)}>Tạo đơn, thu tiền sau</button>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -125,6 +153,25 @@ export function TicketDone({ order, onNext, onDeliver, onCancel, isSaving, error
         <Icon name="check" />{order.payment ? "Đã giao món" : "Đã giao và thu tiền"}
       </button>
       <button className="order-cancel" type="button" disabled={isSaving} onClick={onCancel}>Huỷ đơn này</button>
+    </div>
+  );
+}
+
+/** Màn hình sau khi lưu đơn vừa sửa, nhắc phần tiền còn phải thu thêm hay trả lại. */
+export function EditDone({ result, onClose }) {
+  const difference = result.total - result.previousTotal;
+  return (
+    <div className="ticket-done" role="status">
+      <span className="ticket-done-mark" aria-hidden="true"><Icon name="check" /></span>
+      <h3>Đã lưu đơn #{result.id}</h3>
+      <p>Tổng mới {formatPrice(result.total)}{!result.payment && ", thu khi giao món"}.</p>
+      {result.payment && difference !== 0 && (
+        <div className="ticket-change">
+          <h3>{difference > 0 ? "Thu thêm của khách" : "Trả lại khách"}</h3>
+          <p><strong>{formatPrice(Math.abs(difference))}</strong></p>
+        </div>
+      )}
+      <button className="button" type="button" autoFocus onClick={onClose}>Về bảng đơn</button>
     </div>
   );
 }

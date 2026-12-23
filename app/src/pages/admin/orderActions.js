@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { fetchApi } from "../../api.js";
 import { useStaffOrders } from "../../context/StaffOrdersContext.jsx";
+import { tableTitle } from "../../tableLabel.js";
 
 export const ORDER_STATUS_LABELS = {
   awaiting_payment: "Chờ thanh toán",
@@ -32,7 +33,7 @@ export function getNextStep(order) {
 
 /** "Bàn 4", "Tại quán" hoặc "Mang đi" */
 export const getOrderPlace = ({ fulfillment, tableNumber }) =>
-  fulfillment !== "dine_in" ? "Mang đi" : tableNumber ? `Bàn ${tableNumber}` : "Tại quán";
+  fulfillment !== "dine_in" ? "Mang đi" : tableNumber ? tableTitle(tableNumber) : "Tại quán";
 
 /** Đổi trạng thái đơn, dùng chung cho trang tổng quan và bảng đơn. */
 export function useOrderActions() {

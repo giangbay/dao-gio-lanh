@@ -26,11 +26,13 @@ function Person({ shift, status, canApprove, canCancel, isApproving, isCancellin
   );
 }
 
-/** Một ca trong ngày: giờ làm, ai đã đăng ký, nút đăng ký và ô ghi chú. */
-export default function ShiftSlot({ option, people, isMine, isPast, isLoading, form, onOpen }) {
+/** Một ca trong ngày: giờ làm, ai đã đăng ký, nút đăng ký (nhân viên) hoặc xếp ca (quản trị viên). */
+export default function ShiftSlot({ option, people, isAdmin, isMine, isPast, isLoading, form, onOpen }) {
   const isFull = people.length >= MAX_PEOPLE;
   const noteId = `ghi-chu-ca-${option.tone}`;
-  const blockedLabel = isMine ? "Đã đăng ký" : isFull ? "Đủ người" : isPast ? "Đã qua" : "";
+  const staffId = `nguoi-lam-ca-${option.tone}`;
+  // Quản trị viên xếp được cả ca đã qua trong tuần, để ghi công cho người quên đăng ký.
+  const blockedLabel = isMine && !isAdmin ? "Đã đăng ký" : isFull ? "Đủ người" : isPast && !isAdmin ? "Đã qua" : "";
 
   return (
     <section className={`slot is-${option.tone}`} aria-label={`Ca ${option.name.toLowerCase()} ${option.startTime} đến ${option.endTime}`}>
@@ -41,8 +43,8 @@ export default function ShiftSlot({ option, people, isMine, isPast, isLoading, f
       </header>
       <div className="slot-action">
         {blockedLabel
-          ? <span className={`slot-state${isMine ? " is-mine" : ""}`}>{isMine && <Icon name="check" />}{blockedLabel}</span>
-          : !form && <button className="slot-register" type="button" disabled={isLoading} onClick={onOpen}>Đăng ký</button>}
+          ? <span className={`slot-state${isMine && !isAdmin ? " is-mine" : ""}`}>{isMine && !isAdmin && <Icon name="check" />}{blockedLabel}</span>
+          : !form && <button className="slot-register" type="button" disabled={isLoading} onClick={onOpen}>{isAdmin ? "Xếp ca" : "Đăng ký"}</button>}
         <small className="slot-count" aria-label={`${people.length} trên ${MAX_PEOPLE} người`}>
           {Array.from({ length: MAX_PEOPLE }, (_, index) => <i key={index} className={index < people.length ? "is-taken" : undefined} />)}
           {people.length}/{MAX_PEOPLE}
@@ -59,10 +61,21 @@ export default function ShiftSlot({ option, people, isMine, isPast, isLoading, f
             form.onSubmit();
           }}
         >
+          {isAdmin && (
+            <>
+              <label htmlFor={staffId}>Người làm</label>
+              <select id={staffId} value={form.staffId} required onChange={(event) => form.onStaff(event.target.value)}>
+                <option value="">Chọn người</option>
+                {form.staff.map((person) => (
+                  <option key={person.id} value={person.id} disabled={people.some(({ shift }) => String(shift.userId) === String(person.id))}>{person.name}</option>
+                ))}
+              </select>
+            </>
+          )}
           <label htmlFor={noteId}>Ghi chú (không bắt buộc)</label>
           <textarea id={noteId} value={form.note} onChange={(event) => form.onNote(event.target.value)} maxLength={300} rows={2} />
           <div>
-            <button className="button button-small" type="submit" disabled={form.isSaving}>{form.isSaving ? "Đang lưu…" : "Gửi đăng ký"}</button>
+            <button className="button button-small" type="submit" disabled={form.isSaving}>{form.isSaving ? "Đang lưu…" : isAdmin ? "Xếp ca" : "Gửi đăng ký"}</button>
             <button className="slot-cancel" type="button" disabled={form.isSaving} onClick={form.onClose}>Đóng</button>
           </div>
         </form>

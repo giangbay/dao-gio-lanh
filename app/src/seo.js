@@ -55,6 +55,7 @@ const PRIVATE_TITLES = [
   [/^\/chat$/, "Cộng đồng Cafe 448"],
   [/^\/(shifts|payroll)$/, "Ca làm · Cafe 448"],
   [/^\/orders$/, "Đơn hàng · Cafe 448"],
+  [/^\/orders\/\d+\/edit$/, "Sửa đơn · Cafe 448"],
   [/^\/orders\/new$/, "Tạo đơn tại quầy · Cafe 448"],
 ];
 export const INDEXABLE_PAGES = Object.keys(STATIC_PAGES).filter((path) => !STATIC_PAGES[path].noindex);

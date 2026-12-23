@@ -21,6 +21,7 @@ export async function fetchApi(path, options = {}) {
       status: response.status,
       details: payload?.errors,
       unavailable: payload?.unavailable,
+      tableCode: payload?.tableCode,
     });
   }
 

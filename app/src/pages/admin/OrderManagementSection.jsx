@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { PushInvite } from "../../components/AlertsMenu.jsx";
 import Icon from "../../components/Icon.jsx";
 import { fetchApi } from "../../api.js";
 import { useSite } from "../../context/SiteContext.jsx";
@@ -36,6 +37,12 @@ function OrderCard({ order, actions }) {
         ))}
       </ul>
       {order.note && <p className="order-note">{order.note}</p>}
+      {order.change && next && (
+        <p className="order-changed">
+          <strong>{order.change.by} sửa lúc {formatDateTime(order.change.at).slice(0, 5)}:</strong> {order.change.summary}
+          {order.payment && order.change.oldTotal !== order.change.newTotal && `. ${order.change.newTotal > order.change.oldTotal ? "Thu thêm" : "Trả lại"} ${formatPrice(Math.abs(order.change.newTotal - order.change.oldTotal))}`}
+        </p>
+      )}
       {order.channel === "counter" && (
         <p className="order-source">
           <span>{order.createdBy ?? "Nhân viên"} tạo tại quầy</span>
@@ -46,6 +53,7 @@ function OrderCard({ order, actions }) {
         <strong>{formatPrice(order.total)}</strong>
         {next && (
           <>
+            <Link className="order-edit" to={`/orders/${order.id}/edit`}>Sửa</Link>
             <button className="order-cancel" type="button" onClick={() => actions.cancel(order)} disabled={isUpdating}>Huỷ đơn</button>
             <button className="button button-small" type="button" onClick={() => actions.advance(order)} disabled={isUpdating}>
               {isUpdating ? "Đang lưu…" : next.label}
@@ -102,6 +110,7 @@ export default function OrderManagementSection({ id = "orders" }) {
         </div>
       </header>
 
+      <PushInvite />
       {!connected && <p className="form-message form-message-error" role="alert">Mất kết nối, đơn mới có thể chưa hiện. Trang đang tự nối lại.</p>}
       {(actions.error || loadError) && <p className="form-message form-message-error" role="alert">{actions.error || loadError}</p>}
 
