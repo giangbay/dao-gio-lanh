@@ -28,6 +28,14 @@ export const database = mysql.createPool({
   decimalNumbers: true,
 });
 
+// Cột TIMESTAMP được đọc theo múi giờ của phiên, còn mọi phép tính giờ Hà Nội (DATE_ADD 7 giờ, timezone "Z")
+// giả định phiên là UTC. Đặt rõ cho mỗi kết nối mới để không phụ thuộc múi giờ MySQL trên máy chủ.
+database.pool.on("connection", (connection) => {
+  connection.query("SET time_zone = '+00:00'", (error) => {
+    if (error) console.error("Không đặt được múi giờ UTC cho kết nối MySQL:", error.message);
+  });
+});
+
 export async function execute(sql, parameters = []) {
   const [result] = await database.execute(sql, parameters);
   return result;
