@@ -8,7 +8,7 @@ export const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (characte
 /** JSON đặt trong thẻ <script>: không để "</script>" hay "<!--" trong dữ liệu đóng thẻ. */
 const safeJson = (value) => JSON.stringify(value).replace(/</g, "\\u003c").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
 
-export { cafeLd, INDEXABLE_PAGES, menuItemMeta, notFoundMeta, pageMeta, postMeta } from "./seo.js";
+export { cafeLd, groupOfPath, INDEXABLE_PAGES, menuItemMeta, notFoundMeta, pageMeta, postMeta } from "./seo.js";
 export { getMenuItemPath } from "./menuSlug.js";
 
 export function renderHead(meta) {

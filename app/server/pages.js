@@ -21,13 +21,18 @@ const PAGE_DATA = {
 };
 
 export async function createPages({ getMenu, getSite }) {
-  const { template, renderHead, renderData, renderApp, pageMeta, menuItemMeta, postMeta, notFoundMeta, getMenuItemPath } =
+  const { template, renderHead, renderData, renderApp, groupOfPath, pageMeta, menuItemMeta, postMeta, notFoundMeta, getMenuItemPath } =
     await loadBuild();
   const loaders = { "/menu": getMenu, "/blog": postCards };
   const cache = new Map();
 
   async function describe(path) {
     const data = { "/site": await getSite() };
+    if (groupOfPath(path)) {
+      Object.assign(data, { "/menu": await getMenu(), "/blog": postCards() });
+      const meta = pageMeta(path, data);
+      return { status: meta.noindex ? 404 : 200, meta, data };
+    }
     const slug = /^\/(menu|shop|blog)\/([^/]+)$/.exec(path);
     if (slug?.[1] === "blog") {
       const detail = postDetail(slug[2]);

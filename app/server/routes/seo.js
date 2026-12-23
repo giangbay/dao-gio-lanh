@@ -2,8 +2,10 @@
 import express from "express";
 import { SITE_NAME, SITE_URL } from "../../src/cafe.js";
 import { getMenuItemPath } from "../../src/menuSlug.js";
-import { isShopCategory } from "../../src/menuCategories.js";
+import { BEVERAGE_CATEGORIES, isShopCategory } from "../../src/menuCategories.js";
 import { INDEXABLE_PAGES } from "../../src/seo.js";
+import { hasStory } from "../../src/productGuides.js";
+import { GROUP_DRAWINGS } from "../../src/stockPhotos.js";
 import { postCards } from "../content/posts.js";
 import { asyncRoute } from "../http.js";
 import { escapeHtml } from "../mailer.js";
@@ -17,7 +19,8 @@ export function sitemapEntries(items) {
       path,
       lastmod: path === "/blog" ? posts[0]?.date : undefined,
     })),
-    ...items.filter((item) => item.introduction).map((item) => ({ path: getMenuItemPath(item) })),
+    ...BEVERAGE_CATEGORIES.filter(({ value }) => items.some((item) => item.category === value)).map(({ path }) => ({ path })),
+    ...items.filter(hasStory).map((item) => ({ path: getMenuItemPath(item) })),
     ...posts.map((post) => ({ path: `/blog/${post.slug}`, lastmod: post.updated || post.date })),
   ];
 }
@@ -28,6 +31,12 @@ export function createSeoRouter({ getMenu }) {
   // Địa chỉ của website trước.
   router.get(["/quan-tri", "/quan-tri.html"], (_request, response) => response.redirect(302, "/admin"));
   router.get(["/dao-gio-lanh", "/index.html"], (_request, response) => response.redirect(301, "/"));
+  // Ảnh của nhóm món từng có tên nửa Anh nửa Việt (nhom-tea). Bài đã chia sẻ còn trỏ tới tên cũ.
+  router.get(/^\/photos\/minh-hoa\/(nhom-[a-z]+)(-\d+\.webp)$/, (request, response, next) => {
+    const name = GROUP_DRAWINGS[request.params[0]];
+    if (name) response.redirect(301, `/photos/minh-hoa/${name}${request.params[1]}`);
+    else next();
+  });
   // Mỗi trang một địa chỉ: bỏ dấu / ở cuối. Gộp các dấu / ở đầu để không chuyển hướng ra trang khác.
   router.get(/.\/+$/, (request, response, next) => {
     if (request.path.startsWith("/api/")) return next();

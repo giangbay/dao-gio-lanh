@@ -546,6 +546,7 @@
 
 .drink-copy p {
   margin: 0;
+  padding-right: 46px;
   color: var(--muted);
   font-size: 14px;
 }
@@ -2430,5 +2431,195 @@
 @media (max-width: 719px) {
   .site-order.has-cart {
     display: none;
+  }
+}
+
+/* ---------- Trang riêng của từng nhóm món ---------- */
+.menu-head.is-group {
+  padding: 26px 0 clamp(62px, 6vw, 84px);
+}
+
+/* Ảnh của nhóm nằm bên phải và tan dần về phía chữ, để thấy trọn ly nước. */
+.menu-head.is-group > img {
+  right: 0;
+  left: auto;
+  width: 66%;
+  object-position: 50% 62%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 46%);
+  mask-image: linear-gradient(90deg, transparent, #000 46%);
+}
+
+.menu-head.is-group::before {
+  background: linear-gradient(90deg, rgb(10 21 46 / 80%) 34%, rgb(10 21 46 / 8%) 78%);
+}
+
+.menu-head .crumbs {
+  margin-bottom: clamp(20px, 3vw, 38px);
+  color: #c4d2ea;
+}
+
+.menu-head .crumbs a:hover {
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .menu-head.is-group > img {
+    width: 100%;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  .menu-head.is-group::before {
+    background: linear-gradient(90deg, rgb(10 21 46 / 90%), rgb(10 21 46 / 62%));
+  }
+}
+
+.drink-grid + .menu-photo-note {
+  margin-top: 26px;
+}
+
+.menu-head.is-group p {
+  margin: 14px 0 0;
+}
+
+.menu-head .menu-head-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.menu-head-facts strong {
+  padding: 7px 14px;
+  border-radius: 12px;
+  background: rgb(255 255 255 / 15%);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 640;
+}
+
+.menu-bar nav .menu-bar-all {
+  min-height: 52px;
+  padding: 0 16px;
+}
+
+.menu-group h2 a:hover {
+  color: var(--plate);
+}
+
+.group-guide > .container {
+  display: grid;
+  gap: 48px clamp(32px, 6vw, 84px);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+}
+
+.group-guide h2 {
+  margin-bottom: 18px;
+  font-size: clamp(1.7rem, 2.6vw, 2.25rem);
+}
+
+.group-picks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group-picks li {
+  display: grid;
+  gap: 8px 20px;
+  padding: 15px 0;
+  border-top: 1px dashed #bccbe4;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+}
+
+.group-picks li > span:first-child {
+  color: var(--muted);
+}
+
+.group-picks li > span:last-child {
+  display: grid;
+  gap: 6px;
+}
+
+.group-picks a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 660;
+}
+
+.group-picks a:hover {
+  color: var(--plate);
+}
+
+.group-picks b {
+  color: var(--plate);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+}
+
+.group-faq {
+  display: grid;
+  gap: 10px;
+}
+
+.group-faq details {
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+}
+
+.group-faq summary {
+  display: flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 20px;
+  cursor: pointer;
+  font-weight: 650;
+  line-height: 1.35;
+  list-style: none;
+}
+
+.group-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.group-faq summary .icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  color: var(--plate);
+  rotate: 90deg;
+  transition: rotate 0.25s var(--ease);
+}
+
+.group-faq [open] summary .icon {
+  rotate: -90deg;
+}
+
+.group-faq details p {
+  margin: 0;
+  padding: 0 20px 18px;
+  color: var(--muted);
+}
+
+.site-foot .site-foot-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 12px;
+}
+
+@media (max-width: 860px) {
+  .group-guide > .container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .group-picks li {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

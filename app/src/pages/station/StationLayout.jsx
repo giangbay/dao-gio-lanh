@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import Icon from "../../components/Icon.jsx";
 import { DrinkPhoto, StockPhoto } from "../../components/StockPhoto.jsx";
 import { formatPrice } from "../../format.js";
-import { isShopCategory, MENU_CATEGORIES } from "../../menuCategories.js";
+import { getMenuCategory, MENU_CATEGORIES } from "../../menuCategories.js";
 import { matcher } from "../../plainText.js";
 import { flyToTicket } from "./flyToTicket.js";
 import { useClosePopup } from "./popupContext.js";
@@ -63,7 +63,7 @@ function useSlidingMark(listRef, current) {
   }, [listRef, current]);
 }
 
-const photoOf = (category) => (isShopCategory(category) ? "nhom-coffee" : `nhom-${category}`);
+const photoOf = (category) => getMenuCategory(category).photo ?? "menu-ca-phe";
 
 function FullscreenButton() {
   const [isFull, setIsFull] = useState(false);

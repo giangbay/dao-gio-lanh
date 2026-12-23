@@ -1,52 +1,979 @@
 {
-  "ca-phe-den": {"photo":"photo-1662105489808-f3dd79b7f13c","by":"Irish83","link":"https://unsplash.com/photos/a-glass-of-water-on-a-table-h0QaLWVOOxA","alt":"Ảnh minh hoạ Cà phê đen","ratio":"4:5","widths":[480,800],"focus":[0.52,0.55]},
-  "ca-phe-nau": {"photo":"photo-1761673930163-8d3d6d73cd7a","by":"Hannah Reid","link":"https://unsplash.com/photos/iced-coffee-with-cinnamon-and-ice-cubes-LPDn9x-F6GM","alt":"Ảnh minh hoạ Cà phê nâu","ratio":"4:5","widths":[480,800]},
-  "bac-xiu": {"photo":"photo-1764298490445-6add12301888","by":"Winston Chen","link":"https://unsplash.com/photos/iced-coffee-with-milk-and-ice-in-a-glass-nIZl9PuwMXk","alt":"Ảnh minh hoạ Bạc xỉu","ratio":"4:5","widths":[480,800]},
-  "ca-phe-muoi": {"photo":"photo-1741321723872-d5bcc5e1f99e","by":"Kseniia Selkälä","link":"https://unsplash.com/photos/iced-coffee-with-foam-and-cinnamon-OEYlYp5TBoA","alt":"Ảnh minh hoạ Cà phê muối","ratio":"4:5","widths":[480,800]},
-  "coldbrew": {"photo":"photo-1517959105821-eaf2591984ca","by":"Blake Wisz","link":"https://unsplash.com/photos/selective-focus-photo-of-glass-of-brown-liquid-X6aY_j6JD_Y","alt":"Ảnh minh hoạ Coldbrew","ratio":"4:5","widths":[480,800],"focus":[0.5,0.6]},
-  "nuoc-ep-dua-hau": {"photo":"photo-1680954464671-6191ab264214","by":"rohollah saberi","link":"https://unsplash.com/photos/a-glass-of-watermelon-and-ice-cubes-on-a-table-21QZGQKpOYE","alt":"Ảnh minh hoạ Nước ép dưa hấu","ratio":"4:5","widths":[480,800]},
-  "nuoc-dua": {"photo":"photo-1711974240644-a6fd77782b40","by":"Olena Derebera","link":"https://unsplash.com/photos/a-green-drink-sitting-on-top-of-a-wooden-table-axBMqWQMo_Q","alt":"Ảnh minh hoạ Nước dừa","ratio":"4:5","widths":[480,800],"focus":[0.46,0.6]},
-  "nuoc-chanh": {"photo":"photo-1621263764928-df1444c5e859","by":"JULIET FRÍAS","link":"https://unsplash.com/photos/clear-drinking-glass-with-lemon-juice-WDgN0XclV_w","alt":"Ảnh minh hoạ Nước chanh","ratio":"4:5","widths":[480,800]},
-  "nuoc-ep-mix": {"photo":"photo-1647275486864-1b29efb0d570","by":"Irene Fernandez","link":"https://unsplash.com/photos/a-cake-with-fruit-on-top-of-a-car-XJ_5csAf4xM","alt":"Ảnh minh hoạ Nước ép mix","ratio":"4:5","widths":[480,800],"focus":[0.45,0.5]},
-  "nuoc-ep-tao": {"photo":"photo-1716834092653-bf887f1f29d6","by":"David Foodphototasty","link":"https://unsplash.com/photos/a-plate-of-apples-and-a-glass-of-apple-juice--QWQC3Yns5w","alt":"Ảnh minh hoạ Nước ép táo","ratio":"4:5","widths":[480,800],"focus":[0.66,0.45]},
-  "nuoc-ep-oi": {"photo":"photo-1629367308683-4cc09547448a","by":"VD Photography","link":"https://unsplash.com/photos/green-apple-fruit-on-white-and-blue-ceramic-plate-v3orUZNwPno","alt":"Ảnh minh hoạ Nước ép ổi","ratio":"4:5","widths":[480,800]},
-  "nuoc-ep-cam": {"photo":"photo-1689066117649-0ca9762fc92c","by":"Sandie Peters","link":"https://unsplash.com/photos/a-glass-of-orange-juice-on-a-wooden-table-tGrudeNNGSE","alt":"Ảnh minh hoạ Nước ép cam","ratio":"4:5","widths":[480,800],"focus":[0.5,0.55]},
-  "nuoc-ep-buoi": {"photo":"photo-1752550901046-ad49e6063dd7","by":"Photo Tora","link":"https://unsplash.com/photos/refreshing-grapefruit-drink-on-a-wooden-tray-Xf6Uc2rHp74","alt":"Ảnh minh hoạ Nước ép bưởi","ratio":"4:5","widths":[480,800],"focus":[0.45,0.5]},
-  "nuoc-ep-le": {"photo":"photo-1679065104326-37eb353c411e","by":"Max Böhme","link":"https://unsplash.com/photos/a-green-pear-sitting-on-top-of-a-white-table-P-S2zNn0Q0g","alt":"Ảnh minh hoạ Nước ép lê","ratio":"4:5","widths":[480,800],"focus":[0.5,0.8]},
-  "nuoc-ep-chanh-leo": {"photo":"photo-1794924602945-3bcf1c852a10","by":"yasara hansani","link":"https://unsplash.com/photos/passion-fruit-cocktail-in-textured-glass-p_gN-gTs5Wo","alt":"Ảnh minh hoạ Nước ép chanh leo","ratio":"4:5","widths":[480,800]},
-  "nuoc-ep-dua": {"photo":"photo-1607644536940-6c300b5784c5","by":"YesMore Content","link":"https://unsplash.com/photos/yellow-juice-in-clear-drinking-glass-ywS7HzUNjuM","alt":"Ảnh minh hoạ Nước ép dứa","ratio":"4:5","widths":[480,800],"focus":[0.36,0.6]},
-  "nuoc-ep-luu": {"photo":"photo-1603028769333-009800f4e059","by":"Sahand Babali","link":"https://unsplash.com/photos/clear-drinking-glass-with-red-liquid-on-brown-wooden-table-9cvQ_gujwTU","alt":"Ảnh minh hoạ Nước ép lựu","ratio":"4:5","widths":[480,800],"focus":[0.52,0.5]},
-  "sinh-to-bo": {"photo":"photo-1630252595285-3bbcb51378d8","by":"Cheene Rubin","link":"https://unsplash.com/photos/clear-drinking-glass-with-green-liquid-eFm5TwtuQIU","alt":"Ảnh minh hoạ Sinh tố bơ","ratio":"4:5","widths":[480,800],"focus":[0.5,0.55]},
-  "sinh-to-chuoi": {"photo":"photo-1707219811295-0f283760668b","by":"Elena Leya","link":"https://unsplash.com/photos/a-banana-and-a-glass-of-smoothie-on-a-table-dj0Np1jooWk","alt":"Ảnh minh hoạ Sinh tố chuối","ratio":"4:5","widths":[480,800]},
-  "sinh-to-dau": {"photo":"photo-1579954115545-a95591f28bfc","by":"Sebastian Coman Photography","link":"https://unsplash.com/photos/strawberry-shake-in-clear-drinking-glass-rwBJaJdesGg","alt":"Ảnh minh hoạ Sinh tố dâu","ratio":"4:5","widths":[480,800],"focus":[0.5,0.55]},
-  "sinh-to-xoai": {"photo":"photo-1623065422902-30a2d299bbe4","by":"Julia Zyablova","link":"https://unsplash.com/photos/a-glass-filled-with-a-smoothie-next-to-a-mango-KlVIYmGVRQ8","alt":"Ảnh minh hoạ Sinh tố xoài","ratio":"4:5","widths":[480,800]},
-  "sinh-to-viet-quat": {"photo":"photo-1643470758221-45463a3d210a","by":"Bakd&Raw by Karolin Baitinger","link":"https://unsplash.com/photos/a-purple-smoothie-in-a-glass-with-a-spoon-G-qUSofkSr4","alt":"Ảnh minh hoạ Sinh tố việt quất","ratio":"4:5","widths":[480,800]},
-  "chanh-tuyet": {"photo":"photo-1526424382096-74a93e105682","by":"Alexander Mils","link":"https://unsplash.com/photos/two-clear-glass-cups-kcYXj4tBtes","alt":"Ảnh minh hoạ Chanh tuyết","ratio":"4:5","widths":[480,800]},
-  "tra-chanh": {"photo":"photo-1584351056582-50d8bbb8ea18","by":"Katrin Hauf","link":"https://unsplash.com/photos/clear-drinking-glass-with-sliced-lemon-weB2PvbQrnY","alt":"Ảnh minh hoạ Trà chanh","ratio":"4:5","widths":[480,800]},
-  "tra-hoa-cuc": {"photo":"photo-1654713803623-3d2b9d39f6b3","by":"Monika Grabkowska","link":"https://unsplash.com/photos/a-cup-of-green-tea-next-to-some-flowers-VbkrCpVF7yk","alt":"Ảnh minh hoạ Trà hoa cúc","ratio":"4:5","widths":[480,800]},
-  "tra-dau": {"photo":"photo-1497534446932-c925b458314e","by":"Whitney Wright","link":"https://unsplash.com/photos/three-clear-drinking-glasses-filled-with-juice-TgQkxQc-t_U","alt":"Ảnh minh hoạ Trà dâu","ratio":"4:5","widths":[480,800]},
-  "tra-gung": {"photo":"photo-1682530016867-6fcc63df0cfb","by":"Kelly Sikkema","link":"https://unsplash.com/photos/a-cup-of-tea-with-lemon-and-ginger-on-a-cutting-board-GDpTZESzJDQ","alt":"Ảnh minh hoạ Trà gừng","ratio":"4:5","widths":[480,800],"focus":[0.5,0.5]},
-  "tra-thai-xanh": {"photo":"photo-1634473115412-8fa5b647ef59","by":"Sittinat Thurdnampetch","link":"https://unsplash.com/photos/a-drink-sitting-on-a-plate-on-a-table-nRXb6XoUZiA","alt":"Ảnh minh hoạ Trà Thái xanh","ratio":"4:5","widths":[480,800]},
-  "tra-thai-do": {"photo":"photo-1644204010193-a35de7b0d702","by":"Markus Winkler","link":"https://unsplash.com/photos/a-glass-of-liquid-sitting-on-top-of-a-wooden-table-p5R0TioQfaY","alt":"Ảnh minh hoạ Trà Thái đỏ","ratio":"4:5","widths":[480,800]},
-  "tra-dao-cam-sa": {"photo":"photo-1676693420436-7fa448f054eb","by":"Tkhao Khoang","link":"https://unsplash.com/photos/a-glass-filled-with-ice-and-fruit-on-top-of-a-table-IvyJqrkq1Zc","alt":"Ảnh minh hoạ Trà đào cam sả","ratio":"4:5","widths":[480,800]},
-  "sua-chua": {"photo":"photo-1721766312772-11a51fa1afa8","by":"Bennet","link":"https://unsplash.com/photos/a-table-topped-with-desserts-on-top-of-a-metal-tray-D6z7hWlFUUI","alt":"Ảnh minh hoạ Sữa chua","ratio":"4:5","widths":[480,800],"focus":[0.55,0.5]},
-  "huong-duong": {"photo":"photo-1740993384303-2481620a0277","by":"Zulfahmi Al Ridhawi","link":"https://unsplash.com/photos/sunflower-seeds-in-a-wooden-bowl-and-spoon-XrIO-QpmSms","alt":"Ảnh minh hoạ Hướng dương","ratio":"4:5","widths":[480,800],"focus":[0.42,0.4]},
-  "latte-xanh": {"photo":"photo-1641962850896-5969034fcd77","by":"Yitzhak Rodriguez","link":"https://unsplash.com/photos/a-person-holding-a-cup-of-coffee-in-their-hand-ksIGs76DnLA","alt":"Tay người pha chế đưa ly latte trong tách xanh","ratio":"4:5","widths":[480,800,1200]},
-  "rot-sua": {"photo":"photo-1589985902809-39d25db22101","by":"Ieva Kisunaite","link":"https://unsplash.com/photos/clear-drinking-glass-with-ice-cubes-Up5VtspHhaM","alt":"Rót sữa vào ly cà phê đá","ratio":"4:5","widths":[480,800,1200]},
-  "nhom-coffee": {"photo":"photo-1586011066531-f3a64f20d51d","by":"Ben Garratt","link":"https://unsplash.com/photos/man-in-white-dress-shirt-holding-silver-spoon-uhMi-ym4-to","alt":"Người pha chế rót sữa vào tách cà phê","ratio":"3:2","widths":[240,480,800,1200]},
-  "nhom-juice": {"photo":"photo-1580912534328-fbc00d6f7e9f","by":"Ben Ashby","link":"https://unsplash.com/photos/sliced-orange-fruits-on-black-surface-TAqEFzBEKbY","alt":"Cam, bưởi và chanh cắt lát","ratio":"3:2","widths":[240,480,800,1200]},
-  "nhom-smoothie": {"photo":"photo-1645783916385-1c99860a2a42","by":"Fanny Gustafsson","link":"https://unsplash.com/photos/two-glasses-filled-with-different-types-of-smoothies-6SF8k95CfJ4","alt":"Hai ly sinh tố xoài và việt quất","ratio":"3:2","widths":[240,480,800,1200]},
-  "nhom-tea": {"photo":"photo-1656936637945-571e3f0893f9","by":"Svitlana","link":"https://unsplash.com/photos/a-hand-holding-a-lemon-over-a-glass-of-lemonade-hclUIrSWwFE","alt":"Những ly trà đá với chanh và bạc hà","ratio":"3:2","widths":[240,480,800,1200]},
-  "nhom-yogurt": {"photo":"photo-1627308594190-a057cd4bfac8","by":"Vicky Ng","link":"https://unsplash.com/photos/acai-bowls-with-fruit-and-granola-yIh0i6TYGrs","alt":"Bát sữa chua với trái cây và hạt","ratio":"3:2","widths":[240,480,800,1200]},
-  "hai-ly-ca-phe": {"photo":"photo-1592663527359-cf6642f54cff","by":"tabitha turner","link":"https://unsplash.com/photos/pouring-cream-into-iced-coffee-F0Wd4djYvSA","alt":"Rót sữa vào hai ly cà phê đá","ratio":"3:2","widths":[480,800,1200]},
-  "tach-buoi-sang": {"photo":"photo-1621135177072-57c9b6242e7a","by":"Caleb","link":"https://unsplash.com/photos/white-ceramic-cup-with-saucer-on-brown-wooden-table-_hnL_961xTk","alt":"Tách cà phê trên bàn gỗ trong nắng sáng","ratio":"3:2","widths":[480,800,1200]},
-  "u-lanh": {"photo":"photo-1591933940638-d253adcdcb98","by":"An Nguyen","link":"https://unsplash.com/photos/clear-drinking-glass-beside-brown-bottle-SIUaCpFN5cQ","alt":"Ly cà phê ủ lạnh cạnh bình ủ","ratio":"3:2","widths":[480,800,1200]},
-  "coc-am": {"photo":"photo-1781460903505-c82fe437be4b","by":"Barney Goodman","link":"https://unsplash.com/photos/a-steaming-mug-of-hot-beverage-on-a-wooden-table-nhfrBwrL0dY","alt":"Cốc trà nóng bốc khói","ratio":"3:2","widths":[480,800,1200]},
-  "nuoc-mua-he": {"photo":"photo-1685700369563-a0913f351e01","by":"Trình Minh Thư","link":"https://unsplash.com/photos/a-person-holding-a-drink-in-front-of-a-window-2sDVjA0ECb8","alt":"Những ly nước trái cây bên cửa sổ","ratio":"3:2","widths":[480,800,1200]},
-  "ban-ca-phe": {"photo":"photo-1599634932060-fc6631f5f33b","by":"Marisa Buhr Mizunaka","link":"https://unsplash.com/photos/person-holding-black-smartphone-near-white-ceramic-mug-on-table-RUiDLoaofog","alt":"Bàn cà phê nhìn từ trên xuống","ratio":"3:2","widths":[480,800,1200]},
-  "hai-ly-nuoc-ep": {"photo":"photo-1622597467821-df79dcb4f94d","by":"Jugoslocos","link":"https://unsplash.com/photos/yellow-liquid-in-clear-drinking-glass-i8JfQDc4Ha8","alt":"Hai ly nước ép cạnh trái cây tươi","ratio":"3:2","widths":[480,800,1200]},
-  "hat-huong-duong": {"photo":"photo-1740993384743-dc8f2879f398","by":"Zulfahmi Al Ridhawi","link":"https://unsplash.com/photos/sunflower-seeds-in-a-bowl-and-on-a-spoon-qIVBLLBYSx4","alt":"Bát hạt hướng dương","ratio":"3:2","widths":[480,800,1200]},
-  "khay-tra": {"photo":"photo-1656936599916-c009ade6e7da","by":"Svitlana","link":"https://unsplash.com/photos/a-group-of-lemons-in-glasses-vICdPsPOeQ4","alt":"Khay trà chanh đá với bạc hà","ratio":"3:2","widths":[480,800,1200]},
-  "tra-gung-chanh": {"photo":"photo-1678890565859-a2dadf52a48f","by":"Milada Vigerova","link":"https://unsplash.com/photos/a-wooden-cutting-board-topped-with-sliced-lemons-and-ginger-0p1iYK3ep-I","alt":"Cốc trà gừng cạnh gừng tươi và chanh","ratio":"3:2","widths":[480,800,1200]},
-  "hat-ca-phe": {"photo":"photo-1511920170033-f8396924c348","by":"Nathan Dumlao","link":"https://unsplash.com/photos/flat-lay-photography-of-coffee-latte-ground-coffee-and-coffee-beans-Y3AqmbmtLQI","alt":"Cà phê xay và hạt cà phê","ratio":"3:2","widths":[480,800,1200]}
+  "ca-phe-den": {
+    "photo": "photo-1662105489808-f3dd79b7f13c",
+    "by": "Irish83",
+    "link": "https://unsplash.com/photos/a-glass-of-water-on-a-table-h0QaLWVOOxA",
+    "alt": "Ảnh minh hoạ Cà phê đen",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.52,
+      0.55
+    ]
+  },
+  "ca-phe-nau": {
+    "photo": "photo-1761673930163-8d3d6d73cd7a",
+    "by": "Hannah Reid",
+    "link": "https://unsplash.com/photos/iced-coffee-with-cinnamon-and-ice-cubes-LPDn9x-F6GM",
+    "alt": "Ảnh minh hoạ Cà phê nâu",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ]
+  },
+  "bac-xiu": {
+    "photo": "photo-1764298490445-6add12301888",
+    "by": "Winston Chen",
+    "link": "https://unsplash.com/photos/iced-coffee-with-milk-and-ice-in-a-glass-nIZl9PuwMXk",
+    "alt": "Ảnh minh hoạ Bạc xỉu",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ]
+  },
+  "ca-phe-muoi": {
+    "photo": "photo-1741321723872-d5bcc5e1f99e",
+    "by": "Kseniia Selkälä",
+    "link": "https://unsplash.com/photos/iced-coffee-with-foam-and-cinnamon-OEYlYp5TBoA",
+    "alt": "Ảnh minh hoạ Cà phê muối",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ]
+  },
+  "coldbrew": {
+    "photo": "photo-1517959105821-eaf2591984ca",
+    "by": "Blake Wisz",
+    "link": "https://unsplash.com/photos/selective-focus-photo-of-glass-of-brown-liquid-X6aY_j6JD_Y",
+    "alt": "Ảnh minh hoạ Coldbrew",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.5,
+      0.6
+    ]
+  },
+  "nuoc-ep-dua-hau": {
+    "photo": "photo-1680954464671-6191ab264214",
+    "by": "rohollah saberi",
+    "link": "https://unsplash.com/photos/a-glass-of-watermelon-and-ice-cubes-on-a-table-21QZGQKpOYE",
+    "alt": "Ảnh minh hoạ Nước ép dưa hấu",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ]
+  },
+  "nuoc-dua": {
+    "photo": "photo-1711974240644-a6fd77782b40",
+    "by": "Olena Derebera",
+    "link": "https://unsplash.com/photos/a-green-drink-sitting-on-top-of-a-wooden-table-axBMqWQMo_Q",
+    "alt": "Ảnh minh hoạ Nước dừa",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.46,
+      0.6
+    ]
+  },
+  "nuoc-chanh": {
+    "photo": "photo-1621263764928-df1444c5e859",
+    "by": "JULIET FRÍAS",
+    "link": "https://unsplash.com/photos/clear-drinking-glass-with-lemon-juice-WDgN0XclV_w",
+    "alt": "Ảnh minh hoạ Nước chanh",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ]
+  },
+  "nuoc-ep-mix": {
+    "photo": "photo-1647275486864-1b29efb0d570",
+    "by": "Irene Fernandez",
+    "link": "https://unsplash.com/photos/a-cake-with-fruit-on-top-of-a-car-XJ_5csAf4xM",
+    "alt": "Ảnh minh hoạ Nước ép mix",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.45,
+      0.5
+    ]
+  },
+  "nuoc-ep-tao": {
+    "photo": "photo-1716834092653-bf887f1f29d6",
+    "by": "David Foodphototasty",
+    "link": "https://unsplash.com/photos/a-plate-of-apples-and-a-glass-of-apple-juice--QWQC3Yns5w",
+    "alt": "Ảnh minh hoạ Nước ép táo",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.66,
+      0.45
+    ]
+  },
+  "nuoc-ep-oi": {
+    "photo": "photo-1629367308683-4cc09547448a",
+    "by": "VD Photography",
+    "link": "https://unsplash.com/photos/green-apple-fruit-on-white-and-blue-ceramic-plate-v3orUZNwPno",
+    "alt": "Ảnh minh hoạ Nước ép ổi",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ]
+  },
+  "nuoc-ep-cam": {
+    "photo": "photo-1689066117649-0ca9762fc92c",
+    "by": "Sandie Peters",
+    "link": "https://unsplash.com/photos/a-glass-of-orange-juice-on-a-wooden-table-tGrudeNNGSE",
+    "alt": "Ảnh minh hoạ Nước ép cam",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.5,
+      0.55
+    ]
+  },
+  "nuoc-ep-buoi": {
+    "photo": "photo-1752550901046-ad49e6063dd7",
+    "by": "Photo Tora",
+    "link": "https://unsplash.com/photos/refreshing-grapefruit-drink-on-a-wooden-tray-Xf6Uc2rHp74",
+    "alt": "Ảnh minh hoạ Nước ép bưởi",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.45,
+      0.5
+    ]
+  },
+  "nuoc-ep-le": {
+    "photo": "photo-1679065104326-37eb353c411e",
+    "by": "Max Böhme",
+    "link": "https://unsplash.com/photos/a-green-pear-sitting-on-top-of-a-white-table-P-S2zNn0Q0g",
+    "alt": "Ảnh minh hoạ Nước ép lê",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.5,
+      0.8
+    ]
+  },
+  "nuoc-ep-chanh-leo": {
+    "photo": "photo-1794924602945-3bcf1c852a10",
+    "by": "yasara hansani",
+    "link": "https://unsplash.com/photos/passion-fruit-cocktail-in-textured-glass-p_gN-gTs5Wo",
+    "alt": "Ảnh minh hoạ Nước ép chanh leo",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "tone": "#f4b41f",
+    "slides": [
+      "chanh-leo-rot-ly",
+      "chanh-leo-binh-bac-ha",
+      "chanh-leo-ly-va-trai",
+      "chanh-leo-bo-doi"
+    ]
+  },
+  "nuoc-ep-dua": {
+    "photo": "photo-1607644536940-6c300b5784c5",
+    "by": "YesMore Content",
+    "link": "https://unsplash.com/photos/yellow-juice-in-clear-drinking-glass-ywS7HzUNjuM",
+    "alt": "Ảnh minh hoạ Nước ép dứa",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.36,
+      0.6
+    ]
+  },
+  "nuoc-ep-luu": {
+    "photo": "photo-1603028769333-009800f4e059",
+    "by": "Sahand Babali",
+    "link": "https://unsplash.com/photos/clear-drinking-glass-with-red-liquid-on-brown-wooden-table-9cvQ_gujwTU",
+    "alt": "Ảnh minh hoạ Nước ép lựu",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.52,
+      0.5
+    ]
+  },
+  "sinh-to-bo": {
+    "photo": "photo-1630252595285-3bbcb51378d8",
+    "by": "Cheene Rubin",
+    "link": "https://unsplash.com/photos/clear-drinking-glass-with-green-liquid-eFm5TwtuQIU",
+    "alt": "Ảnh minh hoạ Sinh tố bơ",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.5,
+      0.55
+    ]
+  },
+  "sinh-to-chuoi": {
+    "photo": "photo-1707219811295-0f283760668b",
+    "by": "Elena Leya",
+    "link": "https://unsplash.com/photos/a-banana-and-a-glass-of-smoothie-on-a-table-dj0Np1jooWk",
+    "alt": "Ảnh minh hoạ Sinh tố chuối",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ]
+  },
+  "sinh-to-dau": {
+    "photo": "photo-1579954115545-a95591f28bfc",
+    "by": "Sebastian Coman Photography",
+    "link": "https://unsplash.com/photos/strawberry-shake-in-clear-drinking-glass-rwBJaJdesGg",
+    "alt": "Ảnh minh hoạ Sinh tố dâu",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.5,
+      0.55
+    ]
+  },
+  "sinh-to-xoai": {
+    "photo": "photo-1623065422902-30a2d299bbe4",
+    "by": "Julia Zyablova",
+    "link": "https://unsplash.com/photos/a-glass-filled-with-a-smoothie-next-to-a-mango-KlVIYmGVRQ8",
+    "alt": "Ảnh minh hoạ Sinh tố xoài",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ]
+  },
+  "sinh-to-viet-quat": {
+    "photo": "photo-1643470758221-45463a3d210a",
+    "by": "Bakd&Raw by Karolin Baitinger",
+    "link": "https://unsplash.com/photos/a-purple-smoothie-in-a-glass-with-a-spoon-G-qUSofkSr4",
+    "alt": "Ảnh minh hoạ Sinh tố việt quất",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ]
+  },
+  "chanh-tuyet": {
+    "photo": "photo-1526424382096-74a93e105682",
+    "by": "Alexander Mils",
+    "link": "https://unsplash.com/photos/two-clear-glass-cups-kcYXj4tBtes",
+    "alt": "Ảnh minh hoạ Chanh tuyết",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ]
+  },
+  "tra-chanh": {
+    "photo": "photo-1584351056582-50d8bbb8ea18",
+    "by": "Katrin Hauf",
+    "link": "https://unsplash.com/photos/clear-drinking-glass-with-sliced-lemon-weB2PvbQrnY",
+    "alt": "Ảnh minh hoạ Trà chanh",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ]
+  },
+  "tra-hoa-cuc": {
+    "photo": "photo-1654713803623-3d2b9d39f6b3",
+    "by": "Monika Grabkowska",
+    "link": "https://unsplash.com/photos/a-cup-of-green-tea-next-to-some-flowers-VbkrCpVF7yk",
+    "alt": "Ảnh minh hoạ Trà hoa cúc",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ]
+  },
+  "tra-dau": {
+    "photo": "photo-1497534446932-c925b458314e",
+    "by": "Whitney Wright",
+    "link": "https://unsplash.com/photos/three-clear-drinking-glasses-filled-with-juice-TgQkxQc-t_U",
+    "alt": "Ảnh minh hoạ Trà dâu",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ]
+  },
+  "tra-gung": {
+    "photo": "photo-1682530016867-6fcc63df0cfb",
+    "by": "Kelly Sikkema",
+    "link": "https://unsplash.com/photos/a-cup-of-tea-with-lemon-and-ginger-on-a-cutting-board-GDpTZESzJDQ",
+    "alt": "Ảnh minh hoạ Trà gừng",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "tra-thai-xanh": {
+    "photo": "photo-1634473115412-8fa5b647ef59",
+    "by": "Sittinat Thurdnampetch",
+    "link": "https://unsplash.com/photos/a-drink-sitting-on-a-plate-on-a-table-nRXb6XoUZiA",
+    "alt": "Ảnh minh hoạ Trà Thái xanh",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ]
+  },
+  "tra-thai-do": {
+    "photo": "photo-1644204010193-a35de7b0d702",
+    "by": "Markus Winkler",
+    "link": "https://unsplash.com/photos/a-glass-of-liquid-sitting-on-top-of-a-wooden-table-p5R0TioQfaY",
+    "alt": "Ảnh minh hoạ Trà Thái đỏ",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ]
+  },
+  "tra-dao-cam-sa": {
+    "photo": "photo-1676693420436-7fa448f054eb",
+    "by": "Tkhao Khoang",
+    "link": "https://unsplash.com/photos/a-glass-filled-with-ice-and-fruit-on-top-of-a-table-IvyJqrkq1Zc",
+    "alt": "Ảnh minh hoạ Trà đào cam sả",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ]
+  },
+  "sua-chua": {
+    "photo": "photo-1721766312772-11a51fa1afa8",
+    "by": "Bennet",
+    "link": "https://unsplash.com/photos/a-table-topped-with-desserts-on-top-of-a-metal-tray-D6z7hWlFUUI",
+    "alt": "Ảnh minh hoạ Sữa chua",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.55,
+      0.5
+    ]
+  },
+  "huong-duong": {
+    "photo": "photo-1740993384303-2481620a0277",
+    "by": "Zulfahmi Al Ridhawi",
+    "link": "https://unsplash.com/photos/sunflower-seeds-in-a-wooden-bowl-and-spoon-XrIO-QpmSms",
+    "alt": "Ảnh minh hoạ Hướng dương",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.42,
+      0.4
+    ]
+  },
+  "latte-xanh": {
+    "photo": "photo-1641962850896-5969034fcd77",
+    "by": "Yitzhak Rodriguez",
+    "link": "https://unsplash.com/photos/a-person-holding-a-cup-of-coffee-in-their-hand-ksIGs76DnLA",
+    "alt": "Tay người pha chế đưa ly latte trong tách xanh",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "rot-sua": {
+    "photo": "photo-1589985902809-39d25db22101",
+    "by": "Ieva Kisunaite",
+    "link": "https://unsplash.com/photos/clear-drinking-glass-with-ice-cubes-Up5VtspHhaM",
+    "alt": "Rót sữa vào ly cà phê đá",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "menu-ca-phe": {
+    "photo": "photo-1586011066531-f3a64f20d51d",
+    "by": "Ben Garratt",
+    "link": "https://unsplash.com/photos/man-in-white-dress-shirt-holding-silver-spoon-uhMi-ym4-to",
+    "alt": "Người pha chế rót sữa vào tách cà phê",
+    "ratio": "3:2",
+    "widths": [
+      240,
+      480,
+      800,
+      1200
+    ]
+  },
+  "menu-nuoc-ep": {
+    "photo": "photo-1580912534328-fbc00d6f7e9f",
+    "by": "Ben Ashby",
+    "link": "https://unsplash.com/photos/sliced-orange-fruits-on-black-surface-TAqEFzBEKbY",
+    "alt": "Cam, bưởi và chanh cắt lát",
+    "ratio": "3:2",
+    "widths": [
+      240,
+      480,
+      800,
+      1200
+    ]
+  },
+  "menu-sinh-to": {
+    "photo": "photo-1645783916385-1c99860a2a42",
+    "by": "Fanny Gustafsson",
+    "link": "https://unsplash.com/photos/two-glasses-filled-with-different-types-of-smoothies-6SF8k95CfJ4",
+    "alt": "Hai ly sinh tố xoài và việt quất",
+    "ratio": "3:2",
+    "widths": [
+      240,
+      480,
+      800,
+      1200
+    ]
+  },
+  "menu-tra": {
+    "photo": "photo-1656936637945-571e3f0893f9",
+    "by": "Svitlana",
+    "link": "https://unsplash.com/photos/a-hand-holding-a-lemon-over-a-glass-of-lemonade-hclUIrSWwFE",
+    "alt": "Những ly trà đá với chanh và bạc hà",
+    "ratio": "3:2",
+    "widths": [
+      240,
+      480,
+      800,
+      1200
+    ]
+  },
+  "menu-sua-chua": {
+    "photo": "photo-1627308594190-a057cd4bfac8",
+    "by": "Vicky Ng",
+    "link": "https://unsplash.com/photos/acai-bowls-with-fruit-and-granola-yIh0i6TYGrs",
+    "alt": "Bát sữa chua với trái cây và hạt",
+    "ratio": "3:2",
+    "widths": [
+      240,
+      480,
+      800,
+      1200
+    ]
+  },
+  "hai-ly-ca-phe": {
+    "photo": "photo-1592663527359-cf6642f54cff",
+    "by": "tabitha turner",
+    "link": "https://unsplash.com/photos/pouring-cream-into-iced-coffee-F0Wd4djYvSA",
+    "alt": "Rót sữa vào hai ly cà phê đá",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "tach-buoi-sang": {
+    "photo": "photo-1621135177072-57c9b6242e7a",
+    "by": "Caleb",
+    "link": "https://unsplash.com/photos/white-ceramic-cup-with-saucer-on-brown-wooden-table-_hnL_961xTk",
+    "alt": "Tách cà phê trên bàn gỗ trong nắng sáng",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "u-lanh": {
+    "photo": "photo-1591933940638-d253adcdcb98",
+    "by": "An Nguyen",
+    "link": "https://unsplash.com/photos/clear-drinking-glass-beside-brown-bottle-SIUaCpFN5cQ",
+    "alt": "Ly cà phê ủ lạnh cạnh bình ủ",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "coc-am": {
+    "photo": "photo-1781460903505-c82fe437be4b",
+    "by": "Barney Goodman",
+    "link": "https://unsplash.com/photos/a-steaming-mug-of-hot-beverage-on-a-wooden-table-nhfrBwrL0dY",
+    "alt": "Cốc trà nóng bốc khói",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "nuoc-mua-he": {
+    "photo": "photo-1685700369563-a0913f351e01",
+    "by": "Trình Minh Thư",
+    "link": "https://unsplash.com/photos/a-person-holding-a-drink-in-front-of-a-window-2sDVjA0ECb8",
+    "alt": "Những ly nước trái cây bên cửa sổ",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "ban-ca-phe": {
+    "photo": "photo-1599634932060-fc6631f5f33b",
+    "by": "Marisa Buhr Mizunaka",
+    "link": "https://unsplash.com/photos/person-holding-black-smartphone-near-white-ceramic-mug-on-table-RUiDLoaofog",
+    "alt": "Bàn cà phê nhìn từ trên xuống",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "hai-ly-nuoc-ep": {
+    "photo": "photo-1622597467821-df79dcb4f94d",
+    "by": "Jugoslocos",
+    "link": "https://unsplash.com/photos/yellow-liquid-in-clear-drinking-glass-i8JfQDc4Ha8",
+    "alt": "Hai ly nước ép cạnh trái cây tươi",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "hat-huong-duong": {
+    "photo": "photo-1740993384743-dc8f2879f398",
+    "by": "Zulfahmi Al Ridhawi",
+    "link": "https://unsplash.com/photos/sunflower-seeds-in-a-bowl-and-on-a-spoon-qIVBLLBYSx4",
+    "alt": "Bát hạt hướng dương",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "khay-tra": {
+    "photo": "photo-1656936599916-c009ade6e7da",
+    "by": "Svitlana",
+    "link": "https://unsplash.com/photos/a-group-of-lemons-in-glasses-vICdPsPOeQ4",
+    "alt": "Khay trà chanh đá với bạc hà",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "tra-gung-chanh": {
+    "photo": "photo-1678890565859-a2dadf52a48f",
+    "by": "Milada Vigerova",
+    "link": "https://unsplash.com/photos/a-wooden-cutting-board-topped-with-sliced-lemons-and-ginger-0p1iYK3ep-I",
+    "alt": "Cốc trà gừng cạnh gừng tươi và chanh",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "hat-ca-phe": {
+    "photo": "photo-1511920170033-f8396924c348",
+    "by": "Nathan Dumlao",
+    "link": "https://unsplash.com/photos/flat-lay-photography-of-coffee-latte-ground-coffee-and-coffee-beans-Y3AqmbmtLQI",
+    "alt": "Cà phê xay và hạt cà phê",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "chanh-leo-rot-ly": {
+    "photo": "photo-1792426430939-87faa42191ee",
+    "by": "Michael Navarro",
+    "link": "https://unsplash.com/photos/2bqWnhje4Nk",
+    "alt": "Rót nước ép vàng ra ly, cạnh hai trái chanh leo",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "chanh-leo-binh-bac-ha": {
+    "photo": "photo-1754594537133-796eb54f206c",
+    "by": "User_Pascal",
+    "link": "https://unsplash.com/photos/7WiO5gbuwWI",
+    "alt": "Bình nước chanh leo với bạc hà, chanh vàng và trái chanh leo",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "chanh-leo-ly-va-trai": {
+    "photo": "photo-1589581881796-05e8b66b8259",
+    "by": "Pedro Miranda",
+    "link": "https://unsplash.com/photos/sliced-yellow-fruit-on-blue-plate-_1x4bvxjVAM",
+    "alt": "Ly nước ép chanh leo và hai nửa trái chanh leo",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "focus": [
+      0.5,
+      0.55
+    ]
+  },
+  "chanh-leo-bo-doi": {
+    "photo": "photo-1616077498072-ccba9b178fa5",
+    "by": "Karolina Kołodziejczak",
+    "link": "https://unsplash.com/photos/sliced-orange-fruit-on-white-surface-8AWOWfBr79U",
+    "alt": "Trái chanh leo bổ đôi, ruột vàng và hạt đen",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800,
+      1200
+    ],
+    "focus": [
+      0.4,
+      0.55
+    ]
+  },
+  "dau-ca-phe": {
+    "source": "Foodiesfeed",
+    "file": "https://pub-aaa82e9851064d22b954c3ebbafc9ae6.r2.dev/legacy/masters/cold-coffee-americano-with-ice-cube-on-a-wooden-table-IKPMqmMhxDIe9OLohNBaX.jpg",
+    "by": "Foodiesfeed",
+    "link": "https://www.foodiesfeed.com/free-food-photo/cold-coffee-americano-with-ice-cube-on-a-wooden-table",
+    "alt": "Ly cà phê đen đá trên bàn gỗ",
+    "ratio": "2:1",
+    "widths": [
+      800,
+      1200,
+      1600
+    ]
+  },
+  "dau-nuoc-ep": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/fresh-squeezed-orange-juice.jpg?width=1800&format=jpg&exif=0&iptc=0",
+    "by": "Sarah Pflug",
+    "link": "https://www.shopify.com/stock-photos/photos/fresh-squeezed-orange-juice",
+    "alt": "Cam tươi bổ đôi cạnh ly nước cam",
+    "ratio": "2:1",
+    "widths": [
+      800,
+      1200,
+      1600
+    ]
+  },
+  "dau-sinh-to": {
+    "photo": "photo-1759428981568-9748d27b85c7",
+    "by": "abdelkader1001",
+    "link": "https://unsplash.com/photos/two-colorful-smoothies-in-glasses-with-straws-QJ4i91Pxm4o",
+    "alt": "Hai ly sinh tố trong nắng cạnh chậu cây",
+    "ratio": "2:1",
+    "widths": [
+      800,
+      1200,
+      1600
+    ]
+  },
+  "dau-tra": {
+    "source": "freestocks",
+    "file": "https://freestocks.org/fs/wp-content/uploads/2017/05/tea_on_the_countertop_2.jpg",
+    "by": "freestocks.org",
+    "link": "https://freestocks.org/photo/tea-countertop-2/",
+    "alt": "Tách trà thuỷ tinh trên bàn, nắng chiếu qua cửa sổ",
+    "ratio": "2:1",
+    "widths": [
+      800,
+      1200,
+      1600
+    ],
+    "flip": true
+  },
+  "dau-sua-chua": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/healthy-breakfast-pots.jpg?width=1800&format=jpg&exif=0&iptc=0",
+    "by": "Sarah Pflug",
+    "link": "https://www.shopify.com/stock-photos/photos/healthy-breakfast-pots",
+    "alt": "Hũ sữa chua, ngũ cốc và quả mọng trên khăn vải",
+    "ratio": "2:1",
+    "widths": [
+      800,
+      1200,
+      1600
+    ]
+  },
+  "ca-phe-sua-da": {
+    "source": "Foodiesfeed",
+    "file": "https://pub-aaa82e9851064d22b954c3ebbafc9ae6.r2.dev/legacy/masters/iced-coffee-with-milk-cafe-latte-BGC1dA1XCTisgTyBb9WOg.jpg",
+    "by": "Foodiesfeed",
+    "link": "https://www.foodiesfeed.com/free-food-photo/iced-coffee-with-milk-cafe-latte",
+    "alt": "Ly cà phê sữa đá",
+    "ratio": "1:1",
+    "widths": [
+      240
+    ]
+  },
+  "trao-ly-ca-phe": {
+    "photo": "photo-1553700230-e7cb784ac50e",
+    "by": "Fernando Hernandez",
+    "link": "https://unsplash.com/photos/person-wearing-black-top-about-to-lend-blue-ceramic-teacup-and-saucer-to-other-person-wearing-gray-top-8bGiIAxZO2M",
+    "alt": "Người pha chế trao tách cà phê qua quầy gỗ",
+    "ratio": "4:3",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "ca-phe-va-dien-thoai": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/table-with-iced-coffee-and-a-cell-phone-face-down.jpg?width=1800&format=jpg&exif=0&iptc=0",
+    "by": "Kenji Tanimura",
+    "link": "https://www.shopify.com/stock-photos/photos/table-with-iced-coffee-and-a-cell-phone-face-down",
+    "alt": "Ly cà phê đá và điện thoại trên bàn đầy nắng",
+    "ratio": "4:3",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "ca-phe-kem-ly-nho": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/creamy-cold-drink-sits-on-a-wooden-table.jpg?width=1800&format=jpg&exif=0&iptc=0",
+    "by": "Brodie",
+    "link": "https://www.shopify.com/stock-photos/photos/creamy-cold-drink-sits-on-a-wooden-table",
+    "alt": "Ly cà phê phủ kem trên bàn gỗ",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "pha-ca-phe-loc": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/pour-over-coffee-service.jpg?width=1800&format=jpg&exif=0&iptc=0",
+    "by": "Brodie",
+    "link": "https://www.shopify.com/stock-photos/photos/pour-over-coffee-service",
+    "alt": "Pha cà phê bằng phễu lọc giấy",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "ca-phe-va-banh": {
+    "source": "freestocks",
+    "file": "https://freestocks.org/fs/wp-content/uploads/2018/05/coffee_and_a_chocolate_cake.jpg",
+    "by": "freestocks.org",
+    "link": "https://freestocks.org/photo/coffee-and-a-chocolate-cake/",
+    "alt": "Tách cà phê sữa và bánh sô cô la trên bàn gỗ",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "ba-ly-xay": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/fresh-juices-and-smoothies.jpg?width=1800&format=jpg&exif=0&iptc=0",
+    "by": "Brodie",
+    "link": "https://www.shopify.com/stock-photos/photos/fresh-juices-and-smoothies",
+    "alt": "Ba ly đồ uống xay trên bàn gỗ",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "sinh-to-viet-quat-tuoi": {
+    "source": "Foodiesfeed",
+    "file": "https://pub-aaa82e9851064d22b954c3ebbafc9ae6.r2.dev/legacy/masters/blueberry-smoothie-h9j79L9hWbMWBLTR6-zXX.jpg",
+    "by": "Foodiesfeed",
+    "link": "https://www.foodiesfeed.com/free-food-photo/blueberry-smoothie",
+    "alt": "Những ly sinh tố việt quất",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "hen-nhau-o-quan": {
+    "source": "Foodiesfeed",
+    "file": "https://pub-aaa82e9851064d22b954c3ebbafc9ae6.r2.dev/legacy/masters/girl-having-a-healthy-purple-smoothie-hVF8mQA_fUQQbG4Kbify3.jpg",
+    "by": "Foodiesfeed",
+    "link": "https://www.foodiesfeed.com/free-food-photo/girl-having-a-healthy-purple-smoothie",
+    "alt": "Ly sinh tố và ly cà phê đá trên bàn quán",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "cam-chanh-cat-lat": {
+    "source": "freestocks",
+    "file": "https://freestocks.org/fs/wp-content/uploads/2018/04/orange_lemon_and_grapefruit_slices.jpg",
+    "by": "freestocks.org",
+    "link": "https://freestocks.org/photo/orange-lemon-and-grapefruit-slices/",
+    "alt": "Cam, chanh và bưởi cắt lát",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "ly-nuoc-vang-ban-go": {
+    "source": "Foodiesfeed",
+    "file": "https://pub-aaa82e9851064d22b954c3ebbafc9ae6.r2.dev/legacy/masters/lemon-juice-kTQz4RtYILraTcLwMWo_2.jpg",
+    "by": "Foodiesfeed",
+    "link": "https://www.foodiesfeed.com/free-food-photo/lemon-juice",
+    "alt": "Ly nước quả vàng cạnh trái cây trên bàn gỗ",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "sua-chua-va-tao": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/fresh-cut-apples-with-yogurt-and-oats.jpg?width=1800&format=jpg&exif=0&iptc=0",
+    "by": "Sheila Pedraza Burk",
+    "link": "https://www.shopify.com/stock-photos/photos/fresh-cut-apples-with-yogurt-and-oats",
+    "alt": "Sữa chua với táo và yến mạch",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "tra-do-am-tay": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/rooibos-tea.jpg?width=1800&format=jpg&exif=0&iptc=0",
+    "by": "Matthew Henry",
+    "link": "https://www.shopify.com/stock-photos/photos/rooibos-tea",
+    "alt": "Hai bàn tay ôm cốc trà đỏ",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "rot-tra-nong": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/hand-pouring-hot-tea.jpg?width=1800&format=jpg&exif=0&iptc=0",
+    "by": "Brodie",
+    "link": "https://www.shopify.com/stock-photos/photos/hand-pouring-hot-tea",
+    "alt": "Rót trà nóng ra tách",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "hu-tra-kho": {
+    "source": "freestocks",
+    "file": "https://freestocks.org/fs/wp-content/uploads/2015/11/jar_of_tea.jpg",
+    "by": "freestocks.org",
+    "link": "https://freestocks.org/photo/jar-of-tea/",
+    "alt": "Hũ trà khô nhiều loại hoa",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      800,
+      1200
+    ]
+  },
+  "nuoc-cam-tren-tay": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/a-crystal-glass-of-orange-juice.jpg?width=1800&format=jpg&exif=0&iptc=0",
+    "by": "Matthew Henry",
+    "link": "https://www.shopify.com/stock-photos/photos/a-crystal-glass-of-orange-juice",
+    "alt": "Ly nước cam trên nền xanh",
+    "ratio": "1:1",
+    "widths": [
+      240
+    ],
+    "focus": [
+      0.5,
+      0.55
+    ]
+  }
 }

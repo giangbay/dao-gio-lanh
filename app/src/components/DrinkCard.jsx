@@ -35,7 +35,7 @@ export function AddButton({ item, children }) {
   );
 }
 
-export default function DrinkCard({ item, headingLevel: Heading = "h3", order = 0, ...photo }) {
+export default function DrinkCard({ item, headingLevel: Heading = "h3", note, order = 0, ...photo }) {
   return (
     <article className={`drink${item.status === "soldout" ? " is-soldout" : ""}`} data-reveal style={{ "--order": order % 4 }}>
       <div className="drink-photo">
@@ -45,7 +45,7 @@ export default function DrinkCard({ item, headingLevel: Heading = "h3", order = 
       </div>
       <div className="drink-copy">
         <Heading><Link to={getMenuItemPath(item)}>{item.name}</Link></Heading>
-        {item.englishName && <p lang="en">{item.englishName}</p>}
+        {note ? <p>{note}</p> : item.englishName && <p lang="en">{item.englishName}</p>}
         <strong>{formatPrice(item.price)}</strong>
       </div>
       <AddButton item={item} />

@@ -1,12 +1,20 @@
 import { Link } from "react-router-dom";
 import { ADDRESS, HOURS_LABEL, PHONE, PHONE_TEL } from "../cafe.js";
-import { STOCK_PHOTOS } from "../stockPhotos.js";
+import { CallScene, JourneyScene, OrderScene, PickupScene, PrivacyScene } from "../components/PolicyScenes.jsx";
+import Icon from "../components/Icon.jsx";
+import { creditOf, STOCK_PHOTOS } from "../stockPhotos.js";
+
+const STOCK_SOURCES = [...new Set(Object.values(STOCK_PHOTOS).map(({ source }) => source))].join(", ");
+
+// Giữ "07:00 – 22:00" trên cùng một dòng khi đứng trong tiêu đề.
+const HOURS_TOGETHER = HOURS_LABEL.replace(" – ", "\u00a0–\u2060\u00a0");
 
 const policies = [
   {
     id: "dat-mon",
     label: "Đặt món",
-    title: `Web nhận đơn ${HOURS_LABEL} mỗi ngày.`,
+    Scene: OrderScene,
+    title: `Web nhận đơn ${HOURS_TOGETHER} mỗi ngày.`,
     paragraphs: [
       "Chọn món, chọn mang đi hoặc dùng tại quán, để lại tên và số điện thoại rồi gửi đơn. Bạn không cần tạo tài khoản.",
       "Quán thấy đơn ngay khi bạn gửi. Nếu cần hỏi lại, quán gọi theo số bạn để lại.",
@@ -15,6 +23,7 @@ const policies = [
   {
     id: "nhan-mon",
     label: "Nhận món và trả tiền",
+    Scene: PickupScene,
     title: "Nhận và trả tiền tại quán.",
     paragraphs: [
       `Bạn ghé ${ADDRESS}, đọc mã đơn ở quầy, trả tiền và nhận món. Web chưa có giao tận nơi và chưa thanh toán trực tuyến.`,
@@ -24,6 +33,7 @@ const policies = [
   {
     id: "thong-tin-cua-ban",
     label: "Thông tin của bạn",
+    Scene: PrivacyScene,
     title: "Tên và số điện thoại chỉ dùng cho đơn của bạn.",
     paragraphs: [
       "Quán dùng tên và số điện thoại để chuẩn bị đơn và liên hệ khi cần. Chỉ người của quán xem được trong trang quản trị.",
@@ -35,52 +45,52 @@ export default function ShopPoliciesPage() {
   return (
     <>
       <section className="policy-hero" id="chinh-sach" data-section-label="Đặt và nhận món" aria-labelledby="policy-heading">
-        <div className="container">
-          <span className="eyebrow">Cafe 448</span>
-          <h1 id="policy-heading">Cách đặt món và nhận tại quán</h1>
-          <p>Đặt trên web, ghé quán nhận, trả tiền tại quầy.</p>
+        <div className="container policy-row">
+          <div>
+            <h1 id="policy-heading">Cách đặt món và nhận tại quán</h1>
+            <p>Đặt trên web, ghé quán nhận, trả tiền tại quầy.</p>
+            <nav className="policy-jump" aria-label="Các mục trong trang">
+              {policies.map(({ id, label }) => <a key={id} href={`#${id}`}>{label}</a>)}
+              <a href="#ho-tro-dat-hang">Cần hỏi quán</a>
+            </nav>
+          </div>
+          <JourneyScene />
         </div>
       </section>
-      {policies.map((policy, index) => (
-        <section
-          className={`policy-section${index % 2 ? " is-tinted" : ""}`}
-          id={policy.id}
-          data-section-label={policy.label}
-          key={policy.id}
-          aria-labelledby={`${policy.id}-heading`}
-        >
-          <div className="policy-section-inner container">
+      {policies.map(({ id, label, title, paragraphs, Scene }, index) => (
+        <section className={`policy-section${index % 2 ? " is-tinted" : ""}`} id={id} data-section-label={label} key={id} aria-labelledby={`${id}-heading`}>
+          <div className={`container policy-row${index % 2 ? " is-flipped" : ""}`}>
             <div>
-              <span className="eyebrow">{policy.label}</span>
-              <h2 id={`${policy.id}-heading`}>{policy.title}</h2>
-              {policy.paragraphs.map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
+              <h2 id={`${id}-heading`}>{title}</h2>
+              {paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
+            <Scene />
           </div>
         </section>
       ))}
-      <section className="policy-contact-section" id="ho-tro-dat-hang" data-section-label="Cần hỏi quán" aria-labelledby="policy-contact-heading">
-        <div className="container">
-          <span className="eyebrow">Cần hỏi thêm</span>
-          <h2 id="policy-contact-heading">Gọi cho quán.</h2>
-          <p>{`Quán nghe máy trong giờ mở cửa, ${HOURS_LABEL}.`}</p>
-          <div className="policy-contact-actions">
-            <a className="button" href={`tel:${PHONE_TEL}`}>Gọi {PHONE}</a>
-            <Link className="text-link" to="/visit">Xem đường đến quán</Link>
+      <section className="policy-section is-tinted" id="ho-tro-dat-hang" data-section-label="Cần hỏi quán" aria-labelledby="policy-contact-heading">
+        <div className="container policy-row is-flipped">
+          <div>
+            <h2 id="policy-contact-heading">Cần hỏi thêm, gọi cho quán.</h2>
+            <p>{`Quán nghe máy trong giờ mở cửa, ${HOURS_TOGETHER}.`}</p>
+            <div className="hero-448-actions">
+              <a className="button" href={`tel:${PHONE_TEL}`}><Icon name="phone" />Gọi {PHONE}</a>
+              <Link className="button button-outline" to="/visit"><Icon name="pin" />Xem đường đến quán</Link>
+            </div>
           </div>
+          <CallScene />
         </div>
       </section>
       <section className="photo-credits" id="nguon-anh" aria-labelledby="nguon-anh-heading">
         <div className="container">
           <h2 id="nguon-anh-heading">Nguồn ảnh minh hoạ</h2>
           <p>
-            Ảnh trong quán chụp tại Cafe 448. Ảnh đồ uống và ảnh bìa bài viết dưới đây lấy từ Unsplash, cảm ơn các tác giả.
+            Ảnh trong quán chụp tại Cafe 448. Ảnh đồ uống và ảnh bìa bài viết dưới đây lấy từ {STOCK_SOURCES}, cảm ơn các tác giả.
             Ly thật ở quán có thể khác ảnh đôi chút.
           </p>
           <ul>
-            {Object.values(STOCK_PHOTOS).map(({ key, alt, by, link }) => (
-              <li key={key}>{alt.replace("Ảnh minh hoạ ", "")}: <a href={link} target="_blank" rel="noopener noreferrer">{by}</a></li>
+            {Object.values(STOCK_PHOTOS).map((photo) => (
+              <li key={photo.key}>{photo.alt.replace("Ảnh minh hoạ ", "")}: <a href={photo.link} target="_blank" rel="noopener noreferrer">{creditOf(photo)}</a></li>
             ))}
           </ul>
         </div>

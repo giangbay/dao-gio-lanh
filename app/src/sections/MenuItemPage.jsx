@@ -13,11 +13,13 @@ import { DrinkPhoto } from "../components/StockPhoto.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useOrder } from "../context/OrderContext.jsx";
 import { formatPrice } from "../format.js";
-import { getMenuCategoryLabel, isShopCategory } from "../menuCategories.js";
+import { getMenuCategory, isShopCategory } from "../menuCategories.js";
 import { getMenuItemPath } from "../menuSlug.js";
+import { productPhotos } from "../productGuides.js";
 import { menuItemMeta } from "../seo.js";
-import { stockPhotoOf } from "../stockPhotos.js";
+import { creditOf, stockPhotoOf } from "../stockPhotos.js";
 import NotFoundPage from "./NotFoundPage.jsx";
+import ProductPage from "./ProductPage.jsx";
 
 const PLAIN = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase();
 
@@ -45,6 +47,8 @@ export default function MenuItemPage() {
     return <section className="item-page"><div className="container"><ResourceStatus loading={loading} error={error} /></div></section>;
   }
   if (!item) return <NotFoundPage />;
+  // Bố cục mới dành cho món đã có từ ba ảnh. Hiện mới có món làm mẫu; duyệt xong sẽ áp dụng cho mọi món.
+  if (productPhotos(item).length >= 3) return <ProductPage item={item} items={items} posts={relatedPosts(posts, item)} />;
 
   const isShopItem = isShopCategory(item.category);
   const catalog = isShopItem ? { path: "/shop", label: "Cửa hàng" } : { path: "/menu", label: "Menu" };
@@ -65,14 +69,14 @@ export default function MenuItemPage() {
           <nav className="crumbs" aria-label="Điều hướng">
             <Link to={catalog.path}>{catalog.label}</Link>
             <Icon name="chevron" />
-            <Link to={isShopItem ? catalog.path : `/menu#nhom-${item.category}`}>{getMenuCategoryLabel(item.category)}</Link>
+            <Link to={getMenuCategory(item.category)?.path ?? catalog.path}>{getMenuCategory(item.category)?.label}</Link>
           </nav>
           <article className="item">
             <div className="item-photo">
               <DrinkPhoto item={{ image: shown.url, imageAlt: shown.alt }} sizes="(max-width: 860px) 100vw, 560px" loading="eager" fetchPriority="high" key={shown.url} />
               {credit && (
                 <small>
-                  Ảnh minh hoạ: <a href={credit.link} target="_blank" rel="noopener noreferrer">{credit.by}</a>, Unsplash
+                  Ảnh minh hoạ: <a href={credit.link} target="_blank" rel="noopener noreferrer">{creditOf(credit)}</a>
                 </small>
               )}
               {gallery.length > 1 && (

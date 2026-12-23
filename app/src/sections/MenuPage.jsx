@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useApiResource } from "../api.js";
 import DrinkCard from "../components/DrinkCard.jsx";
 import Icon from "../components/Icon.jsx";
+import MenuBar from "../components/MenuBar.jsx";
 import { Photo } from "../components/Photo.jsx";
 import ResourceStatus from "../components/ResourceStatus.jsx";
-import { StockPhoto } from "../components/StockPhoto.jsx";
 import { useOrder } from "../context/OrderContext.jsx";
 import { useSite } from "../context/SiteContext.jsx";
 import { HOURS_LABEL, TOPPING_NOTE } from "../cafe.js";
@@ -70,6 +70,16 @@ export default function MenuPage() {
   }, [drinks, query, sort]);
   const currentGroup = useCurrentGroup(groups, !flatList);
 
+  // Liên kết cũ kiểu /menu#nhom-tea, có thể khách đã lưu: đưa sang trang riêng của nhóm.
+  // Máy chủ không thấy phần sau dấu #, nên chỉ chuyển khi trang đã chạy, không đổi nội dung lần vẽ đầu.
+  const { hash } = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    const oldGroup = /^#nhom-(\w+)$/.exec(hash)?.[1];
+    const moved = BEVERAGE_CATEGORIES.find(({ value }) => value === oldGroup);
+    if (moved) navigate(moved.path, { replace: true });
+  }, [hash, navigate]);
+
   return (
     <>
       <section className="menu-head" id="thuc-don" aria-labelledby="menu-heading">
@@ -90,33 +100,14 @@ export default function MenuPage() {
         </div>
       </section>
 
-      <div className="menu-bar">
-        <div className="container">
-          <nav aria-label="Nhóm món">
-            {groups.map((group) => (
-              <Link
-                key={group.value}
-                to={`/menu#nhom-${group.value}`}
-                aria-current={!flatList && currentGroup === group.value ? "true" : undefined}
-                onClick={() => {
-                  setSearchQuery("");
-                  setSort("menu");
-                }}
-              >
-                <StockPhoto name={`nhom-${group.value}`} sizes="64px" alt="" loading="eager" />
-                {group.label}
-                <small>{group.items.length}</small>
-              </Link>
-            ))}
-          </nav>
-          <label className="menu-sort-by">
-            <span className="visually-hidden">Sắp xếp</span>
-            <select value={sort} onChange={(event) => setSort(event.target.value)}>
-              {Object.entries(SORTS).map(([value, { label }]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </label>
-        </div>
-      </div>
+      <MenuBar groups={groups} current={flatList ? null : currentGroup}>
+        <label className="menu-sort-by">
+          <span className="visually-hidden">Sắp xếp</span>
+          <select value={sort} onChange={(event) => setSort(event.target.value)}>
+            {Object.entries(SORTS).map(([value, { label }]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>
+      </MenuBar>
 
       <section className="menu-body" id="menu-catalog" aria-label="Danh sách món">
         <div className="container">
@@ -148,9 +139,9 @@ export default function MenuPage() {
             </>
           ) : (
             groups.map((group, groupIndex) => (
-              <section className="menu-group" id={`nhom-${group.value}`} data-group={group.value} key={group.value} aria-labelledby={`ten-${group.value}`}>
+              <section className="menu-group" id={group.slug} data-group={group.value} key={group.value} aria-labelledby={`ten-${group.slug}`}>
                 <header>
-                  <h2 id={`ten-${group.value}`}>{group.label}</h2>
+                  <h2 id={`ten-${group.slug}`}><Link to={group.path}>{group.label}</Link></h2>
                   <p>{group.items.length} món, từ {formatPrice(Math.min(...group.items.map((item) => item.price)))}</p>
                 </header>
                 <div className="drink-grid">

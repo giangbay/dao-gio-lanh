@@ -23,10 +23,16 @@ test("không sót chữ của dự án cũ và điều chưa xác minh về quá
 });
 
 test("món nào cũng có ảnh minh hoạ riêng; ảnh nào cũng lưu trên máy chủ, có tên tác giả và liên kết", () => {
+  const pages = {
+    Unsplash: /^https:\/\/unsplash\.com\/photos\//,
+    Burst: /^https:\/\/www\.shopify\.com\/stock-photos\/photos\//,
+    freestocks: /^https:\/\/freestocks\.org\/photo\//,
+    Foodiesfeed: /^https:\/\/www\.foodiesfeed\.com\/free-food-photo\//,
+  };
   for (const [key, photo] of Object.entries(STOCK_PHOTOS)) {
     for (const width of photo.widths) assert.ok(existsSync(join(appRoot, "public", stockSrc(key, width))), `${key} ${width}`);
     assert.ok(photo.by && photo.alt, key);
-    assert.match(photo.link, /^https:\/\/unsplash\.com\/photos\//, key);
+    assert.match(photo.link, pages[photo.source], key);
   }
   const images = buildSeedMenu().map((item) => displayImage(item.image));
   assert.equal(new Set(images).size, 32);

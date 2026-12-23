@@ -1,7 +1,10 @@
 // Tiêu đề, mô tả và dữ liệu có cấu trúc của từng trang. Máy chủ và trình duyệt dùng chung file này.
 import { ADDRESS, CAFE, CLOSES, FACEBOOK_URL, HOURS_LABEL, MAPS_URL, OPENS, PHONE, PHONE_TEL, SITE_NAME, SITE_URL } from "./cafe.js";
-import { BEVERAGE_CATEGORIES, isIllustration, isShopCategory } from "./menuCategories.js";
+import { BEVERAGE_CATEGORIES, getMenuCategory, isIllustration, isShopCategory } from "./menuCategories.js";
+import { guideOf } from "./menuGuides.js";
 import { getMenuItemPath } from "./menuSlug.js";
+import { hasStory, productGuide } from "./productGuides.js";
+import { stockSrc } from "./stockPhotos.js";
 
 const DEFAULT_IMAGE = "/og-image.jpg";
 export const absoluteUrl = (path) => (/^https?:\/\//.test(path) ? path : `${SITE_URL}${path}`);
@@ -61,6 +64,7 @@ const PRIVATE_TITLES = [
   [/^\/orders\/new$/, "Tạo đơn tại quầy · Cafe 448"],
 ];
 export const INDEXABLE_PAGES = Object.keys(STATIC_PAGES).filter((path) => !STATIC_PAGES[path].noindex);
+export const groupOfPath = (path) => BEVERAGE_CATEGORIES.find((category) => category.path === path);
 
 const finish = (path, page) => ({
   title: page.title,
@@ -85,10 +89,41 @@ function menuLd(items) {
         .map((item) => ({
           "@type": "MenuItem",
           name: item.name,
+          url: absoluteUrl(getMenuItemPath(item)),
           offers: { "@type": "Offer", price: item.price, priceCurrency: "VND" },
         })),
     })).filter((section) => section.hasMenuItem.length > 0),
   };
+}
+
+/** Trang của một nhóm món, ví dụ /menu/tra: tiêu đề và mô tả ghi giá thật của các món đang bán. */
+function menuGroupMeta(category, menu) {
+  const items = menu.filter((item) => item.category === category.value);
+  const name = category.label.toLowerCase();
+  const short = (price) => `${price / 1000}k`;
+  const prices = items.map((item) => item.price);
+  const [low, high] = [Math.min(...prices), Math.max(...prices)];
+  const cost = items.length === 0 ? "" : low === high ? `đồng giá ${short(low)}` : `từ ${short(low)} đến ${short(high)}`;
+  const names = items.map((item) => item.name.toLowerCase()).join(", ");
+  return finish(category.path, {
+    title: items.length ? `${category.label} ở 448 Tây Sơn: ${items.length} món ${cost} · Cafe 448` : `${category.label} · Cafe 448`,
+    description: items.length
+      ? `${items.length} món ${name} tại Cafe 448, ${ADDRESS}, ${cost}: ${names}. Xem vị từng ly, đặt trước trên web.`
+      : `Các món ${name} tại Cafe 448, ${ADDRESS}.`,
+    image: stockSrc(category.headPhoto, 1200),
+    noindex: items.length === 0,
+    ld: [
+      { "@context": "https://schema.org", ...menuLd(items), name: `${category.label} ở ${SITE_NAME}`, url: absoluteUrl(category.path), image: absoluteUrl(stockSrc(category.headPhoto, 1200)) },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: guideOf(category, items).faq.map(([question, answer]) => ({
+          "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer },
+        })),
+      },
+      breadcrumbLd([["Trang chủ", "/"], ["Menu", "/menu"], [category.label, category.path]]),
+    ],
+  });
 }
 
 export function cafeLd(items = []) {
@@ -142,20 +177,21 @@ export function menuItemMeta(item) {
   const isShop = isShopCategory(item.category);
   const price = `${item.price.toLocaleString("vi-VN")}đ`;
   const hasPhoto = !isIllustration(item.image);
-  const summary = item.description ? `${item.description.replace(/\.?$/, ".")} ` : "";
+  const about = item.description || productGuide(item)?.lead;
+  const summary = about ? `${about.replace(/\.?$/, ".")} ` : "";
   return finish(path, {
     title: `${item.name} ${price} · Cafe 448`,
     description: `${summary}${item.name} giá ${price} tại Cafe 448, ${ADDRESS}. Đặt trước trên web, ghé quán nhận.`,
     image: hasPhoto ? item.image : undefined,
     type: "product",
     // Trang món chưa có gì để đọc thì chưa mời Google lập chỉ mục.
-    noindex: !item.introduction,
+    noindex: !hasStory(item),
     ld: [
       {
         "@context": "https://schema.org",
         "@type": isShop ? "Product" : "MenuItem",
         name: item.name,
-        ...(item.description ? { description: item.description } : {}),
+        ...(about ? { description: about } : {}),
         ...(hasPhoto ? { image: item.galleryImages.map((image) => absoluteUrl(image.url)) } : {}),
         offers: {
           "@type": "Offer",
@@ -165,7 +201,11 @@ export function menuItemMeta(item) {
           url: absoluteUrl(path),
         },
       },
-      breadcrumbLd([["Trang chủ", "/"], [isShop ? "Cửa hàng" : "Menu", isShop ? "/shop" : "/menu"], [item.name, path]]),
+      breadcrumbLd([
+        ["Trang chủ", "/"],
+        ...(isShop ? [["Cửa hàng", "/shop"]] : [["Menu", "/menu"], [getMenuCategory(item.category).label, getMenuCategory(item.category).path]]),
+        [item.name, path],
+      ]),
     ],
   });
 }
@@ -212,6 +252,8 @@ export function pageMeta(path, data = {}) {
       ld: ["/", "/menu", "/visit"].includes(path) ? [cafeLd(items), ...crumbs] : crumbs,
     });
   }
+  const group = groupOfPath(path);
+  if (group) return menuGroupMeta(group, data["/menu"] ?? []);
   const privatePage = PRIVATE_TITLES.find(([pattern]) => pattern.test(path));
   if (privatePage) return finish(path, { title: privatePage[1], noindex: true });
   return /^\/(menu|shop|blog)\/[^/]+$/.test(path) ? null : notFoundMeta(path);

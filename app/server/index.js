@@ -17,6 +17,7 @@ import {
   MENU_CATEGORIES,
   SHOP_CATEGORIES,
 } from "../src/menuCategories.js";
+import { hasStory } from "../src/productGuides.js";
 import { SITE_URL } from "../src/cafe.js";
 import { displayImage } from "../src/stockPhotos.js";
 import { now, vietnamDate, vietnamDateTime } from "./clock.js";
@@ -2377,7 +2378,7 @@ app.get(
   asyncRoute(async (_request, response) => {
     const items = await getPublicMenu();
     const urls = sitemapEntries(items);
-    const missing = items.filter((item) => !item.introduction).length;
+    const missing = items.filter((item) => !hasStory(item)).length;
     response.setHeader("Cache-Control", "no-store");
     response.json({
       siteUrl: SITE_URL,

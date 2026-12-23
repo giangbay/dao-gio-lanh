@@ -3,10 +3,12 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import AdminPage from "../pages/admin/AdminPage.jsx";
 import LoginPage from "../pages/auth/LoginPage.jsx";
 import { ResetPasswordPage } from "../components/ResetPassword.jsx";
+import { BEVERAGE_CATEGORIES } from "../menuCategories.js";
 import BlogPage from "../sections/BlogPage.jsx";
 import BlogPostPage from "../sections/BlogPostPage.jsx";
 import FeedbackPage from "../sections/FeedbackPage.jsx";
 import HomePage from "../sections/HomePage.jsx";
+import MenuGroupPage from "../sections/MenuGroupPage.jsx";
 import MenuItemPage from "../sections/MenuItemPage.jsx";
 import MenuPage from "../sections/MenuPage.jsx";
 import NotFoundPage from "../sections/NotFoundPage.jsx";
@@ -49,6 +51,9 @@ export default function AppRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/story" element={<StoryPage />} />
         <Route path="/space" element={<SpacePage />} />
+        {BEVERAGE_CATEGORIES.map((category) => (
+          <Route key={category.value} path={category.path} element={<MenuGroupPage key={category.value} category={category} />} />
+        ))}
         <Route path="/menu/:slug" element={<MenuItemPage />} />
         <Route path="/menu" element={<MenuPage />} />
         <Route path="/shop/:slug" element={<MenuItemPage />} />

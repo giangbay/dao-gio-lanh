@@ -57,7 +57,7 @@ export default function SpacePage() {
       </section>
       <section className="blog-next" aria-labelledby="space-order-heading">
         <div className="container">
-          <StockPhoto name="nhom-tea" sizes="(max-width: 900px) 100vw, 520px" />
+          <StockPhoto name="menu-tra" sizes="(max-width: 900px) 100vw, 520px" />
           <div>
             <h2 id="space-order-heading">Chọn được chỗ rồi, gọi món trước</h2>
             <p>Đặt trên web, chọn dùng tại quán và ghi số bàn. Bạn chưa có bàn thì gọi ở quầy tầng 1 rồi mang lên tầng 2.</p>

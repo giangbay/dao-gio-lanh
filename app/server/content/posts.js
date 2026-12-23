@@ -1,6 +1,6 @@
 // Bài soạn trong trang quản trị, và danh sách bài đang hiện trên web (gộp với bài trong repo).
 import { vietnamDate, now } from "../clock.js";
-import { coverFor } from "./covers.js";
+import { assignCovers } from "./covers.js";
 import { cleanHtml, isLocalMedia, markdownToHtml, textOf } from "./html.js";
 import { repoPosts } from "./repoPosts.js";
 import { reviewList, reviewState } from "./reviews.js";
@@ -126,17 +126,21 @@ export function publicPosts() {
   ].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
 
-const toCard = ({ slug, title, description, date, updated, tag, minutes, cover }) => ({
+const cardOf = (covers) => ({ slug, title, description, date, updated, tag, minutes }) => ({
   slug, title, description, date, updated, tag, minutes,
-  ...coverFor({ slug, title, tag, cover }),
+  ...covers.get(slug),
 });
 
-export const postCards = () => publicPosts().map(toCard);
+export function postCards() {
+  const posts = publicPosts();
+  return posts.map(cardOf(assignCovers(posts)));
+}
 
 export function postDetail(slug) {
   const posts = publicPosts();
   const post = posts.find((entry) => entry.slug === slug);
   if (!post) return null;
+  const toCard = cardOf(assignCovers(posts));
   const others = posts.filter((entry) => entry.slug !== slug);
   const sameTag = others.filter((entry) => entry.tag && entry.tag === post.tag);
   const related = [...sameTag, ...others.filter((entry) => !sameTag.includes(entry))].slice(0, 2);

@@ -114,10 +114,10 @@ export default function HomePage() {
           <ResourceStatus loading={loading} error={error} />
           <div className="group-tiles">
             {groups.map((group, index) => (
-              <Link className={`group-tile is-${group.value}`} to={`/menu#nhom-${group.value}`} key={group.value} data-reveal style={{ "--order": index }}>
+              <Link className={`group-tile is-${group.value}`} to={group.path} key={group.value} data-reveal style={{ "--order": index }}>
                 {/* Ô đầu rộng cả hàng trên điện thoại, các ô sau rộng nửa hàng (hai ô đầu nửa, ba ô sau một phần ba trên máy tính). */}
                 <StockPhoto
-                  name={`nhom-${group.value}`}
+                  name={group.photo}
                   sizes={index === 0 ? "(max-width: 640px) 100vw, 600px" : index === 1 ? "(max-width: 640px) 50vw, 600px" : "(max-width: 640px) 50vw, 400px"}
                   alt=""
                 />

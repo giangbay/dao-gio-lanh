@@ -49,7 +49,7 @@ test("admin lưu được món không có ảnh, không có phần giới thiệ
     body: { name: "Nước ép cà rốt", category: "juice", price: 35000, galleryImages: [] },
   });
   assert.equal(created.status, 201, JSON.stringify(created.data));
-  assert.equal(created.data.image, "/photos/minh-hoa/nhom-juice-800.webp");
+  assert.equal(created.data.image, "/photos/minh-hoa/menu-nuoc-ep-800.webp");
   assert.equal(created.data.introduction, "");
   const badImage = await app.api("/api/admin/menu", {
     method: "POST", cookie,

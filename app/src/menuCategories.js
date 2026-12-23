@@ -1,9 +1,16 @@
 import { CAFE } from "./cafe.js";
 
+// Địa chỉ của từng nhóm món: /menu/tra, /menu/ca-phe… Đã lên Google thì đừng đổi.
+const SLUGS = { coffee: "ca-phe", juice: "nuoc-ep", smoothie: "sinh-to", tea: "tra", yogurt: "sua-chua" };
+
 export const BEVERAGE_CATEGORIES = CAFE.menu.map(({ id, title, sub }) => ({
   value: id,
   label: title,
   englishLabel: sub,
+  slug: SLUGS[id],
+  path: `/menu/${SLUGS[id]}`,
+  photo: `menu-${SLUGS[id]}`, // ảnh nhỏ trên thanh nhóm
+  headPhoto: `dau-${SLUGS[id]}`, // ảnh đầu trang riêng của nhóm
 }));
 
 export const SHOP_CATEGORIES = [
@@ -22,7 +29,10 @@ export function getMenuCategoryLabel(value) {
   return MENU_CATEGORIES.find((category) => category.value === value)?.label ?? "";
 }
 
-// Món chưa có ảnh thật dùng hình vẽ, và luôn được ghi rõ là hình minh hoạ.
+export const getMenuCategory = (value) => MENU_CATEGORIES.find((category) => category.value === value);
+
+// Món chưa có ảnh thật dùng hình vẽ, và luôn được ghi rõ là hình minh hoạ. Đường dẫn này nằm trong cơ sở dữ liệu
+// nên giữ nguyên tên cũ; khi hiện ra, stockPhotos.js thay bằng ảnh của nhóm.
 export function getCategoryIllustration(category) {
   return isShopCategory(category)
     ? "/minh-hoa/nhom-coffee.svg"

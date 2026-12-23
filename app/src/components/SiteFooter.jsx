@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ADDRESS, FACEBOOK_URL, HOURS_LABEL, MAPS_URL, PHONE, PHONE_TEL } from "../cafe.js";
 import { useSite } from "../context/SiteContext.jsx";
+import { BEVERAGE_CATEGORIES } from "../menuCategories.js";
 
 export default function SiteFooter() {
   const { hasShop } = useSite();
@@ -11,7 +12,10 @@ export default function SiteFooter() {
         <div className="site-foot-top">
           <div className="site-foot-brand">
             <Link className="brand" to="/" aria-label="Cafe 448 - Trang chủ"><span>Cafe</span><span className="plate">448</span></Link>
-            <p>Cà phê, nước ép, sinh tố và trà ở số 448 phố Tây Sơn.</p>
+            <p>Đồ uống pha tại quầy, ở số 448 phố Tây Sơn.</p>
+            <nav className="site-foot-groups" aria-label="Các nhóm món">
+              {BEVERAGE_CATEGORIES.map(({ value, label, path }) => <Link key={value} to={path}>{label}</Link>)}
+            </nav>
           </div>
           <nav aria-label="Các trang của website">
             <Link to="/menu">Menu và giá</Link>
@@ -33,7 +37,7 @@ export default function SiteFooter() {
           </address>
         </div>
         <p className="site-foot-note">
-          Ảnh trong quán chụp tại Cafe 448. Ảnh đồ uống là ảnh minh hoạ từ Unsplash,{" "}
+          Ảnh trong quán chụp tại Cafe 448. Ảnh đồ uống là ảnh minh hoạ từ các kho ảnh miễn phí,{" "}
           <Link to="/chinh-sach#nguon-anh">xem nguồn ảnh</Link>.
         </p>
       </div>
