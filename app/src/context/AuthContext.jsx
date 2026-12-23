@@ -39,6 +39,11 @@ export function AuthProvider({ children }) {
     return registeredUser;
   }
 
+  async function rename(name) {
+    const { user: renamedUser } = await fetchApi("/profile", { method: "PATCH", body: JSON.stringify({ name }) });
+    setUser(renamedUser);
+  }
+
   async function signOut() {
     // Đăng xuất hẳn thì máy này thôi nhận thông báo của quán; hết phiên tự nhiên thì vẫn nhận.
     await disablePush().catch(() => {});
@@ -49,7 +54,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, authError, signIn, register, signOut }}
+      value={{ user, loading, authError, signIn, register, rename, signOut }}
     >
       {children}
     </AuthContext.Provider>

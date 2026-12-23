@@ -45,8 +45,10 @@ npm test                 # cần MySQL thử ở cổng 3399, xem dưới
 - **Ảnh chia sẻ** Facebook, Zalo: `node scripts/make-og-image.mjs`.
 - **Tham quan quán 3D** (`/space#tham-quan-3d`, `src/tour/`): cuộn gần tới thì tải, cuộn tới thì nhà tự mở.
   - `building.js` mô hình; `shell.js` ẩn hiện tầng, tường, mái; `floors.js` lời giới thiệu tầng và năm mặt; `furniture.js` sắp xếp đồ (bố trí chỉ lưu trên máy người xem, thêm hay bớt đồ thì đổi `STORAGE_KEY`).
-  - `nav.js` lối đi, cầu thang và chỗ robot biết dẫn tới; `walker.js` đi lại; `robotTalk.js` hiểu câu hỏi và chọn lời, không dùng AI. Lời lấy từ menu, `productGuides.json`, `menuGuides.js`, `menuStories.json`; kiến thức pha chế ở `tour/barista.js` là cách làm phổ biến, không được viết như công thức của quán. Thêm câu trả lời thì thêm cả câu hỏi vào `test/robot.test.js`.
+  - `nav.js` lối đi, cầu thang và chỗ robot biết dẫn tới; `walker.js` đi lại; `robotTalk.js` hiểu câu hỏi và chọn lời, không dùng AI. Lời lấy từ menu, `productGuides.json`, `menuGuides.js`, `menuStories.json`; kiến thức pha chế ở `tour/barista.js` là cách làm phổ biến, không được viết như công thức của quán. Thêm câu trả lời thì thêm cả câu hỏi vào `test/robot.test.js`. Bấm "Gợi ý món" mở đúng màn hình gọi món của nút Đặt món (`useShowStation` trong `stationPopup.js`).
   - Sửa mô hình xong thì chụp lại ảnh tĩnh: `node scripts/make-tour-poster.mjs`. Giữ `three` ở bản 0.128: bản mới tính ánh sáng khác, màu sẽ lệch.
+
+Hồ sơ riêng của mỗi tài khoản ở `/ho-so`: `pages/auth/ProfilePage.jsx`, máy chủ ở `server/routes/profile.js`. Máy chủ chỉ trả dữ liệu của người đang đăng nhập; món hay gọi tính từ đơn đặt lúc đã đăng nhập.
 
 **Phải commit cả `build/`**: máy chủ không có bước build. `npm test` báo lỗi nếu quên build lại.
 

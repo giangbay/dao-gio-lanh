@@ -1160,3 +1160,10 @@ body:has(.station) .shift-notification:not(:last-child) {
     display: inline;
   }
 }
+
+/* Chữ cái đầu của khách đang đăng nhập, bấm vào là tới hồ sơ. */
+.station-me {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}

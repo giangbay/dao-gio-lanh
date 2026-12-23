@@ -1,9 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { fetchApi } from "../api.js";
+import { useAuth } from "../context/AuthContext.jsx";
 import { useOrder } from "../context/OrderContext.jsx";
 import { useSite } from "../context/SiteContext.jsx";
+import { loadStationPopup, useShowStation } from "../stationPopup.js";
 import { FLOORS } from "../tour/floors.js";
-import { GREETING, robotReply } from "../tour/robotTalk.js";
+import { greet, robotReply } from "../tour/robotTalk.js";
 import { useMenu } from "../useMenu.js";
 import Icon from "./Icon.jsx";
 
@@ -26,6 +29,7 @@ function useWalkKeys(tour, actions) {
     };
     const press = (event) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (document.querySelector(".page-under[inert]")) return; // màn hình gọi món đang nằm trên
       if (event.key === "Escape") {
         latest.current.escape();
         return;
@@ -89,12 +93,31 @@ function Joystick({ onSteer }) {
   );
 }
 
+/** Tên và món hay gọi của người đang đăng nhập, để robot chào và nhớ món quen. */
+function useMe() {
+  const { user } = useAuth();
+  const [favourites, setFavourites] = useState(null); // null: đang tải
+  const id = user?.id;
+  useEffect(() => {
+    setFavourites(null);
+    if (!id) return undefined;
+    let isActive = true;
+    fetchApi("/profile").then((profile) => isActive && setFavourites(profile.favourites.map(({ name }) => name))).catch(() => isActive && setFavourites([]));
+    return () => { isActive = false; };
+  }, [id]);
+  return user ? { name: user.name, favourites } : null;
+}
+
 /** Khung trò chuyện với robot. Trả lời ngay trên máy khách, từ menu và thông tin thật của quán. */
 function RobotChat({ tour, onClose }) {
   const { menu, loading } = useMenu();
   const { isOpenNow } = useSite();
   const { addToOrder } = useOrder();
-  const [lines, setLines] = useState([{ from: "robot", ...GREETING }]);
+  const me = useMe();
+  const location = useLocation();
+  const showStation = useShowStation(location);
+  const box = useRef(null);
+  const [lines, setLines] = useState([{ from: "robot", ...greet(me) }]);
   const [draft, setDraft] = useState("");
   const [question, setQuestion] = useState(null); // câu đang chờ trả lời
   const list = useRef(null);
@@ -103,22 +126,26 @@ function RobotChat({ tour, onClose }) {
   useEffect(() => {
     list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" });
   }, [lines, question]);
+  // Màn hình gọi món tải trước, để bấm "Gợi ý món" là mở ngay.
+  useEffect(() => { loadStationPopup(); }, []);
 
   function ask(text, label = text) {
     setLines((current) => [...current.slice(-20), { from: "me", text: label }]);
     setQuestion(text);
   }
+  const isReady = !loading && (!me || Boolean(me.favourites));
   // Khách hỏi ngay khi menu chưa tải xong thì chờ menu về rồi mới trả lời, không thì robot chẳng nhận ra món nào.
   // Đã có menu thì trả lời ngay trước khi vẽ, để dòng "Chờ mình" không nháy lên.
   useLayoutEffect(() => {
-    if (question === null || loading) return;
+    if (question === null || !isReady) return;
     const about = lines.findLast((line) => line.about)?.about;
-    const reply = robotReply(question, { menu, isOpenNow, last: about, turn: lines.length });
+    const reply = robotReply(question, { menu, isOpenNow, me, last: about, turn: lines.length });
     if (reply.action?.lead && !tour.lead(reply.action.lead)) reply.text = "Lối đó đang bị đồ đạc chắn, mình chưa đi qua được.";
     if (reply.action && "follow" in reply.action) tour.follow(reply.action.follow);
+    if (reply.action?.menu) showStation(box.current);
     setLines((current) => [...current.slice(-20), { from: "robot", ...reply }]);
     setQuestion(null);
-  }, [question, loading]);
+  }, [question, isReady]);
   function add(item, count = 1) {
     addToOrder(item, false, count);
     const what = count > 1 ? `${count} phần ${item.name}` : item.name;
@@ -128,7 +155,7 @@ function RobotChat({ tour, onClose }) {
   }
 
   return (
-    <section className="tour-chat" aria-label="Trò chuyện với robot">
+    <section className="tour-chat" ref={box} tabIndex={-1} aria-label="Trò chuyện với robot">
       <header>
         <strong><Icon name="robot" /> Robot Cafe 448</strong>
         <button type="button" aria-label="Đóng trò chuyện" onClick={onClose}><Icon name="close" /></button>
@@ -139,7 +166,7 @@ function RobotChat({ tour, onClose }) {
       </ol>
       <div className="tour-chips">
         {last.chips?.map((chip) => (chip.link ? (
-          <Link key={chip.label} to={chip.link}>{chip.label}</Link>
+          <Link key={chip.label} to={chip.link} state={chip.link === "/login" ? { from: "/space#tham-quan-3d" } : undefined}>{chip.label}</Link>
         ) : (
           <button key={chip.label} type="button" className={chip.add ? "is-add" : ""} onClick={() => (chip.add ? add(chip.add, chip.count) : ask(chip.say, chip.label))}>{chip.label}</button>
         )))}
