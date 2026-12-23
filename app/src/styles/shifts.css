@@ -563,6 +563,13 @@
   color: var(--muted);
 }
 
+/* Khung rộng bày đủ bảy ngày nên tên ngày chỉ là đầu cột, không phải nút. */
+@media (min-width: 1181px) {
+  .week-days button {
+    pointer-events: none;
+  }
+}
+
 /* Khung hẹp: chọn ngày ở trên, ba ca của ngày đó xếp dọc. */
 @media (max-width: 1180px) {
   .week-days {

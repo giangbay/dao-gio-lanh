@@ -313,4 +313,26 @@
 /* Dùng bàn phím thì liên kết cũng được gạch chân đầy đủ như khi rê chuột. */
 :is(.prose a, .text-link, .site-foot a, .crumbs a):focus-visible {
   background-size: 100% 2px;
+
+  /* ---------- Mục mở ra và công tắc ---------- */
+  .recipe-sum summary {
+    text-decoration: underline transparent;
+    text-underline-offset: 5px;
+    transition: color 0.25s, text-decoration-color 0.25s, translate 0.3s var(--ease);
+  }
+
+  .recipe-sum summary:hover {
+    color: var(--plate-dark, var(--night));
+    text-decoration-color: currentcolor;
+    translate: 3px 0;
+  }
+
+  .products-switch button {
+    transition: box-shadow 0.25s, scale 0.3s var(--spring);
+  }
+
+  .products-switch button:hover {
+    box-shadow: 0 0 0 4px rgb(29 79 163 / 16%);
+    scale: 1.06;
+  }
 }
