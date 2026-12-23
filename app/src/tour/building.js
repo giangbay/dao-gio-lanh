@@ -1,13 +1,8 @@
 // Căn nhà 448 Tây Sơn bằng hình khối 3D: bốn tầng, đồ đạc và biển hiệu.
 // Dựng lại từ mô hình "Tham quan 3D" của Giang. Đơn vị là mét; x là bề ngang, y là chiều cao, z hướng ra phố.
 import * as THREE from "three";
+import { FH, HW, TH, ZB, ZF0, ZF1 } from "./plan.js";
 
-const HW = 1.93; // nửa bề ngang
-const ZB = -4.225; // tường sau
-const ZF0 = 4.225; // mặt tiền, mép trái
-const ZF1 = 3.475; // mặt tiền, mép phải (mặt tiền xiên)
-const FH = 3.3; // chiều cao một tầng
-const TH = Math.atan2(ZF0 - ZF1, 2 * HW); // góc xiên của mặt tiền
 // Đổi toạ độ milimét trên bản vẽ mặt bằng sang toạ độ trong mô hình.
 function P(xm, ym) {
   return [xm / 1000 - HW, ym / 1000 + ZB];
@@ -84,13 +79,17 @@ function group(p, x, y, z, ry) {
   return g;
 }
 
-// Đặt một món đồ lên sàn của tầng p.
-function place(p, x, z, ry) {
-  return group(p, x, 0, z, ry);
+// Đặt một món đồ có tên lên sàn của tầng p. Khách dời được món này khi bật chế độ sắp xếp.
+function place(p, x, z, ry, name) {
+  const g = group(p, x, 0, z, ry);
+  g.userData.item = { name, floor: p.userData.floor, hung: false };
+  return g;
 }
-// Treo một món đồ lên tường trái ('l') hoặc tường phải ('r').
-function onWall(p, z, side) {
-  return side === "l" ? group(p, -HW + 0.2, 0, z, Math.PI / 2) : group(p, HW - 0.2, 0, z, -Math.PI / 2);
+// Treo một món đồ lên tường trái ('l') hoặc tường phải ('r'). Dời đi đâu cũng bám tường.
+function onWall(p, z, side, name) {
+  const g = side === "l" ? place(p, -HW + 0.2, z, Math.PI / 2, name) : place(p, HW - 0.2, z, -Math.PI / 2, name);
+  g.userData.item.hung = true;
+  return g;
 }
 // Kính: bấm xuyên qua được để mở cửa phía sau.
 function seeThrough(o) {
@@ -160,7 +159,7 @@ function signCanvas() {
   return canvas;
 }
 
-/** Dựng cả căn nhà vào scene. Trả về bốn tầng và các cánh cửa mở được. */
+/** Dựng cả căn nhà vào scene. Trả về bốn tầng, các cánh cửa, đồ vật dời được, tường trái và mái. */
 export function buildShop(scene) {
   // ---------- textures ----------
   const tWood = drawTexture(256, 256, (c, w, h) => {
@@ -302,6 +301,7 @@ export function buildShop(scene) {
 
   // ---------- floors ----------
   const floors = [group(scene, 0, 0, 0), group(scene, 0, FH, 0), group(scene, 0, 2 * FH, 0), group(scene, 0, 3 * FH, 0)];
+  floors.forEach((floor, index) => (floor.userData.floor = index));
   const HOLE = { x0: -1.73, x1: 0.64, z0: -4.025, z1: -3.275 };
   const HOLE_B = { x0: -1.22, x1: 0.5, z0: -3.25, z1: -2.45 };
   function outline(hole) {
@@ -381,10 +381,15 @@ export function buildShop(scene) {
     g.add(m);
     return m;
   }
+  // Tường trái và mái không nằm trong scene: khách bật lên khi muốn xem căn nhà kín.
+  const leftWall = new THREE.Group();
+  const roof = new THREE.Group();
+  const kl = ["wood", "terra", "cream", "plaster"];
   const kr = ["wood", "brick", "cream", "plaster"];
   const kb = ["wood", "brick", "teal", "plaster"];
   for (let i = 0; i < 4; i++) {
     const y0 = i * FH;
+    wall(leftWall, -HW + 0.1, ZB, -HW + 0.1, ZF0, FH, 0.2, kl[i], y0);
     wall(scene, HW - 0.1, ZB, HW - 0.1, ZF1, FH, 0.2, kr[i], y0);
     wall(scene, -HW + 0.2, ZB + 0.1, HW - 0.2, ZB + 0.1, FH, 0.2, kb[i], y0);
   }
@@ -589,7 +594,7 @@ export function buildShop(scene) {
 
   // ---------- vách ngăn tầng 1 & 2, chỗ tựa, quầy bar... ----------
   function pendant(p, x, z, y) {
-    const g = place(p, x, z, 0);
+    const g = place(p, x, z, 0, "Đèn thả");
     cyl(g, 0.006, 0.006, FH - y, matte(0x222), 0, (FH + y) / 2, 0, 4);
     add(
       g,
@@ -627,7 +632,7 @@ export function buildShop(scene) {
     return g;
   }
   function tableSet(p, x, z, w, d, ry, ch, top) {
-    const g = place(p, x, z, ry);
+    const g = place(p, x, z, ry, "Bàn ghế");
     box(g, w, 0.04, d, matte(top || 0x3a2418, 0.4), 0, 0.74, 0);
     [
       [-1, -1],
@@ -644,7 +649,7 @@ export function buildShop(scene) {
     return g;
   }
   function plant(p, x, z, s, pot) {
-    const g = place(p, x, z, 0);
+    const g = place(p, x, z, 0, "Cây");
     s = s || 1;
     cyl(g, 0.25 * s, 0.18 * s, 0.45 * s, matte(pot || 0xe9dfcf), 0, 0.22 * s, 0);
     [
@@ -657,7 +662,7 @@ export function buildShop(scene) {
     return g;
   }
   function booth(p, x, z, len, col) {
-    const g = place(p, x, z, Math.PI / 2);
+    const g = place(p, x, z, Math.PI / 2, "Ghế booth");
     const f = matte(col, 0.95);
     box(g, len, 0.4, 0.5, f, 0, 0.22, 0.05);
     box(g, len, 0.95, 0.12, f, 0, 0.5, -0.2);
@@ -686,8 +691,8 @@ export function buildShop(scene) {
       c.fillRect(0, i * 32 + 2, w, 1);
     }
   });
-  function highTable(x, z, w, d, sts) {
-    const g = place(f0, x, z, 0);
+  function highTable(name, x, z, w, d, sts) {
+    const g = place(f0, x, z, 0, name);
     box(g, w, 0.05, d, matte(0x3a1c18, 0.35), 0, 1.0, 0);
     cyl(g, 0.04, 0.04, 0.98, matte(0x1d1d20), 0, 0.5, 0, 8);
     [0, 1.57].forEach((a) => {
@@ -698,8 +703,8 @@ export function buildShop(scene) {
     });
     return g;
   }
-  function wallFan(z, w) {
-    const g = onWall(f0, z, w);
+  function wallFan(name, z, w) {
+    const g = onWall(f0, z, w, name);
     const f = group(g, 0, 2.2, 0.1);
     cyl(f, 0.2, 0.2, 0.04, matte(0x2a2a2d, 0.5), 0, 0, 0, 20).rotation.x = Math.PI / 2;
     add(f, new THREE.TorusGeometry(0.22, 0.012, 6, 24), matte(0x111), 0, 0, 0.03);
@@ -710,7 +715,7 @@ export function buildShop(scene) {
   (function () {
     const wl = group(f0, 0, 0, 0);
     box(wl, 1.62, 2.2, 0.08, textured(tWood, 2, 1, { roughness: 0.7 }), -0.17, 1.1, -2.515);
-    const g = place(f0, -0.17, -2.275, 0);
+    const g = place(f0, -0.17, -2.275, 0, "Kệ TV");
     const dkw = matte(0x4a2e22, 0.65);
     const lw = matte(0x6a4430, 0.6);
     box(g, 1.45, 0.9, 0.38, dkw, 0, 0.45, 0);
@@ -738,7 +743,7 @@ export function buildShop(scene) {
   })();
   // bàn thờ + tủ kính cạnh cầu thang
   (function () {
-    const g = place(f0, -1.5, -1.1, Math.PI / 2);
+    const g = place(f0, -1.5, -1.1, Math.PI / 2, "Bàn thờ");
     const wd = matte(0x5b3a29, 0.6);
     box(g, 0.9, 0.8, 0.45, wd, 0, 0.4, 0);
     box(g, 0.92, 0.04, 0.47, matte(0x4a2e22, 0.6), 0, 0.82, 0);
@@ -751,15 +756,15 @@ export function buildShop(scene) {
     sph(g, 0.05, matte(0xd4a640, 0.3), 0.22, 0.88, -0.05);
   })();
   // bàn cao + ghế đẩu dọc tường trái
-  highTable(-1.35, 0.55, 0.6, 1.0, [
+  highTable("Bàn cao tường trái 1", -1.35, 0.55, 0.6, 1.0, [
     [0.55, -0.25],
     [0.55, 0.25],
   ]);
-  highTable(-1.35, 1.5, 0.6, 1.0, [
+  highTable("Bàn cao tường trái 2", -1.35, 1.5, 0.6, 1.0, [
     [0.55, -0.25],
     [0.55, 0.25],
   ]);
-  highTable(0.95, 1.0, 0.6, 1.2, [
+  highTable("Bàn cao trước quầy", 0.95, 1.0, 0.6, 1.2, [
     [-0.5, -0.3],
     [-0.5, 0.3],
     [0.5, -0.3],
@@ -767,7 +772,7 @@ export function buildShop(scene) {
   ]);
   // quầy bar chữ L trắng ốp nan ngang
   (function () {
-    const g = place(f0, 0.55, -0.2, 0);
+    const g = place(f0, 0.55, -0.2, 0, "Quầy bar");
     const cm = matte(0xeee8da, 0.7);
     const top = matte(0xfbfaf6, 0.25);
     box(g, 2.3, 1.0, 0.6, [cm, cm, cm, cm, textured(tSlat, 2.3, 1, { roughness: 0.6 }), cm], 0, 0.5, 0);
@@ -815,7 +820,7 @@ export function buildShop(scene) {
   })();
   // tủ mát + hai tủ đông
   (function () {
-    const g = place(f0, 1.42, -0.62, -Math.PI / 2);
+    const g = place(f0, 1.42, -0.62, -Math.PI / 2, "Tủ mát");
     box(g, 0.62, 1.9, 0.62, matte(0xf3f3f3, 0.5), 0, 0.95, 0);
     seeThrough(box(g, 0.54, 1.6, 0.02, glassM, 0, 0.95, 0.31));
     [0.3, 0.75, 1.2, 1.65].forEach((y, i) => {
@@ -835,7 +840,7 @@ export function buildShop(scene) {
     box(g, 0.62, 0.2, 0.62, matte(0x5aa0d0, 0.5), 0, 2.0, 0);
   })();
   (function () {
-    const g = place(f0, 1.45, -1.55, -Math.PI / 2);
+    const g = place(f0, 1.45, -1.55, -Math.PI / 2, "Tủ quầy espresso");
     const wh = matte(0xf1efe9, 0.45);
     const st = matte(0xc9ced2, 0.3);
     box(g, 1.0, 0.85, 0.5, wh, 0, 0.425, 0);
@@ -856,8 +861,8 @@ export function buildShop(scene) {
     });
     box(g, 0.5, 0.02, 0.4, matte(0xd9d6cf, 0.5), 0, 0.2, 0);
   })();
-  [-0.5, 0.48].forEach((x) => {
-    const fz = place(f0, x, -1.3, 0);
+  [-0.5, 0.48].forEach((x, index) => {
+    const fz = place(f0, x, -1.3, 0, `Tủ đông ${index + 1}`);
     box(fz, 0.95, 0.82, 0.6, matte(0xf6f6f4, 0.4), 0, 0.41, 0);
     box(fz, 0.93, 0.04, 0.58, matte(0xe0e0de, 0.4), 0, 0.84, 0);
     [-0.2, 0.2].forEach((dx) => {
@@ -866,13 +871,13 @@ export function buildShop(scene) {
   });
   // kệ ly + kệ ô vuông có búp bê đỏ
   (function () {
-    const g = onWall(f0, -0.7, "r");
+    const g = onWall(f0, -0.7, "r", "Kệ ly");
     box(g, 0.8, 0.04, 0.28, matte(0xf2f0ea, 0.5), 0, 1.55, 0.16);
     for (let k = 0; k < 5; k++)
       cyl(g, 0.03, 0.025, 0.1, matte(0xdfeef2, 0.1, { transparent: true, opacity: 0.7 }), -0.32 + k * 0.16, 1.62, 0.16, 8);
   })();
   (function () {
-    const g = onWall(f0, -1.0, "r");
+    const g = onWall(f0, -1.0, "r", "Kệ búp bê");
     const wm = matte(0xe9e6df, 0.5);
     const c = group(g, 0, 2.0, 0);
     box(c, 1.7, 0.04, 0.3, wm, 0, 0, 0.15);
@@ -885,8 +890,8 @@ export function buildShop(scene) {
       dolls(c, x, 0.02, 0.15, 0);
     });
   })();
-  wallFan(0.8, "r");
-  wallFan(-0.2, "l");
+  wallFan("Quạt tường phải", 0.8, "r");
+  wallFan("Quạt tường trái", -0.2, "l");
   [
     [-0.5, -1.1],
     [0.6, -0.9],
@@ -943,7 +948,7 @@ export function buildShop(scene) {
   })();
   // khu đóng hàng ngay lối vào
   (function () {
-    const g = place(f0, 0, 2.2, 0);
+    const g = place(f0, 0, 2.2, 0, "Vạch khu đóng hàng");
     const d = plate("KHU ĐÓNG HÀNG", 2.4, 0.5, "#f2c94c", "#3a2a10");
     d.rotation.x = -Math.PI / 2;
     d.position.set(0, 0.014, 0);
@@ -951,13 +956,13 @@ export function buildShop(scene) {
     box(g, 3.2, 0.004, 0.06, matte(0xf2c94c, 0.6), 0, 0.012, -0.4);
   })();
   (function () {
-    const g = onWall(f0, 2.4, "r");
+    const g = onWall(f0, 2.4, "r", "Biển đóng hàng đi Nga");
     const nt = plate("ĐÓNG HÀNG ĐI NGA", 1.3, 0.3, "#f6efe0", "#8a1c1c");
     nt.position.set(0, 1.7, 0.012);
     g.add(nt);
   })();
   (function () {
-    const g = place(f0, 1.28, 2.65, 0);
+    const g = place(f0, 1.28, 2.65, 0, "Bàn đóng hàng");
     box(g, 0.8, 0.05, 1.4, matte(0xc9ced2, 0.35), 0, 0.9, 0);
     [-1, 1].forEach((sx) => {
       [-1, 1].forEach((sz) => {
@@ -973,7 +978,7 @@ export function buildShop(scene) {
   // ----- tầng 2 -----
   const f1 = floors[1];
   (function () {
-    const g = place(f1, -0.4, -2.35, 0);
+    const g = place(f1, -0.4, -2.35, 0, "Vách ngăn");
     const w = 2.6;
     const wd = matte(0x5a3826, 0.7);
     const dk = matte(0x3f2619, 0.6);
@@ -1035,7 +1040,7 @@ export function buildShop(scene) {
   // cây hoa đào
   (function () {
     const p = P(3500, 3440);
-    const g = place(f1, p[0] - 0.1, p[1], 0);
+    const g = place(f1, p[0] - 0.1, p[1], 0, "Cây hoa đào");
     cyl(g, 0.08, 0.12, 2.0, matte(0x4a2e22, 0.8), 0, 1, 0, 8).rotation.z = 0.12;
     const pk = [0xf4a9c4, 0xee8fb4, 0xf7bfd3];
     const r = random(21);
@@ -1054,7 +1059,7 @@ export function buildShop(scene) {
 
   // ban công tầng 2: quầy tựa lan can + 5 ghế đẩu
   (function () {
-    const g = place(f1, 0, (ZF0 + ZF1) / 2 - 0.5, TH);
+    const g = place(f1, 0, (ZF0 + ZF1) / 2 - 0.5, TH, "Quầy ban công");
     box(g, 3.0, 0.05, 0.4, matte(0x3a2a22, 0.5), 0, 1.0, 0);
     box(g, 3.0, 0.95, 0.08, matte(0x2a2a2e, 0.6), 0, 0.5, 0.18);
     for (let k = 0; k < 5; k++) stool(g, -1.2 + k * 0.6, -0.42, 0.68);
@@ -1093,7 +1098,7 @@ export function buildShop(scene) {
     return b;
   }
   function palletStack(x, z, ry, layers) {
-    const g = place(f3, x, z, ry);
+    const g = place(f3, x, z, ry, "Pallet hàng đi Nga");
     [-0.5, 0, 0.5].forEach((zz) => {
       box(g, 1.0, 0.1, 0.1, matte(0xb48a58, 0.8), 0, 0.05, zz);
     });
@@ -1107,14 +1112,14 @@ export function buildShop(scene) {
   }
   palletStack(-1.1, -1.0, 0, 3);
   (function () {
-    const g = place(f3, -1.1, 0.5, 0);
+    const g = place(f3, -1.1, 0.5, 0, "Thùng hàng");
     cartonBox(g, 0.4, 0.22, 0.3, -0.2, 0.11, 0, kraft2[0]);
     cartonBox(g, 0.4, 0.24, 0.3, 0.25, 0.12, 0, kraft2[2]);
     cartonBox(g, 0.4, 0.24, 0.3, 0, 0.34, 0, kraft2[1]);
   })();
   // robot phục vụ tầng 1
   (function () {
-    const g = place(f0, -0.15, 1.3, 0);
+    const g = place(f0, -0.15, 1.3, 0, "Robot");
     const wh = matte(0xf2f2ee, 0.35);
     const dk = matte(0x2a2e33, 0.4);
     const ac = matte(0x1f6f6b, 0.5);
@@ -1150,5 +1155,16 @@ export function buildShop(scene) {
   pl3.position.set(0, 2.8, 0.2);
   f3.add(pl3);
 
-  return { floors, doors };
+  // ---------- mái ----------
+  roof.position.y = 4 * FH;
+  const top = new THREE.ExtrudeGeometry(outline(null), { depth: 0.2, bevelEnabled: false });
+  top.rotateX(-Math.PI / 2);
+  add(roof, top, matte(0xd8d0c2, 0.9));
+  wall(roof, -HW + 0.1, ZB, -HW + 0.1, ZF0, 0.5, 0.2, "plaster", 0.2);
+  wall(roof, HW - 0.1, ZB, HW - 0.1, ZF1, 0.5, 0.2, "plaster", 0.2);
+  wall(roof, -HW + 0.2, ZB + 0.1, HW - 0.2, ZB + 0.1, 0.5, 0.2, "plaster", 0.2);
+  box(group(roof, 0, 0.2, (ZF0 + ZF1) / 2 - 0.1, TH), LF, 0.5, 0.2, matte(0xe3d8c2, 0.9), 0, 0.25, 0);
+
+  const items = floors.flatMap((floor) => floor.children.filter((child) => child.userData.item));
+  return { floors, doors, items, leftWall, roof };
 }

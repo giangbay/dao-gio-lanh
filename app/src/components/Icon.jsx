@@ -21,6 +21,7 @@ const PATHS = {
   metrics: <><path d="M4 20V4m0 16h16" /><path d="M8 16v-4m4 4V8m4 8v-6" /></>,
   more: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
   close: <path d="m6 6 12 12M18 6 6 18" />,
+  turn: <><path d="M20 12a8 8 0 1 1-2.6-5.9" /><path d="M20 3.5V8h-4.5" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
