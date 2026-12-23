@@ -265,7 +265,14 @@ const balK = c => (c.d.gold | 0) * 10 + (c.d.change | 0);
 function payK(c, k) { const b = balK(c) - k; if (b < 0) return false; c.d.gold = Math.floor(b / 10); c.d.change = b % 10; return true; }
 const vndK = k => (Math.round(k) * 1000).toLocaleString('vi-VN') + '₫';
 const vnd = g => (Math.round(g) * 10000).toLocaleString('vi-VN') + '₫'; // 1 vàng trong game = 10.000₫
-const PHONE_FEE = 1; // phí giao tận nơi khi đặt món qua điện thoại
+// Tham số Cafe 448 trong game. Giá trị mặc định ở đây; quản trị viên chỉnh trực tiếp ở /quan-tri/object (cms.js gọi
+// applyGameConfig lúc khởi động và mỗi lần lưu), có hiệu lực ngay không cần khởi động lại máy chủ.
+const GAME = { cafeOpen: true, cafeMaxQty: 6, cafePrepSec: 7, phoneFee: 1, startGold: 10, welcome: '' };
+function applyGameConfig(v) {
+  if (!v || typeof v !== 'object') return;
+  for (const k of Object.keys(GAME)) if (k in v && typeof v[k] === typeof GAME[k]) GAME[k] = v[k];
+}
+const CAFE_CLOSED_MSG = 'Cafe 448 đang tạm nghỉ một chút, bạn quay lại sau nha! 🙏';
 const cafeRoom = () => rooms.find(r => r.theme === 'cafe');
 const cafeHouse = () => houses.find(h => h.theme === 'cafe');
 const lamps = [[CX - 5, CY - 5], [CX + 6, CY - 5], [CX - 5, CY + 6], [CX + 6, CY + 6]].map(([x, y]) => ({ x: x + 0.5, y: y + 0.5 }));
@@ -655,7 +662,8 @@ const server = http.createServer((req, res) => {
   if (p.startsWith('/uploads/')) return serveUpload(req, res, p);
   if (p === '/api/review/feed' || p === '/doi-noi-dung/duyet.json') return reviewFeedApi(req, res); // đường thứ hai: robots.txt chặn /api/ nên công cụ đọc web của đội không vào được
   if (ssr && isDynamicPage(p)) return serveDynamic(req, res, p);
-  if (HAS_SITE && p !== '/quan-tri.html') {
+  if (p === '/quan-tri/object' || p === '/quan-tri/object/' || p === '/object') p = '/quan-tri-object.html'; // tham số và cấu trúc database
+  if (HAS_SITE && p !== '/quan-tri.html' && p !== '/quan-tri-object.html') {
     const r = siteRoute(p);
     if (r) return serveFile(req, res, r.file, r.status, true);
   }
@@ -853,7 +861,7 @@ let CAFE_SITE = null;
 try { if (fs.existsSync && fs.existsSync(path.join(PUBLIC_DIR, 'cafe.html'))) CAFE_SITE = require('./cafe-site.js'); } catch { CAFE_SITE = null; }
 function seoFile(p, req) {
   const base = PUBLIC_URL || (HOST_RE.test(req.headers.host || '') ? `http://${req.headers.host}` : '');
-  if (p === '/robots.txt') return ['text/plain; charset=utf-8', `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /quan-tri\nDisallow: /api/\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`];
+  if (p === '/robots.txt') return ['text/plain; charset=utf-8', `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /quan-tri\nDisallow: /object\nDisallow: /api/\n${base ? `Sitemap: ${base}/sitemap.xml\n` : ''}`];
   if (p === '/sitemap.xml') return ['application/xml; charset=utf-8', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${base}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>${CAFE_SITE ? `<url><loc>${base}/dao-gio-lanh</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>` : ''}</urlset>\n`];
   return null;
 }
@@ -1065,7 +1073,7 @@ function handleJoin(ws, m, ip, opts = {}) {
     if (Object.keys(saves).length >= LIMIT.maxSaves) { send(ws, { t: 'err', text: 'Thế giới đã đầy, hãy quay lại sau.' }); return null; }
     log.push(now); newCharLog.set(ip, log);
     token = crypto.randomBytes(16).toString('hex');
-    saves[token] = { token, x: CX + 3.5, y: CY + 3.5, gold: 10, inv: { wood: 0, stone: 0, fish: 0, flower: 0 }, hats: ['none'], status: 'Vừa đặt chân đến đảo' };
+    saves[token] = { token, x: CX + 3.5, y: CY + 3.5, gold: GAME.startGold, inv: { wood: 0, stone: 0, fish: 0, flower: 0 }, hats: ['none'], status: 'Vừa đặt chân đến đảo' };
   }
   const d = saves[token];
   if (d.banned) { send(ws, { t: 'err', text: 'Nhân vật này đã bị khoá. Liên hệ Cafe 448 nếu bạn nghĩ đây là nhầm lẫn.' }); return null; }
@@ -1089,7 +1097,7 @@ function handleJoin(ws, m, ip, opts = {}) {
     t: 'welcome', id: c.id, token, name: d.name, account: opts.account || null, phoneNo: d.phoneNo, w: W, h: H,
     map: Array.from(map, v => String.fromCharCode(65 + v)).join(''),
     houses, lamps, items: ITEMS, hats: HATS, speed: SPEED,
-    cafe: { ...CAFE, menu: CAFE.menu.map(m => ({ ...m, items: m.items.map(it => [it[0], it[1], it[2], it[3] || '', cafeGold(it[1])]) })), fee: PHONE_FEE },
+    cafe: { ...CAFE, menu: CAFE.menu.map(m => ({ ...m, items: m.items.map(it => [it[0], it[1], it[2], it[3] || '', cafeGold(it[1])]) })), fee: GAME.phoneFee, maxQty: GAME.cafeMaxQty, open: GAME.cafeOpen },
     rooms: rooms.map(roomOut),
     farm: farm ? { x: farm.x, y: farm.y, w: farm.w, h: farm.h, plots: [...plots].map(([i, p]) => plotOut(i, p)) } : null, crops: CROPS, pets: PETS,
     ix: IX, rgap: RGAP, dash: { max: LIMIT.dashMax, maxCharged: LIMIT.dashMaxCharged, chargeMs: LIMIT.chargeMs, cd: LIMIT.dashCooldownMs, jumpCd: LIMIT.jumpCooldownMs },
@@ -1104,6 +1112,7 @@ function handleJoin(ws, m, ip, opts = {}) {
     d.phone = [{ f: 'a', t: `Chào ${d.name}! Em là Linh, trợ lý bạn vừa tuyển nè 🥰 Em làm ở Cafe 448 (phía tây bắc quảng trường). Cần gì cứ nhắn em: chỉ đường, gợi ý đồ uống, đặt món giao tận nơi... Gõ "giúp" để xem hết nha!`, at: Date.now() }];
   }
   sendQuests(c);
+  if (GAME.welcome) sys(c, '📢 ' + GAME.welcome);
   send(ws, { t: 'phone', list: d.phone.filter(x => x && typeof x.t === 'string').slice(-PHONE_MAX) });
   send(ws, { t: 'dms', list: dmOut(d) });
   broadcast({ t: 'pjoin', p: publicInfo(c) }, c);
@@ -1543,7 +1552,8 @@ function posReport() {
 
 // ---------------- Cafe 448: gọi món ----------------
 function placeOrder(c, it, delivery) {
-  const [name, k] = it, cost = k + (delivery ? PHONE_FEE * 10 : 0); // nghìn đồng
+  const [name, k] = it, fee = GAME.phoneFee, cost = k + (delivery ? fee * 10 : 0); // nghìn đồng
+  if (!GAME.cafeOpen) { if (delivery) phonePush(c, 'a', CAFE_CLOSED_MSG); else sys(c, 'Linh: "' + CAFE_CLOSED_MSG + '"'); return false; }
   if (balK(c) < cost) {
     const msg = `Ơ, ${name} giá ${vndK(cost)}${delivery ? ' (gồm phí giao)' : ''} mà bạn chỉ còn ${vndK(balK(c))} thôi. Bán bớt đồ cho Bà Tư rồi quay lại nha!`;
     if (delivery) phonePush(c, 'a', msg); else sys(c, 'Linh: "' + msg + '"');
@@ -1551,10 +1561,10 @@ function placeOrder(c, it, delivery) {
   }
   payK(c, cost); c.d.drinks = (c.d.drinks | 0) + 1; dirty = true; sendInv(c); questEvent(c, 'cafe');
   const cat = CAFE.menu.find(m => m.items.includes(it));
-  recordSale({ at: Date.now(), source: 'game', item: name, cat: cat ? cat.title : null, price_k: k, fee_k: delivery ? PHONE_FEE * 10 : 0, delivery, buyer: c.d.name });
+  recordSale({ at: Date.now(), source: 'game', item: name, cat: cat ? cat.title : null, price_k: k, fee_k: delivery ? fee * 10 : 0, delivery, buyer: c.d.name });
   send(c.ws, { t: 'fx', x: Math.floor(c.d.x), y: Math.floor(c.d.y - 0.5), k: 'pop', i: '☕' });
   if (delivery) {
-    phonePush(c, 'a', `Đã đặt 1 ${name} (${vndK(k)} + ${vnd(PHONE_FEE)} phí giao). Shipper đang chạy tới chỗ bạn... 🛵`);
+    phonePush(c, 'a', `Đã đặt 1 ${name} (${vndK(k)} + ${vnd(fee)} phí giao). Shipper đang chạy tới chỗ bạn... 🛵`);
     setTimeout(() => { if (online.get(c.id) === c) { phonePush(c, 'a', `Ting ting! ${name} đã giao tới tay bạn rồi nè ☕ Chúc bạn ngon miệng!`); sys(c, `🛵 Shipper của Cafe 448 giao tới 1 ${name}. Bạn nhâm nhi một ngụm... thơm quá!`); } }, 3500);
   } else {
     sys(c, `☕ Linh pha cho bạn 1 ${name} (${k}k → ${vnd(cost)}). Bạn ngồi xuống nhâm nhi... ${it[2]}. Ngon tuyệt!`);
@@ -1565,7 +1575,7 @@ function placeOrder(c, it, delivery) {
 // ---------------- Cafe 448: gọi món tại quán ----------------
 // Quy trình: chọn món vào giỏ -> thanh toán ở quầy -> Linh pha chế -> khách chọn chỗ ngồi -> Tú mang ra tận chỗ -> món nằm trong túi đồ.
 const CAFE_SEATS = new Set(['bench', 'rtable', 'banq', 'stable', 'chair', 'ltable', 'ledge', 'csofa', 'sofa']);
-const CAFE_PREP_MS = 7000, CAFE_PREP_EXTRA_MS = 2500, CAFE_WAIT_SEAT_MS = 25000, CAFE_MAX_QTY = 6;
+const CAFE_PREP_EXTRA_MS = 2500, CAFE_WAIT_SEAT_MS = 25000; // thời gian pha ly đầu và số ly tối đa nằm trong GAME
 let cafeSeq = 0;
 const cafeQueue = []; // khách có đồ uống đã pha xong, chờ Tú mang ra
 const waiter = () => npcs.find(n => n.waiter);
@@ -1574,24 +1584,25 @@ const sendOrder = c => send(c.ws, { t: 'cafeorder', o: c.cafeOrder ? orderOut(c.
 function cafeCheckout(c, cart) {
   const linh = msg => sys(c, `Linh: "${msg}"`);
   const o = c.cafeOrder;
+  if (!GAME.cafeOpen) return linh(CAFE_CLOSED_MSG);
   if (o && o.status !== 'done') return linh(`Đơn #${o.id} của bạn ${o.status === 'brewing' ? 'em đang pha' : 'Tú đang mang ra'} nè, đợi xíu rồi gọi tiếp nha!`);
   const items = new Map();
   for (const e of cart.slice(0, 12)) {
     if (!Array.isArray(e)) return;
     const [ci, i, q] = e, cat = CAFE.menu[ci], it = Number.isInteger(i) && cat && cat.items[i];
-    if (!it || !Number.isInteger(q) || q < 1 || q > CAFE_MAX_QTY) return;
+    if (!it || !Number.isInteger(q) || q < 1 || q > GAME.cafeMaxQty) return;
     const key = drinkKey(ci, i), x = items.get(key) || { key, name: it[0], icon: cat.icon, k: it[1], cat: cat.title, q: 0 };
     x.q += q; items.set(key, x);
   }
   const list = [...items.values()], qty = list.reduce((a, x) => a + x.q, 0);
   if (!qty) return;
-  if (qty > CAFE_MAX_QTY) return linh(`Một lượt em nhận tối đa ${CAFE_MAX_QTY} ly thôi ạ, bạn bớt lại xíu nha.`);
+  if (qty > GAME.cafeMaxQty) return linh(`Một lượt em nhận tối đa ${GAME.cafeMaxQty} ly thôi ạ, bạn bớt lại xíu nha.`);
   const total = list.reduce((a, x) => a + x.k * x.q, 0); // nghìn đồng, đúng giá menu
   if (balK(c) < total) return linh(`Đơn này ${vndK(total)} mà bạn chỉ còn ${vndK(balK(c))} thôi. Bán bớt đồ cho Bà Tư rồi quay lại nha!`);
   const now = Date.now();
   payK(c, total); c.d.drinks = (c.d.drinks | 0) + qty; dirty = true; sendInv(c); questEvent(c, 'cafe');
   for (const x of list) for (let k = 0; k < x.q; k++) recordSale({ at: now, source: 'game', item: x.name, cat: x.cat, price_k: x.k, fee_k: 0, delivery: false, buyer: c.d.name });
-  c.cafeOrder = { id: ++cafeSeq, items: list, total, status: 'brewing', t0: now, readyAt: now + CAFE_PREP_MS + CAFE_PREP_EXTRA_MS * (qty - 1), seat: null, readySince: 0 };
+  c.cafeOrder = { id: ++cafeSeq, items: list, total, status: 'brewing', t0: now, readyAt: now + GAME.cafePrepSec * 1000 + CAFE_PREP_EXTRA_MS * (qty - 1), seat: null, readySince: 0 };
   sendOrder(c);
   const linhN = waiterLinh(); if (linhN) send(c.ws, { t: 'fx', x: Math.floor(linhN.x), y: Math.floor(linhN.y - 0.5), k: 'pop', i: '☕' });
   linh(`Nhận đơn #${c.cafeOrder.id} · ${vndK(total)}. Bạn chọn chỗ ngồi nha, pha xong Tú mang ra ☕`);
@@ -2341,7 +2352,7 @@ process.on('SIGTERM', () => { persist(true); setTimeout(() => process.exit(0), 3
     cms = createCms({
       gameOn: GAME_ON, repoPosts: () => (ssr ? ssr.repo : []), opsStatus,
       db, dataDir: DATA_DIR, accounts, saves, online, adminUsers: ADMIN_USERS, adminKey: ADMIN_KEY, scrypt, dummySalt: DUMMY_SALT,
-      authBlocked, authFail, ipOf, securityHeaders, isHttps, cleanBio, salesReport, feedback,
+      authBlocked, authFail, ipOf, securityHeaders, isHttps, cleanBio, salesReport, feedback, applyGameConfig,
       markDirty: () => { dirty = true; },
       onProfileChange: d => {
         for (const c of online.values()) if (c.d === d) {

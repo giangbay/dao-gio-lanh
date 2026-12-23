@@ -85,7 +85,7 @@ export function sitemapXml(posts, today) {
   const urls = [['/', last, '1.0'], ['/blog', last, '0.8'], ...posts.map(p => [`/blog/${p.slug}`, p.updated || p.date, '0.7'])];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, d, pr]) => `<url><loc>${SITE_URL}${u}</loc><lastmod>${d}</lastmod><priority>${pr}</priority></url>`).join('\n')}\n</urlset>\n`;
 }
-export const robotsTxt = () => `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /quan-tri\nDisallow: /api/\nSitemap: ${SITE_URL}/sitemap.xml\n`;
+export const robotsTxt = () => `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /quan-tri\nDisallow: /object\nDisallow: /api/\nSitemap: ${SITE_URL}/sitemap.xml\n`;
 export function rssXml(posts) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Blog ${esc(CAFE.name)}</title><link>${SITE_URL}/blog</link><description>Bài viết của ${esc(CAFE.name)}</description><language>vi</language>\n${posts.slice(0, 20).map(p => `<item><title>${esc(p.title)}</title><link>${SITE_URL}/blog/${p.slug}</link><guid>${SITE_URL}/blog/${p.slug}</guid><pubDate>${new Date(p.date + 'T08:00:00+07:00').toUTCString()}</pubDate><description>${esc(p.description)}</description></item>`).join('\n')}\n</channel></rss>\n`;
 }
