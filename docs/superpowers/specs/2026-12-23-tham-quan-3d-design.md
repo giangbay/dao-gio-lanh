@@ -39,3 +39,13 @@ Giang chọn "Match the Windows app". Nguồn: bản mới nhất của trang Cl
 - Bố trí của khách chỉ lưu trên máy của họ. Đóng toàn màn hình thì tắt chế độ sắp xếp và ẩn lại tường, mái.
 - Tên và biển vẫn là Cafe 448, đúng biển thật.
 - Phủ kín cửa sổ bằng CSS thay vì Fullscreen API, vì iPhone không hỗ trợ API đó cho khung trong trang.
+
+## Bổ sung cùng ngày: tự mở khi cuộn tới, năm mặt, đi dạo và robot
+Giang yêu cầu: cuộn tới mục 3D thì tự zoom vào nhà, ẩn hiện từng tầng, nhìn được năm mặt (trừ mặt đất), không phải bấm toàn màn hình, tường biến mất mượt hơn; có nhân vật để điều khiển và gọi robot ra nói chuyện.
+
+- Khung nở kín cửa sổ và đứng yên một đoạn cuộn. Máy quay tự tiến vào, mái nhấc lên, tường che tầm nhìn lún xuống. Cuộn ngược lên thì khép lại. Bỏ nút Toàn màn hình; chế độ sắp xếp đồ mở ngay trong khung.
+- Bảng tầng: bấm tên để vào một tầng (các tầng trên tự nhấc đi), bấm mắt để ẩn, hiện riêng từng tầng.
+- Năm mặt: Trước, Phải, Sau, Trái, Trên. Tường: Tự ẩn, Hiện đủ, Ẩn hết.
+- Đi dạo: phím W A S D hoặc mũi tên, bấm xuống sàn, hoặc cần điều khiển trên điện thoại. Không đi xuyên đồ; ghế thì lách qua được, vì lối đi thật khá hẹp.
+- Robot trả lời bằng quy tắc viết sẵn từ menu và thông tin thật của quán, thêm món vào giỏ được, dẫn khách tới chỗ ngồi được. Không dùng AI: không tốn phí theo lượt hỏi và không bịa thông tin. Điều quán chưa công bố (wifi, chỗ để xe) thì nói chưa có thông tin và đưa số điện thoại.
+- Máy bật tiết kiệm dữ liệu thì phải bấm "Xem 3D" mới tải.

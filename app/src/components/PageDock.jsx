@@ -9,6 +9,13 @@ const mainOf = () => document.querySelector(".app-main");
 const topOf = (main, page) => page.getBoundingClientRect().top - main.getBoundingClientRect().top;
 const boxOf = (page) => page?.querySelector("[data-scroll-box]");
 
+/** Khung 3D đang chiếm đáy màn hình: nút điều khiển của nó nằm ở đó, thanh nút phải nhường chỗ. */
+function isTourAtBottom(main) {
+  const stage = main.querySelector("#tham-quan-3d .tour-stage")?.getBoundingClientRect();
+  const bottom = main.getBoundingClientRect().bottom;
+  return Boolean(stage) && stage.top < bottom - 90 && stage.bottom > bottom - 90;
+}
+
 /** Đang ở phần nào: phần cuối cùng đã lên tới nửa trên màn hình; chạm đáy trang thì là phần cuối. */
 function standing(main) {
   const pages = [...main.querySelectorAll(PAGES)];
@@ -31,6 +38,7 @@ function look(main) {
   }
   // Trang cuộn thường: nút về đầu trang hiện khi đã đi xa; bài viết có thêm lối sang phần Đọc tiếp.
   const more = main.querySelector("#doc-tiep");
+  if (isTourAtBottom(main)) return HIDDEN;
   return { ...HIDDEN, isDeep: main.scrollTop > main.clientHeight * 0.9, next: more && main.scrollTop > 160 && topOf(main, more) > main.clientHeight * 0.7 ? "Đọc tiếp" : "" };
 }
 

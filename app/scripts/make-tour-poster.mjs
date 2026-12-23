@@ -5,7 +5,7 @@ import { createServer } from "vite";
 import { appRoot } from "./source-digest.mjs";
 
 const { chromium } = createRequire(import.meta.url)("playwright");
-const SIZE = { width: 1600, height: 730 };
+const SIZE = { width: 1600, height: 800 };
 const server = await createServer({ root: appRoot, logLevel: "error", server: { port: 0, host: "127.0.0.1" } });
 await server.listen();
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
@@ -18,7 +18,8 @@ try {
 <script type="module">
 import "/src/styles.js";
 import { startTour } from "/src/tour/tour.js";
-await startTour({ container: document.getElementById("khung"), viewId: "all", label: "" });
+const nothing = () => {};
+await startTour({ container: document.getElementById("khung"), label: "", onLost: nothing, onSay: nothing, onFurniture: nothing, onChange: nothing, onWalk: nothing, onRobotAt: nothing });
 document.title = "xong";
 </script>`,
   }));

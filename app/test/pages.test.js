@@ -51,9 +51,10 @@ test("trang Không gian mời tham quan 3D, nói rõ tầng 3 và tầng 4 khôn
   const tour = html.match(/<section[^>]*id="tham-quan-3d"[\s\S]*?<\/section>/)?.[0] ?? "";
   assert.match(tour, /<h2[^>]*>Tham quan quán 3D<\/h2>/);
   assert.match(tour, /Xem 3D/);
-  assert.match(tour, /Tầng 3 và tầng 4 là khu riêng của quán/);
+  assert.match(tour, /Khu riêng của quán, không phải chỗ ngồi cho khách/);
+  assert.match(tour, /Kho của quán, không phải chỗ ngồi cho khách/);
   assert.match(tour, /minh hoạ/);
-  for (const floor of ["Toàn cảnh", "Tầng 1", "Tầng 2", "Tầng 3", "Tầng 4"]) assert.ok(tour.includes(`>${floor}</button>`), floor);
+  for (const floor of ["Tầng 1", "Tầng 2", "Tầng 3", "Tầng 4"]) assert.ok(tour.includes(`<dt>${floor}</dt>`), floor);
   assert.match(tour, /<img[^>]+src="\/minh-hoa\/tham-quan-3d\.webp"/);
   assert.match(tour, /href="\/menu"/);
   assert.doesNotMatch(html, /assets\/tour-/, "chưa bấm thì chưa tải phần 3D");
