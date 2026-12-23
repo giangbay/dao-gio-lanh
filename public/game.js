@@ -1154,7 +1154,7 @@ function interact() {
 let cmTab = 0, cmConfirm = false, cafeOrder = null;
 const CAFE_SEATS = new Set(['bench', 'rtable', 'banq', 'stable', 'chair', 'ltable', 'ledge', 'csofa', 'sofa']);
 const cart = new Map(); // "nhóm:món" -> số lượng (chỉ dùng khi đang ở trong quán)
-const CART_MAX = 6;
+const cartMax = () => (CAFE && CAFE.maxQty) || 6; // số ly tối đa mỗi đơn, quản trị viên chỉnh ở /quan-tri/object
 const cartQty = () => [...cart.values()].reduce((a, q) => a + q, 0);
 const cartTotal = () => [...cart].reduce((a, [k, q]) => { const [ci, i] = k.split(':').map(Number), it = CAFE.menu[ci] && CAFE.menu[ci].items[i]; return a + (it ? it[1] * q : 0); }, 0); // nghìn đồng
 const inCafe = () => { const r = roomAt(me.x); return !!(r && r.theme === 'cafe'); };
@@ -1176,7 +1176,7 @@ function renderCafeMenu() {
   $('cmList').innerHTML = cat.items.map(([name, k, desc, tag, gold], i) => {
     const cost = k + (here ? 0 : C.fee * 10), q = cart.get(cmTab + ':' + i) || 0;
     const btn = here
-      ? `<div class="cm-qty">${q ? `<button class="cm-minus" data-i="${i}" aria-label="Bớt 1 ${esc(name)}">−</button><b>${q}</b>` : ''}<button class="cm-order" data-i="${i}" ${busy || cartQty() >= CART_MAX ? 'disabled' : ''} aria-label="Thêm ${esc(name)}">${q ? '+' : '+ Thêm'}</button></div>`
+      ? `<div class="cm-qty">${q ? `<button class="cm-minus" data-i="${i}" aria-label="Bớt 1 ${esc(name)}">−</button><b>${q}</b>` : ''}<button class="cm-order" data-i="${i}" ${busy || cartQty() >= cartMax() ? 'disabled' : ''} aria-label="Thêm ${esc(name)}">${q ? '+' : '+ Thêm'}</button></div>`
       : `<button class="cm-order" data-i="${i}" ${balK() < cost ? 'disabled' : ''} title="Đặt qua Linh, shipper giao tận nơi">🛵 Đặt · ${vndK(esc(cost))}</button>`;
     return `<div class="cm-item${q ? ' in-cart' : ''}"><div class="cm-txt"><div class="cm-name">${esc(name)}${tag ? ` <span class="cm-tag">${esc(tag)}</span>` : ''}</div><div class="cm-desc">${esc(desc)}</div></div>
       <div class="cm-price">${vndK(esc(k))}</div>${btn}</div>`;
@@ -1234,7 +1234,7 @@ $('cafeMenu').addEventListener('click', e => {
   const t = e.target.closest('[data-tab]'); if (t) { cmTab = +t.dataset.tab; renderCafeMenu(); return; }
   const mi = e.target.closest('.cm-minus'); if (mi) { const k = cmTab + ':' + mi.dataset.i, q = (cart.get(k) || 0) - 1; if (q > 0) cart.set(k, q); else cart.delete(k); renderCafeMenu(); return; }
   const o = e.target.closest('.cm-order'); if (o && !o.disabled) {
-    if (inCafe()) { const k = cmTab + ':' + o.dataset.i; if (cartQty() < CART_MAX) cart.set(k, (cart.get(k) || 0) + 1); buzz(6); renderCafeMenu(); return; }
+    if (inCafe()) { const k = cmTab + ':' + o.dataset.i; if (cartQty() < cartMax()) cart.set(k, (cart.get(k) || 0) + 1); buzz(6); renderCafeMenu(); return; }
     net({ t: 'order', cat: cmTab, i: +o.dataset.i }); o.disabled = true; setTimeout(renderCafeMenu, 900); return;
   }
   if (e.target.closest('#cmPay')) { cmConfirm = true; renderCafeMenu(); return; }
