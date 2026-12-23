@@ -4,6 +4,7 @@ description: Cafe 448 ở 448 Tây Sơn, Đống Đa có 12 loại nước ép t
 date: 2026-12-21
 tag: Đồ uống
 keywords: nước ép trái cây tây sơn, nước ép đống đa, quán nước ép gần tây sơn, nước ép cam, nước ép bưởi, nước ép mix
+trich: Nước ép thường loãng và thanh hơn, uống nhanh và không bị no.
 ---
 Cafe 448 ở số 448 Tây Sơn có 12 món trong nhóm nước ép trái cây. Rẻ nhất là nước chanh 20k, đắt nhất là nước dừa và nước ép mix cùng 40k. Phần lớn các loại ép còn lại đều 35k.
 

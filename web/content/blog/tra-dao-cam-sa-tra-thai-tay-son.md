@@ -4,6 +4,7 @@ description: Cafe 448 ở 448 Tây Sơn, Đống Đa có 7 món trà, từ 25k �
 date: 2026-12-21
 tag: Đồ uống
 keywords: trà đào cam sả tây sơn, quán trà đống đa, trà thái xanh hà nội, trà thái đỏ, trà gừng, trà hoa cúc, trà chanh tây sơn
+trich: Đào cho vị ngọt, cam cho vị chua, sả cho mùi thơm.
 ---
 Ở Cafe 448, số 448 Tây Sơn, trà đào cam sả giá 40k, trà Thái xanh và trà Thái đỏ cùng giá 35k, còn trà chanh, trà hoa cúc, trà dâu và trà gừng đều 25k. Bài này giúp bạn chọn nhanh một ly trà hợp với mình, nhất là khi bạn đi cùng người không uống cà phê.
 

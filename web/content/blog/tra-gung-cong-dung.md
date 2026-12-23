@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: trà gừng có tác dụng gì, uống trà gừng buổi tối có tốt không, trà gừng buồn nôn, trà gừng cho bà bầu, uống trà gừng lúc nào
 mon: tra-gung
+trich: Gừng cũng không phải nguồn vitamin đáng kể trong ly trà.
 ---
 Trà gừng làm bạn thấy ấm nhờ chất cay trong củ gừng, và gừng cũng đã được thử nghiệm khá nhiều với chứng buồn nôn. Nhưng phần lớn thử nghiệm dùng viên hoặc bột gừng đong sẵn. Một ly trà ở quán là đồ uống, không phải một liều thuốc.
 

@@ -38,6 +38,7 @@ export default function GroupStory({ category }) {
           <div className="group-story-why">
             <h3>Vì sao có trong menu</h3>
             <p>{story.why}</p>
+            {story.sourcing && <><h3>Quán lấy hàng ở đâu</h3><p>{story.sourcing}</p></>}
           </div>
           <small>
             Nguồn: {story.sources.map(([name, url], index) => (

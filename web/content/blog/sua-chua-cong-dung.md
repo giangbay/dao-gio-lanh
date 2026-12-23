@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: công dụng của sữa chua, ăn sữa chua lúc nào tốt nhất, sữa chua bao nhiêu calo, ăn sữa chua mỗi ngày có tốt không, sữa chua cho người không uống được sữa
 mon: sua-chua
+trich: Muốn ngọt mà ít đường, bạn chọn loại không đường rồi thêm trái cây tươi cắt miếng.
 ---
 Sữa chua là một trong ít món ở quán cà phê vừa mát vừa có đạm và canxi đáng kể. Với người uống sữa hay bị đầy bụng, nó còn dễ chịu hơn sữa tươi. Đó là phần có căn cứ tốt. Phần còn lại, nhất là chuyện lợi khuẩn, cần nói cẩn thận hơn.
 

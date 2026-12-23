@@ -143,16 +143,19 @@ export function postDetail(slug) {
   const toCard = cardOf(assignCovers(posts));
   const others = posts.filter((entry) => entry.slug !== slug);
   // Đọc tiếp: bài nói về cùng món trước, rồi tới bài cùng chủ đề, sau cùng là bài mới.
+  const isShop = (entry) => ["Quán", "Không gian", "Menu"].includes(entry.tag);
   const families = (entry) => (entry.items ?? []).map((item) => item.split("-")[0]); // nuoc, sinh, tra, ca…
   const closeness = (entry) =>
     (post.items ?? []).filter((item) => entry.items?.includes(item)).length * 4 +
     (families(post).some((family) => families(entry).includes(family)) ? 2 : 0) +
+    (isShop(post) && isShop(entry) ? 2 : 0) +
     (entry.tag && entry.tag === post.tag ? 1 : 0);
   const related = [...others].sort((a, b) => closeness(b) - closeness(a)).slice(0, 3);
   return {
     post: {
       ...toCard(post),
       html: post.html,
+      quote: post.quote ?? "",
       keywords: post.keywords,
       seoTitle: post.seoTitle ?? "",
       ...(post.cover ? { shareImage: post.cover } : {}),

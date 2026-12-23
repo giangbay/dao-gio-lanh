@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: uống sinh tố thay bữa phụ, sinh tố có no lâu không, sinh tố nào no lâu nhất, sinh tố thay bữa sáng, sinh tố bao nhiêu calo
 mon: sinh-to-bo, sinh-to-chuoi, sinh-to-dau, sinh-to-xoai, sinh-to-viet-quat, chanh-tuyet
+trich: Người ăn táo nguyên miếng cũng thấy no hơn khi uống nước táo.
 ---
 Thay bữa phụ thì được. Thay bữa chính thì chưa, vì trái cây có rất ít đạm. Trong sáu món ở nhóm sinh tố của Cafe 448, bơ và chuối hợp làm bữa phụ nhất, còn chanh tuyết gần như chỉ để giải khát.
 

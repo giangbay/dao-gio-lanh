@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: chanh tuyết là gì, chanh tuyết có công dụng gì, chanh tuyết bao nhiêu đường, chanh đá xay, chanh tuyết tây sơn
 mon: chanh-tuyet
+trich: Chanh tuyết làm tốt đúng một việc là giải khát cho một buổi nóng nực.
 ---
 Nói thật từ đầu: chanh tuyết là món để giải khát. Uống vào thấy mát, thấy tỉnh vì chua và lạnh, có thêm nước và một ít vitamin C. Đây không phải món bổ dưỡng như sinh tố xay cả quả, và nó thường khá nhiều đường.
 

@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: nước ép dứa có công dụng gì, uống nước ép thơm có tốt không, bromelain trong dứa, dứa có nhiều mangan không
 mon: nuoc-ep-dua
+trich: Không có căn cứ để lấy kết quả của viên chiết xuất gán cho một ly nước ép.
 ---
 Nước ép dứa cho bạn mangan, một khoáng chất ít được nhắc tên, cùng một ít vitamin C và vị chua ngọt rất thơm. Phần hay được khen nhất, enzyme bromelain, lại là phần có bằng chứng yếu nhất với một ly nước ép. (Dứa ở đây là quả thơm, quả khóm, không phải quả dừa.)
 

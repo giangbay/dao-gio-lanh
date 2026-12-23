@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: trà chanh có tốt không, công dụng của trà chanh, uống trà chanh sau khi ăn, trà chanh có caffeine không
 mon: tra-chanh
+trich: Cách làm đơn giản: nếu bạn từng được báo thiếu sắt, hãy để ly trà chanh cách bữa chính khoảng một giờ.
 ---
 Trà chanh cho bạn ba thứ: nước, polyphenol cùng chút caffeine từ lá trà, và một ít vitamin C từ chanh. Uống không quá ngọt thì đây là ly dễ chịu cho buổi chiều. Điều ít người để ý là chanh và trà có tác động qua lại với nhau, và chuyện uống trước hay sau bữa cơm cũng đáng tính.
 

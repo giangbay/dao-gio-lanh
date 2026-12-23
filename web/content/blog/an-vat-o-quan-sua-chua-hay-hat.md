@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: ăn vặt ở quán cafe, sữa chua hay hạt hướng dương, đồ ăn vặt ít calo, món nhâm nhi khi uống cà phê, ăn vặt buổi tối
 mon: sua-chua, huong-duong
+trich: Lại thêm cái thú tách từng hạt, tay bận mà miệng vẫn trò chuyện được.
 ---
 Hơi đói và muốn món mát, chọn sữa chua. Muốn có gì đó để nhấm nháp suốt buổi nói chuyện, chọn hạt hướng dương. Cả hai đều có chất đáng giá, nhưng là những chất khác nhau, và mỗi món có một điểm cần giữ chừng mực.
 

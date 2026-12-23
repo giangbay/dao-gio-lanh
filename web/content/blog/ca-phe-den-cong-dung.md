@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: công dụng của cà phê đen, cà phê đen có tốt không, uống cà phê đen mỗi ngày, cà phê đen không đường bao nhiêu calo
 mon: ca-phe-den
+trich: Trong não có một chất tên là adenosine, góp phần tạo cảm giác buồn ngủ.
 ---
 Cà phê đen giúp bạn tỉnh táo hơn, và nếu không thêm đường thì gần như không có calo. Đó là hai điều chắc nhất. Những lợi ích khác bạn hay nghe về cà phê có cơ sở để nghiên cứu tiếp, nhưng chưa phải chuyện đã ngã ngũ.
 

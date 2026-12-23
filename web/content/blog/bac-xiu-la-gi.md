@@ -4,6 +4,7 @@ description: Bạc xỉu là ly sữa thêm một ít cà phê, có gốc từ c
 date: 2026-12-23
 tag: Đồ uống
 keywords: bạc xỉu là gì, nguồn gốc bạc xỉu, bạc xỉu khác cà phê sữa, bạc tẩy xỉu, bạc xỉu hà nội
+trich: Phần sữa chiếm nhiều nhất, nên khi đặt lên bàn, ly bạc xỉu nhìn màu be sáng, khác hẳn màu nâu đậm của cà phê nâu.
 ---
 Bạc xỉu là một ly sữa có thêm một ít cà phê. Khác với cà phê sữa, nơi cà phê là vị chính, bạc xỉu lấy sữa làm nền và chỉ dùng chút cà phê để tạo mùi thơm. Vì vậy bạc xỉu có màu nâu rất nhạt, vị ngọt béo và ít đắng.
 

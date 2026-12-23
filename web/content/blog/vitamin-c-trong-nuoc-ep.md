@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: nước ép nào nhiều vitamin C, vitamin C trong nước ép, mỗi ngày cần bao nhiêu vitamin C, nước ép để lâu có mất vitamin C
 mon: nuoc-ep-cam, nuoc-ep-buoi, nuoc-ep-chanh-leo, nuoc-ep-dua, nuoc-ep-oi, nuoc-chanh
+trich: Với nước ép, điều cần đếm trước tiên thường là đường.
 ---
 Tính trên 100 g quả tươi, bưởi đứng đầu theo Viện Dinh dưỡng, còn ổi đứng đầu theo Bộ Nông nghiệp Mỹ (USDA). Nếu chỉ xét nước ép tươi có số liệu rõ ràng, cam là món chắc chắn nhất, một ly khoảng 200 ml đủ cho cả ngày. Dù chọn quả nào, uống sớm vẫn tốt hơn để lâu.
 

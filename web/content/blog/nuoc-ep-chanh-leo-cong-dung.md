@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: nước ép chanh leo có tác dụng gì, nước chanh dây có tốt không, chanh leo có giúp ngủ ngon không, hạt chanh leo ăn được không
 mon: nuoc-ep-chanh-leo
+trich: Bạn uống vì ngon, vì thơm và vì có thêm chút vitamin là đủ lý do rồi.
 ---
 Nước ép chanh leo (miền Nam gọi là chanh dây) cho bạn vitamin C, kali và một ít beta-caroten, chất tạo màu vàng cam cho ruột quả. Mùi thơm rất mạnh nên chỉ cần ít nước cốt là đủ thành một ly. Cũng vì ít nước cốt, lượng chất trong ly thật thường thấp hơn con số bạn đọc trên mạng.
 

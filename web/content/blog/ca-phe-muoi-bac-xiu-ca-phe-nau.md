@@ -4,6 +4,7 @@ description: So sánh nhanh cà phê đen, cà phê nâu, bạc xỉu, cà phê 
 date: 2026-12-21
 tag: Đồ uống
 keywords: cà phê muối tây sơn, bạc xỉu đống đa, cà phê nâu hà nội, coldbrew hà nội, cafe 448
+trich: Cà phê muối có lớp kem pha chút muối phủ lên trên, vị mặn nhẹ làm cà phê bớt gắt.
 ---
 Menu cà phê của Cafe 448 có năm món. Nếu chưa biết gọi gì, bảng dưới đây giúp bạn chọn theo độ đậm và độ ngọt.
 

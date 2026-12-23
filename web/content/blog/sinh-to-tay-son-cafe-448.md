@@ -4,6 +4,7 @@ description: Sinh tố ở Cafe 448, 448 Tây Sơn, Đống Đa đồng giá 40k
 date: 2026-12-21
 tag: Đồ uống
 keywords: sinh tố tây sơn, sinh tố bơ đống đa, sinh tố xoài, sinh tố việt quất, chanh tuyết, quán sinh tố gần tây sơn
+trich: Sinh tố hợp với buổi trưa hoặc xế chiều, khi bạn hơi đói nhưng chưa muốn ăn bữa.
 ---
 Ở Cafe 448, số 448 Tây Sơn, cả 6 món sinh tố đều giá 40k: bơ, chuối, dâu, xoài, việt quất và chanh tuyết. Vì đồng giá, bạn chỉ cần chọn theo vị mình thích.
 

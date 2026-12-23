@@ -5,6 +5,7 @@ date: 2026-12-21
 cover: /photos/tang-2-sofa-ban-cong.jpg
 tag: Không gian
 keywords: không gian cafe 448, quán cafe tây sơn có ban công, quán cafe đống đa ngồi nhóm, cafe quầy bar hà nội
+trich: Đi nhóm bạn, họp nhóm hay ngồi lâu thì lên tầng 2 sẽ thoải mái hơn.
 ---
 Cafe 448 nằm trong một căn nhà nhỏ hai tầng ở số 448 phố Tây Sơn, quận Đống Đa, Hà Nội. Mỗi tầng hợp với một kiểu ngồi khác nhau, nên trước khi ghé bạn có thể chọn trước chỗ mình thích.
 

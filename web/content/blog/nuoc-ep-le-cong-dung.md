@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: nước ép lê có tốt không, uống nước ép lê có tác dụng gì, nước lê có dễ đi ngoài không, lê có nhiều vitamin C không
 mon: nuoc-ep-le
+trich: Nếu bạn cần chất xơ, một quả lê rửa sạch ăn cả vỏ hơn hẳn một ly nước lê.
 ---
 Nước ép lê tốt ở chỗ đơn giản: nhiều nước, ngọt dịu, gần như không chua, nên người ngại cam hay chanh vẫn uống được. Nó không phải ly giàu vitamin. Nhưng lê có một thứ mà cam, bưởi không nổi bật, đó là sorbitol, và thứ này giải thích vì sao có người uống xong thấy nhẹ bụng, có người lại sôi bụng.
 

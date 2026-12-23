@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: nước ép cam có công dụng gì, nước cam bao nhiêu vitamin C, uống nước cam lúc nào tốt, nước cam và thuốc dị ứng
 mon: nuoc-ep-cam
+trich: Khi máu đã bão hoà vitamin C, phần dư chủ yếu theo nước tiểu ra ngoài.
 ---
 Nước ép cam cho bạn nhiều vitamin C, kèm kali và folate, trong một ly chua ngọt dễ uống. Thứ nó gần như không có là chất xơ. Để dễ hình dung, ta thử bóc tách một ly chứa 200 g nước cam nguyên chất, xấp xỉ 200 ml, chưa thêm đường.
 

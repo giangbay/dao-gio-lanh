@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: nước ép ổi có công dụng gì, uống nước ép ổi có tốt không, ổi bao nhiêu vitamin C, nước ép ổi và sắt
 mon: nuoc-ep-oi
+trich: Cơ thể cũng không dự trữ được nhiều, nên mỗi ngày một ít thì hợp lý hơn uống dồn.
 ---
 Công dụng rõ nhất của nước ép ổi là vitamin C: ổi thuộc hàng giàu vitamin C nhất trong các loại quả quen thuộc. Vitamin này còn giúp cơ thể lấy được nhiều sắt hơn từ cơm, rau và đậu. Tuy vậy, con số trên mạng thường đẹp hơn quả ổi bạn cầm trên tay.
 

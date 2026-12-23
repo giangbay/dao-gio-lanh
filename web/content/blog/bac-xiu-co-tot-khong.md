@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: bạc xỉu có tốt không, uống bạc xỉu có mất ngủ không, bạc xỉu bao nhiêu calo, bạc xỉu có caffeine không, công dụng bạc xỉu
 mon: bac-xiu
+trich: Bạn muốn ly bạc xỉu "đáng" hơn thì xin nhiều sữa tươi, ít sữa đặc.
 ---
 Bạc xỉu tốt ở phần sữa: có đạm, có canxi, lại thường ít caffeine hơn các món cà phê khác. Điểm trừ nằm ở đường, vì vị ngọt của món này hay đến từ sữa đặc. Ly của bạn nghiêng về bên nào là do tỉ lệ sữa tươi và sữa đặc.
 

@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: uống nước ép có tốt bằng ăn trái cây, nước ép hay ăn cả quả, nước ép mất chất xơ, đường trong nước ép
 mon: nuoc-ep-mix, nuoc-ep-tao, nuoc-ep-le, nuoc-ep-luu, nuoc-ep-dua-hau
+trich: Nếu bạn uống nước ép hằng ngày, một ly nhỏ là đủ.
 ---
 Không bằng, nếu bạn xét chất xơ và độ no. Ăn cả quả thắng ở hai điểm đó gần như với mọi loại quả. Nhưng nước ép không vô ích: phần nước, đường, kali và một phần vitamin vẫn ở lại trong ly. Khoảng cách giữa "ăn" và "uống" cũng khác nhau tuỳ loại, và đó là điều bài này đi so.
 

@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: trà thái đỏ có tốt không, công dụng trà thái đỏ, trà thái đỏ có caffeine không, vì sao trà thái có màu cam, uống trà thái có mất ngủ không
 mon: tra-thai-do
+trich: Vậy nên chưa thể nói dứt khoát, chỉ có thể nói sữa không xoá sạch phần tốt của ly trà.
 ---
 Trà Thái đỏ giúp bạn tỉnh hơn nhờ caffeine của trà đen, và vẫn cho bạn polyphenol của lá trà dù đã pha sữa. Đổi lại, ly này thường ngọt, béo và có thể có phẩm màu. Uống thỉnh thoảng thì ổn; uống mỗi ngày thì nên biết mình đang uống gì.
 

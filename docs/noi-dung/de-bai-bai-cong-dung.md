@@ -37,6 +37,7 @@ date: <ngày đăng, giờ Việt Nam>
 tag: Công dụng
 keywords: <3–5 cụm người Việt hay tìm>
 mon: <slug món, cách nhau bằng dấu phẩy, ví dụ: nuoc-ep-cam, nuoc-ep-buoi>
+trich: <một câu chép nguyên văn từ bài, 40 tới 120 ký tự, đứng một mình vẫn hiểu>
 ---
 ```
 Không có `status`, `rev`, `cover`. Giá trị không chứa dấu hai chấm kèm khoảng trắng ở giữa (dễ hỏng khi đọc); cần thì dùng dấu phẩy.

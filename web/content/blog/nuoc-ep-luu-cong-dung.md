@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: nước ép lựu có tốt không, uống nước ép lựu có tác dụng gì, nước ép lựu và huyết áp, nước ép lựu có nhiều đường không
 mon: nuoc-ep-luu
+trich: Bạn có thể uống vì thích, và kể cho bác sĩ biết nếu uống hằng ngày.
 ---
 Điểm đáng giá nhất của nước ép lựu là polyphenol, nhóm hợp chất tạo ra màu đỏ và chút vị chát. Đây cũng là loại nước ép có khá nhiều thử nghiệm trên người, nhất là về huyết áp. Kết quả đáng chú ý, nhưng chưa đủ chắc để coi ly nước lựu như một liệu pháp.
 

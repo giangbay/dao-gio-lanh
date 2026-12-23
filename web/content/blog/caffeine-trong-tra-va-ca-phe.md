@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: caffeine trong trà và cà phê, trà có bao nhiêu caffeine, l-theanine là gì, trà chanh có caffeine không, uống trà có mất ngủ không
 mon: tra-chanh, tra-dau, tra-thai-xanh, tra-thai-do, tra-dao-cam-sa
+trich: Vị chua khiến người ta dễ uống nhanh và gọi ly thứ hai, nên hãy đếm ly.
 ---
 Trà giúp tỉnh táo nhẹ hơn cà phê vì lý do đơn giản nhất: cùng một tách, trà có ít caffeine hơn, khoảng một nửa hoặc thấp hơn nữa. Trà còn có L-theanine, một axit amin đặc trưng của lá trà, nhưng vai trò của nó trong một ly trà bình thường chưa rõ như lời quảng cáo.
 

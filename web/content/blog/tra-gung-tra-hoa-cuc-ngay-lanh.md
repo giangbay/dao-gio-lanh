@@ -4,6 +4,7 @@ description: Hà Nội vào lạnh, ghé Cafe 448 ở 448 Tây Sơn uống trà 
 date: 2026-12-21
 tag: Đồ uống
 keywords: trà gừng tây sơn, trà hoa cúc đống đa, đồ uống ấm ngày lạnh hà nội, quán trà nóng tây sơn, trà gừng hà nội
+trich: Trà gừng thường có vị cay nhẹ, nóng lan từ cổ xuống bụng.
 ---
 Khi Hà Nội trở lạnh, trà gừng và trà hoa cúc là hai món ấm dễ gọi nhất ở Cafe 448, số 448 Tây Sơn. Cả hai cùng giá 25k.
 

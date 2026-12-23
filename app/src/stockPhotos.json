@@ -2842,5 +2842,634 @@
       800,
       1200
     ]
+  },
+  "giua-an-vat-o-quan-sua-chua-hay-hat": {
+    "source": "Foodiesfeed",
+    "file": "https://pub-aaa82e9851064d22b954c3ebbafc9ae6.r2.dev/legacy/masters/girl-eating-granola-bites-with-nuts-and-coconut-flakes-QSvMDJY5YYHVvtgkHfOrG.jpg",
+    "by": "Foodiesfeed",
+    "link": "https://www.foodiesfeed.com/free-food-photo/girl-eating-granola-bites-with-nuts-and-coconut-flakes",
+    "alt": "Tay cầm bát hạt và ngũ cốc",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-bac-xiu-co-tot-khong": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/man-holding-a-latte.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Matthew Henry",
+    "link": "https://www.shopify.com/stock-photos/photos/man-holding-a-latte",
+    "alt": "Hai tay ôm tách cà phê sữa",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-bac-xiu-la-gi": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/picnic-table-with-a-wooden-tray-holding-a-latte-and-a-water.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Tomáš Hustoles",
+    "link": "https://www.shopify.com/stock-photos/photos/picnic-table-with-a-wooden-tray-holding-a-latte-and-a-water",
+    "alt": "Tách cà phê sữa bên hai ly nước lọc",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-ca-phe-den-cong-dung": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/cafe-brown-espresso-cup.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Sara Williams",
+    "link": "https://www.shopify.com/stock-photos/photos/cafe-brown-espresso-cup",
+    "alt": "Tách cà phê đen trên mặt đá vân xám",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-ca-phe-muoi-bac-xiu-ca-phe-nau": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/tall-latte-at-cafe.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Brodie",
+    "link": "https://www.shopify.com/stock-photos/photos/tall-latte-at-cafe",
+    "alt": "Cốc cà phê sữa cạnh chồng cốc sứ",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-ca-phe-muoi-co-tot-khong": {
+    "source": "freestocks",
+    "file": "https://freestocks.org/fs/wp-content/uploads/2016/11/gingerbread_latte_2.jpg",
+    "by": "freestocks.org",
+    "link": "https://freestocks.org/photo/gingerbread-latte-2/",
+    "alt": "Múc thìa kem trên ly cà phê",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-ca-phe-muoi-la-gi": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/coffee-on-rustic-cottage-table.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Sarah Pflug",
+    "link": "https://www.shopify.com/stock-photos/photos/coffee-on-rustic-cottage-table",
+    "alt": "Cốc cà phê sữa cạnh cối xay gỗ",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-ca-phe-nau-cong-dung": {
+    "source": "Foodiesfeed",
+    "file": "https://pub-aaa82e9851064d22b954c3ebbafc9ae6.r2.dev/legacy/masters/girl-drinking-ice-coffee-latte-xZSthOMUYwEXpP2R6h-YF.jpg",
+    "by": "Foodiesfeed",
+    "link": "https://www.foodiesfeed.com/free-food-photo/girl-drinking-ice-coffee-latte",
+    "alt": "Khuấy ly cà phê sữa đá",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-cafe-tay-son-uong-gi-theo-gio": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/coffee-cup-on-table-top.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Tomáš Hustoles",
+    "link": "https://www.shopify.com/stock-photos/photos/coffee-cup-on-table-top",
+    "alt": "Tách cà phê bên cuốn sách mở",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-caffeine-trong-tra-va-ca-phe": {
+    "photo": "photo-1630543378528-10043e324452",
+    "by": "Megan Lee",
+    "link": "https://unsplash.com/photos/white-ceramic-teacup-on-white-and-pink-floral-ceramic-saucer-tRK6CMhGURY",
+    "alt": "Tách trà hoa bên trang sách",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-chanh-tuyet-cong-dung": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/lemon-slice-on-yellow.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Matthew Henry",
+    "link": "https://www.shopify.com/stock-photos/photos/lemon-slice-on-yellow",
+    "alt": "Nửa quả chanh vàng trên nền vàng",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-cold-brew-cafe-448": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/coffee-shop-table-with-iced-latte.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Brodie",
+    "link": "https://www.shopify.com/stock-photos/photos/coffee-shop-table-with-iced-latte",
+    "alt": "Ly cà phê đá trên bàn gỗ",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-coldbrew-cong-dung": {
+    "source": "freestocks",
+    "file": "https://freestocks.org/fs/wp-content/uploads/2016/11/coffee_grinder.jpg",
+    "by": "freestocks.org",
+    "link": "https://freestocks.org/photo/coffee-grinder/",
+    "alt": "Cà phê trong phễu máy xay",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-do-uong-it-caffeine-buoi-toi": {
+    "source": "freestocks",
+    "file": "https://freestocks.org/fs/wp-content/uploads/2023/01/tea_brewing_in_ceramic_cups_on_a_wooden_tray.jpg",
+    "by": "freestocks.org",
+    "link": "https://freestocks.org/photo/tea-brewing-in-ceramic-cups-on-a-wooden-tray/",
+    "alt": "Khay cốc ấm cạnh lọ hoa khô",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-do-uong-tu-30k-tro-xuong-dong-da": {
+    "source": "freestocks",
+    "file": "https://freestocks.org/fs/wp-content/uploads/2016/08/black_coffee_and_sunglasses.jpg",
+    "by": "freestocks.org",
+    "link": "https://freestocks.org/photo/black-coffee-and-sunglasses/",
+    "alt": "Tách cà phê đen và cặp kính trên bàn gỗ",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-goi-mon-cho-nhom-4-nguoi-tay-son": {
+    "source": "Foodiesfeed",
+    "file": "https://pub-aaa82e9851064d22b954c3ebbafc9ae6.r2.dev/legacy/masters/iced-coffee-with-matcha-cake-7-HiHenNnN2v92I-hzrG8.jpg",
+    "by": "Foodiesfeed",
+    "link": "https://www.foodiesfeed.com/free-food-photo/iced-coffee-with-matcha-cake",
+    "alt": "Bàn gỗ nhiều món, nhìn từ trên xuống",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-hat-huong-duong-cong-dung": {
+    "photo": "photo-1600841784377-45b805f54d34",
+    "by": "engin akyurt",
+    "link": "https://unsplash.com/photos/brown-and-black-coffee-beans-H7I5LCBWOjQ",
+    "alt": "Hạt hướng dương nhìn gần",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-mau-do-tim-trong-qua-mong": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/white-silk-sheet-with-fresh-fruit-in-the-middle-of-it.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Samantha Hurley",
+    "link": "https://www.shopify.com/stock-photos/photos/white-silk-sheet-with-fresh-fruit-in-the-middle-of-it",
+    "alt": "Quả mọng và dưa hấu trên khăn trắng",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-nuoc-chanh-cong-dung": {
+    "photo": "photo-1624436518795-a2c1c77d6896",
+    "by": "Tia",
+    "link": "https://unsplash.com/photos/yellow-lemon-fruit-in-close-up-photography-uhqWvAWeskw",
+    "alt": "Chanh vàng xếp đầy",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-nuoc-dua-cong-dung": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/coconut-drink-on-beach.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Matthew Henry",
+    "link": "https://www.shopify.com/stock-photos/photos/coconut-drink-on-beach",
+    "alt": "Quả dừa trên bãi cát",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-nuoc-ep-buoi-cong-dung": {
+    "source": "freestocks",
+    "file": "https://freestocks.org/fs/wp-content/uploads/2018/04/grapefruit_and_orange_cut_in_half.jpg",
+    "by": "freestocks.org",
+    "link": "https://freestocks.org/photo/grapefruit-and-orange-cut-in-half/",
+    "alt": "Nửa quả bưởi và nửa quả cam trên bàn gỗ",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-nuoc-ep-cam-cong-dung": {
+    "source": "freestocks",
+    "file": "https://freestocks.org/fs/wp-content/uploads/2017/03/orange_and_lemon_slices.jpg",
+    "by": "freestocks.org",
+    "link": "https://freestocks.org/photo/orange-lemon-slices/",
+    "alt": "Cam cắt lát",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-nuoc-ep-chanh-leo-cong-dung": {
+    "photo": "photo-1633263963970-94a4c4119be7",
+    "by": "Eka P. Amdela",
+    "link": "https://unsplash.com/photos/a-close-up-of-a-fruit-hanging-from-a-tree-AC0RHtkPbmg",
+    "alt": "Chanh leo xanh trên giàn",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-nuoc-ep-dua-cong-dung": {
+    "source": "Foodiesfeed",
+    "file": "https://pub-aaa82e9851064d22b954c3ebbafc9ae6.r2.dev/legacy/masters/cuban-bananas-and-pineapples-4ELRBo6DibqR9F-0KBNaa.jpg",
+    "by": "Foodiesfeed",
+    "link": "https://www.foodiesfeed.com/free-food-photo/cuban-bananas-and-pineapples",
+    "alt": "Dứa và chuối bày ở chợ",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-nuoc-ep-dua-hau-cong-dung": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/cutting-watermelon.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Sarah Pflug",
+    "link": "https://www.shopify.com/stock-photos/photos/cutting-watermelon",
+    "alt": "Bổ đôi quả dưa hấu trên thớt",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-nuoc-ep-hay-an-ca-qua": {
+    "photo": "photo-1641642400143-6be68f1a0918",
+    "by": "VD Photography",
+    "link": "https://unsplash.com/photos/a-white-plate-topped-with-cut-up-fruit-h4XEpzG4Y-I",
+    "alt": "Đĩa trái cây cắt lát nhiều màu",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-nuoc-ep-le-cong-dung": {
+    "source": "freestocks",
+    "file": "https://freestocks.org/fs/wp-content/uploads/2019/10/pears_closeup.jpg",
+    "by": "freestocks.org",
+    "link": "https://freestocks.org/photo/pears-closeup/",
+    "alt": "Những quả lê nhìn gần",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-nuoc-ep-luu-cong-dung": {
+    "photo": "photo-1739823956835-113dae8fe997",
+    "by": "Elham Fidani",
+    "link": "https://unsplash.com/photos/pomegranates-and-a-wine-glass-on-a-table-xVSXOIoKB_A",
+    "alt": "Hạt lựu rơi trên mặt bàn tối",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-nuoc-ep-mix-cong-dung": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/fruit-snacks-at-picnic.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Samantha Hurley",
+    "link": "https://www.shopify.com/stock-photos/photos/fruit-snacks-at-picnic",
+    "alt": "Cam và dưa hấu cắt miếng",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-nuoc-ep-oi-cong-dung": {
+    "photo": "photo-1634014154598-f8f50ae6bf2a",
+    "by": "ossama safi",
+    "link": "https://unsplash.com/photos/a-pile-of-fruit-sitting-on-top-of-a-wooden-crate-aNqPAauge9A",
+    "alt": "Ổi chất đầy sạp ven đường",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-nuoc-ep-tao-cong-dung": {
+    "source": "freestocks",
+    "file": "https://freestocks.org/fs/wp-content/uploads/2019/10/apples_on_a_tree_2.jpg",
+    "by": "freestocks.org",
+    "link": "https://freestocks.org/photo/apples-on-a-tree-2/",
+    "alt": "Táo chín trên cây",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-nuoc-ep-trai-cay-tay-son": {
+    "photo": "photo-1770782773412-e639a2c6daa2",
+    "by": "Diego Mejía",
+    "link": "https://unsplash.com/photos/a-vibrant-fruit-stand-overflowing-with-fresh-produce-DcV0joTttjA",
+    "alt": "Sạp rau quả nhiều màu",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-sinh-to-bo-cong-dung": {
+    "source": "Foodiesfeed",
+    "file": "https://pub-aaa82e9851064d22b954c3ebbafc9ae6.r2.dev/legacy/masters/food3-iJMWRPCyqr3EYHydJ6u2a.jpg",
+    "by": "Foodiesfeed",
+    "link": "https://www.foodiesfeed.com/free-food-photo/thyme-with-avocado-and-potatoes-close-up",
+    "alt": "Bơ bổ đôi cạnh bó rau thơm",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-sinh-to-chuoi-cong-dung": {
+    "source": "Foodiesfeed",
+    "file": "https://pub-aaa82e9851064d22b954c3ebbafc9ae6.r2.dev/legacy/masters/ripe-bananas-in-a-basket-Y9B1cJ0a65k2Dyd5vnGKF.jpg",
+    "by": "Foodiesfeed",
+    "link": "https://www.foodiesfeed.com/free-food-photo/ripe-bananas-in-a-basket",
+    "alt": "Nải chuối trong thúng tre",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-sinh-to-dau-cong-dung": {
+    "source": "Foodiesfeed",
+    "file": "https://pub-aaa82e9851064d22b954c3ebbafc9ae6.r2.dev/legacy/masters/cutted-strawberries-MR1NU8wyhyRXbtg4g1Sti.jpg",
+    "by": "Foodiesfeed",
+    "link": "https://www.foodiesfeed.com/free-food-photo/cutted-strawberries",
+    "alt": "Dâu tây cắt miếng trong tô",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-sinh-to-tay-son-cafe-448": {
+    "photo": "photo-1604298331663-de303fbc7059",
+    "by": "An Nguyen",
+    "link": "https://unsplash.com/photos/2-clear-drinking-glasses-with-yellow-liquid-5HNB4MqxkIM",
+    "alt": "Hai ly sinh tố vàng và xanh",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-sinh-to-thay-bua-phu-duoc-khong": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/man-hand-with-tea-and-granola.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Brodie",
+    "link": "https://www.shopify.com/stock-photos/photos/man-hand-with-tea-and-granola",
+    "alt": "Bát ngũ cốc với chuối cắt lát",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-sinh-to-viet-quat-cong-dung": {
+    "source": "freestocks",
+    "file": "https://freestocks.org/fs/wp-content/uploads/2023/09/wild_blueberries_bush_closeup_3.jpg",
+    "by": "freestocks.org",
+    "link": "https://freestocks.org/photo/wild-blueberries-bush-closeup-3/",
+    "alt": "Việt quất trên cành trong rừng",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-sinh-to-xoai-cong-dung": {
+    "photo": "photo-1734163075572-8948e799e42c",
+    "by": "Boris Izmaylov",
+    "link": "https://unsplash.com/photos/a-couple-of-fruit-hanging-from-a-tree-RnbBIt2WoJw",
+    "alt": "Hai quả xoài đang chín trên cành",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-sua-chua-cong-dung": {
+    "source": "Foodiesfeed",
+    "file": "https://pub-aaa82e9851064d22b954c3ebbafc9ae6.r2.dev/legacy/masters/cup-of-oatmeal-with-berries-and-coconut-07EPuPvjf2MHCvpD7NQG3.jpg",
+    "by": "Foodiesfeed",
+    "link": "https://www.foodiesfeed.com/free-food-photo/cup-of-oatmeal-with-berries-and-coconut-2",
+    "alt": "Cốc sữa chua với dâu và việt quất",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-sua-chua-huong-duong-nham-nhi": {
+    "photo": "photo-1759167632424-22ff6e74cc8e",
+    "by": "𝕡𝕒𝕨𝕤 𝕒𝕟𝕕 𝕡𝕣𝕚𝕟𝕥𝕤",
+    "link": "https://unsplash.com/photos/assortment-of-dried-fruits-and-nuts-at-a-market-stall-FgtmHeQDpcU",
+    "alt": "Quầy hạt khô ở chợ",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-tra-chanh-cong-dung": {
+    "photo": "photo-1452953523127-a0949218fc33",
+    "by": "Harshal S. Hirve",
+    "link": "https://unsplash.com/photos/yellow-and-green-citrus-fruit-XHUG-xiyOy0",
+    "alt": "Cây họ cam chanh sai quả",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-tra-dao-cam-sa-cong-dung": {
+    "photo": "photo-1535050717393-37e9fc82e297",
+    "by": "Rebecca Luna",
+    "link": "https://unsplash.com/photos/round-white-plate-of-peaches-upqRGMhPUC0",
+    "alt": "Đĩa đào chín",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-tra-dao-cam-sa-tra-thai-tay-son": {
+    "photo": "photo-1599767431130-41b1c51d9a7b",
+    "by": "Content Pixie",
+    "link": "https://unsplash.com/photos/clear-drinking-glass-with-brown-liquid-and-ice-mAYaGExwdEo",
+    "alt": "Hai ly trà đá với lá bạc hà",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-tra-dau-cong-dung": {
+    "source": "freestocks",
+    "file": "https://freestocks.org/fs/wp-content/uploads/2023/08/ripe_wild_strawberry_fruit_closeup_2.jpg",
+    "by": "freestocks.org",
+    "link": "https://freestocks.org/photo/ripe-wild-strawberry-fruit-closeup-2/",
+    "alt": "Dâu tây chín trên cây",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-tra-gung-cong-dung": {
+    "photo": "photo-1606486746458-e44951581ade",
+    "by": "Julia Vivcharyk",
+    "link": "https://unsplash.com/photos/sliced-lemon-beside-sliced-lemon-on-chopping-board-43seK8CwOGM",
+    "alt": "Gừng, chanh và ly trà bạc hà",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-tra-gung-tra-hoa-cuc-ngay-lanh": {
+    "photo": "photo-1610450622827-195cb7308af8",
+    "by": "Julia Topp",
+    "link": "https://unsplash.com/photos/clear-glass-mug-with-yellow-liquid-on-brown-wooden-chopping-board-kuIiEew8V-A",
+    "alt": "Cốc trà nóng cạnh thanh quế",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-tra-hoa-cuc-cong-dung": {
+    "photo": "photo-1602603412313-ab713536e288",
+    "by": "Irene Ivantsova",
+    "link": "https://unsplash.com/photos/clear-glass-tea-pot-on-white-ceramic-saucer-k94FbpisWto",
+    "alt": "Ấm trà hoa cúc bằng thuỷ tinh",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-tra-thai-do-cong-dung": {
+    "photo": "photo-1773738650471-102f4a4e986a",
+    "by": "Surya Kleij",
+    "link": "https://unsplash.com/photos/a-tall-glass-of-iced-tea-with-ice-cubes--xOniHTvdHQ",
+    "alt": "Ly trà đá màu cam trên bàn quán tối",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-tra-thai-xanh-cong-dung": {
+    "source": "Foodiesfeed",
+    "file": "https://pub-aaa82e9851064d22b954c3ebbafc9ae6.r2.dev/legacy/masters/pouring-green-tea-matcha-cocktail-in-a-glass-Zz6wnKT9r3VJNaDt8yYHx.jpg",
+    "by": "Foodiesfeed",
+    "link": "https://www.foodiesfeed.com/free-food-photo/pouring-green-tea-matcha-cocktail-in-a-glass",
+    "alt": "Rót trà xanh vào ly thuỷ tinh",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-tra-thao-moc-gung-cuc-sa": {
+    "photo": "photo-1563822249548-9a72b6353cd1",
+    "by": "Alice Pasqual",
+    "link": "https://unsplash.com/photos/seven-different-spices-and-herbs-on-gray-stainless-steel-spoons-59Kh3TAajg0",
+    "alt": "Những thìa lá và hoa khô để pha trà",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-uong-ca-phe-may-ly-mot-ngay": {
+    "source": "Foodiesfeed",
+    "file": "https://pub-aaa82e9851064d22b954c3ebbafc9ae6.r2.dev/legacy/masters/types-of-roasted-coffee-beans-e-NoCSssdwcs_-eWS3eeP.jpg",
+    "by": "Foodiesfeed",
+    "link": "https://www.foodiesfeed.com/free-food-photo/types-of-roasted-coffee-beans",
+    "alt": "Khay hạt cà phê nhiều mức rang",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-uong-gi-bu-nuoc-ngay-nong": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/table-of-fresh-fruit-and-lemon-water-outdoors.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Samantha Hurley",
+    "link": "https://www.shopify.com/stock-photos/photos/table-of-fresh-fruit-and-lemon-water-outdoors",
+    "alt": "Nước chanh và dưa hấu ngoài vườn",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-vitamin-c-trong-nuoc-ep": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/grapefruit-orange-lemon-lime.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Matthew Henry",
+    "link": "https://www.shopify.com/stock-photos/photos/grapefruit-orange-lemon-lime",
+    "alt": "Bốn quả cam chanh xếp hàng",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
   }
 }

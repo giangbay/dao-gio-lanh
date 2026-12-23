@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: công dụng của coldbrew, coldbrew có tốt không, coldbrew có nhiều caffeine không, cold brew ít axit, cà phê ủ lạnh có tốt cho dạ dày không
 mon: coldbrew
+trich: Nếu bạn bị trào ngược hoặc loét dạ dày, hỏi bác sĩ, đừng dựa vào chữ "ủ lạnh".
 ---
 Cái lợi rõ nhất của coldbrew là vị dịu: bạn dễ uống cà phê mà không cần đường hay sữa, và vẫn có caffeine để tỉnh. Còn chuyện nó "lành" hơn cà phê pha nóng thì các phép đo chưa ủng hộ nhiều như lời đồn. Ta xét từng điều.
 

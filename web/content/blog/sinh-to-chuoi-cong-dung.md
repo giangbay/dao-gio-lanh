@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: sinh tố chuối có tác dụng gì, công dụng sinh tố chuối, uống sinh tố chuối lúc nào, sinh tố chuối buổi sáng, chuối có nhiều kali không
 mon: sinh-to-chuoi
+trich: Trộn chuối với dâu hay việt quất rất ngon, nhưng có một cái giá nhỏ.
 ---
 Công dụng thiết thực nhất của sinh tố chuối là cho bạn năng lượng khi chưa kịp ăn. Chuối nhiều tinh bột và đường tự nhiên, có thêm vitamin B6 và kali, vị lại hiền nên bụng đói cũng dễ uống.
 

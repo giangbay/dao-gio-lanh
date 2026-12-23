@@ -4,6 +4,7 @@ description: Ngoài đồ uống, Cafe 448 ở 448 Tây Sơn có sữa chua 35k 
 date: 2026-12-21
 tag: Menu
 keywords: sữa chua tây sơn, hướng dương quán cafe, đồ ăn vặt quán cafe đống đa, sữa chua đống đa, cafe có đồ nhâm nhi
+trich: Hướng dương là món "cắn hạt nói chuyện" quen thuộc của quán cafe Hà Nội.
 ---
 Cafe 448 ở số 448 Tây Sơn có hai món nhâm nhi: sữa chua 35k và hướng dương 20k. Đây là nhóm "Yogurt & snack" trên menu, gọi kèm đồ uống để ngồi lâu hơn.
 

@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: nước ép bưởi có công dụng gì, uống nước ép bưởi có tốt không, bưởi kỵ thuốc gì, bưởi và thuốc mỡ máu, bưởi khác bưởi chùm
 mon: nuoc-ep-buoi
+trich: Bưởi hợp nếu bạn thích vị thanh, chua ít hơn chanh và không ngại chút đắng cuối lưỡi.
 ---
 Nếu bạn khoẻ mạnh và không dùng thuốc gì, nước ép bưởi là một ly chua nhẹ, hơi đắng, nhiều vitamin C và có thêm kali. Nếu bạn đang uống thuốc hằng ngày, hãy đọc phần ngay dưới đây trước khi gọi món. Với bưởi, chuyện thuốc quan trọng hơn chuyện vitamin.
 

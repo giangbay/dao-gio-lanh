@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: uống cà phê mấy ly một ngày, uống cà phê lúc nào tốt nhất, uống cà phê buổi chiều có mất ngủ không, một ly cà phê bao nhiêu caffeine
 mon: ca-phe-den, ca-phe-nau, bac-xiu, ca-phe-muoi, coldbrew
+trich: Ly đậm thì một là đủ, ly nhạt hơn thì dừng ở hai.
 ---
 Với đa số người lớn khoẻ mạnh, một tới hai ly một ngày là mức dễ giữ, và ly cuối nên xong trước khoảng 2 giờ chiều. Đây là cách tính dè dặt của chúng tôi, dựa trên hai mốc: tổng caffeine trong ngày và khoảng cách tới giờ ngủ.
 

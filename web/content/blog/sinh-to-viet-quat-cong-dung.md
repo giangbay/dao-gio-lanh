@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: sinh tố việt quất có tốt không, công dụng sinh tố việt quất, việt quất bổ não, việt quất có tác dụng gì, sinh tố việt quất hà nội
 mon: sinh-to-viet-quat
+trich: Điểm cao trong ống nghiệm không đồng nghĩa với lợi ích khi bạn uống.
 ---
 Việt quất là loại quả đáng ăn: có chất xơ, vitamin K, mangan và rất nhiều sắc tố tím. Các thử nghiệm trên người cho vài kết quả đáng chú ý về trí nhớ và mạch máu. Chỉ có điều, chúng nhỏ hơn và lộn xộn hơn những gì quảng cáo hay nói.
 

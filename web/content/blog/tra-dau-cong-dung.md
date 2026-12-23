@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: trà dâu có tốt không, công dụng của trà dâu, trà dâu có caffeine không, trà dâu tây bao nhiêu đường
 mon: tra-dau
+trich: Cùng là dâu, nhưng loại đã trộn đường ngọt gấp gần năm lần.
 ---
 Trà dâu có được gì từ quả dâu phụ thuộc vào việc trong ly có bao nhiêu dâu thật. Nếu có dâu, bạn nhận thêm chút vitamin C và anthocyanin, sắc tố đỏ của quả. Nếu vị dâu đến chủ yếu từ siro, ly trà cho bạn hương vị, nước và đường là chính. Cả hai đều có thể là một ly ngon, chỉ là đừng tính nó thay cho một phần trái cây.
 

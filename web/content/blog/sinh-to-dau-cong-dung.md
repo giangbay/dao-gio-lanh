@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: sinh tố dâu có tốt không, công dụng sinh tố dâu, dâu tây có bao nhiêu vitamin C, sinh tố dâu ít đường
 mon: sinh-to-dau
+trich: Bạn có thể xem dâu là loại quả tốt để ăn thường xuyên, còn chuyện nó cải thiện sức khoẻ tim tới đâu thì chưa chốt được.
 ---
 Nếu phải chọn một công dụng rõ nhất của dâu tây, đó là vitamin C. Trong 100 g dâu tươi có [58,8 mg](https://fdc.nal.usda.gov/food-details/167762/nutrients), nhỉnh hơn cùng khối lượng [cam (53,2 mg)](https://fdc.nal.usda.gov/food-details/169097/nutrients). Dâu lại ít đường, chỉ khoảng 4,9 g trong 100 g. Vấn đề của ly sinh tố dâu thường nằm ở phần đường thêm vào cho bớt chua.
 

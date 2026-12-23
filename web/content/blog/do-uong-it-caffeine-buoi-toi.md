@@ -4,6 +4,7 @@ description: Đi cafe buổi tối mà sợ mất ngủ? Cafe 448 ở 448 Tây S
 date: 2026-12-21
 tag: Đồ uống
 keywords: đi cafe buổi tối uống gì, đồ uống không caffeine, quán cafe mở tối đống đa, cafe tây sơn buổi tối, trà hoa cúc
+trich: Một ly cà phê sau 5 giờ chiều có thể khiến nhiều người khó ngủ.
 ---
 Nếu đi cafe buổi tối mà sợ mất ngủ, bạn nên chọn nước ép, sinh tố, sữa chua hoặc trà hoa cúc thay vì cà phê. Ở Cafe 448, số 448 Tây Sơn, quán mở tới 22:00 nên bạn vẫn có nhiều món như vậy để chọn sau giờ làm.
 

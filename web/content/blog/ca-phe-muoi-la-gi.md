@@ -4,6 +4,7 @@ description: Cà phê muối là cà phê phin với sữa đặc và lớp kem 
 date: 2026-12-23
 tag: Đồ uống
 keywords: cà phê muối là gì, cách uống cà phê muối, nguồn gốc cà phê muối, cà phê muối huế, kem muối cà phê
+trich: Dù hiểu theo cách nào, cái hay của cà phê muối là sự cân bằng: không đắng như cà phê đen, không ngọt lịm như bạc xỉu.
 ---
 Cà phê muối là cà phê pha phin, thêm sữa đặc, rồi phủ lên trên một lớp kem béo có pha chút muối. Vị của nó là đắng của cà phê, ngọt của sữa và mằn mặn, béo ngậy của lớp kem, cả ba nằm chung trong một ly.
 

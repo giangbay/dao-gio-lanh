@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: cà phê muối có tốt không, cà phê muối bao nhiêu calo, công dụng cà phê muối, cà phê muối có hại không, uống cà phê muối có béo không
 mon: ca-phe-muoi
+trich: Lớp kem che bớt vị đắng nên bạn dễ quên rằng bên dưới vẫn là cà phê đậm.
 ---
 Cà phê muối làm bạn tỉnh nhờ caffeine, cho nhiều năng lượng hơn cà phê đen nhờ kem và sữa, và dễ uống hơn vì muối làm dịu vị đắng. Nó hợp làm món thưởng thức thỉnh thoảng hơn là ly uống nhiều lần trong ngày. Lý do nằm ở từng lớp trong ly, ta đi từ trên xuống.
 

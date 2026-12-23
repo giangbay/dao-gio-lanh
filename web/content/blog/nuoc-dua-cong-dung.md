@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: nước dừa có công dụng gì, uống nước dừa có tốt không, nước dừa bù nước, nước dừa và bệnh thận, bà bầu uống nước dừa
 mon: nuoc-dua
+trich: Lợi thế thật của nước dừa có lẽ là vị ngọt nhẹ, khiến nhiều người dễ uống hơn nước lọc.
 ---
 Nước dừa tốt ở ba điểm: gần như toàn nước, ít đường hơn phần lớn nước ép trái cây, và có nhiều kali. Nó không phải thuốc và cũng không thay được oresol. Bảy câu hỏi dưới đây là những điều người uống nước dừa hay thắc mắc nhất.
 

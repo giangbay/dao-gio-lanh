@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: cà phê nâu có tốt không, công dụng cà phê sữa, cà phê sữa bao nhiêu calo, uống cà phê sữa buổi sáng
 mon: ca-phe-nau
+trich: Sau bữa trưa, một ly nhỏ giúp qua cơn buồn ngủ mà vẫn đủ xa giờ đi ngủ.
 ---
 Một ly cà phê nâu làm được hai việc: caffeine trong cà phê giúp bạn bớt buồn ngủ, còn sữa đặc cho năng lượng nhanh vì có nhiều đường. Phần đáng để ý cũng nằm ở chỗ đường đó. Dưới đây là sáu câu khách hay thắc mắc về món này, trả lời gọn từng câu.
 

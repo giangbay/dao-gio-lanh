@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: trà thảo mộc là gì, trà thảo mộc có caffeine không, công dụng trà gừng hoa cúc sả, trà thảo mộc uống buổi tối, trà thảo mộc cho bà bầu
 mon: tra-gung, tra-hoa-cuc, tra-dao-cam-sa
+trich: Bạn chỉ cần đợi vài phút tới khi nhấp một ngụm không thấy bỏng lưỡi.
 ---
 Trà thảo mộc tốt trước hết ở điều nó không có: không caffeine, và không đường nếu bạn không cho thêm. Mùi thơm giúp bạn uống thêm một cốc nước mà không thấy chán. Còn tác dụng riêng của từng loại cây thì mỗi loại một mức bằng chứng, và thường khiêm tốn hơn điều ghi trên vỏ hộp.
 

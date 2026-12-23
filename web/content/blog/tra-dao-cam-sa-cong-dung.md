@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: trà đào cam sả có tốt không, công dụng trà đào cam sả, trà đào cam sả uống lúc nào, trà đào cam sả có caffeine không, uống nước sả có tốt không
 mon: tra-dao-cam-sa
+trich: Mùi sả làm ly trà bớt ngấy, nhờ đó bạn có thể gọi ít đường hơn mà vẫn thấy ngon.
 ---
 Trong bốn thứ làm nên ly trà đào cam sả, cam góp vitamin C, trà góp caffeine và polyphenol, đào góp vị ngọt cùng một ít chất xơ nếu bạn ăn cả miếng, còn sả chủ yếu góp mùi thơm. Cộng lại, đây là món giải khát dễ chịu và có vài điểm cộng nhỏ. Phần cần để mắt là nước đào ngâm, vì đường nằm ở đó.
 

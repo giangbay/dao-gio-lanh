@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: uống gì để bù nước ngày nóng, nước dừa bù nước, nước chanh giải khát, trời nóng uống gì, bù nước bù muối
 mon: nuoc-dua, nuoc-ep-dua-hau, nuoc-chanh
+trich: Trời nóng làm nhiều người chán ăn, và một ly dưa hấu mát thì dễ vào.
 ---
 Với một ngày nóng bình thường, nước lọc là đủ. Nước dừa, nước ép dưa hấu và nước chanh giúp bạn uống được nhiều hơn vì có vị, nhưng không món nào bù nước "thần tốc" hơn. Khi mồ hôi ra ướt áo nhiều giờ liền, thứ bạn thiếu thêm là muối, và cả ba món này đều không phải nguồn muối đáng tin.
 

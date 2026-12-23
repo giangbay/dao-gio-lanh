@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: trà thái xanh có tốt không, công dụng trà thái xanh, trà thái xanh có caffeine không, trà xanh pha sữa có mất chất không, trà thái xanh uống lúc nào
 mon: tra-thai-xanh
+trich: Khác biệt nằm ở chỗ lá trà xanh không bị oxy hoá, nên giữ được nhiều catechin.
 ---
 Trà Thái xanh có phần tốt của lá trà xanh: catechin và một lượng caffeine vừa phải. Nó cũng thường có sữa và khá nhiều đường, thứ mà một tách trà xanh nhạt không có. Vì vậy, đừng đọc các bài viết về lợi ích của trà xanh rồi áp thẳng vào ly này. Hãy tách ly trà thành hai cột: thứ lá trà mang đến và thứ được cho thêm.
 

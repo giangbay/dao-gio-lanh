@@ -4,6 +4,7 @@ description: Cold brew ở Cafe 448, 448 Tây Sơn có giá 25k. Cold brew pha t
 date: 2026-12-21
 tag: Đồ uống
 keywords: cold brew tây sơn, cold brew đống đa, cold brew là gì, cold brew khác cà phê đen, cà phê ủ lạnh hà nội
+trich: Nếu bạn ngại vị đắng, cold brew là món dễ làm quen.
 ---
 Ở Cafe 448, số 448 Tây Sơn, cold brew giá 25k, đắt hơn cà phê đen 3k. Hai món đều là cà phê không sữa, nhưng cách pha khác nhau nên vị cũng khác.
 

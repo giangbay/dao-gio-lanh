@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: sinh tố xoài có tác dụng gì, công dụng sinh tố xoài, xoài có tốt cho mắt không, sinh tố xoài có béo không, sinh tố xoài đống đa
 mon: sinh-to-xoai
+trich: Nếu bụng dạ khó chịu lâu ngày, đi khám sẽ có ích hơn là tăng số ly sinh tố.
 ---
 Xoài chín có hai chất đáng kể là beta-carotene, thứ cơ thể đổi thành vitamin A, và vitamin C. Nhờ xay cả thịt quả, sinh tố xoài còn giữ chất xơ. Bù lại, xoài là một trong những quả ngọt nhất nhóm sinh tố, nên câu hỏi về đường là câu nên hỏi kỹ. Dưới đây là sáu câu mà nhiều người thắc mắc.
 

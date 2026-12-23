@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: nước ép mix có tốt không, nước ép tổng hợp công dụng, nước ép mix gồm những quả gì, nước ép nhiều loại quả
 mon: nuoc-ep-mix
+trich: Trộn thêm quả không làm ly nước "nhẹ" đi, ly to hay nhỏ mới quyết định.
 ---
 Nước ép mix tốt ở chỗ bạn nhận được nhiều loại quả trong một ly, mỗi loại góp một thứ khác nhau. Nhưng cũng vì thế mà không có một con số chung nào cho "nước ép mix". Muốn biết ly của mình có gì, bạn phải biết trong đó có quả gì. Bài này giúp bạn tự ước lượng.
 

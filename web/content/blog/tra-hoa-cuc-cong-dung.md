@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: trà hoa cúc có công dụng gì, uống trà hoa cúc có dễ ngủ không, trà hoa cúc uống lúc nào, cúc la mã và cúc hoa vàng, dị ứng trà hoa cúc
 mon: tra-hoa-cuc
+trich: Nếu bạn mất ngủ kéo dài nhiều tuần, hãy đi khám thay vì tăng số tách.
 ---
 Lợi thế chắc chắn nhất của trà hoa cúc là không có caffeine: [bảng của USDA](https://fdc.nal.usda.gov/food-details/174156/nutrients) ghi 0 mg với trà chamomile pha nước, và gần như không có calo nếu không thêm đường. Còn chuyện "uống vào là ngủ ngon" thì có vài kết quả tích cực, nhưng chưa đủ để hứa.
 

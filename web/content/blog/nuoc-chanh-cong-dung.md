@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: nước chanh có tác dụng gì, uống nước chanh buổi sáng, uống nước chanh lúc nào tốt, nước chanh có tốt không
 mon: nuoc-chanh
+trich: Nếu bạn hay ợ nóng, đừng bắt đầu buổi sáng bằng món này.
 ---
 Một ly nước chanh cho bạn nước, một ít vitamin C và vị chua đủ để đổi khẩu vị. Phần lợi hay hại còn lại phụ thuộc vào hai thứ: bao nhiêu đường và bạn uống lúc nào. Vì thế, bài này đi theo một ngày, từ sáng tới tối.
 

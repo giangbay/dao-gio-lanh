@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: anthocyanin là gì, anthocyanin có tác dụng gì, quả mọng có tốt không, việt quất và dâu, trà dâu có tác dụng gì
 mon: sinh-to-dau, sinh-to-viet-quat, tra-dau
+trich: Ít anthocyanin hơn, nhưng bù lại dâu giàu vitamin C gấp khoảng sáu lần việt quất tính trên cùng khối lượng.
 ---
 Màu đỏ của dâu và màu tím của việt quất đến từ cùng một nhóm sắc tố tên là anthocyanin. Trong các nghiên cứu theo dõi lâu dài, nhóm ăn nhiều chất này có tỉ lệ bệnh tim mạch thấp hơn. Nhưng "đi cùng nhau" chưa phải là "cái này gây ra cái kia", và bài này nói về đúng khoảng cách đó.
 

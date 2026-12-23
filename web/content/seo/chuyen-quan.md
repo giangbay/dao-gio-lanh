@@ -9,8 +9,8 @@ File làm việc của đội nội dung SEO. Không được build thành trang
 1. Quán mở từ khi nào? Vì sao chọn số 448 Tây Sơn và lấy tên "448"?
 2. Ai lập quán? Trước khi mở quán bạn làm gì? Có muốn ghi tên mình trong bài không?
 3. Kệ búp bê lật đật (búp bê Nga) ở quầy bar và cây hoa đào tầng 2 có câu chuyện gì không?
-4. Cà phê của quán lấy từ đâu (vùng trồng, loại hạt, rang ở đâu)? Cà phê muối của quán pha theo cách nào?
-5. Trái cây cho nước ép, sinh tố mua ở đâu, mua lúc nào trong ngày?
+4. Cà phê từ xưởng (Giang đã kể, xem bên dưới) là loại hạt nào, vùng trồng nào? Có được nhắc tên xưởng không? Cà phê muối của quán pha theo cách nào?
+5. Trái cây ở chợ đầu mối (Giang đã kể, xem bên dưới) thì ai đi mua, mua lúc nào trong ngày? Có được nhắc tên chợ không?
 6. Có khách quen hoặc kỷ niệm nào với khách mà bạn muốn kể không? (Chỉ kể khi người đó đồng ý, có thể giấu tên.)
 7. Một ngày của quán diễn ra thế nào: ai mở cửa lúc 7h, lúc nào đông nhất, món nào bán chạy nhất?
 8. Thông tin thực tế: quán có wifi không, có ổ cắm không, để xe máy ở đâu, có chỗ để ô tô gần đó không?
@@ -19,4 +19,12 @@ File làm việc của đội nội dung SEO. Không được build thành trang
 
 ## Chuyện Giang đã kể
 
-(Chưa có. Đội ghi vào đây nguyên ý Giang kể, kèm ngày.)
+Đội ghi vào đây nguyên ý Giang kể, kèm ngày.
+
+### Nguồn hàng (Giang kể ngày 23/12/2026)
+
+Nguyên văn: "nguồn hàng: cà phê từ đơn vị xưởng, trái cây tại chợ đầu mối thành phố, giá cả hợp lý và chất lượng mới."
+
+- Được viết: cà phê lấy từ xưởng; trái cây mua ở chợ đầu mối của thành phố; lý do chọn là giá hợp lý và hàng mới.
+- Chưa được viết vì Giang chưa kể: tên xưởng, tên chợ, vùng trồng, loại hạt, mức rang, ai đi mua và mua lúc mấy giờ. Không ghi "rang mộc", "trực tiếp từ nông trại" hay tương tự.
+- Đã dùng ở: phần "Quán lấy hàng ở đâu" trên trang nhóm cà phê, nước ép và sinh tố (app/src/menuStories.json).

@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: nước ép dưa hấu có tốt không, công dụng nước ép dưa hấu, uống nước ép dưa hấu lúc nào, lycopene trong dưa hấu
 mon: nuoc-ep-dua-hau
+trich: Dưa chín đã đủ ngọt, nên bạn có thể dặn không thêm đường.
 ---
 Nước ép dưa hấu cho bạn nhiều nước, một ít vitamin C và khá nhiều lycopene, chất tạo nên màu đỏ của quả. Đổi lại, trong ly vẫn có đường và hầu như không có chất xơ. Bài này đi qua từng con số, rồi nói chỗ nào đã rõ và chỗ nào khoa học còn chưa chắc.
 

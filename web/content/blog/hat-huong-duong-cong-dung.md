@@ -5,6 +5,7 @@ date: 2026-12-23
 tag: Công dụng
 keywords: công dụng của hạt hướng dương, hạt hướng dương bao nhiêu calo, ăn hạt hướng dương có tốt không, ăn hạt hướng dương nhiều có sao không
 mon: huong-duong
+trich: Cắn hạt nói chuyện rất dễ quên mình ăn bao nhiêu.
 ---
 Hạt hướng dương nhỏ nhưng đậm đặc: một nắm nhân chừng 28 g đã cho khoảng nửa lượng vitamin E cần trong ngày, thêm đạm, chất xơ và chất béo không bão hoà. Đổi lại, nó nhiều năng lượng và loại rang muối có thể rất mặn. Biết hai điều đó là bạn cắn hạt được thoải mái.
 

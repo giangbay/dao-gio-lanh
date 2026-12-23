@@ -4,6 +4,7 @@ description: Cafe 448 ở 448 Tây Sơn mở cửa từ 7:00 đến 22:00 mỗi 
 date: 2026-12-21
 tag: Quán
 keywords: cafe tây sơn mở cửa sớm, quán cafe mở 7h đống đa, cafe mở đến 22h hà nội, giờ mở cửa cafe 448, cafe sáng tây sơn
+trich: Buổi sáng là giờ của cà phê.
 ---
 Cafe 448 ở số 448 Tây Sơn mở cửa từ 7:00 đến 22:00 tất cả các ngày trong tuần. Mỗi khung giờ hợp với một kiểu đồ uống khác nhau, dưới đây là gợi ý theo menu của quán.
 
