@@ -25,7 +25,7 @@ Bạc xỉu có nhiều sữa hơn hẳn cà phê nâu, nên vị ngọt và bé
 
 ## Cà phê muối
 
-Cà phê muối có lớp kem pha chút muối phủ lên trên, vị mặn nhẹ làm cà phê bớt gắt. Đây là món giá cao nhất trong nhóm cà phê của quán, 35k.
+Cà phê muối có lớp kem pha chút muối phủ lên trên, vị mặn nhẹ làm cà phê bớt gắt. Đây là món giá cao nhất trong nhóm cà phê của quán, 35k. Muốn biết món này từ đâu ra và nên khuấy hay uống từng lớp, xem bài [cà phê muối là gì](/blog/ca-phe-muoi-la-gi).
 
 ## Coldbrew
 

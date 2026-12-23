@@ -1,12 +1,9 @@
 ---
 title: Cà phê muối là gì? Nguồn gốc và cách uống cho đúng vị
 description: Cà phê muối là cà phê phin với sữa đặc và lớp kem béo pha chút muối, ra đời ở Huế. Nguồn gốc, vị ra sao, nên khuấy hay uống từng lớp.
-date: 2027-01-02
+date: 2026-12-23
 tag: Đồ uống
 keywords: cà phê muối là gì, cách uống cà phê muối, nguồn gốc cà phê muối, cà phê muối huế, kem muối cà phê
-status: review
-rev: 1
-cover:
 ---
 Cà phê muối là cà phê pha phin, thêm sữa đặc, rồi phủ lên trên một lớp kem béo có pha chút muối. Vị của nó là đắng của cà phê, ngọt của sữa và mằn mặn, béo ngậy của lớp kem, cả ba nằm chung trong một ly.
 

@@ -23,11 +23,11 @@
           "status": "ok"
         },
         {
-          "text": "Quy trình duyệt bài blog trước 1 tuần",
+          "text": "Quy trình duyệt bài blog trước 1 tuần (23/12 Giang bỏ duyệt, đăng ngay)",
           "status": "ok"
         },
         {
-          "text": "Bài 4 · 5 · 6 (T2, T4, T6) · 23/12: bài cà phê muối chờ duyệt",
+          "text": "Bài 4 · 5 · 6 (T2, T4, T6) · 23/12: đã đăng bài cà phê muối",
           "status": "run"
         },
         {
@@ -84,9 +84,9 @@
       "icon": "📝",
       "name": "Nội dung SEO",
       "desc": "blog + bài Google Business Profile",
-      "schedule": "T2 · T4 · T6, 14:23",
+      "schedule": "Mỗi ngày 7:37 · 11:37 · 17:37",
       "lastRun": "2026-12-23T14:30:00+07:00",
-      "lastResult": "Bài nháp \"Cà phê muối là gì?\" chờ duyệt (tự đăng 02/01); bài cà phê gửi lên Google và Facebook, chờ Giang bấm duyệt đăng; feed duyệt không đọc được"
+      "lastResult": "Bài \"Cà phê muối là gì?\" đã đăng 23/12; Giang bỏ bước duyệt, từ 24/12 chạy 3 lượt mỗi ngày"
     },
     {
       "icon": "🛠️",
@@ -175,7 +175,7 @@
     {
       "at": "2026-12-23T14:30:00+07:00",
       "who": "Đội nội dung SEO",
-      "text": "Viết bài nháp \"Cà phê muối là gì? Nguồn gốc và cách uống cho đúng vị\" (bản 1, ngày đăng 02/01/2027, chờ duyệt). Soạn bài 5 món cà phê 22k–35k cho Google Business Profile và Facebook kèm ảnh góc quầy bar, đang chờ duyệt đăng trên Supermetrics. Không đọc được kết quả duyệt nên không đổi trạng thái bài nào.",
+      "text": "Đăng bài \"Cà phê muối là gì? Nguồn gốc và cách uống cho đúng vị\" (theo yêu cầu của Giang: bỏ duyệt, viết xong là đăng) và thêm liên kết từ bài so sánh cà phê. Bài cà phê cho Google và Facebook gửi lại để đăng. Từ 24/12 đội chạy 3 lượt mỗi ngày, mỗi lượt 1 bài blog và 1 bài mạng xã hội.",
       "commit": ""
     },
     {

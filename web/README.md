@@ -58,6 +58,8 @@ Game Đảo Gió Lành đang tạm tắt. Muốn bật lại, đặt biến môi
 
 ## Duyệt bài (bài của đội nội dung)
 
+> **Từ 23/12/2026 Giang bỏ bước duyệt.** Đội viết xong là đăng ngay: bài mới không có `status`, `date` là ngày viết. Phần dưới đây chỉ còn áp dụng cho bài cũ đang có `status: review` hoặc `scheduled`.
+
 Bài blog phải được Giang duyệt trước ngày đăng ít nhất 1 tuần.
 
 1. Đội viết bài với `status: review`, `rev: 1` và `date` là ngày đăng dự kiến, cách hôm nay ít nhất 9–10 ngày. Bài chưa lên web.
