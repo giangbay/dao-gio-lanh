@@ -142,7 +142,12 @@ test("đang nói về một món mà hỏi sang chuyện chung thì không lẫn
   assert.match(ask("cà phê làm tim đập nhanh", { last }).text, /quá mức/);
   assert.equal(ask("uống tối có mất ngủ không", { last }).about, "Coldbrew");
   assert.match(ask("Gọi kèm gì cho hợp?", { last }).text, /hướng dương/i);
-  for (const question of ["cho hỏi chút", "gọi món nào bây giờ", "đặt món thế nào"]) assert.ok(!ask(question, { last }).chips.some((chip) => chip.add), question);
+  assert.match(ask("cho xem nước ép", { last }).text, /12 món/);
+  assert.match(ask("lấy 2 ly trà", { last }).text, /trà/i);
+  assert.equal(ask("lấy 2 ly trà", { last }).about, undefined);
+  assert.equal(ask("thêm một ly nữa nhé", { last }).chips[0].add.name, last);
+  assert.equal(ask("lấy món này đi", { last }).chips[0].add.name, last);
+  for (const question of ["cho xem menu", "cho mình xin địa chỉ", "gọi cho quán", "cho hỏi chút", "gọi món nào bây giờ", "đặt món thế nào"]) assert.ok(!ask(question, { last }).chips.some((chip) => chip.add), question);
 });
 
 test("món nào cũng trả lời được vị, cách pha, caffeine, giá; cách pha luôn nói rõ không phải công thức của quán", () => {

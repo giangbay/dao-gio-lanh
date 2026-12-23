@@ -207,7 +207,9 @@ export function robotReply(question, { menu, isOpenNow, last, turn = 0 }) {
   const amount = /\b(\d{1,2}|mot|hai|ba|bon|nam|sau) (ly|coc|phan|tach|cai|dia)\b/.exec(text);
   const count = amount ? Math.min(20, Math.max(1, Number(amount[1]) || NUMBERS[amount[1]] || 1)) : 1;
   const wants = has(/^(cho|lay|goi|dat|them|mua|order)\b|\b(lay|goi|dat|cho) (minh|toi|em|anh|chi|to|them)\b/) && !has(/\bgi\b|\bhoi\b|\bnao\b|\bsao\b/);
-  const ordered = mentioned.length === 1 ? mentioned[0] : (amount || wants) && isShort && !mentioned.length ? lastDish : null;
+  // Không nhắc tên món thì chỉ hiểu là gọi món vừa nói tới khi cả câu đúng là câu gọi món: "lấy 2 ly", "thêm một ly nữa nhé".
+  const plainOrder = has(/^((cho|lay|goi|dat|them|mua|order|minh|toi|em|anh|chi|to|\d{1,2}|mot|hai|ba|bon|nam|sau|ly|coc|phan|tach|cai|dia|mon|no|nay|do|nua|luon|vao|gio|hang|di|nhe|nha|a|nao)( |$))+$/);
+  const ordered = mentioned.length === 1 ? mentioned[0] : (amount || wants) && plainOrder && !mentioned.length ? lastDish : null;
   if (ordered && (amount || wants) && (!intent || intent === "price")) {
     if (ordered.status === "soldout") return soldOut(ordered);
     return {
