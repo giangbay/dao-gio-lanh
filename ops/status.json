@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T11:05:00+07:00",
+  "updated": "2026-12-23T14:30:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -27,7 +27,7 @@
           "status": "ok"
         },
         {
-          "text": "Bài 4 · 5 · 6 (T2, T4, T6)",
+          "text": "Bài 4 · 5 · 6 (T2, T4, T6) · 23/12: bài cà phê muối chờ duyệt",
           "status": "run"
         },
         {
@@ -85,8 +85,8 @@
       "name": "Nội dung SEO",
       "desc": "blog + bài Google Business Profile",
       "schedule": "T2 · T4 · T6, 14:23",
-      "lastRun": "",
-      "lastResult": "lần đầu 14:23 ngày 21/12"
+      "lastRun": "2026-12-23T14:30:00+07:00",
+      "lastResult": "Bài nháp \"Cà phê muối là gì?\" chờ duyệt (tự đăng 02/01); bài cà phê gửi lên Google và Facebook, chờ Giang bấm duyệt đăng; feed duyệt không đọc được"
     },
     {
       "icon": "🛠️",
@@ -172,6 +172,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-23T14:30:00+07:00",
+      "who": "Đội nội dung SEO",
+      "text": "Viết bài nháp \"Cà phê muối là gì? Nguồn gốc và cách uống cho đúng vị\" (bản 1, ngày đăng 02/01/2027, chờ duyệt). Soạn bài 5 món cà phê 22k–35k cho Google Business Profile và Facebook kèm ảnh góc quầy bar, đang chờ duyệt đăng trên Supermetrics. Không đọc được kết quả duyệt nên không đổi trạng thái bài nào.",
+      "commit": ""
+    },
     {
       "at": "2026-12-23T11:05:00+07:00",
       "who": "Đội web",
@@ -285,12 +291,6 @@
       "who": "Claude",
       "text": "Lighthouse: tốc độ 98, truy cập 100, SEO 100",
       "commit": "668fb04"
-    },
-    {
-      "at": "2026-12-21T02:58:00+07:00",
-      "who": "Claude",
-      "text": "Website React lên mạng, game tạm tắt, 3 bài blog",
-      "commit": "074396b"
     }
   ]
 }

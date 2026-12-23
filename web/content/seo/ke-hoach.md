@@ -8,6 +8,8 @@ Mỗi bài giữ một từ khoá chính riêng để các bài không tranh nha
 
 ### Đã viết
 
+(Chờ duyệt: /blog/ca-phe-muoi-la-gi · cà phê muối là gì · cách uống cà phê muối, nguồn gốc cà phê muối, cà phê muối huế. Chưa liên kết từ bài cũ cho tới khi bài lên.)
+
 | Bài | Từ khoá chính | Từ khoá phụ |
 |---|---|---|
 | /blog/menu-bang-gia-cafe-448 | menu cafe 448 | giá cafe tây sơn, quán cafe đống đa |
@@ -24,7 +26,6 @@ Mỗi bài giữ một từ khoá chính riêng để các bài không tranh nha
 | Quán cafe ngồi học, làm việc ở Tây Sơn | quán cafe ngồi học tây sơn | cafe làm việc đống đa, cafe gần ngã tư sở | Cần Giang xác nhận wifi, ổ cắm, giờ mở cửa trước khi viết |
 | Đường tới quán từ Ngã Tư Sở, Thái Hà, Chùa Bộc | cafe gần ngã tư sở | cafe gần thái hà | Cần kiểm chứng vị trí số 448 bằng nguồn uy tín hoặc từ Giang |
 | Hẹn nhóm, sinh nhật nhỏ ở tầng 2 | quán cafe đống đa đi nhóm | cafe họp nhóm tây sơn | Không trùng ý với bài không gian: tập trung vào gọi món cho nhóm |
-| Cà phê muối: nguồn gốc và cách uống | cà phê muối là gì | cách uống cà phê muối | Viết theo góc kiến thức, tránh lặp bài so sánh cà phê |
 | Đồ uống không cà phê, ít caffeine | đồ uống không caffeine hà nội | trà hoa cúc, nước ép | Phải khác góc bài trà |
 | Coldbrew khác cà phê pha phin thế nào | coldbrew là gì | coldbrew hà nội | |
 
@@ -58,6 +59,7 @@ Thông tin trang đứng đầu (21/12/2026): tìm "quán cafe Tây Sơn", "cafe
 
 | Ngày | Bài | Từ khoá chính |
 |---|---|---|
+| 2026-12-23 | ca-phe-muoi-la-gi (nháp, status: review, rev 1, date 02/01/2027; feed duyệt không đọc được hôm nay) | cà phê muối là gì |
 | 2026-12-21 | 10 bài Claude đăng thẳng theo yêu cầu của Giang: nuoc-ep-trai-cay-tay-son, sinh-to-tay-son-cafe-448, cold-brew-cafe-448, tra-gung-tra-hoa-cuc-ngay-lanh, do-uong-it-caffeine-buoi-toi, do-uong-tu-30k-tro-xuong-dong-da, sua-chua-huong-duong-nham-nhi, cafe-tay-son-uong-gi-theo-gio, goi-mon-cho-nhom-4-nguoi-tay-son, cafe-448-tay-son-o-dau | nước ép tây sơn, sinh tố tây sơn, cold brew tây sơn, trà gừng tây sơn, đi cafe buổi tối uống gì, đồ uống giá rẻ đống đa, sữa chua tây sơn, cafe mở 7h đống đa, cafe nhóm tây sơn, cafe 448 ở đâu |
 | 2026-12-21 | tra-dao-cam-sa-tra-thai-tay-son (+ link từ bài cà phê và bài menu; GBP 2026-12-21) | trà đào cam sả tây sơn |
 | 2026-12-21 | menu-bang-gia-cafe-448, ca-phe-muoi-bac-xiu-ca-phe-nau, khong-gian-cafe-448-tay-son (bài khởi đầu, đội Web) | xem bảng trên |
