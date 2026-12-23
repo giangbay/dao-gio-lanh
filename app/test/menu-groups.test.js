@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 // Trang riêng của từng nhóm món (/menu/tra) và trang món làm mẫu: có chữ sẵn, có trong sitemap, liên kết cũ còn chạy.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
@@ -49,7 +50,12 @@ test("sitemap có năm nhóm và đủ 32 món; món lạ trả 404", async () =
   assert.equal(items.length, 32);
   const sample = await get(items.find((path) => path.includes("chanh-leo")));
   assert.doesNotMatch(sample.html, /content="noindex/);
-  assert.match(sample.html, /Về nước ép chanh leo/);
+  assert.doesNotMatch(sample.html, /Về nước ép chanh leo/);
+  // Thứ tự: thẻ đặt, món trước và món sau, kể về món, rồi mới tới món tương ứng và bài đọc.
+  const order = ["class=\"buy\"", "class=\"product-about\"", "id=\"mon-tuong-ung\"", "id=\"doc-ve-mon\"", "class=\"product-reviews\""].map((mark) => sample.html.indexOf(mark));
+  assert.ok(order.every((at, index) => at > 0 && (index === 0 || at > order[index - 1])), order.join());
+  assert.equal(sample.html.split('class="product-frame')[0].includes("product-price"), false);
+  assert.equal(sample.html.match(/<svg class="toon"/g).length, 3);
   assert.equal(ldOf(sample.html).at(-1).itemListElement.length, 4);
   assert.equal((await get("/menu/tra-khong-co")).status, 404);
 });
@@ -128,5 +134,37 @@ test("ảnh minh hoạ lấy từ nhiều nguồn, ảnh nào cũng có tệp v�
   for (const [key, { widths, link, by }] of entries) {
     assert.ok(by && html.includes(link), key);
     for (const width of widths) assert.ok(existsSync(new URL(`../public/photos/minh-hoa/${key}-${width}.webp`, import.meta.url)), `${key}-${width}`);
+  }
+});
+
+test("mỗi đoạn kể về món có một hình hoạt hoạ, cảnh có thật và không lặp trong một trang", async () => {
+  const guides = JSON.parse(await readFile(new URL("../src/productGuides.json", import.meta.url), "utf8"));
+  const drawing = await readFile(new URL("../src/components/Toon.jsx", import.meta.url), "utf8");
+  const namesIn = (start, end) => new Set([...drawing.split(start)[1].split(end)[0].matchAll(/^ {2}"?([\w-]+)"?: (?:\(|\{)/gm)].map(([, name]) => name));
+  const scenes = namesIn("const SCENES = {", "\n};");
+  const things = namesIn("const THINGS = {", "\n};");
+  const drinks = namesIn("const DRINKS = {", "\n};");
+  const people = namesIn("const PEOPLE = {", "\n};");
+  for (const [slug, { about }] of Object.entries(guides)) {
+    assert.ok(drinks.has(slug), `chưa vẽ ly ${slug}`);
+    const names = about.map(([title, , scene]) => {
+      const [name, ...details] = scene.split(" ");
+      assert.ok(scenes.has(name), `${slug}, ${title}: không có cảnh ${name}`);
+      for (const detail of details) assert.ok([things, drinks, people].some((set) => set.has(detail.replace(/^no-/, ""))) || ["cup", "mug", "bowl", "fruit"].includes(detail), `${slug}, ${title}: không có ${detail}`);
+      return name;
+    });
+    assert.equal(new Set(names).size, names.length, `${slug} dùng một cảnh hai lần`);
+  }
+});
+
+test("ảnh trên thẻ món chỉ để xem: không ảnh nào là liên kết, tên món mới mở trang món", async () => {
+  for (const path of ["/menu", "/menu/tra", "/"]) {
+    const { html } = await get(path);
+    const cards = html.split('class="drink-photo"').slice(1).map((part) => part.split('class="drink-copy"'));
+    assert.ok(cards.length >= 7, path);
+    for (const [photo, copy] of cards) {
+      assert.doesNotMatch(photo, /<a /, path);
+      assert.match(copy, /^[^]*?<a [^>]*href="\/menu\//, path);
+    }
   }
 });

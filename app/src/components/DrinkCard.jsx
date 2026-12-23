@@ -46,7 +46,7 @@ export default function DrinkCard({ item, headingLevel: Heading = "h3", note, or
         {item.status !== "soldout" && Boolean(item.bestSeller) && <span className="drink-flag is-best">Bán chạy</span>}
       </div>
       <div className="drink-copy">
-        <Heading><Link to={getMenuItemPath(item)}>{item.name}</Link></Heading>
+        <Heading><Link to={getMenuItemPath(item)}>{item.name} <Icon name="chevron" /></Link></Heading>
         {note ? <p>{note}</p> : item.englishName && <p lang="en">{item.englishName}</p>}
         <strong>{formatPrice(item.price)}</strong>
       </div>

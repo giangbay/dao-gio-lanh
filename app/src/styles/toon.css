@@ -1,0 +1,71 @@
+/* Hình hoạt hoạ 2D ở trang món (components/Toon.jsx). Nét vẽ dày đều nhau dù hình phóng to hay thu nhỏ. */
+.toon {
+  display: block;
+  overflow: hidden;
+  width: 104px;
+  height: 104px;
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 42%, #fff 12%, color-mix(in srgb, var(--tint) 26%, #f1f6ff) 100%);
+}
+
+.toon * {
+  vector-effect: non-scaling-stroke;
+}
+
+.toon [class^="m-"] {
+  animation: 3.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.toon .m-bob { animation-name: toon-bob; }
+.toon .m-sway { animation-name: toon-sway; animation-duration: 3.8s; transform-origin: 50% 100%; }
+.toon .m-nod { animation-name: toon-sway; animation-duration: 4.6s; transform-origin: 50% 100%; }
+.toon .m-steam { animation-name: toon-steam; animation-duration: 2.4s; }
+.toon .m-turn { animation: toon-turn 12s linear infinite; }
+.toon .m-pop { animation-name: toon-pop; }
+.toon .m-level { animation-name: toon-level; animation-duration: 4.4s; transform-origin: 50% 100%; }
+.toon .m-heat { animation: toon-level 4.4s ease-in-out infinite reverse; transform-origin: 50% 100%; }
+.toon .m-drop { animation-name: toon-drop; }
+.toon .m-pour { animation-name: toon-pour; transform-origin: 50% 0%; }
+.toon .m-rise { animation-name: toon-rise; animation-duration: 6s; }
+.toon .m-stir { animation-name: toon-stir; animation-duration: 1.9s; transform-origin: 50% 100%; }
+.toon .m-hand { animation: toon-turn 7s linear infinite; transform-box: view-box; transform-origin: 0 0; }
+.toon .m-pound { animation-name: toon-pound; animation-duration: 1.5s; }
+.toon .m-brown { animation-name: toon-brown; animation-duration: 5s; }
+.toon .m-lift { animation-name: toon-lift; }
+.toon .m-scan { animation-name: toon-scan; animation-duration: 4.6s; }
+.toon .m-crawl { animation-name: toon-crawl; animation-duration: 5s; }
+.toon .m-reach { animation-name: toon-bob; animation-duration: 2.4s; }
+.toon .m-flame { animation-name: toon-flame; animation-duration: 0.9s; transform-origin: 50% 100%; }
+.toon .m-tilt { animation-name: toon-sway; transform-origin: 70% 60%; }
+.toon .m-whirl { animation: toon-turn 1.6s linear infinite; }
+.toon .m-shake,
+.toon .m-shiver { animation-name: toon-shiver; animation-duration: 0.5s; }
+.toon .m-ring { animation-name: toon-ring; animation-duration: 2.4s; }
+
+@keyframes toon-bob { 50% { transform: translateY(-5px); } }
+@keyframes toon-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(3deg); } }
+@keyframes toon-steam { 0% { opacity: 0; transform: translateY(5px); } 45% { opacity: 1; } 100% { opacity: 0; transform: translateY(-7px); } }
+@keyframes toon-turn { to { transform: rotate(360deg); } }
+@keyframes toon-pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.16); } }
+@keyframes toon-level { 0%, 18% { transform: scaleY(1); } 58%, 88% { transform: scaleY(0.32); } 100% { transform: scaleY(1); } }
+@keyframes toon-drop { 0% { opacity: 0; transform: translateY(-20px); } 22%, 62% { opacity: 1; transform: none; } 88%, 100% { opacity: 0; transform: translateY(26px); } }
+@keyframes toon-pour { 0%, 100% { transform: scaleY(0.88); } 50% { transform: scaleY(1.06); } }
+@keyframes toon-rise { 0% { transform: translateY(30px); } 45%, 92% { transform: none; } 100% { transform: translateY(30px); } }
+@keyframes toon-stir { 0%, 100% { transform: rotate(-13deg); } 50% { transform: rotate(13deg); } }
+@keyframes toon-pound { 0%, 100% { transform: translateY(-9px); } 45% { transform: none; } }
+@keyframes toon-brown { 0%, 12% { opacity: 0; } 65%, 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes toon-lift { 50% { transform: translateY(-8px) rotate(-3deg); } }
+@keyframes toon-scan { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-9px, 12px); } }
+@keyframes toon-crawl { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(5px); } }
+@keyframes toon-flame { 50% { transform: scale(0.92, 1.12); } }
+@keyframes toon-shiver { 0%, 100% { transform: translateX(-1px); } 50% { transform: translateX(1.4px); } }
+@keyframes toon-ring { 0%, 60%, 100% { transform: rotate(0); } 68%, 84% { transform: rotate(-9deg); } 76%, 92% { transform: rotate(9deg); } }
+
+/* Máy bật giảm chuyển động: hình đứng yên, không mất chi tiết nào. */
+@media (prefers-reduced-motion: reduce) {
+  .toon [class^="m-"] {
+    animation: none;
+  }
+}

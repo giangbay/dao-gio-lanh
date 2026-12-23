@@ -32,6 +32,9 @@ npm test                 # cần MySQL thử ở cổng 3399, xem dưới
 - **Cột "Đọc về món này"**: bài trong `web/content/blog` có dòng `mon: nuoc-ep-cam, nuoc-ep-oi` ở đầu tệp (tên món trong đường dẫn) thì hiện cạnh các món đó. Mỗi món cần ít nhất 2 bài có `tag: Công dụng`; test sẽ báo nếu thiếu. Đề bài cho người viết: `docs/noi-dung/de-bai-bai-cong-dung.md`.
 - **Trang sửa món** (`/admin/menu?edit=21`): `src/pages/admin/ProductEditor.jsx`, kiểu dáng ở `dish.css`.
 - **Trang chia theo màn hình** (`src/usePanels.js`, `src/styles/panels.css`): phần nào ghi `data-panel` thì cao đúng một màn hình, lăn chuột là lướt sang phần kế. Khung có `data-scroll-box` chỉ cuộn khi trỏ chuột nằm trong khung; trỏ ở ngoài thì sang phần kế ngay. Tên ghi trong `data-panel` hiện trên thanh nút lên/xuống/đầu trang (`src/components/PageDock.jsx`). Thanh nút tự ẩn khi khung 3D chiếm đáy màn hình. Màn hình hẹp hoặc thấp thì cuộn như trang thường.
+- **Hình hoạt hoạ ở trang món** (`src/components/Toon.jsx`, chuyển động ở `src/styles/toon.css`): mỗi đoạn trong `src/productGuides.json` ghi `[tiêu đề, chữ, cảnh]`, ví dụ `"taste sour sweet"`. Thêm món mới thì thêm ly của món vào `DRINKS`. Trong một trang không dùng một cảnh hai lần.
+- **Ảnh trên thẻ món** chỉ để xem và đổi ảnh; tên và phần chữ mới mở trang món.
+- **Phần 3D trên điện thoại** dùng một thanh nút ở đáy (`TourBar` trong `src/components/TourControls.jsx`); nút tự cất khi ngón tay đang xoay hoặc phóng.
 - **Hiệu ứng rê chuột** nằm chung ở `src/styles/hover.css`; nút hay liên kết mới dùng lớp có sẵn (`button`, `icon-button`, `text-link`) là có hiệu ứng.
 - **Thẻ câu hỏi** (`src/components/Faq.jsx`): mở một thẻ thì các thẻ cùng `name` tự đóng.
 - **Trang Blog** (`src/sections/BlogPage.jsx`): ba danh mục Bài đọc, Dinh dưỡng, Cộng đồng (`src/blogTopics.js`, nhãn cũ như "Công dụng" tự xếp vào đúng danh mục). `/blog?chu-de=dinh-duong` mở một danh mục.
