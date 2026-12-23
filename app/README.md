@@ -37,7 +37,7 @@ npm test                 # cần MySQL thử ở cổng 3399, xem dưới
 - **Chỗ quảng cáo** 300×250 (`src/components/AdSlot.jsx`): thêm vào `src/ads.json`. Còn trống thì hiện thẻ giới thiệu của quán. Quảng cáo của Google cần nới thêm Content-Security-Policy ở `server/index.js`.
 - **Điện thoại ở trang Cách đặt món** (`src/components/OrderPhone.jsx`): chính là màn hình `/dat-mon` đặt trong khung máy, đơn gửi từ đó là đơn thật.
 - **Chuyển trang** (`src/pageMotion.js`): ảnh có `data-morph` trên thẻ vừa bấm phóng thành ảnh đầu trang (lớp `hero-photo`). Tắt khi máy bật giảm chuyển động.
-- **Thẻ ảnh xoè quạt** (`src/components/FanPhotos.jsx`): đang làm mẫu ở `/menu/tra`, xem `FAN_SAMPLE` trong `src/sections/MenuGroupPage.jsx`.
+- **Thẻ ảnh xoè quạt** (`src/components/FanPhotos.jsx`): dùng ở `/menu` và trang từng nhóm món (`isFan` của `DrinkCard`). Ảnh bên cạnh chỉ tải khi thẻ sắp vào màn hình.
 - **Nguồn hàng của quán** (`sourcing` trong `src/menuStories.json`): chỉ ghi điều Giang đã kể trong `../web/content/seo/chuyen-quan.md`.
 - **Ảnh minh hoạ**: khai báo ở `src/stockPhotos.json`, tải về bằng `npm run stock-photos` (cần ImageMagick). Lấy từ nhiều kho cho dùng thương mại (Unsplash, Burst, freestocks, Foodiesfeed), không lấy ảnh do AI tạo. Không dùng một ảnh hai lần trên cùng trang; ảnh bìa chọn riêng cho một bài đặt tên `bia-<đường dẫn bài>`, bài không có thì tự nhận ảnh chưa bài nào dùng (`server/content/covers.js`). Mỗi ảnh phải có nguồn và liên kết; trang `/chinh-sach#nguon-anh` tự liệt kê. Món nào quán tải ảnh thật lên thì dùng ảnh thật.
 - **Ảnh chia sẻ** Facebook, Zalo: `node scripts/make-og-image.mjs`.

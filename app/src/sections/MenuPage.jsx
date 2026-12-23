@@ -128,8 +128,8 @@ export default function MenuPage() {
                 {flatList.length} món{query && ` khớp với “${searchQuery.trim()}”`}
               </p>
               {flatList.length > 0 ? (
-                <div className="drink-grid">
-                  {flatList.map((item, index) => <DrinkCard item={item} headingLevel="h2" order={index} key={item.id} />)}
+                <div className="drink-grid is-fans">
+                  {flatList.map((item, index) => <DrinkCard isFan item={item} headingLevel="h2" order={index} key={item.id} />)}
                 </div>
               ) : (
                 <p className="menu-empty">
@@ -145,9 +145,9 @@ export default function MenuPage() {
                   <h2 id={`ten-${group.slug}`}><Link to={group.path}>{group.label}</Link></h2>
                   <p>{group.items.length} món, từ {formatPrice(Math.min(...group.items.map((item) => item.price)))}</p>
                 </header>
-                <div className="drink-grid">
+                <div className="drink-grid is-fans">
                   {group.items.map((item, index) => (
-                    <DrinkCard item={item} order={index} key={item.id} loading={groupIndex === 0 && index < 4 ? "eager" : "lazy"} />
+                    <DrinkCard isFan item={item} order={index} key={item.id} loading={groupIndex === 0 && index < 4 ? "eager" : "lazy"} />
                   ))}
                 </div>
                 <GroupStoryTeaser category={group} />
