@@ -866,6 +866,25 @@ body:has(.product) .customer-order-toggle {
   list-style: none;
   pointer-events: none;
   touch-action: pan-y;
+  user-select: none;
+}
+
+.fan :is(li, a, button) {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+/* Đang kéo: quạt bám sát tay, xoè rộng hẳn ra. */
+.fan[data-dragging] {
+  --step: 21deg;
+}
+
+.fan[data-dragging] :is(li, a, button) {
+  cursor: grabbing;
+}
+
+.fan[data-dragging] li {
+  transition: transform 0.13s linear;
 }
 
 .fan[data-open] {
@@ -890,7 +909,7 @@ body:has(.product) .customer-order-toggle {
   aspect-ratio: 4 / 5.3;
   background: var(--plate-soft);
   box-shadow: 0 10px 22px -8px rgb(14 29 60 / 45%);
-  transform: rotate(calc(var(--place) * var(--step))) translateY(calc(var(--away) * 3%)) scale(calc(1.06 - var(--away) * 0.05));
+  transform: rotate(calc((var(--place) + var(--shift, 0)) * var(--step))) translateY(calc(var(--away) * 3%)) scale(calc(1.06 - var(--away) * 0.05));
   transform-origin: 50% 118%;
   transition: transform 0.7s cubic-bezier(0.2, 1.1, 0.3, 1), box-shadow 0.3s;
 }
@@ -913,7 +932,6 @@ body:has(.product) .customer-order-toggle {
   padding: 0;
   border: 0;
   background: none;
-  cursor: pointer;
   inset: -4px;
 }
 
@@ -928,7 +946,7 @@ body:has(.product) .customer-order-toggle {
 
   .fan li:not([data-morph]):hover {
     box-shadow: 0 16px 30px -8px rgb(14 29 60 / 60%);
-    transform: rotate(calc(var(--place) * var(--step))) translateY(calc(var(--away) * 3% - 7%)) scale(calc(1.08 - var(--away) * 0.05));
+    transform: rotate(calc((var(--place) + var(--shift, 0)) * var(--step))) translateY(calc(var(--away) * 3% - 7%)) scale(calc(1.08 - var(--away) * 0.05));
   }
 
   .fan li:not([data-morph]):hover img {

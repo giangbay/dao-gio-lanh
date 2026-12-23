@@ -3,7 +3,7 @@ import { glideTo, usePagedWheel } from "./usePagedWheel.js";
 
 /** Màn hình đủ rộng và cao để mỗi phần chiếm trọn một màn hình. Phải khớp với @media trong panels.css. */
 const ROOMY = "(min-width: 1000px) and (min-height: 560px)";
-const PAGES = "[data-panel], .site-foot";
+export const PAGES = "[data-panel], .site-foot";
 const GLIDE = 780;
 
 /** Cuộn êm tới một phần của trang. */

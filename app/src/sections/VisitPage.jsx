@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ADDRESS, CAFE, FACEBOOK_URL, HOURS_LABEL, MAPS_URL, PHONE, PHONE_TEL, STREET } from "../cafe.js";
+import Faq from "../components/Faq.jsx";
 import { Photo } from "../components/Photo.jsx";
 import { PHOTOS } from "../photos.js";
 
@@ -109,14 +110,7 @@ export default function VisitPage() {
             <span className="eyebrow">Trước khi ghé</span>
             <h2 id="visit-faq-heading">Câu hỏi thường gặp.</h2>
           </div>
-          <div className="visit-faq-list">
-            {FAQ.map((item) => (
-              <details key={item.question}>
-                <summary>{item.question}</summary>
-                <p>{item.answer}</p>
-              </details>
-            ))}
-          </div>
+          <Faq name="hoi-ghe-quan" items={FAQ.map(({ question, answer }) => [question, answer])} />
         </div>
       </section>
     </>

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useApiResource } from "../api.js";
 import BlogCard from "../components/BlogCard.jsx";
 import DrinkCard from "../components/DrinkCard.jsx";
+import Faq from "../components/Faq.jsx";
 import GroupStory from "../components/GroupStory.jsx";
 import Icon from "../components/Icon.jsx";
 import MenuBar from "../components/MenuBar.jsx";
@@ -81,14 +82,7 @@ export default function MenuGroupPage({ category }) {
             </div>
             <div>
               <h2>Hay được hỏi</h2>
-              <div className="group-faq">
-                {guide.faq.map(([question, answer], index) => (
-                  <details key={question} open={index === 0}>
-                    <summary>{question}<Icon name="chevron" /></summary>
-                    <p>{answer}</p>
-                  </details>
-                ))}
-              </div>
+              <Faq name={`hoi-${category.value}`} items={guide.faq} />
             </div>
           </div>
         </section>

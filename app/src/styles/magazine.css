@@ -1045,11 +1045,11 @@
 /* Màn hình rộng: cả ba cột vừa một màn hình, chỉ khung giữa cuộn. */
 @media (min-width: 1000px) and (min-height: 560px) {
   .reader {
-    padding: 20px 0;
+    padding: 20px 0 56px;
   }
 
   .reader-grid {
-    height: calc(var(--panel-h) - 40px);
+    height: calc(var(--panel-h) - 76px);
     max-height: 1100px;
     grid-template-columns: 214px minmax(0, 1fr) 300px;
   }

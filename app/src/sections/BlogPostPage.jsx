@@ -92,7 +92,7 @@ function Reader({ post, menu, related }) {
   }
 
   return (
-    <section className="panel reader" data-panel id="bai-viet" aria-label="Bài viết">
+    <section className="panel reader" data-panel="Bài viết" id="bai-viet" aria-label="Bài viết">
       <div className="mag-container reader-grid">
         <div className="reader-left">{body.length > 2 && <ArticleToc sections={body} />}</div>
         <article className="reader-box" data-scroll-box="" tabIndex={0} aria-label={post.title} onClick={followLink}>
@@ -142,7 +142,7 @@ export default function BlogPostPage() {
       <SeoMetadata meta={postMeta(post)} />
       <Reader post={post} menu={menu} related={related} key={post.slug} />
       {next && (
-        <section className="panel is-night" data-panel id="doc-tiep" aria-labelledby="blog-more-heading">
+        <section className="panel is-night" data-panel="Đọc tiếp" id="doc-tiep" aria-labelledby="blog-more-heading">
           <div className="mag-container panel-body">
             <header className="panel-head">
               <h2 id="blog-more-heading">Đọc tiếp</h2>

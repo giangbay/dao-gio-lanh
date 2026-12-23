@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { fetchApi } from "./api.js";
+import PageDock from "./components/PageDock.jsx";
 import ScrollToLocation from "./components/ScrollToLocation.jsx";
 import { RouteMetadata } from "./components/SeoMetadata.jsx";
 import SiteFooter from "./components/SiteFooter.jsx";
@@ -71,6 +72,7 @@ function PublicShell({ isHome }) {
         <AppRoutes />
         <SiteFooter />
       </main>
+      <PageDock />
       <ScrollToLocation />
     </div>
   );

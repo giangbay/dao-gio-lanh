@@ -6,7 +6,7 @@ import { MAPS_URL } from "../cafe.js";
 import Icon from "../components/Icon.jsx";
 import ResourceStatus from "../components/ResourceStatus.jsx";
 import { LeadStory, ShelfStory, StoryRow } from "../components/StoryTile.jsx";
-import { goToPanel, usePanels } from "../usePanels.js";
+import { usePanels } from "../usePanels.js";
 
 const ofTopic = (posts, slug) => posts.filter((post) => topicOf(post).slug === slug);
 
@@ -36,15 +36,6 @@ function TopicTabs({ posts, current }) {
   );
 }
 
-/** Nút nhỏ ở đáy mỗi phần: cho biết phần kế là gì, bấm là lướt xuống. */
-function NextPanel({ children }) {
-  return (
-    <button className="panel-next" type="button" onClick={(event) => goToPanel(event.currentTarget.closest("[data-panel]").nextElementSibling)}>
-      {children}<Icon name="down" />
-    </button>
-  );
-}
-
 function PanelHead({ id, title, topic, count, children }) {
   return (
     <header className="panel-head">
@@ -63,7 +54,7 @@ function NutritionPanel({ posts, total }) {
   if (!family) return null;
   const [first, ...rest] = family.posts;
   return (
-    <section className="panel is-white" data-panel aria-labelledby="muc-dinh-duong">
+    <section className="panel is-white" data-panel="Dinh dưỡng" aria-labelledby="muc-dinh-duong">
       <div className="mag-container panel-body">
         <PanelHead id="muc-dinh-duong" title="Trong ly có gì tốt" topic={TOPICS[1]} count={total}>
           <div className="family-tabs" role="group" aria-label="Loại đồ uống">
@@ -77,7 +68,6 @@ function NutritionPanel({ posts, total }) {
           <div className="row-grid">{rest.slice(0, 6).map((post, index) => <StoryRow post={post} order={index} key={post.slug} />)}</div>
         </div>
       </div>
-      <NextPanel>Bài đọc</NextPanel>
     </section>
   );
 }
@@ -90,7 +80,7 @@ function ShelfPanel({ posts, total }) {
     shelf.scrollBy({ left: way * shelf.clientWidth * 0.8, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   };
   return (
-    <section className="panel is-blossom" data-panel aria-labelledby="muc-bai-doc">
+    <section className="panel is-blossom" data-panel="Bài đọc" aria-labelledby="muc-bai-doc">
       <div className="mag-container panel-body">
         <PanelHead id="muc-bai-doc" title="Hiểu món trước khi gọi" topic={TOPICS[0]} count={total}>
           <span className="shelf-turn">
@@ -100,7 +90,6 @@ function ShelfPanel({ posts, total }) {
         </PanelHead>
         <div className="shelf" ref={shelfRef}>{posts.map((post, index) => <ShelfStory post={post} order={index} key={post.slug} />)}</div>
       </div>
-      <NextPanel>Cộng đồng</NextPanel>
     </section>
   );
 }
@@ -110,7 +99,7 @@ function CommunityPanel({ posts }) {
   // Bài có ảnh thật của quán lên trước.
   const [first, ...rest] = [...posts].sort((a, b) => b.cover.startsWith("/photos/web/") - a.cover.startsWith("/photos/web/"));
   return (
-    <section className="panel is-night" data-panel aria-labelledby="muc-cong-dong">
+    <section className="panel is-night" data-panel="Cộng đồng" aria-labelledby="muc-cong-dong">
       <div className="mag-container panel-body">
         <PanelHead id="muc-cong-dong" title="Gặp nhau ở 448" />
         <div className="front">
@@ -137,7 +126,7 @@ function FrontPage({ posts }) {
   const [reading, nutrition, community] = TOPICS.map(({ slug }) => ofTopic(rest, slug));
   return (
     <>
-      <section className="panel is-mist" data-panel aria-label="Bài mới">
+      <section className="panel is-mist" data-panel="Bài mới" aria-label="Bài mới">
         <div className="mag-container panel-body">
           <TopicTabs posts={posts} />
           <div className="front">
@@ -145,7 +134,6 @@ function FrontPage({ posts }) {
             <div className="front-side">{latest.map((post, index) => <StoryRow post={post} headingLevel="h2" order={index} eager key={post.slug} />)}</div>
           </div>
         </div>
-        <NextPanel>Dinh dưỡng</NextPanel>
       </section>
       {nutrition.length > 0 && <NutritionPanel posts={nutrition} total={count("dinh-duong")} />}
       {reading.length > 0 && <ShelfPanel posts={reading} total={count("bai-doc")} />}
@@ -156,13 +144,12 @@ function FrontPage({ posts }) {
 
 /** Một danh mục: mỗi màn hình chín bài. */
 function TopicPage({ topic, posts, all }) {
-  return chunk(posts, 9).map((part, index, parts) => (
-    <section className={`panel ${index % 2 ? "is-white" : "is-mist"}`} data-panel aria-label={`${topic.name}, phần ${index + 1}`} key={part[0].slug}>
+  return chunk(posts, 9).map((part, index) => (
+    <section className={`panel ${index % 2 ? "is-white" : "is-mist"}`} data-panel={`${topic.name}, phần ${index + 1}`} aria-label={`${topic.name}, phần ${index + 1}`} key={part[0].slug}>
       <div className="mag-container panel-body">
         {index === 0 ? <TopicTabs posts={all} current={topic} /> : <PanelHead title={`${topic.name}, phần ${index + 1}`} />}
         <div className="row-grid is-three">{part.map((post, order) => <StoryRow post={post} headingLevel="h2" order={order} eager={index === 0} key={post.slug} />)}</div>
       </div>
-      {index < parts.length - 1 && <NextPanel>Còn {posts.length - (index + 1) * 9} bài</NextPanel>}
     </section>
   ));
 }

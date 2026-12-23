@@ -38,7 +38,7 @@ const canScroll = (box, way) => (way > 0 ? box.scrollTop + box.clientHeight < bo
  *
  * selector: các trang trong vùng cuộn. time: thời gian sang trang, bỏ trống thì dùng nhịp có sẵn của trình duyệt.
  * passThrough: tới trang đầu hoặc cuối thì để trang web bên ngoài cuộn tiếp.
- * Khung cuộn bên trong một trang ghi thuộc tính data-scroll-box: cuộn hết khung rồi mới sang trang.
+ * Khung cuộn bên trong một trang ghi thuộc tính data-scroll-box: trỏ chuột trong khung thì cuộn hết khung mới sang trang.
  */
 export function usePagedWheel(rootRef, isPaged, { selector = "[data-group]", time = 0, passThrough = false } = {}) {
   useEffect(() => {
@@ -89,16 +89,12 @@ export function usePagedWheel(rootRef, isPaged, { selector = "[data-group]", tim
       const page = pages[at];
       if (!page) return;
 
-      // Khung cuộn trong trang này: trỏ chuột ở đâu cũng cuộn khung trước, hết khung mới sang trang.
-      const box = page.matches("[data-scroll-box]") ? page : page.querySelector("[data-scroll-box]");
-      if (box && topOf(page) >= root.scrollTop - 2 && getComputedStyle(box).overflowY === "auto") {
+      // Trỏ chuột trong khung cuộn thì cuộn khung, hết khung mới sang trang. Trỏ ở ngoài khung thì sang trang ngay.
+      const box = event.target.closest("[data-scroll-box]");
+      if (box && getComputedStyle(box).overflowY === "auto") {
         if (canScroll(box, way)) {
           boxAt = event.timeStamp;
           swipe = "inside";
-          if (!box.contains(event.target)) {
-            event.preventDefault();
-            box.scrollBy({ top: delta, behavior: isNotch && !isCalm() ? "smooth" : "instant" });
-          }
           return;
         }
         if (event.timeStamp - boxAt < BOX_REST) {

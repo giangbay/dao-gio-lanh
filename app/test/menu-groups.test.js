@@ -94,6 +94,20 @@ test("ảnh nhóm món tên cũ chuyển sang tên mới, ảnh mới tải đư
 // Cột ảnh nhỏ cạnh ảnh món là lối bấm tới chính các ảnh đó nên không tính là lặp.
 const photosIn = (html) => [...html.replace(/<ul class="gallery-thumbs">[\s\S]*?<\/ul>/, "").matchAll(/<img[^>]*?src="([^"]+\.(?:webp|jpg))"/g)].map((match) => match[1].split("/").at(-1).replace(/(-\d+)?\.\w+$/, ""));
 
+test("thẻ câu hỏi cùng nhóm: chung một tên nên mở thẻ này thì thẻ kia đóng, lúc đầu chỉ mở thẻ đầu", async () => {
+  const names = new Set();
+  for (const path of [...Object.keys(GROUPS).map((slug) => `/menu/${slug}`), "/visit"]) {
+    const { html } = await get(path);
+    const cards = [...html.split('class="faq"')[1].matchAll(/<details([^>]*)>/g)].map(([, attributes]) => attributes);
+    assert.ok(cards.length >= 3, path);
+    const own = new Set(cards.map((attributes) => /name="([^"]+)"/.exec(attributes)?.[1]));
+    assert.equal(own.size, 1, path);
+    assert.deepEqual(cards.map((attributes) => /\bopen\b/.test(attributes)), cards.map((_, index) => index === 0), path);
+    names.add([...own][0]);
+  }
+  assert.equal(names.size, 6);
+});
+
 test("không trang mới nào dùng một ảnh hai lần, và mỗi bài viết có ảnh bìa riêng", async () => {
   const { html: xml } = await get("/sitemap.xml");
   const items = [...xml.matchAll(/\/menu\/[a-z-]+-\d+/g)].map(([path]) => path);

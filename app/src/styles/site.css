@@ -1705,29 +1705,6 @@
   font-size: 16px;
 }
 
-.site .visit-faq-list details {
-  margin-bottom: 10px;
-  border: 0;
-  border-radius: 16px;
-  background: var(--mist);
-  transition: background 0.2s;
-}
-
-.site .visit-faq-list details[open] {
-  background: var(--plate-soft);
-}
-
-.site .visit-faq-list summary {
-  padding: 16px 20px;
-  font-size: 17px;
-  font-weight: 650;
-}
-
-.site .visit-faq-list details p {
-  margin: 0;
-  padding: 0 20px 18px;
-}
-
 .site .policy-section-inner {
   display: block;
 }
@@ -2302,51 +2279,91 @@
   font-variant-numeric: tabular-nums;
 }
 
-.group-faq {
+/* Thẻ câu hỏi: mở một thẻ thì thẻ đang mở tự đóng (components/Faq.jsx). */
+.faq {
   display: grid;
-  gap: 10px;
+  align-content: start;
+  gap: 12px;
 }
 
-.group-faq details {
-  border-radius: 18px;
+.faq details {
+  overflow: hidden;
+  border-radius: 20px;
   background: var(--paper);
   box-shadow: var(--shadow-1);
+  interpolate-size: allow-keywords;
+  transition: box-shadow 0.35s;
 }
 
-.group-faq summary {
+.faq details[open] {
+  box-shadow: var(--shadow-2);
+}
+
+.faq details::details-content {
+  overflow: clip;
+  height: 0;
+  opacity: 0;
+  transition: height 0.42s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s, content-visibility 0.42s allow-discrete;
+}
+
+.faq details[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+
+.faq summary {
   display: flex;
-  min-height: 54px;
+  min-height: 60px;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 12px 20px;
+  padding: 14px 22px;
   cursor: pointer;
-  font-weight: 650;
-  line-height: 1.35;
+  font-size: 17px;
+  font-weight: 620;
+  line-height: 1.45;
   list-style: none;
+  transition: background 0.25s, color 0.25s, padding 0.3s var(--ease);
 }
 
-.group-faq summary::-webkit-details-marker {
+.faq summary::-webkit-details-marker {
   display: none;
 }
 
-.group-faq summary .icon {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 auto;
-  color: var(--plate);
-  rotate: 90deg;
-  transition: rotate 0.25s var(--ease);
+.faq [open] summary {
+  color: var(--plate-dark);
 }
 
-.group-faq [open] summary .icon {
+.faq summary .icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--plate-soft);
+  color: var(--plate);
+  rotate: 90deg;
+  transition: rotate 0.4s var(--spring), background 0.25s, color 0.25s;
+}
+
+.faq [open] summary .icon {
+  background: var(--plate);
+  color: #fff;
   rotate: -90deg;
 }
 
-.group-faq details p {
+.site .faq details p {
+  max-width: none;
   margin: 0;
-  padding: 0 20px 18px;
+  padding: 0 22px 20px;
   color: var(--muted);
+  font-size: 16.5px;
+  line-height: 1.66;
+}
+
+.is-white .faq details,
+.visit-faq-section .faq details {
+  background: #f7faff;
 }
 
 .site-foot .site-foot-groups {

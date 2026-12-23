@@ -29,6 +29,7 @@ const PATHS = {
   phone: <path d="M6.5 3.5 9 4l1 4-2 1.5a12 12 0 0 0 6.5 6.5L16 14l4 1 .5 2.5c0 1.5-1.2 3-3 3C10 20.5 3.5 14 3.5 6.5c0-1.8 1.5-3 3-3Z" />,
   external: <><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 14v6H4V6h6" /></>,
   logout: <><path d="M14 4H5v16h9" /><path d="M10 12h11m-4-4 4 4-4 4" /></>,
+  top: <path d="M5 4h14M12 20V9m-5 5 5-5 5 5" />,
   up: <path d="M12 19V5m-6 6 6-6 6 6" />,
   down: <path d="M12 5v14m-6-6 6 6 6-6" />,
   bell: <><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 21h4" /></>,
