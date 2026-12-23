@@ -24,14 +24,22 @@ export function useStationPopupView(isNeeded) {
   return isNeeded ? View ?? loaded : null;
 }
 
-/** Bấm "Đặt món": mở màn hình gọi món ngay trên trang đang xem. Mở ở thẻ mới thì theo liên kết tới /menu. */
-export function useOpenStation(location) {
+/** Mở màn hình gọi món ngay trên trang đang xem; cửa sổ bung ra từ `element`. */
+export function useShowStation(location) {
   const navigate = useNavigate();
+  return (element) => {
+    opener.element = element;
+    navigate(STATION_PATH, { state: { under: location } });
+  };
+}
+
+/** Bấm "Đặt món": như trên. Mở ở thẻ mới thì theo liên kết tới /menu. */
+export function useOpenStation(location) {
+  const show = useShowStation(location);
   return (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     event.preventDefault();
-    opener.element = event.currentTarget;
-    navigate(STATION_PATH, { state: { under: location } });
+    show(event.currentTarget);
   };
 }
 

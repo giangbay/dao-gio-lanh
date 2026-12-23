@@ -14,6 +14,8 @@ const say = (label, text = label) => ({ label, say: text });
 const post = ([label, slug]) => ({ label, link: `/blog/${slug}` });
 export const FIRST_CHIPS = [say("Gợi ý món"), say("Hỏi chuyện pha chế"), say("Ngồi chỗ nào hợp?"), say("Quán mở mấy giờ?"), say("Dẫn mình lên tầng 2"), say("Đi theo mình")];
 export const GREETING = { text: "Chào bạn, mình là robot của Cafe 448. Bạn cứ hỏi món, cách pha chế, chỗ ngồi, hoặc nhờ mình dẫn đi một vòng.", chips: FIRST_CHIPS };
+/** Lời chào khi vừa mở khung trò chuyện; đã đăng nhập thì gọi tên và nhớ món quen. */
+export const greet = (me) => (me ? { text: GREETING.text.replace("Chào bạn", `Chào ${me.name}`), chips: [say("Món mình hay gọi"), ...FIRST_CHIPS] } : GREETING);
 
 const GROUPS = [
   ["juice", /nuoc ep|trai cay|hoa qua/],
@@ -172,7 +174,7 @@ function originOf(text) {
  * turn: số thứ tự lượt nói, để chuyện vui không lặp lại.
  * Trả về { text, chips, about?, action? }; chip có say (hỏi tiếp), add và count (thêm món vào giỏ) hoặc link (mở trang).
  */
-export function robotReply(question, { menu, isOpenNow, last, turn = 0 }) {
+export function robotReply(question, { menu, isOpenNow, last, me = null, turn = 0 }) {
   const text = flatten(question);
   const onSale = menu.filter((item) => item.status !== "soldout" && BEVERAGE_CATEGORIES.some(({ value }) => value === item.category));
   const pick = (slugs) => slugs.map((slug) => onSale.find((item) => slugOf(item) === slug)).filter(Boolean).map(dishChip);
@@ -196,6 +198,14 @@ export function robotReply(question, { menu, isOpenNow, last, turn = 0 }) {
   const picked = LESSONS.find(({ ask }) => flatten(ask) === text);
   if (picked) return teach(picked);
   if (has(/chuyen pha che|hoi.*pha che|day pha|hoc pha/)) return { text: "Mình biết kha khá chuyện pha chế. Bạn muốn nghe gì trước?", chips: LESSONS.slice(0, 8).map(({ ask }) => say(ask)) };
+
+  // Món quen: lấy từ đơn cũ trong hồ sơ, không đoán.
+  if (has(/\b(minh|toi|em|anh|chi|to) hay (goi|uong|mua|dat)\b|mon quen|nhu moi khi/)) {
+    if (!me) return { text: "Bạn đăng nhập thì mình mới nhớ được món bạn hay gọi. Đơn đặt lúc đã đăng nhập sẽ nằm trong hồ sơ riêng của bạn.", chips: [{ label: "Đăng nhập", link: "/login" }, say("Gợi ý món")] };
+    const usual = me.favourites.map((name) => onSale.find((item) => item.name === name)).filter(Boolean);
+    if (!usual.length) return { text: "Mình chưa thấy món nào trong hồ sơ của bạn. Bạn đặt vài lần khi đã đăng nhập thì mình sẽ nhớ.", chips: [say("Gợi ý món"), { label: "Mở hồ sơ", link: "/ho-so" }] };
+    return { text: `Bạn hay gọi ${usual.map(({ name }) => name).join(", ")}. Hôm nay vẫn vậy chứ?`, chips: [...usual.map(dishChip), { label: "Mở hồ sơ", link: "/ho-so" }] };
+  }
 
   const groupNamed = /^nhom /.test(text) && BEVERAGE_CATEGORIES.find(({ label }) => text === `nhom ${flatten(label)}`);
   const isOrigin = has(/nguon goc|tu khi nao|lich su|bat nguon|xuat xu|co tu bao gio/);
@@ -293,7 +303,10 @@ export function robotReply(question, { menu, isOpenNow, last, turn = 0 }) {
   if (has(/quan.*dac biet|quan.*co gi (hay|dep)|dac biet.*quan/)) return { text: "Đáng xem nhất là cây hoa đào giữa tầng 2, kệ búp bê lật đật cạnh quầy bar, và ban công nhìn xuống phố Tây Sơn.", chips: [say("Dẫn mình tới cây hoa đào"), say("Dẫn mình tới quầy bar"), say("Dẫn mình ra ban công"), say("Gợi ý món")] };
   if (has(/ban chay|noi tieng|dac biet nhat|hot nhat/)) return { text: "Quán chưa công bố món bán chạy nhất nên mình không đoán. Bạn cho mình biết thích vị gì, mình gợi ý cho đúng hơn.", chips: [say("Thích ngọt béo", "Mình thích béo"), say("Thích chua mát", "Mình thích uống chua"), say("Thích đậm đắng", "Mình thích đắng đậm"), ...groupChips().slice(0, 4)] };
   if (has(/ngon|goi y|uong gi|nen uong|goi gi|menu|thuc don|mon gi|mon nao|co gi|mon khac|may mon|bao nhieu mon|chon gi/)) {
-    return { text: `Menu có ${onSale.length} món. Bạn đang thích uống loại nào, hay kể mình nghe bạn đang cần gì?`, chips: [...groupChips(), say("Cần tỉnh táo"), say("Buổi tối dễ ngủ"), say("Món dưới 30k")] };
+    const chips = [...groupChips(), say("Cần tỉnh táo"), say("Buổi tối dễ ngủ"), say("Món dưới 30k")];
+    // Đúng câu "Gợi ý món" thì mở luôn màn hình gọi món, giống nút Đặt món ở đầu trang.
+    if (text === "goi y mon") return { text: `Mình mở menu ${onSale.length} món cho bạn rồi. Bấm vào món để thêm vào đơn, đóng lại là về đây với mình. Chưa biết chọn gì thì kể mình nghe bạn đang cần gì.`, chips, action: { menu: true } };
+    return { text: `Menu có ${onSale.length} món. Bạn đang thích uống loại nào, hay kể mình nghe bạn đang cần gì?`, chips };
   }
 
   // Chuyện trò.

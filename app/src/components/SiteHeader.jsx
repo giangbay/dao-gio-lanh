@@ -75,6 +75,7 @@ export function AccountMenu({ user }) {
             <strong>{user.name}</strong>
             <span>{ROLES[user.role]}</span>
           </p>
+          <Link to="/ho-so"><Icon name="user" /> Hồ sơ của bạn</Link>
           {workHome && !pathname.startsWith(workHome.to) && (
             <Link to={workHome.to}><Icon name="home" /> {workHome.label}</Link>
           )}

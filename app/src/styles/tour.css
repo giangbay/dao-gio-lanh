@@ -555,6 +555,11 @@
   opacity: 1;
 }
 
+/* Khung chỉ nhận tiêu điểm khi màn hình gọi món vừa đóng lại, không phải nút bấm nên không cần viền. */
+.site .tour-chat:focus {
+  outline: none;
+}
+
 /* Đang trò chuyện thì cất nút phóng to, thu nhỏ để nhường chỗ (lăn chuột hoặc chụm hai ngón vẫn phóng được). */
 .site .is-talking .tour-actions > span {
   display: none;

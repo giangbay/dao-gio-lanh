@@ -89,6 +89,7 @@ export default function ShopTour() {
     let frame = 0;
     function check() {
       frame = 0;
+      if (!track.current) return; // vừa rời trang, khung đã gỡ mà lần kiểm tra này còn chờ
       const screen = main.getBoundingClientRect();
       const box = track.current.getBoundingClientRect();
       const top = box.top - screen.top;

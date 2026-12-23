@@ -84,7 +84,7 @@ function PageViewTracker({ pathname }) {
   useEffect(() => {
     if (lastPath.current === pathname) return;
     lastPath.current = pathname;
-    if (/^\/(admin|login|reset-password|chat|shifts|orders|payroll|hoa-don)(\/|$)/.test(pathname)) {
+    if (/^\/(admin|login|reset-password|ho-so|chat|shifts|orders|payroll|hoa-don)(\/|$)/.test(pathname)) {
       return;
     }
 

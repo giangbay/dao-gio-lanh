@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { ForgotPasswordForm } from "../../components/ForgotPasswordForm.jsx";
 
-const HOME_OF = { admin: "/admin", staff: "/shifts" };
+const HOME_OF = { admin: "/admin", staff: "/shifts", customer: "/ho-so" };
 
 export default function LoginPage() {
   const { user, loading, signIn, register } = useAuth();
@@ -17,7 +17,7 @@ export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Đăng nhập xong (hoặc đã đăng nhập sẵn) thì về trang vừa rời đi, không có thì về khu của mình.
-  if (!loading && user) return <Navigate to={location.state?.from ?? HOME_OF[user.role] ?? "/chat"} replace />;
+  if (!loading && user) return <Navigate to={location.state?.from ?? HOME_OF[user.role] ?? "/ho-so"} replace />;
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -48,8 +48,8 @@ export default function LoginPage() {
         <h1>{mode === "login" ? "Đăng nhập" : "Tạo tài khoản khách hàng"}</h1>
         <p className="auth-description">
           {mode === "login"
-            ? "Đăng nhập để trò chuyện và chia sẻ cùng cộng đồng."
-            : "Tạo tài khoản để đăng bài và bình luận trong cộng đồng."}
+            ? "Đăng nhập để mở hồ sơ, gọi lại món quen và trò chuyện cùng cộng đồng."
+            : "Tạo tài khoản để có hồ sơ riêng, lưu đơn đã đặt và bình luận trong cộng đồng."}
         </p>
         <div className="auth-tabs" role="tablist" aria-label="Chọn hình thức">
           <button

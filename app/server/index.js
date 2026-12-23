@@ -32,6 +32,7 @@ import { CLIENT_KEY, getOrderByClientKey, ORDER_STATUS, priceItems, saveOrder } 
 import { createCounterRouter } from "./routes/counter.js";
 import { createDashboardRouter, UNCONFIRMED_SHIFTS } from "./routes/dashboard.js";
 import { createPushRouter } from "./routes/push.js";
+import { createProfileRouter } from "./routes/profile.js";
 import { createTablesRouter } from "./routes/tables.js";
 import { pushToAdmins, pushToUser, pushToWorkers } from "./push.js";
 import { startOrderReminders } from "./reminders.js";
@@ -180,6 +181,7 @@ app.use(express.json({ limit: "32kb" }));
 app.use(createCounterRouter({ announceOrder }));
 app.use(createPushRouter());
 app.use(createTablesRouter());
+app.use(createProfileRouter());
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -494,7 +496,7 @@ app.post(
       response.status(400).json({ error: "Đường dẫn trang quá dài." });
       return;
     }
-    if (/^\/(admin|login|chat|shifts|orders|payroll|hoa-don)(\/|$)/.test(path)) {
+    if (/^\/(admin|login|ho-so|chat|shifts|orders|payroll|hoa-don)(\/|$)/.test(path)) {
       response.status(204).end();
       return;
     }

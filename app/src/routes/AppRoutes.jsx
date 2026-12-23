@@ -22,6 +22,7 @@ import VisitPage from "../sections/VisitPage.jsx";
 const ChatPage = lazy(() => import("../pages/ChatPage.jsx"));
 const CounterPage = lazy(() => import("../pages/counter/CounterPage.jsx"));
 const OrderStation = lazy(() => import("../pages/station/OrderStation.jsx"));
+const ProfilePage = lazy(() => import("../pages/auth/ProfilePage.jsx"));
 const ReceiptPage = lazy(() => import("../pages/station/ReceiptPage.jsx"));
 const OrdersPage = lazy(() => import("../pages/OrdersPage.jsx"));
 const StaffPayrollPage = lazy(() => import("../pages/staff/StaffPayrollPage.jsx"));
@@ -65,6 +66,7 @@ export default function AppRoutes() {
         <Route path="/visit" element={<VisitPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/ho-so" element={<ProfilePage />} />
         <Route path="/chat" element={<ChatPage />} />
         <Route path="/shifts" element={<StaffSchedulePage />} />
         <Route path="/admin" element={<AdminPage />}>

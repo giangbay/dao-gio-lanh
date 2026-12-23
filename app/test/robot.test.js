@@ -7,7 +7,7 @@ import { CAFE } from "../src/cafe.js";
 import { slugifyMenuName } from "../src/menuSlug.js";
 import STORIES from "../src/menuStories.json" with { type: "json" };
 import { BREWING, CAFFEINE, LESSONS } from "../src/tour/barista.js";
-import { FIRST_CHIPS, robotReply } from "../src/tour/robotTalk.js";
+import { FIRST_CHIPS, GREETING, greet, robotReply } from "../src/tour/robotTalk.js";
 import { appRoot, repoRoot } from "./helpers.js";
 
 const menu = CAFE.menu.flatMap(({ id: category, items }, group) =>
@@ -148,6 +148,24 @@ test("đang nói về một món mà hỏi sang chuyện chung thì không lẫn
   assert.equal(ask("thêm một ly nữa nhé", { last }).chips[0].add.name, last);
   assert.equal(ask("lấy món này đi", { last }).chips[0].add.name, last);
   for (const question of ["cho xem menu", "cho mình xin địa chỉ", "gọi cho quán", "cho hỏi chút", "gọi món nào bây giờ", "đặt món thế nào"]) assert.ok(!ask(question, { last }).chips.some((chip) => chip.add), question);
+});
+
+test("bấm Gợi ý món thì mở màn hình gọi món; hỏi chung chung thì chỉ gợi ý bằng lời", () => {
+  for (const question of ["Gợi ý món", "gợi ý món"]) assert.equal(ask(question, { last: "Coldbrew" }).action?.menu, true, question);
+  for (const question of ["uống gì ngon", "quán có mấy món", "bạc xỉu"]) assert.equal(ask(question).action, undefined, question);
+  assert.equal(robotReply("Gợi ý món", { menu: [], isOpenNow: false }).action, undefined);
+});
+
+test("món hay gọi lấy đúng từ hồ sơ của người đang đăng nhập", () => {
+  const me = { name: "Hoa", favourites: ["Cà phê muối", "Món đã bỏ", "Trà chanh"] };
+  for (const question of ["Món mình hay gọi", "tôi hay uống gì", "cho mình món quen", "như mọi khi nhé"]) {
+    const reply = ask(question, { me, last: "Coldbrew" });
+    assert.deepEqual(reply.chips.slice(0, 2).map(({ say }) => say), ["Cà phê muối", "Trà chanh"], question);
+  }
+  assert.ok(ask("Món mình hay gọi").chips.some(({ link }) => link === "/login"));
+  assert.match(ask("Món mình hay gọi", { me: { name: "Nam", favourites: [] } }).text, /chưa thấy/);
+  assert.match(greet(me).text, /^Chào Hoa/);
+  assert.deepEqual(greet(null), GREETING);
 });
 
 test("món nào cũng trả lời được vị, cách pha, caffeine, giá; cách pha luôn nói rõ không phải công thức của quán", () => {
