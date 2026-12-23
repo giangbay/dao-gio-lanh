@@ -919,6 +919,17 @@ body:has(.station) .shift-notification:not(:last-child) {
   }
 }
 
+/* Cửa sổ nổi trên máy tính xách tay: ảnh thấp hơn để hai hàng món vừa một khung */
+@container station (max-height: 660px) and (min-width: 1000px) {
+  .station {
+    --photo: 1.62;
+  }
+
+  .station-head {
+    min-height: 84px;
+  }
+}
+
 @container station (max-height: 480px) and (min-width: 720px) {
   .station {
     --photo: 1.7;

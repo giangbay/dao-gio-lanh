@@ -3,6 +3,7 @@ import { useEffect } from "react";
 const TURN_TIME = 420; // thời gian một lần sang trang
 const QUIET_GAP = 140; // nghỉ chừng này là một lượt vuốt mới
 const NOTCH_SIZE = 50;
+const SLACK = 72; // phần dư chỉ bằng nút "Tiếp theo" thì coi như nhóm đã hiện hết
 const SWIPE_START = 24; // bàn di phải đi chừng này mới tính là muốn sang trang
 
 /**
@@ -51,12 +52,19 @@ export function usePagedWheel(rootRef, isPaged) {
 
       const page = [...root.querySelectorAll("[data-group]")].findLast((section) => section.offsetTop <= root.scrollTop + 2);
       if (!page) return;
-      const endOf = (section) => section.offsetTop + Math.max(0, section.offsetHeight - root.clientHeight);
-      const goal = delta > 0 ? endOf(page) : page.offsetTop;
-      const room = Math.abs(goal - root.scrollTop);
+      const endOf = (section) => {
+        const extra = section.offsetHeight - root.clientHeight;
+        return section.offsetTop + (extra > SLACK ? extra : 0);
+      };
+      const way = Math.sign(delta);
+      const goal = way > 0 ? endOf(page) : page.offsetTop;
+      const room = (goal - root.scrollTop) * way;
       if (room > 2) {
         // Còn món trong nhóm này: để trình duyệt cuộn như thường, tới mép thì dừng, lượt sau mới sang nhóm khác.
-        if (room < size) move(event, goal);
+        // Con lăn thì mỗi nấc đi gần một khung, để nhóm nhiều món cũng chỉ cần một hai nấc.
+        const step = isNotch ? root.clientHeight * 0.8 : size;
+        if (room < step * (isNotch ? 1.15 : 1)) move(event, goal);
+        else if (isNotch) move(event, root.scrollTop + step * way);
         else swipe = "inside";
         return;
       }
@@ -64,8 +72,8 @@ export function usePagedWheel(rootRef, isPaged) {
       if (swipe === "inside") return;
       push += delta;
       if (!isNotch && Math.abs(push) < SWIPE_START) return;
-      const next = delta > 0 ? page.nextElementSibling : page.previousElementSibling;
-      if (next?.dataset.group) move(event, delta > 0 ? next.offsetTop : endOf(next));
+      const next = way > 0 ? page.nextElementSibling : page.previousElementSibling;
+      if (next?.dataset.group) move(event, way > 0 ? next.offsetTop : endOf(next));
     }
 
     root.addEventListener("wheel", onWheel, { passive: false });
