@@ -23,7 +23,7 @@ Vì vậy, kết quả về giấc ngủ dưới đây là của chamomile. Khô
 
 ## Giấc ngủ: có tín hiệu, chưa có lời hứa
 
-Bằng chứng mới và gộp nhiều nhất là một [phân tích năm 2024](https://doi.org/10.1016/j.ctim.2024.103071) với 10 nghiên cứu, 772 người. Kết quả chia làm hai nửa:
+Bằng chứng gộp mới nhất mà bài này tìm được là một [phân tích năm 2024](https://doi.org/10.1016/j.ctim.2024.103071) với 10 nghiên cứu, 772 người. Kết quả chia làm hai nửa:
 
 - **Phần tốt lên:** điểm chất lượng giấc ngủ do người tham gia tự chấm khá hơn, và hai trong ba nghiên cứu có theo dõi thấy họ ít thức giấc giữa đêm hơn.
 - **Phần không khá hơn:** tổng thời gian ngủ, tỉ lệ thời gian nằm trên giường mà ngủ được, và mức mệt mỏi ban ngày.
@@ -40,7 +40,7 @@ Một phần có thể đến từ việc thay thế. Uống trà cúc lúc 8 gi
 
 **Người dị ứng với cây họ Cúc.** Đây là điểm quan trọng nhất của bài. NCCIH lưu ý người dị ứng với cỏ phấn hương, hoa cúc cảnh, cúc vạn thọ hay cúc dại [dễ phản ứng với chamomile hơn](https://www.nccih.nih.gov/health/chamomile). Phản ứng nặng hiếm nhưng có thật: y văn đã ghi [một ca phản vệ sau khi uống trà chamomile](https://doi.org/10.1016/j.alit.2019.02.011) ở người dị ứng phấn hoa ngải. Nếu bạn hay hắt hơi, ngứa mắt khi gần hoa cúc, chọn món khác cho chắc. Uống xong mà nổi mề đay, sưng môi hoặc khó thở thì cần đi cấp cứu ngay.
 
-**Người đang uống thuốc.** Đã có báo cáo chamomile tương tác với warfarin, một thuốc chống đông. Với thuốc an thần thì mới là nghi ngờ trên lý thuyết. Hãy hỏi bác sĩ hoặc dược sĩ nếu bạn uống trà cúc hằng ngày.
+**Người đang uống thuốc.** Đã có báo cáo chamomile tương tác với warfarin, một thuốc chống đông. Nghiên cứu ban đầu còn gợi ý nó có thể làm giảm tác dụng của thuốc tránh thai. Với thuốc an thần thì mới là nghi ngờ trên lý thuyết. Hãy hỏi bác sĩ hoặc dược sĩ nếu bạn uống trà cúc hằng ngày.
 
 **Phụ nữ mang thai, cho con bú.** Dữ liệu còn ít. NHS của Anh khuyên [không quá 4 tách trà thảo mộc mỗi ngày](https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/) khi mang thai.
 

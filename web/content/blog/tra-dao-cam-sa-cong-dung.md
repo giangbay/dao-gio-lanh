@@ -3,12 +3,12 @@ title: Trà đào cam sả có tốt không? Xét từng thứ trong ly
 description: Trà, đào, cam và sả mỗi thứ góp gì cho ly trà đào cam sả. Đào ngâm khác đào tươi ra sao, sả có giúp ngủ ngon không, ai nên uống ít lại.
 date: 2026-12-23
 tag: Công dụng
-keywords: trà đào cam sả có tốt không, công dụng trà đào cam sả, trà đào cam sả bao nhiêu calo, trà đào cam sả có caffeine không, uống nước sả có tốt không
+keywords: trà đào cam sả có tốt không, công dụng trà đào cam sả, trà đào cam sả uống lúc nào, trà đào cam sả có caffeine không, uống nước sả có tốt không
 mon: tra-dao-cam-sa
 ---
 Trong bốn thứ làm nên ly trà đào cam sả, cam góp vitamin C, trà góp caffeine và polyphenol, đào góp vị ngọt cùng một ít chất xơ nếu bạn ăn cả miếng, còn sả chủ yếu góp mùi thơm. Cộng lại, đây là món giải khát dễ chịu và có vài điểm cộng nhỏ. Phần cần để mắt là nước đào ngâm, vì đường nằm ở đó.
 
-Không có nghiên cứu nào đo riêng "trà đào cam sả". Cách trung thực nhất là xét từng nguyên liệu.
+Bài này không tìm thấy nghiên cứu nào đo riêng "trà đào cam sả". Cách trung thực nhất là xét từng nguyên liệu.
 
 ## Đào: tươi và ngâm là hai chuyện
 
@@ -33,7 +33,7 @@ Bạn sẽ gặp nhiều bài viết nói nước sả "an thần", "thanh lọc
 
 Năm 1986, một nhóm nghiên cứu ở Brazil cho [50 người uống trà sả hoặc giả dược](https://doi.org/10.1016/0378-8741%2886%2990074-7), không ai biết mình uống loại nào. Thời gian vào giấc, chất lượng giấc ngủ và số lần thức giấc đều không khác nhau. Với người hay lo âu, trà sả cũng không làm họ bớt lo hơn.
 
-Chiều ngược lại cũng cần nói. Một thử nghiệm cho 105 người trẻ uống [trà sả pha từ 2 tới 8 g bột lá mỗi ngày](https://doi.org/10.1053/j.jrn.2014.08.005), suốt 30 ngày. Chỉ số lọc của thận giảm ở tất cả các nhóm. Đây là uống đều hằng ngày trong một tháng, khác xa vài nhánh sả trong một ly cuối tuần, và mới có một nhóm nghiên cứu báo cáo. Dù vậy, người có bệnh thận nên hỏi bác sĩ trước khi uống nước sả thường xuyên.
+Chiều ngược lại cũng cần nói. Một thử nghiệm cho 105 người trẻ uống [trà sả pha từ 2 tới 8 g bột lá mỗi ngày](https://doi.org/10.1053/j.jrn.2014.08.005), suốt 30 ngày. Chỉ số lọc của thận giảm ở tất cả các nhóm. Trong khi đó, nghiên cứu năm 1986 không thấy thay đổi ở chỉ số thận sau hai tuần. Uống đều cả tháng cũng khác xa vài nhánh sả trong một ly cuối tuần. Dù vậy, người có bệnh thận nên hỏi bác sĩ trước khi uống nước sả thường xuyên.
 
 Vậy sả để làm gì? Để thơm. Mùi sả làm ly trà bớt ngấy, nhờ đó bạn có thể gọi ít đường hơn mà vẫn thấy ngon.
 
@@ -52,7 +52,7 @@ Trà đào cam sả thường pha trên trà đen hoặc trà lài, nên không 
 
 ## Uống khi nào, và ai nên đổi món?
 
-Ly này hợp nhất vào buổi trưa nóng hoặc đầu giờ chiều, sau bữa ăn một lúc. Ly khá lớn vị nên bạn không cần gọi thêm bánh.
+Ly này hợp nhất vào buổi trưa nóng hoặc đầu giờ chiều, sau bữa ăn một lúc. Vị đã khá đầy, uống không cũng đủ.
 
 Bạn nên đổi món hoặc hỏi trước nếu:
 

@@ -1,6 +1,6 @@
 // Chữ có sẵn trên trang của từng món, do đội nội dung viết từ menu và bài blog của quán (src/productGuides.json).
 // Trang quản trị có ghi mô tả hay giới thiệu riêng cho món thì phần đó được dùng trước.
-import { getMenuCategory, isShopCategory } from "./menuCategories.js";
+import { getCategoryIllustration, getMenuCategory, isShopCategory } from "./menuCategories.js";
 import { slugifyMenuName } from "./menuSlug.js";
 import GUIDES from "./productGuides.json" with { type: "json" };
 import { STOCK_PHOTOS, stockPhotoOf, stockSrc } from "./stockPhotos.js";
@@ -12,6 +12,12 @@ export const productGuide = (item) => GUIDES[slugifyMenuName(item.name)];
 
 /** Món đã có chữ để đọc, do quán viết hoặc có sẵn, thì mới mời Google lập chỉ mục. */
 export const hasStory = (item) => Boolean(item.introduction || productGuide(item));
+
+/** Hình minh hoạ của món khi chưa có ảnh thật: hình riêng của món nếu có, không thì hình của nhóm. */
+export function itemIllustration({ name, category }) {
+  const slug = slugifyMenuName(name);
+  return GUIDES[slug] && STOCK_PHOTOS[slug] ? `/minh-hoa/${slug}.svg` : getCategoryIllustration(category);
+}
 
 /** Món thêm topping được: đồ uống và sữa chua, trừ hạt hướng dương và đồ mang về của cửa hàng. */
 export const takesTopping = (item) => !isShopCategory(item.category) && slugifyMenuName(item.name) !== "huong-duong";

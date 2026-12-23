@@ -12,7 +12,7 @@ Trà chanh cho bạn ba thứ: nước, polyphenol cùng chút caffeine từ lá
 
 Theo USDA, 100 g nước cốt chanh vàng tươi có [38,7 mg vitamin C](https://fdc.nal.usda.gov/food-details/167747/nutrients), còn nước cốt chanh xanh có [30 mg](https://fdc.nal.usda.gov/food-details/168156/nutrients). Nghe cũng khá, nhưng không ai cho 100 g nước cốt vào một ly trà. Một thìa canh khoảng 15 g chỉ còn chừng 5 mg.
 
-Người lớn cần [75 mg mỗi ngày với nữ và 90 mg với nam](https://nutritionsource.hsph.harvard.edu/vitamin-c/). Vậy một ly trà chanh góp vào một phần nhỏ. Vitamin này còn hao đi khi gặp nóng, nên chanh vắt vào lúc trà đã nguội bớt sẽ giữ được nhiều hơn chanh cho vào nước đang sôi.
+So với mức khuyên dùng một ngày, [75 mg cho phụ nữ và 90 mg cho đàn ông](https://nutritionsource.hsph.harvard.edu/vitamin-c/), một ly trà chanh chỉ góp một phần nhỏ. Vitamin này còn hao đi khi gặp nóng, nên chanh vắt vào lúc trà đã nguội bớt sẽ giữ được nhiều hơn chanh cho vào nước đang sôi.
 
 ## Phần trà: chanh giúp giữ lại catechin?
 

@@ -55,7 +55,7 @@ Còn nếu bạn muốn ăn được nhiều dâu hơn trong một lần gọi, 
 
 ## Giá và chỗ uống
 
-Trà dâu có giá 25k tại Cafe 448, số 448 Tây Sơn, Đống Đa, Hà Nội. Xem cả bảy món trà ở [trang trà](/menu/tra). Quán mở 7:00 – 22:00 hằng ngày, số gọi đặt là 0348 211 711.
+Trà dâu có giá 25k tại Cafe 448, số 448 Tây Sơn, Đống Đa, Hà Nội. Xem cả bảy món trà ở [trang trà](/menu/tra). Quán mở 7:00 – 22:00 hằng ngày, hotline 0348 211 711.
 
 ## Nguồn tham khảo
 

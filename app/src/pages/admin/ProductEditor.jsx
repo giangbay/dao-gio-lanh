@@ -8,7 +8,7 @@ import RichTextEditor from "../../components/RichTextEditor.jsx";
 import { formatPrice } from "../../format.js";
 import { getCategoryIllustration, getMenuCategory, isShopCategory, MENU_CATEGORIES } from "../../menuCategories.js";
 import { getMenuItemPath } from "../../menuSlug.js";
-import { MAX_PHOTOS, postsAbout, productGuide, productPhotos, productTone, takesTopping } from "../../productGuides.js";
+import { itemIllustration, MAX_PHOTOS, postsAbout, productGuide, productPhotos, productTone, takesTopping } from "../../productGuides.js";
 import { toWebImage } from "../../shrinkImage.js";
 import { displayImage } from "../../stockPhotos.js";
 
@@ -138,8 +138,8 @@ export default function ProductEditor({ item, onSaved, onClose }) {
   const isShopItem = isShopCategory(draft.category);
   const guide = productGuide(draft);
   const stock = useMemo(
-    () => productPhotos({ galleryImages: [], image: item && !item.galleryImages.length ? item.image : displayImage(getCategoryIllustration(draft.category)), imageAlt: "" }),
-    [item, draft.category],
+    () => productPhotos({ galleryImages: [], image: item && !item.galleryImages.length && item.category === draft.category ? item.image : displayImage(itemIllustration(draft)), imageAlt: "" }),
+    [item, draft.name, draft.category],
   );
   const photos = draft.galleryImages.length ? draft.galleryImages : stock;
   const posts = isShopItem ? [] : postsAbout(draft, allPosts);

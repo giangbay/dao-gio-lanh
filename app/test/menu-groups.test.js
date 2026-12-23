@@ -91,7 +91,8 @@ test("ảnh nhóm món tên cũ chuyển sang tên mới, ảnh mới tải đư
 });
 
 // Tên ảnh, bỏ cỡ ảnh: /photos/minh-hoa/dau-tra-800.webp → dau-tra
-const photosIn = (html) => [...html.matchAll(/<img[^>]*?src="([^"]+\.(?:webp|jpg))"/g)].map((match) => match[1].split("/").at(-1).replace(/(-\d+)?\.\w+$/, ""));
+// Cột ảnh nhỏ cạnh ảnh món là lối bấm tới chính các ảnh đó nên không tính là lặp.
+const photosIn = (html) => [...html.replace(/<ul class="gallery-thumbs">[\s\S]*?<\/ul>/, "").matchAll(/<img[^>]*?src="([^"]+\.(?:webp|jpg))"/g)].map((match) => match[1].split("/").at(-1).replace(/(-\d+)?\.\w+$/, ""));
 
 test("không trang mới nào dùng một ảnh hai lần, và mỗi bài viết có ảnh bìa riêng", async () => {
   const { html: xml } = await get("/sitemap.xml");

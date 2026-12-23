@@ -12,9 +12,9 @@ Sinh tố bơ cho bạn ba thứ hiếm khi đi cùng nhau trong một loại qu
 
 Bảng này tính cho **thịt quả bơ tươi**, theo [USDA FoodData Central](https://fdc.nal.usda.gov/food-details/171705/nutrients). Đây không phải số liệu của một ly sinh tố.
 
-| Thành phần | Lượng | Cơ thể dùng để làm gì |
+| Thành phần | Lượng | Ghi chú |
 |---|---|---|
-| Năng lượng | 160 kcal | Bơ có nhiều hơn hẳn chuối hay xoài |
+| Năng lượng | 160 kcal | Cao hơn hẳn chuối (89) hay xoài (60) |
 | Chất béo | 14,7 g, trong đó 9,8 g là loại không bão hoà đơn | Cho năng lượng, giúp hấp thu các chất tan trong dầu |
 | Chất xơ | 6,7 g | Một phần là thức ăn cho vi khuẩn có ích trong ruột |
 | Kali | 485 mg | Giúp cơ co và giữ cân bằng nước trong tế bào |

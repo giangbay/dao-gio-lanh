@@ -17,7 +17,7 @@ import {
   MENU_CATEGORIES,
   SHOP_CATEGORIES,
 } from "../src/menuCategories.js";
-import { hasStory, MAX_PHOTOS } from "../src/productGuides.js";
+import { hasStory, itemIllustration, MAX_PHOTOS } from "../src/productGuides.js";
 import { SITE_URL } from "../src/cafe.js";
 import { displayImage } from "../src/stockPhotos.js";
 import { now, vietnamDate, vietnamDateTime } from "./clock.js";
@@ -303,17 +303,13 @@ function validateMenuItem(body) {
   };
 }
 
-// Món chưa có ảnh thật giữ hình vẽ đang có; đổi nhóm thì dùng hình vẽ của nhóm mới.
+// Món chưa có ảnh thật (hoặc vừa bỏ hết ảnh thật) dùng hình riêng của món; món lạ giữ hình đang có, đổi nhóm thì theo nhóm mới.
 function getMainImage(item, existing) {
   const [photo] = item.galleryImages;
   if (photo) return photo;
-  if (existing?.image.startsWith("/minh-hoa/") && existing.category === item.category) {
-    return { url: existing.image, alt: `Hình minh hoạ ${item.name}` };
-  }
-  return {
-    url: getCategoryIllustration(item.category),
-    alt: `Hình minh hoạ ${item.name}`,
-  };
+  const drawing = itemIllustration(item);
+  const keepsDrawing = existing?.image.startsWith("/minh-hoa/") && existing.category === item.category && drawing === getCategoryIllustration(item.category);
+  return { url: keepsDrawing ? existing.image : drawing, alt: `Hình minh hoạ ${item.name}` };
 }
 
 function normalizeMenuItem(item) {

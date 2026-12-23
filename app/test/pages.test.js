@@ -86,12 +86,14 @@ test("địa chỉ không có thì 404, địa chỉ cũ của trang quản tr�
   assert.equal((await get("/%E0%A4%A")).status, 400);
 });
 
-test("trang món: 200, chưa có phần giới thiệu thì chưa mời Google lập chỉ mục; món ẩn thì 404", async () => {
+test("trang món: 200, món mới chưa có chữ thì chưa mời Google lập chỉ mục; món ẩn thì 404", async () => {
   const items = (await app.api("/api/menu")).data;
   const item = items.find((entry) => entry.name === "Cà phê muối");
   const path = (await get("/menu")).html.match(/href="(\/menu\/[^"]*muoi[^"]*)"/)[1];
-  assert.match((await get(path)).html, /content="noindex, follow"/);
+  assert.doesNotMatch((await get(path)).html, /content="noindex/);
   const cookie = await app.admin();
+  const fresh = await app.api("/api/admin/menu", { method: "POST", cookie, body: { name: "Nước ép cần tây", category: "juice", price: 35000, galleryImages: [] } });
+  assert.match((await get(`/menu/nuoc-ep-can-tay-${fresh.data.id}`)).html, /content="noindex, follow"/);
   const update = (changes) => app.api(`/api/admin/menu/${item.id}`, { method: "PUT", cookie, body: { ...item, ...changes } });
   assert.equal((await update({ introduction: "Cà phê phin với lớp kem muối." })).status, 200);
   const page = await get(path);
@@ -112,7 +114,7 @@ test("sitemap, RSS, robots giữ tên miền thật; chưa có hàng thì không
   assert.match((await get("/shop")).html, /content="noindex/);
   const rss = await get("/blog/rss.xml");
   assert.match(rss.headers.get("content-type"), /rss\+xml/);
-  assert.equal(pick(rss.html, /<item>/g).length || rss.html.match(/<item>/g).length, slugs.length);
+  assert.equal(pick(rss.html, /<item>/g).length || rss.html.match(/<item>/g).length, Math.min(30, slugs.length)); // RSS chỉ lấy 30 bài mới nhất
   assert.match((await get("/robots.txt")).html, /Sitemap: https:\/\/cafe448\.com\/sitemap\.xml/);
 });
 

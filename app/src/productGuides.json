@@ -573,5 +573,166 @@
         "Muốn ít ngọt hoặc cần biết có gì trong cốc, bạn hỏi ở quầy trước khi gọi."
       ]
     ]
+  },
+  "tra-chanh": {
+    "lead": "Chua nhẹ, thơm mùi vỏ chanh, uống mát. Hợp buổi chiều, lúc bạn cần một ly đơn giản để ngồi nói chuyện.",
+    "similarTitle": "Cũng chua thanh",
+    "similar": [
+      "nuoc-chanh",
+      "nuoc-ep-chanh-leo",
+      "tra-dao-cam-sa"
+    ],
+    "about": [
+      [
+        "Trong ly thường có",
+        "Trà pha loãng, nước cốt chanh, đường và đá. Tỉ lệ mỗi nơi một khác, bạn hỏi quầy nếu muốn biết nền trà."
+      ],
+      [
+        "Vị đầu lưỡi",
+        "Chua trước, chát rất nhẹ theo sau. Ít đường thì mùi trà rõ hơn."
+      ],
+      [
+        "Gọi cùng",
+        "Một phần hướng dương 20k là vừa cho hai người ngồi lâu."
+      ]
+    ]
+  },
+  "tra-dao-cam-sa": {
+    "lead": "Chua ngọt, thơm sả, thường có miếng đào để nhai. Hợp buổi trưa nóng hoặc khi cả nhóm chưa biết gọi gì.",
+    "similarTitle": "Cũng nhiều vị trái cây",
+    "similar": [
+      "nuoc-ep-mix",
+      "nuoc-ep-cam",
+      "chanh-tuyet"
+    ],
+    "about": [
+      [
+        "Bốn thứ trong ly",
+        "Trà nền, đào ngâm, cam và sả. Đào cho vị ngọt, cam cho vị chua, sả cho mùi thơm."
+      ],
+      [
+        "Vì sao giá cao hơn",
+        "Món này nhiều nguyên liệu nhất nhóm trà, 40k một ly, trong khi trà chanh hay trà gừng 25k."
+      ],
+      [
+        "Mẹo nhỏ",
+        "Ly có lát cam và nhánh sả thì dầm nhẹ trước ngụm đầu, mùi thơm sẽ rõ hơn."
+      ]
+    ]
+  },
+  "tra-dau": {
+    "lead": "Chua ngọt mùi dâu, màu hồng đỏ, nhẹ hơn sinh tố. Hợp với bạn thích vị trái cây mà không muốn uống đặc.",
+    "similarTitle": "Cũng đỏ và chua ngọt",
+    "similar": [
+      "sinh-to-dau",
+      "nuoc-ep-luu",
+      "tra-dao-cam-sa"
+    ],
+    "about": [
+      [
+        "Vị dâu đến từ đâu",
+        "Có nơi dầm dâu, có nơi dùng siro hoặc mứt dâu. Hỏi quầy một câu là biết ly của bạn thuộc kiểu nào."
+      ],
+      [
+        "Khác sinh tố dâu",
+        "Trà dâu trong và loãng, còn sinh tố dâu xay cả quả nên đặc và no hơn. Giá cũng chênh: 25k và 40k."
+      ],
+      [
+        "Hợp với ai",
+        "Người không quen vị chát của trà, hoặc nhóm bạn muốn một ly màu đẹp để chụp ảnh."
+      ]
+    ]
+  },
+  "tra-gung": {
+    "lead": "Cay ấm, thơm gừng, hậu vị ngọt nhẹ. Hợp sáng lạnh, ngày mưa hoặc tối mùa đông Hà Nội.",
+    "similarTitle": "Cũng hợp ngày lạnh",
+    "similar": [
+      "tra-hoa-cuc",
+      "ca-phe-nau",
+      "bac-xiu"
+    ],
+    "about": [
+      [
+        "Mức cay",
+        "Gừng giã hoặc thái mỏng, ngâm càng lâu càng cay. Bạn ngại cay thì dặn trước khi pha."
+      ],
+      [
+        "Nên uống nóng",
+        "Hơi nóng làm mùi gừng bốc lên rõ. Chờ vài phút cho bớt bỏng rồi nhấp từng ngụm."
+      ],
+      [
+        "Trên menu",
+        "25k, cùng mức với trà chanh, trà dâu và trà hoa cúc."
+      ]
+    ]
+  },
+  "tra-hoa-cuc": {
+    "lead": "Hương hoa dịu, vị nhạt và êm, không chát. Hợp buổi tối hoặc những lúc bạn muốn một ly thật nhẹ.",
+    "similarTitle": "Cũng dịu và êm",
+    "similar": [
+      "tra-gung",
+      "nuoc-ep-le",
+      "nuoc-dua"
+    ],
+    "about": [
+      [
+        "Hoa cúc nào",
+        "Menu ghi tên tiếng Anh là Chamomile tea, thường gọi là cúc La Mã. Muốn biết chắc loại hoa, bạn hỏi ở quầy."
+      ],
+      [
+        "Nóng hay đá",
+        "Uống nóng thì mùi hoa rõ hơn. Trời oi, bạn hỏi quán pha lạnh được không."
+      ],
+      [
+        "Độ ngọt",
+        "Vị cúc nhẹ nên dễ bị đường lấn. Nên dặn ít ngọt ở lần gọi đầu."
+      ]
+    ]
+  },
+  "tra-thai-do": {
+    "lead": "Đậm vị trà, béo sữa, chát nhẹ ở cuối, màu cam đỏ. Hợp đầu giờ chiều, khi bạn muốn đổi vị khỏi cà phê.",
+    "similarTitle": "Cũng đậm và béo",
+    "similar": [
+      "tra-thai-xanh",
+      "ca-phe-nau",
+      "ca-phe-muoi"
+    ],
+    "about": [
+      [
+        "Nền trà",
+        "Thường là trà đen pha đậm để không bị sữa lấn vị."
+      ],
+      [
+        "Uống sao cho ngon",
+        "Khuấy đều cho sữa và trà quyện vào nhau rồi uống khi đá chưa tan nhiều."
+      ],
+      [
+        "Nếu bạn ngại ngọt",
+        "Dặn quầy giảm sữa đặc hoặc đường. Vị trà sẽ rõ và chát hơn một chút."
+      ]
+    ]
+  },
+  "tra-thai-xanh": {
+    "lead": "Béo, ngọt, thơm trà xanh, màu xanh nhạt. Hợp xế chiều, lúc bạn thèm trà sữa nhưng muốn vị thanh hơn.",
+    "similarTitle": "Cũng béo và ngọt",
+    "similar": [
+      "tra-thai-do",
+      "bac-xiu",
+      "sinh-to-bo"
+    ],
+    "about": [
+      [
+        "Trong ly thường có",
+        "Trà xanh kiểu Thái pha đậm, sữa và đá. Muốn bớt ngọt, bạn dặn ngay lúc gọi."
+      ],
+      [
+        "So với trà Thái đỏ",
+        "Thanh và ít chát hơn, màu xanh nhạt thay vì cam đỏ. Hai món cùng giá 35k."
+      ],
+      [
+        "Thêm topping",
+        "Mỗi phần topping cộng 5k. Ly đã béo sẵn nên một phần thường là đủ."
+      ]
+    ]
   }
 }

@@ -52,7 +52,7 @@ Trà thảo mộc hay được uống rất nóng, và đây là lưu ý ít ng�
 3. **Người có bệnh thận.** Trà sả uống hằng ngày suốt một tháng từng làm giảm chỉ số lọc của thận trong [một thử nghiệm](https://doi.org/10.1053/j.jrn.2014.08.005).
 4. **Người dị ứng phấn hoa.** Nhất là với trà hoa cúc.
 
-Ngoài các nhóm này, một hai cốc mỗi ngày là mức mà đa số người lớn uống thoải mái.
+Với người lớn khoẻ mạnh, NCCIH đánh giá chamomile ở lượng thường có trong trà [nhiều khả năng là an toàn](https://www.nccih.nih.gov/health/chamomile).
 
 ## Chọn nhanh theo lúc
 

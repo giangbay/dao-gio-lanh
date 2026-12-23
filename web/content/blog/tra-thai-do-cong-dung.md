@@ -12,11 +12,11 @@ Trà Thái đỏ giúp bạn tỉnh hơn nhờ caffeine của trà đen, và v�
 
 Lá trà đen được để oxy hoá trước khi sấy. Trong lúc đó, phần lớn catechin của lá tươi ghép lại thành chất khác: theaflavin và thearubigin. Chúng tạo màu nâu đỏ và vị chát đậm, hợp để pha với sữa.
 
-Vì vậy trà đen ít EGCG hơn trà xanh hẳn, nhưng tổng lượng flavonoid lại không cách xa: khoảng [118 mg trong 100 ml trà đen, so với 138 mg ở trà xanh](https://lpi.oregonstate.edu/mic/food-beverages/tea), theo Viện Linus Pauling. Harvard cũng ghi các loại trà nguyên chất có [mức polyphenol gần như nhau](https://nutritionsource.hsph.harvard.edu/food-features/tea/), chỉ khác tỉ lệ từng chất.
+Vì vậy trà đen ít EGCG hơn hẳn trà xanh, nhưng tổng lượng flavonoid lại không cách xa: khoảng [118 mg trong 100 ml trà đen, so với 138 mg ở trà xanh](https://lpi.oregonstate.edu/mic/food-beverages/tea), theo Viện Linus Pauling. Harvard cũng ghi các loại trà nguyên chất có [mức polyphenol gần như nhau](https://nutritionsource.hsph.harvard.edu/food-features/tea/), chỉ khác tỉ lệ từng chất.
 
-## Nửa triệu người uống trà đen kể gì?
+## Nửa triệu người Anh và tách trà mỗi ngày
 
-Một trong những nghiên cứu lớn về trà đen theo dõi [498.043 người ở Anh](https://doi.org/10.7326/M22-0041), tuổi từ 40 tới 69, trong khoảng 11 năm. Người uống từ 2 tách một ngày trở lên có nguy cơ tử vong thấp hơn 9–13% so với người không uống trà. Theo [Viện Ung thư Quốc gia Mỹ](https://www.cancer.gov/news-events/press-releases/2022/health-benefits-black-tea), mối liên hệ này vẫn thấy ở người cho thêm sữa hoặc đường.
+Người Anh chủ yếu uống trà đen. Một nghiên cứu lớn ở đây theo dõi [498.043 người](https://doi.org/10.7326/M22-0041), tuổi từ 40 tới 69, trong khoảng 11 năm. Người uống từ 2 tách một ngày trở lên có nguy cơ tử vong thấp hơn 9–13% so với người không uống trà. Theo [Viện Ung thư Quốc gia Mỹ](https://www.cancer.gov/news-events/press-releases/2022/health-benefits-black-tea), mối liên hệ này vẫn thấy ở người cho thêm sữa hoặc đường.
 
 Có hai lý do để không vội mừng:
 
@@ -33,7 +33,7 @@ Cũng có nghiên cứu khác thấy sữa [làm giảm khả năng chống oxy 
 
 ## Màu cam đỏ từ đâu?
 
-Trà đen pha đặc rồi thêm sữa cho màu nâu nhạt. Màu cam rực mà bạn quen thường đến từ phẩm màu có sẵn trong bột trà. Đài [Thai PBS](https://www.thaipbs.or.th/now/content/2353) dẫn kết quả kiểm tra 20 mẫu bột trà ở Bangkok và vùng lân cận: mẫu nào cũng có phẩm màu tổng hợp thuộc loại được phép dùng, trong đó có màu vàng cam Sunset Yellow. Luật Thái Lan cho phép tối đa 100 mg trên mỗi kg.
+Trà đen pha đặc rồi thêm sữa cho màu nâu nhạt. Màu cam rực mà bạn quen thường đến từ phẩm màu có sẵn trong bột trà. Đài [Thai PBS](https://www.thaipbs.or.th/now/content/564039) dẫn kết quả kiểm tra 20 mẫu bột trà ở Bangkok và vùng lân cận: mẫu nào cũng có phẩm màu tổng hợp thuộc loại được phép dùng, trong đó có màu vàng cam Sunset Yellow. Luật Thái Lan cho phép tối đa 100 mg trên mỗi kg.
 
 Đó là số liệu ở Thái Lan, không phải của Cafe 448. Nếu bạn tránh phẩm màu, hoặc gọi cho trẻ nhỏ, cứ hỏi quầy loại trà đang dùng.
 

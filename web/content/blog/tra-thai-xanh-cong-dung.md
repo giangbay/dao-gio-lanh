@@ -3,7 +3,7 @@ title: Trà Thái xanh có tốt không khi đã pha thêm sữa?
 description: Trà xanh nhiều catechin, nhưng trà Thái xanh còn có sữa và đường. Phần nào của lá trà còn lại, nghiên cứu nói tới đâu, uống lúc nào cho hợp.
 date: 2026-12-23
 tag: Công dụng
-keywords: trà thái xanh có tốt không, công dụng trà thái xanh, trà thái xanh có caffeine không, trà xanh pha sữa có mất chất không, trà thái xanh bao nhiêu calo
+keywords: trà thái xanh có tốt không, công dụng trà thái xanh, trà thái xanh có caffeine không, trà xanh pha sữa có mất chất không, trà thái xanh uống lúc nào
 mon: tra-thai-xanh
 ---
 Trà Thái xanh có phần tốt của lá trà xanh: catechin và một lượng caffeine vừa phải. Nó cũng thường có sữa và khá nhiều đường, thứ mà một tách trà xanh nhạt không có. Vì vậy, đừng đọc các bài viết về lợi ích của trà xanh rồi áp thẳng vào ly này. Hãy tách ly trà thành hai cột: thứ lá trà mang đến và thứ được cho thêm.
@@ -35,7 +35,7 @@ Tất cả đều nói về trà xanh, không phải trà Thái xanh có sữa.
 
 **Sữa có "khoá" mất catechin không?** Chưa ngã ngũ. Harvard ghi rằng đạm trong sữa [có thể làm giảm khả năng chống oxy hoá](https://nutritionsource.hsph.harvard.edu/food-features/tea/) của trà. Ngược lại, một thí nghiệm mô phỏng tiêu hoá thấy trà xanh pha một nửa sữa bò [giữ được 52% catechin](https://doi.org/10.1002/mnfr.200700086), trong khi trà không thêm gì giữ chưa tới 20%. Một bên đo khả năng chống oxy hoá, một bên đo lượng còn lại trong ống nghiệm, nên hai kết quả không loại trừ nhau. Với bạn, điều rút ra là sữa không phải lý do để bỏ món này.
 
-**Đường mới đáng để ý.** Trà Thái thường được pha ngọt bằng sữa đặc, đường hoặc cả hai. USDA ghi [100 g sữa đặc có đường chứa 54,4 g đường](https://fdc.nal.usda.gov/food-details/171275/nutrients) và 321 kcal. Một thìa canh khoảng 20 g đã là gần 11 g đường. Mức WHO khuyên là [dưới 50 g đường tự do mỗi ngày](https://www.who.int/news-room/fact-sheets/detail/healthy-diet) cho cả đồ ăn lẫn đồ uống. Bao nhiêu thìa trong một ly ở quán thì bạn hỏi quầy, vì mỗi nơi pha một kiểu.
+**Đường mới đáng để ý.** Trà Thái thường được pha ngọt bằng sữa đặc, đường hoặc cả hai. USDA ghi [100 g sữa đặc có đường chứa 54,4 g đường](https://fdc.nal.usda.gov/food-details/171275/nutrients), gồm cả đường tự nhiên của sữa, và 321 kcal. Một thìa canh khoảng 20 g đã là gần 11 g đường. Mức WHO khuyên là [dưới 50 g đường tự do mỗi ngày](https://www.who.int/news-room/fact-sheets/detail/healthy-diet) cho cả đồ ăn lẫn đồ uống. Bao nhiêu thìa trong một ly ở quán thì bạn hỏi quầy, vì mỗi nơi pha một kiểu.
 
 ## Caffeine: ít hơn cà phê, nhưng vẫn có
 
@@ -52,7 +52,7 @@ Dặn ít ngọt là thay đổi có tác dụng nhất. Kế đến là uống 
 - Người uống nadolol (thuốc huyết áp): trà xanh lượng lớn làm giảm nồng độ thuốc trong máu, theo NCCIH. Hãy hỏi bác sĩ về mức uống phù hợp.
 - Người tiểu đường: món này thường không hợp nếu giữ nguyên độ ngọt.
 
-Bạn đang phân vân giữa hai màu xanh và đỏ? Bài [trà Thái đỏ có gì trong ly](/blog/tra-thai-do-cong-dung) có phần so sánh. Cả hai đều 35k trên [menu trà](/menu/tra) của Cafe 448, quán mở suốt từ 7:00 – 22:00 tại 448 Tây Sơn, Đống Đa, Hà Nội. Đặt trước qua hotline 0348 211 711.
+Bạn đang phân vân giữa hai màu xanh và đỏ? Bài [trà Thái đỏ có gì trong ly](/blog/tra-thai-do-cong-dung) có phần so sánh. Cả hai đều 35k trên [menu trà](/menu/tra) của Cafe 448, quán mở suốt từ 7:00 – 22:00 tại 448 Tây Sơn, Đống Đa, Hà Nội. Cần hỏi về sữa hay độ ngọt, gọi hotline 0348 211 711.
 
 ## Nguồn tham khảo
 

@@ -6,7 +6,7 @@ tag: Công dụng
 keywords: caffeine trong trà và cà phê, trà có bao nhiêu caffeine, l-theanine là gì, trà chanh có caffeine không, uống trà có mất ngủ không
 mon: tra-chanh, tra-dau, tra-thai-xanh, tra-thai-do, tra-dao-cam-sa
 ---
-Trà giúp tỉnh táo nhẹ hơn cà phê vì lý do đơn giản nhất: cùng một tách, trà có ít caffeine hơn, khoảng một nửa hoặc thấp hơn nữa. Trà còn có L-theanine, một chất mà cà phê không nổi bật, nhưng vai trò của nó trong một ly trà bình thường chưa rõ như lời quảng cáo.
+Trà giúp tỉnh táo nhẹ hơn cà phê vì lý do đơn giản nhất: cùng một tách, trà có ít caffeine hơn, khoảng một nửa hoặc thấp hơn nữa. Trà còn có L-theanine, một axit amin đặc trưng của lá trà, nhưng vai trò của nó trong một ly trà bình thường chưa rõ như lời quảng cáo.
 
 ## Con số cho một tách 240 ml
 
@@ -23,23 +23,23 @@ Cà phê phin Việt Nam đặc và ít nước, nên không so thẳng với t�
 
 ## Caffeine làm gì trong người bạn?
 
-Trong não có adenosine, chất tích dần trong ngày và khiến bạn buồn ngủ. Caffeine chiếm chỗ của nó, nên bạn thấy tỉnh. Theo Harvard, caffeine hấp thu trong khoảng 45 phút và có thể còn lại trong máu từ 1,5 tới 9,5 giờ, tuỳ người. Đó là lý do bạn bè uống trà lúc 21 giờ vẫn ngủ ngon, còn bạn thì không.
+Trong não có adenosine, chất khiến bạn buồn ngủ. Caffeine chiếm chỗ của nó, nên bạn thấy tỉnh. Theo Harvard, caffeine hấp thu trong khoảng 45 phút và có thể còn lại trong máu từ 1,5 tới 9,5 giờ, tuỳ người. Đó là lý do bạn bè uống trà lúc 21 giờ vẫn ngủ ngon, còn bạn thì không.
 
 Caffeine từ trà hay từ cà phê [không khác nhau khi vào cơ thể](https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much), FDA khẳng định. Khác là ở lượng.
 
 ## Còn L-theanine?
 
-L-theanine là một axit amin chiếm khoảng 1–2% trọng lượng lá trà khô. Người ta hay nói nó khiến trà "tỉnh mà êm". Một [phân tích gộp 50 thử nghiệm năm 2025](https://doi.org/10.1093/nutrit/nuaf054) cho phép nói chừng này:
+Chất này chiếm khoảng 1–2% trọng lượng lá trà khô. Người ta hay nói nó khiến trà "tỉnh mà êm". Một [tổng quan năm 2025 với 50 thử nghiệm](https://doi.org/10.1093/nutrit/nuaf054) cho phép nói chừng này:
 
 - Theanine đi cùng caffeine có thể giúp tập trung và chuyển sự chú ý tốt hơn giả dược trong hai giờ đầu. Mức khác biệt nhỏ tới vừa.
 - Với giấc ngủ, không thấy tác dụng nhất quán.
-- Rất ít nghiên cứu dùng chính ly trà, hoặc liều ngang với một ly trà. Nhiều thử nghiệm dùng 100 mg theanine trở lên.
+- Rất ít nghiên cứu dùng chính ly trà, hoặc liều ngang với một ly trà. Có thử nghiệm cho uống tới 100, 200 hay 400 mg theanine một lần.
 
-Cũng nên biết là hai trong số tác giả làm việc cho công ty trà và thực phẩm. Điều đó không làm kết quả sai, nhưng là lý do để chờ thêm nghiên cứu độc lập.
+Cũng nên biết là hai trong số tác giả làm việc cho công ty trà và thực phẩm. Đó là lý do để chờ thêm nghiên cứu độc lập.
 
 ## Năm món trà có lá trà trên menu
 
-Công thức mỗi quán một khác, nên phần dưới nói về cách pha thường gặp. Muốn chắc, hỏi quầy nền trà là gì.
+Phần dưới nói về cách pha thường gặp. Muốn chắc, hỏi quầy nền trà là gì.
 
 ### Trà chanh
 
@@ -63,13 +63,13 @@ Có sả nên nhiều người tưởng là trà thảo mộc. Thật ra món n�
 
 ## Uống tới mấy giờ thì dừng?
 
-Một [thử nghiệm năm 2013](https://doi.org/10.5664/jcsm.3170) cho người tham gia dùng 400 mg caffeine trước giờ ngủ 0, 3 và 6 tiếng. Cả ba mốc đều làm giấc ngủ kém đi. Liều đó cao hơn một ly trà nhiều, nên đừng áp nguyên con số 6 tiếng. Còn EFSA cho biết [100 mg gần giờ ngủ](https://www.efsa.europa.eu/en/topics/topic/caffeine) đã có thể ảnh hưởng một số người.
+Một [thử nghiệm năm 2013](https://doi.org/10.5664/jcsm.3170) cho người tham gia dùng 400 mg caffeine trước giờ ngủ 0, 3 và 6 tiếng. Cả ba mốc đều làm giấc ngủ kém đi. Liều đó cao hơn một ly trà nhiều. Còn EFSA cho biết [100 mg gần giờ ngủ](https://www.efsa.europa.eu/en/topics/topic/caffeine) đã có thể ảnh hưởng một số người.
 
 Một cách tự đặt mốc: ngủ lúc 23 giờ thì ly trà đậm cuối cùng nên trước 17 giờ. Ai vốn nhạy caffeine thì lùi về 14 giờ. Sau mốc đó, chọn món trong bài [trà thảo mộc gừng, cúc, sả](/blog/tra-thao-moc-gung-cuc-sa).
 
 ## Tổng cả ngày bao nhiêu là vừa?
 
-FDA nêu mức 400 mg một ngày là lượng thường không gây hại với đa số người lớn. Phụ nữ mang thai nên giữ dưới 200 mg, theo EFSA. Người có bệnh tim, rối loạn lo âu, hoặc đang dùng thuốc nên hỏi bác sĩ về mức của riêng mình. Nếu cả cà phê và trà đều nằm trong thói quen mỗi ngày của bạn, bài [uống cà phê mấy ly một ngày](/blog/uong-ca-phe-may-ly-mot-ngay) giúp bạn cộng lại cho đúng.
+FDA nêu [mức 400 mg một ngày](https://www.fda.gov/consumers/consumer-updates/spilling-beans-how-much-caffeine-too-much) là lượng thường không gây hại với đa số người lớn. Phụ nữ mang thai nên giữ dưới 200 mg, theo EFSA. Người có bệnh tim, rối loạn lo âu, hoặc đang dùng thuốc nên hỏi bác sĩ về mức của riêng mình. Bạn uống cả cà phê lẫn trà mỗi ngày thì xem bài [uống cà phê mấy ly một ngày](/blog/uong-ca-phe-may-ly-mot-ngay) để cộng cho đúng.
 
 ## Giá để bạn chọn
 

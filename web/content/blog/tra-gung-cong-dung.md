@@ -54,7 +54,7 @@ Các lưu ý dưới đây chủ yếu dựa trên gừng dạng bổ sung hoặ
 
 ## Gọi trà gừng ở Tây Sơn
 
-Trà gừng của Cafe 448 giá 25k. Bạn có thể dặn cay nhẹ hay cay rõ, ít đường hay nhiều đường, và uống nóng nếu trời lạnh. Bài [trà gừng, trà hoa cúc cho ngày lạnh](/blog/tra-gung-tra-hoa-cuc-ngay-lanh) gợi ý món gọi kèm; còn muốn hiểu vì sao trà gừng không giống trà lá, đọc [trà thảo mộc gừng, cúc, sả](/blog/tra-thao-moc-gung-cuc-sa).
+Trà gừng của Cafe 448 giá 25k. Khi gọi, bạn hỏi quầy về độ cay, độ ngọt và uống nóng nếu trời lạnh. Bài [trà gừng, trà hoa cúc cho ngày lạnh](/blog/tra-gung-tra-hoa-cuc-ngay-lanh) gợi ý món gọi kèm; còn muốn hiểu vì sao trà gừng không giống trà lá, đọc [trà thảo mộc gừng, cúc, sả](/blog/tra-thao-moc-gung-cuc-sa).
 
 Quán nằm ở số 448 Tây Sơn, Đống Đa, Hà Nội, phục vụ 7:00 – 22:00, hotline 0348 211 711.
 

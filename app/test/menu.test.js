@@ -94,3 +94,11 @@ test("khởi động lại không ghi đè giá, tên hay món quán đã sửa"
   assert.equal(byName(menu, "Cà phê đen"), undefined);
   assert.equal(byName(menu, "Nước dừa"), undefined);
 });
+
+test("bỏ hết ảnh thật thì món trở về đúng ảnh minh hoạ của mình, không phải ảnh chung của nhóm", async () => {
+  const cookie = await app.admin();
+  const item = (await app.api("/api/menu")).data.find(({ name }) => name === "Sinh tố xoài");
+  const save = async (galleryImages) => (await app.api(`/api/admin/menu/${item.id}`, { method: "PUT", cookie, body: { ...item, galleryImages } })).data;
+  assert.equal((await save([{ url: "/uploads/2026-12/anh-that.webp", alt: "Ảnh thật" }])).image, "/uploads/2026-12/anh-that.webp");
+  assert.equal((await save([])).image, "/photos/minh-hoa/sinh-to-xoai-800.webp");
+});

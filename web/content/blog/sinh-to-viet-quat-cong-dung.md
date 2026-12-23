@@ -49,7 +49,7 @@ Trong 100 g [việt quất tươi](https://fdc.nal.usda.gov/food-details/171711/
 - 0,34 mg mangan
 - 9,7 mg vitamin C, chỉ bằng khoảng một phần sáu của dâu tây
 
-Phần tạo ra màu tím là anthocyanin, có trong vỏ. Đây là chất được nhắc tới trong hầu hết nghiên cứu kể trên. Muốn hiểu nó là gì và cơ thể hấp thu được bao nhiêu, bạn đọc bài [màu đỏ, tím trong quả mọng](/blog/mau-do-tim-trong-qua-mong).
+Phần tạo ra màu tím là anthocyanin. Cắt đôi một quả, bạn sẽ thấy màu tập trung ở lớp vỏ. Đây là chất được nhắc tới trong hầu hết nghiên cứu kể trên. Muốn hiểu nó là gì và cơ thể hấp thu được bao nhiêu, bạn đọc bài [màu đỏ, tím trong quả mọng](/blog/mau-do-tim-trong-qua-mong).
 
 ## Quả đông lạnh có kém đi nhiều không?
 

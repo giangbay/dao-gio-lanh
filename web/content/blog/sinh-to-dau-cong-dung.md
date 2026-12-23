@@ -10,7 +10,7 @@ Nếu phải chọn một công dụng rõ nhất của dâu tây, đó là vita
 
 ## Mấy quả dâu thì đủ vitamin C một ngày?
 
-Người lớn cần [75 mg mỗi ngày với nữ và 90 mg với nam](https://nutritionsource.hsph.harvard.edu/vitamin-c/). USDA tính một quả dâu cỡ vừa nặng khoảng 12 g. Nhân lên thì được:
+Mức khuyên dùng mỗi ngày là [75 mg cho nữ và 90 mg cho nam](https://nutritionsource.hsph.harvard.edu/vitamin-c/). USDA tính một quả dâu cỡ vừa nặng khoảng 12 g. Nhân lên thì được:
 
 | Dâu tươi cỡ vừa | Vitamin C | So với nhu cầu của nữ | So với nhu cầu của nam | Đường tự nhiên |
 |---|---|---|---|---|
