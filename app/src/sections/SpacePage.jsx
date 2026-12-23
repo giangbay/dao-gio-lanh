@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import CommentsSection from "./CommentsSection.jsx";
 import Icon from "../components/Icon.jsx";
 import { Photo } from "../components/Photo.jsx";
+import ShopTour from "../components/ShopTour.jsx";
 import { StockPhoto } from "../components/StockPhoto.jsx";
 import { PHOTOS } from "../photos.js";
 
@@ -26,15 +27,17 @@ export default function SpacePage() {
               giữa phòng.
             </p>
             <p>Đi hết tầng 2 là cửa kính lùa ra ban công nhìn xuống phố.</p>
-            <Link className="text-link" to="/visit">
-              Tìm đường đến quán
-            </Link>
+            <div className="space-links">
+              <Link className="text-link" to="/space#tham-quan-3d">Tham quan quán 3D</Link>
+              <Link className="text-link" to="/visit">Tìm đường đến quán</Link>
+            </div>
           </div>
           <div className="intro-photo-wrap">
             <Photo className="intro-photo" photo={PHOTOS.floorTwo} sizes="(max-width: 760px) 100vw, 50vw" loading="eager" />
           </div>
         </div>
       </section>
+      <ShopTour />
       <section className="space-moments-section" id="chon-cho-ngoi" data-section-label="Chọn chỗ ngồi" aria-labelledby="space-moments-heading">
         <div className="container">
           <header className="space-moments-heading">

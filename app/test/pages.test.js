@@ -46,6 +46,20 @@ test("địa chỉ cũ và trang mới: 200, có sẵn chữ, tiêu đề và ca
   for (const anchor of ["menu", "khong-gian", "ghe-quan"]) assert.match(home, new RegExp(`id="${anchor}"`));
 });
 
+test("trang Không gian mời tham quan 3D, nói rõ tầng 3 và tầng 4 không dành cho khách; trang chủ dẫn tới đó", async () => {
+  const { html } = await get("/space");
+  const tour = html.match(/<section[^>]*id="tham-quan-3d"[\s\S]*?<\/section>/)?.[0] ?? "";
+  assert.match(tour, /<h2[^>]*>Tham quan quán 3D<\/h2>/);
+  assert.match(tour, /Xem 3D/);
+  assert.match(tour, /Tầng 3 và tầng 4 là khu riêng của quán/);
+  assert.match(tour, /minh hoạ/);
+  for (const floor of ["Toàn cảnh", "Tầng 1", "Tầng 2", "Tầng 3", "Tầng 4"]) assert.ok(tour.includes(`>${floor}</button>`), floor);
+  assert.match(tour, /<img[^>]+src="\/minh-hoa\/tham-quan-3d\.webp"/);
+  assert.match(tour, /href="\/menu"/);
+  assert.doesNotMatch(html, /assets\/tour-/, "chưa bấm thì chưa tải phần 3D");
+  assert.match((await get("/")).html, /href="\/space#tham-quan-3d"/);
+});
+
 test("trang riêng của quán không cho Google lập chỉ mục và không gửi sẵn nội dung", async () => {
   for (const path of ["/admin", "/admin/orders", "/login", "/orders", "/shifts"]) {
     const { status, headers, html } = await get(path);
