@@ -1,13 +1,11 @@
 import { useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { getMenuItemPath } from "../menuSlug.js";
 import { productPhotos } from "../productGuides.js";
 import { stockPhotoOf, stockSrc } from "../stockPhotos.js";
 import Icon from "./Icon.jsx";
 import { DrinkPhoto } from "./StockPhoto.jsx";
 
 /**
- * Ảnh trên thẻ món: vuốt ngang hoặc bấm mũi tên để xem các ảnh còn lại, bấm vào ảnh thì mở trang món.
+ * Ảnh trên thẻ món: vuốt ngang, bấm mũi tên hoặc bấm vào ảnh để xem các ảnh còn lại. Bấm tên món mới mở trang món.
  * Ảnh thứ hai trở đi chỉ tải khi khách chạm hoặc rê chuột vào thẻ, nên trang menu 32 món vẫn nhẹ.
  */
 export default function CardPhotos({ item, ...photo }) {
@@ -15,7 +13,6 @@ export default function CardPhotos({ item, ...photo }) {
   const photos = useMemo(() => productPhotos(item), [item]);
   const [isOpened, setIsOpened] = useState(false);
   const [active, setActive] = useState(0);
-  const path = getMenuItemPath(item);
   const open = () => setIsOpened(true);
   // Ảnh đang trượt tới: bấm nhanh nhiều lần thì cộng dồn, không bị tính lại từ ảnh cũ.
   const heading = useRef(null);
@@ -47,7 +44,7 @@ export default function CardPhotos({ item, ...photo }) {
         {photos.map((entry, index) => {
           const stock = stockPhotoOf(entry.url);
           return (
-            <Link key={entry.url} to={path} tabIndex={-1} aria-hidden="true" draggable="false">
+            <span key={entry.url} aria-hidden="true" onClick={() => photos.length > 1 && turn(1)}>
               {index === 0 && <DrinkPhoto item={item} {...photo} />}
               {index > 0 && isOpened && (
                 <img
@@ -61,7 +58,7 @@ export default function CardPhotos({ item, ...photo }) {
                   draggable="false"
                 />
               )}
-            </Link>
+            </span>
           );
         })}
       </div>

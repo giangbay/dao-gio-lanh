@@ -52,6 +52,8 @@ export default function PageDock() {
     let frame = 0;
     const read = () => {
       frame = 0;
+      // Nút giỏ nổi cũng cất đi khi khung 3D chiếm đáy màn hình (styles/tour.css); đầu trang vẫn có nút giỏ.
+      main.toggleAttribute("data-tour-full", isTourAtBottom(main));
       const next = look(main);
       setView((current) => (Object.keys(next).every((key) => current[key] === next[key]) ? current : next));
     };

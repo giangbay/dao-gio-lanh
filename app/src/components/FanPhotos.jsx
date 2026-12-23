@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Link } from "react-router-dom";
-import { getMenuItemPath } from "../menuSlug.js";
 import { productPhotos } from "../productGuides.js";
 import { stockPhotoOf, stockSrc } from "../stockPhotos.js";
 
@@ -12,7 +10,8 @@ const FLICK = { time: 360, length: 20 }; // vuốt nhanh và ngắn: luôn sang 
 /**
  * Ảnh của món xoè như quạt bài. Cuộn tới thì bộ ảnh mở ra, rê chuột thì xoè rộng hơn.
  * Ảnh bên cạnh chỉ tải khi thẻ sắp vào màn hình, nên trang menu 32 món vẫn nhẹ.
- * Vuốt ngang bằng ngón tay hoặc giữ chuột kéo thì cả quạt xoay theo; bấm ảnh bên cạnh cũng đưa ảnh đó lên trước, bấm ảnh đang ở trước thì mở trang món.
+ * Vuốt ngang bằng ngón tay hoặc giữ chuột kéo thì cả quạt xoay theo; bấm ảnh bên cạnh thì ảnh đó lên trước, bấm ảnh đang ở trước thì sang ảnh kế.
+ * Bấm ảnh không mở trang món: việc đó dành cho tên và phần chữ của thẻ.
  */
 export default function FanPhotos({ item, loading = "lazy" }) {
   const ref = useRef(null);
@@ -81,7 +80,7 @@ export default function FanPhotos({ item, loading = "lazy" }) {
     delete fan.dataset.dragging;
     fan.style.removeProperty("--shift");
     if (event.type === "pointerup" && (isFlick || isFling)) setFront((current) => (current - Math.sign(isFlick ? moved : pull.speed) + count) % count);
-    // Vừa kéo xong thì cú nhả tay không tính là bấm mở món.
+    // Vừa kéo xong thì cú nhả tay không tính là bấm đổi ảnh.
     const stop = (click) => { click.preventDefault(); click.stopImmediatePropagation(); };
     window.addEventListener("click", stop, { capture: true, once: true });
     setTimeout(() => window.removeEventListener("click", stop, { capture: true }), 60);
@@ -113,9 +112,11 @@ export default function FanPhotos({ item, loading = "lazy" }) {
               decoding="async"
               draggable="false"
             />}
-            {place === 0
-              ? <Link to={getMenuItemPath(item)} tabIndex={-1} aria-hidden="true" draggable="false" />
-              : <button type="button" aria-label={`Đưa ảnh ${index + 1} của ${item.name} lên trước`} onClick={() => setFront(index)} />}
+            {count > 1 && <button
+              type="button"
+              aria-label={place === 0 ? `Xem ảnh kế của ${item.name}` : `Đưa ảnh ${index + 1} của ${item.name} lên trước`}
+              onClick={() => setFront(place === 0 ? (index + 1) % count : index)}
+            />}
           </li>
         );
       })}

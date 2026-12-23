@@ -10,15 +10,18 @@
     "about": [
       [
         "Vị thế nào",
-        "Sữa đi trước, cà phê chỉ thoảng ở phía sau. Màu be nhạt, gần như không thấy đắng."
+        "Sữa đi trước, cà phê chỉ thoảng ở phía sau. Màu be nhạt, gần như không thấy đắng.",
+        "taste milk sweet bean"
       ],
       [
         "Khác cà phê nâu",
-        "Hai món đều có cà phê và sữa đặc, nhưng bạc xỉu nghiêng hẳn về sữa. Nhìn màu ly là phân biệt được."
+        "Hai món đều có cà phê và sữa đặc, nhưng bạc xỉu nghiêng hẳn về sữa. Nhìn màu ly là phân biệt được.",
+        "compare ca-phe-nau"
       ],
       [
         "Gọi ra sao",
-        "Món này thường khá ngọt. Bạn dặn ít sữa đặc nếu thích vị thanh hơn."
+        "Món này thường khá ngọt. Bạn dặn ít sữa đặc nếu thích vị thanh hơn.",
+        "sugar can"
       ]
     ]
   },
@@ -33,15 +36,18 @@
     "about": [
       [
         "Vị thế nào",
-        "Đắng ở đầu lưỡi, thơm mùi rang và để lại hậu vị lâu. Đây thường là món đậm nhất trong nhóm cà phê."
+        "Đắng ở đầu lưỡi, thơm mùi rang và để lại hậu vị lâu. Đây thường là món đậm nhất trong nhóm cà phê.",
+        "taste bean aroma"
       ],
       [
         "Gọi ra sao",
-        "Bạn có thể dặn không đường hoặc ít đường. Muốn uống nóng hay thêm đá, nói luôn khi gọi."
+        "Bạn có thể dặn không đường hoặc ít đường. Muốn uống nóng hay thêm đá, nói luôn khi gọi.",
+        "hotcold"
       ],
       [
         "Hợp lúc nào",
-        "Hợp với đầu giờ sáng hoặc đầu giờ chiều. Ai dễ mất ngủ thì để dành cho sáng hôm sau."
+        "Hợp với đầu giờ sáng hoặc đầu giờ chiều. Ai dễ mất ngủ thì để dành cho sáng hôm sau.",
+        "daytime"
       ]
     ]
   },
@@ -56,15 +62,18 @@
     "about": [
       [
         "Vị thế nào",
-        "Ngụm đầu béo và hơi mặn, sau đó tới vị đắng của cà phê và ngọt của sữa đặc."
+        "Ngụm đầu béo và hơi mặn, sau đó tới vị đắng của cà phê và ngọt của sữa đặc.",
+        "taste cream salt bean"
       ],
       [
         "Uống ra sao",
-        "Nhấp vài ngụm khi lớp kem còn nguyên, rồi khuấy đều phần còn lại. Bạn sẽ biết mình thích kiểu nào."
+        "Nhấp vài ngụm khi lớp kem còn nguyên, rồi khuấy đều phần còn lại. Bạn sẽ biết mình thích kiểu nào.",
+        "stir"
       ],
       [
         "Hợp với ai",
-        "Hợp với người thấy cà phê đen quá đắng mà bạc xỉu lại quá ngọt."
+        "Hợp với người thấy cà phê đen quá đắng mà bạc xỉu lại quá ngọt.",
+        "person bun heart"
       ]
     ]
   },
@@ -79,15 +88,18 @@
     "about": [
       [
         "Tên gọi",
-        "\"Nâu\" là cách người Hà Nội gọi cà phê sữa, theo màu của ly cà phê khi gặp sữa đặc."
+        "\"Nâu\" là cách người Hà Nội gọi cà phê sữa, theo màu của ly cà phê khi gặp sữa đặc.",
+        "pour"
       ],
       [
         "Vị thế nào",
-        "Cà phê vẫn là vị chính, sữa đặc làm tròn vị đắng. Đậm hơn bạc xỉu, dịu hơn cà phê đen."
+        "Cà phê vẫn là vị chính, sữa đặc làm tròn vị đắng. Đậm hơn bạc xỉu, dịu hơn cà phê đen.",
+        "taste bean sweet"
       ],
       [
         "Gọi ra sao",
-        "Thích đậm thì dặn ít sữa. Thích ngọt nhẹ thì khuấy đều từ đáy ly rồi hãy uống."
+        "Thích đậm thì dặn ít sữa. Thích ngọt nhẹ thì khuấy đều từ đáy ly rồi hãy uống.",
+        "stir"
       ]
     ]
   },
@@ -102,15 +114,18 @@
     "about": [
       [
         "Khác sinh tố chỗ nào",
-        "Chanh tuyết thường là nước chanh xay với đá, không có thịt quả nên nhẹ và tan nhanh hơn các ly còn lại."
+        "Chanh tuyết thường là nước chanh xay với đá, không có thịt quả nên nhẹ và tan nhanh hơn các ly còn lại.",
+        "blend"
       ],
       [
         "Vị thế nào",
-        "Chua trước, ngọt sau. Lúc mới xay vị ngọt nghe nhẹ, đá tan ra sẽ thấy ngọt hơn."
+        "Chua trước, ngọt sau. Lúc mới xay vị ngọt nghe nhẹ, đá tan ra sẽ thấy ngọt hơn.",
+        "taste sour sweet"
       ],
       [
         "Gọi cho hợp ý",
-        "Dặn mức đường trước khi xay. Uống từ tốn để khỏi buốt đầu vì lạnh."
+        "Dặn mức đường trước khi xay. Uống từ tốn để khỏi buốt đầu vì lạnh.",
+        "chill"
       ]
     ]
   },
@@ -125,15 +140,18 @@
     "about": [
       [
         "Vị thế nào",
-        "Nhẹ và tròn vị, ít gắt hơn cà phê pha nóng. Uống lạnh là hợp nhất."
+        "Nhẹ và tròn vị, ít gắt hơn cà phê pha nóng. Uống lạnh là hợp nhất.",
+        "taste bean ice"
       ],
       [
         "Vì sao dịu",
-        "Bột cà phê thường được ngâm trong nước lạnh nhiều giờ rồi lọc, không dùng nước sôi."
+        "Bột cà phê thường được ngâm trong nước lạnh nhiều giờ rồi lọc, không dùng nước sôi.",
+        "steep"
       ],
       [
         "Lưu ý nhỏ",
-        "Vị nhẹ nhưng vẫn là một ly cà phê thật sự. Nhấp từ từ, đừng uống như nước giải khát."
+        "Vị nhẹ nhưng vẫn là một ly cà phê thật sự. Nhấp từ từ, đừng uống như nước giải khát.",
+        "slow"
       ]
     ]
   },
@@ -148,15 +166,18 @@
     "about": [
       [
         "Vị thế nào",
-        "Bùi và thơm mùi hạt rang, càng nhai càng béo."
+        "Bùi và thơm mùi hạt rang, càng nhai càng béo.",
+        "seeds"
       ],
       [
         "Gọi mấy phần",
-        "Gọi một phần đặt giữa bàn cho cả nhóm nhấm nháp, hết thì gọi thêm."
+        "Gọi một phần đặt giữa bàn cho cả nhóm nhấm nháp, hết thì gọi thêm.",
+        "share"
       ],
       [
         "Ăn kèm gì",
-        "Hợp với trà ấm hoặc cà phê. Hạt khô nên có ly nước bên cạnh là dễ chịu nhất."
+        "Hợp với trà ấm hoặc cà phê. Hạt khô nên có ly nước bên cạnh là dễ chịu nhất.",
+        "pair cup mug"
       ]
     ]
   },
@@ -171,15 +192,18 @@
     "about": [
       [
         "Vị",
-        "Chua rõ, thơm mùi vỏ chanh, ngọt nhiều hay ít là do lượng đường bạn chọn."
+        "Chua rõ, thơm mùi vỏ chanh, ngọt nhiều hay ít là do lượng đường bạn chọn.",
+        "taste sour aroma sweet"
       ],
       [
         "Hợp với ai",
-        "Người thích vị chua, người muốn một món gọn ví: đây là ly rẻ nhất nhóm nước ép."
+        "Người thích vị chua, người muốn một món gọn ví: đây là ly rẻ nhất nhóm nước ép.",
+        "person short coin"
       ],
       [
         "Khi gọi món",
-        "Nói rõ không đường, ít đường hay bình thường. Đá tan làm ly nhạt dần, nên uống khi còn lạnh."
+        "Nói rõ không đường, ít đường hay bình thường. Đá tan làm ly nhạt dần, nên uống khi còn lạnh.",
+        "sugar"
       ]
     ]
   },
@@ -194,15 +218,18 @@
     "about": [
       [
         "Vị",
-        "Ngọt rất nhẹ, hậu vị hơi mằn mặn. Độ ngọt thay đổi theo từng quả dừa."
+        "Ngọt rất nhẹ, hậu vị hơi mằn mặn. Độ ngọt thay đổi theo từng quả dừa.",
+        "taste sweet salt"
       ],
       [
         "Hợp với ai",
-        "Người ngại đồ uống ngọt đậm hoặc chua, và người muốn uống gì đó không có cà phê, không có trà."
+        "Người ngại đồ uống ngọt đậm hoặc chua, và người muốn uống gì đó không có cà phê, không có trà.",
+        "person long no-bean"
       ],
       [
         "Khi gọi món",
-        "Uống nguyên vị là ngon nhất. Muốn biết hôm nay có cùi dừa đi kèm không, bạn hỏi ở quầy."
+        "Uống nguyên vị là ngon nhất. Muốn biết hôm nay có cùi dừa đi kèm không, bạn hỏi ở quầy.",
+        "ask coconut"
       ]
     ]
   },
@@ -217,15 +244,18 @@
     "about": [
       [
         "Vị",
-        "Nhẹ và thơm mùi tép bưởi, ngọt ít, có chút đắng khiến ly nước không bị ngấy."
+        "Nhẹ và thơm mùi tép bưởi, ngọt ít, có chút đắng khiến ly nước không bị ngấy.",
+        "taste pomelo aroma bean"
       ],
       [
         "Hợp với ai",
-        "Người thích vị thanh, không cần ngọt nhiều. Ai không ăn được đắng nên thử nước ép cam trước."
+        "Người thích vị thanh, không cần ngọt nhiều. Ai không ăn được đắng nên thử nước ép cam trước.",
+        "person bob no-sweet"
       ],
       [
         "Đang uống thuốc?",
-        "Bưởi có thể làm thay đổi tác dụng của một số thuốc mỡ máu, huyết áp, chống thải ghép. Hãy hỏi bác sĩ hoặc dược sĩ trước khi gọi."
+        "Bưởi có thể làm thay đổi tác dụng của một số thuốc mỡ máu, huyết áp, chống thải ghép. Hãy hỏi bác sĩ hoặc dược sĩ trước khi gọi.",
+        "doctor"
       ]
     ]
   },
@@ -240,15 +270,18 @@
     "about": [
       [
         "Vị",
-        "Ngọt trước, chua nhẹ theo sau, mùi vỏ cam thoảng rất dễ nhận. Chua nhiều hay ít tuỳ mùa cam."
+        "Ngọt trước, chua nhẹ theo sau, mùi vỏ cam thoảng rất dễ nhận. Chua nhiều hay ít tuỳ mùa cam.",
+        "taste sweet sour aroma"
       ],
       [
         "Hợp với ai",
-        "Người chưa biết gọi gì trong nhóm nước ép. Đây thường là lựa chọn ít khi lệch khẩu vị."
+        "Người chưa biết gọi gì trong nhóm nước ép. Đây thường là lựa chọn ít khi lệch khẩu vị.",
+        "person cap question"
       ],
       [
         "Khi gọi món",
-        "Cam chín vốn đã ngọt, bạn thử dặn không đường trước. Nếu đang dùng thuốc dị ứng, hãy uống thuốc với nước lọc."
+        "Cam chín vốn đã ngọt, bạn thử dặn không đường trước. Nếu đang dùng thuốc dị ứng, hãy uống thuốc với nước lọc.",
+        "sugar"
       ]
     ]
   },
@@ -263,15 +296,18 @@
     "about": [
       [
         "Vị",
-        "Mùi thơm đến trước, vị chua đến sau, hậu ngọt tuỳ lượng đường bạn chọn."
+        "Mùi thơm đến trước, vị chua đến sau, hậu ngọt tuỳ lượng đường bạn chọn.",
+        "taste aroma sour passion"
       ],
       [
         "Hợp với ai",
-        "Người mê đồ chua và thích hương trái cây nhiệt đới thật đậm."
+        "Người mê đồ chua và thích hương trái cây nhiệt đới thật đậm.",
+        "person curly sour"
       ],
       [
         "Khi gọi món",
-        "Nói trước bạn muốn giữ hạt hay lọc bỏ. Mức ít đường là điểm bắt đầu an toàn, thiếu ngọt thì thêm sau."
+        "Nói trước bạn muốn giữ hạt hay lọc bỏ. Mức ít đường là điểm bắt đầu an toàn, thiếu ngọt thì thêm sau.",
+        "strain"
       ]
     ]
   },
@@ -286,15 +322,18 @@
     "about": [
       [
         "Vị",
-        "Ngọt và chua đi cùng nhau, hương dứa chín rất rõ. Dứa còn gọi là thơm hay khóm, không phải quả dừa."
+        "Ngọt và chua đi cùng nhau, hương dứa chín rất rõ. Dứa còn gọi là thơm hay khóm, không phải quả dừa.",
+        "taste sweet sour pineapple"
       ],
       [
         "Hợp với ai",
-        "Người thấy cam hơi hiền, muốn một ly đậm và thơm hơn."
+        "Người thấy cam hơi hiền, muốn một ly đậm và thơm hơn.",
+        "person short fruit"
       ],
       [
         "Khi gọi món",
-        "Vị dứa khá mạnh nên bớt đường vẫn đủ ngọt. Uống xong thấy ngứa hoặc rát miệng thì bạn nên đổi món khác."
+        "Vị dứa khá mạnh nên bớt đường vẫn đủ ngọt. Uống xong thấy ngứa hoặc rát miệng thì bạn nên đổi món khác.",
+        "sugar"
       ]
     ]
   },
@@ -309,15 +348,18 @@
     "about": [
       [
         "Vị",
-        "Ngọt dịu, nhiều nước, có mùi thơm rất riêng của dưa hấu chín. Ngon nhất khi uống lạnh."
+        "Ngọt dịu, nhiều nước, có mùi thơm rất riêng của dưa hấu chín. Ngon nhất khi uống lạnh.",
+        "taste sweet watermelon ice"
       ],
       [
         "Hợp với ai",
-        "Người không ăn được chua, trẻ con và ai muốn một ly giải khát không đậm vị."
+        "Người không ăn được chua, trẻ con và ai muốn một ly giải khát không đậm vị.",
+        "person kid no-sour"
       ],
       [
         "Khi gọi món",
-        "Dưa chín vốn đã ngọt, bạn có thể dặn không thêm đường. Nên uống sớm, để lâu nước dễ tách lớp."
+        "Dưa chín vốn đã ngọt, bạn có thể dặn không thêm đường. Nên uống sớm, để lâu nước dễ tách lớp.",
+        "early"
       ]
     ]
   },
@@ -332,15 +374,18 @@
     "about": [
       [
         "Vị",
-        "Ngọt nhạt, mát, hương lê thoảng nhẹ. Ít đá thì vị rõ hơn."
+        "Ngọt nhạt, mát, hương lê thoảng nhẹ. Ít đá thì vị rõ hơn.",
+        "taste pear ice aroma"
       ],
       [
         "Hợp với ai",
-        "Người không uống được chua và người thích đồ uống êm, không gắt."
+        "Người không uống được chua và người thích đồ uống êm, không gắt.",
+        "person bun no-sour"
       ],
       [
         "Khi gọi món",
-        "Lê đổi màu nhanh sau khi ép, nước ngả nâu nhẹ là bình thường. Bụng dễ đầy hơi thì nên bắt đầu bằng lượng ít."
+        "Lê đổi màu nhanh sau khi ép, nước ngả nâu nhẹ là bình thường. Bụng dễ đầy hơi thì nên bắt đầu bằng lượng ít.",
+        "brown"
       ]
     ]
   },
@@ -355,15 +400,18 @@
     "about": [
       [
         "Vị",
-        "Ngọt trước, chua sau, cuối lưỡi có chút chát của hạt lựu. Uống lạnh thì vị chát dịu bớt."
+        "Ngọt trước, chua sau, cuối lưỡi có chút chát của hạt lựu. Uống lạnh thì vị chát dịu bớt.",
+        "taste sweet sour pomegranate"
       ],
       [
         "Hợp với ai",
-        "Người thích ăn lựu mà ngại tách từng hạt, hoặc muốn thử một ly khác cam, táo."
+        "Người thích ăn lựu mà ngại tách từng hạt, hoặc muốn thử một ly khác cam, táo.",
+        "person long fruit"
       ],
       [
         "Khi gọi món",
-        "Uống từng ngụm nhỏ sẽ rõ vị hơn. Nếu bạn đang dùng thuốc chống đông, hãy hỏi bác sĩ trước."
+        "Uống từng ngụm nhỏ sẽ rõ vị hơn. Nếu bạn đang dùng thuốc chống đông, hãy hỏi bác sĩ trước.",
+        "doctor"
       ]
     ]
   },
@@ -378,15 +426,18 @@
     "about": [
       [
         "Vị",
-        "Không cố định, tuỳ vào những quả được chọn. Thường có cả vị ngọt làm nền và vị chua để cân lại."
+        "Không cố định, tuỳ vào những quả được chọn. Thường có cả vị ngọt làm nền và vị chua để cân lại.",
+        "taste apple watermelon lime"
       ],
       [
         "Hợp với ai",
-        "Người muốn thử nhiều vị cùng lúc, hoặc đi cùng bạn và muốn chia nhau một ly lạ hơn thường ngày."
+        "Người muốn thử nhiều vị cùng lúc, hoặc đi cùng bạn và muốn chia nhau một ly lạ hơn thường ngày.",
+        "friends"
       ],
       [
         "Khi gọi món",
-        "Hỏi quầy hôm nay ly mix có quả gì. Nếu bạn dị ứng hay không ăn được loại nào, hãy nói trước khi đặt."
+        "Hỏi quầy hôm nay ly mix có quả gì. Nếu bạn dị ứng hay không ăn được loại nào, hãy nói trước khi đặt.",
+        "ask orange"
       ]
     ]
   },
@@ -401,15 +452,18 @@
     "about": [
       [
         "Vị",
-        "Mùi ổi chín rất rõ, vị ngọt vừa và chát nhẹ ở cuối. Nước thường hơi sánh chứ không trong."
+        "Mùi ổi chín rất rõ, vị ngọt vừa và chát nhẹ ở cuối. Nước thường hơi sánh chứ không trong.",
+        "taste guava sweet aroma"
       ],
       [
         "Hợp với ai",
-        "Người thích hương trái cây nhiệt đới và muốn đổi khỏi cam, táo quen thuộc."
+        "Người thích hương trái cây nhiệt đới và muốn đổi khỏi cam, táo quen thuộc.",
+        "person cap fruit"
       ],
       [
         "Khi gọi món",
-        "Vị ổi khá đậm nên ít đường vẫn ngon. Để một lúc nước có thể lắng, bạn khuấy đều trước khi uống."
+        "Vị ổi khá đậm nên ít đường vẫn ngon. Để một lúc nước có thể lắng, bạn khuấy đều trước khi uống.",
+        "stir"
       ]
     ]
   },
@@ -424,15 +478,18 @@
     "about": [
       [
         "Vị",
-        "Ngọt êm, hậu vị hơi chát nhẹ của vỏ táo. Táo đỏ thường ngọt hơn, táo xanh thường chua hơn."
+        "Ngọt êm, hậu vị hơi chát nhẹ của vỏ táo. Táo đỏ thường ngọt hơn, táo xanh thường chua hơn.",
+        "taste sweet apple"
       ],
       [
         "Hợp với ai",
-        "Người mới uống nước ép, người sợ chua và ai cần một ly dễ đi cùng đồ ăn sáng."
+        "Người mới uống nước ép, người sợ chua và ai cần một ly dễ đi cùng đồ ăn sáng.",
+        "person curly bread"
       ],
       [
         "Khi gọi món",
-        "Nước táo mới ép đổi sang màu nâu rất nhanh, đó là chuyện bình thường. Uống sớm thì thơm hơn."
+        "Nước táo mới ép đổi sang màu nâu rất nhanh, đó là chuyện bình thường. Uống sớm thì thơm hơn.",
+        "brown"
       ]
     ]
   },
@@ -447,15 +504,18 @@
     "about": [
       [
         "Vị thế nào",
-        "Bơ gần như không ngọt, nên vị chính là béo và bùi. Độ ngọt của ly thường đến từ sữa hoặc đường."
+        "Bơ gần như không ngọt, nên vị chính là béo và bùi. Độ ngọt của ly thường đến từ sữa hoặc đường.",
+        "taste cream avocado"
       ],
       [
         "Độ đặc",
-        "Đây là ly đặc nhất nhóm sinh tố, uống chậm hoặc xúc bằng thìa đều được."
+        "Đây là ly đặc nhất nhóm sinh tố, uống chậm hoặc xúc bằng thìa đều được.",
+        "thick"
       ],
       [
         "Gọi cho hợp ý",
-        "Bạn thích vị bơ rõ thì dặn ít ngọt khi đặt. Muốn biết ly dùng loại sữa nào, hỏi ở quầy."
+        "Bạn thích vị bơ rõ thì dặn ít ngọt khi đặt. Muốn biết ly dùng loại sữa nào, hỏi ở quầy.",
+        "sugar"
       ]
     ]
   },
@@ -470,15 +530,18 @@
     "about": [
       [
         "Vị thế nào",
-        "Chuối chín cho vị ngọt sẵn và mùi thơm rõ, gần như không có vị chua."
+        "Chuối chín cho vị ngọt sẵn và mùi thơm rõ, gần như không có vị chua.",
+        "taste sweet aroma"
       ],
       [
         "Độ đặc",
-        "Sánh và mượt hơn dâu hay xoài, nhẹ hơn sinh tố bơ một chút."
+        "Sánh và mượt hơn dâu hay xoài, nhẹ hơn sinh tố bơ một chút.",
+        "thick"
       ],
       [
         "Gọi cho hợp ý",
-        "Chuối đã ngọt, bạn có thể thử ly ít đường trước rồi thêm sau. Nên uống sớm vì chuối xay để lâu dễ sẫm màu."
+        "Chuối đã ngọt, bạn có thể thử ly ít đường trước rồi thêm sau. Nên uống sớm vì chuối xay để lâu dễ sẫm màu.",
+        "sugar"
       ]
     ]
   },
@@ -493,15 +556,18 @@
     "about": [
       [
         "Vị thế nào",
-        "Dâu có vị chua rõ đi kèm hương thơm, nên ly ngon nhất khi chua và ngọt cân nhau."
+        "Dâu có vị chua rõ đi kèm hương thơm, nên ly ngon nhất khi chua và ngọt cân nhau.",
+        "taste sour strawberry sweet"
       ],
       [
         "Cảm giác khi uống",
-        "Nhẹ và loãng hơn bơ, chuối. Thỉnh thoảng bạn sẽ gặp hạt dâu li ti."
+        "Nhẹ và loãng hơn bơ, chuối. Thỉnh thoảng bạn sẽ gặp hạt dâu li ti.",
+        "look"
       ],
       [
         "Gọi cho hợp ý",
-        "Sợ chua thì nói trước ở quầy. Thích đúng vị dâu thì dặn ít ngọt."
+        "Sợ chua thì nói trước ở quầy. Thích đúng vị dâu thì dặn ít ngọt.",
+        "ask sour"
       ]
     ]
   },
@@ -516,15 +582,18 @@
     "about": [
       [
         "Vị thế nào",
-        "Vị chua dịu hơn dâu, ngọt vừa, thơm nhẹ. Màu tím nằm ở lớp vỏ của quả."
+        "Vị chua dịu hơn dâu, ngọt vừa, thơm nhẹ. Màu tím nằm ở lớp vỏ của quả.",
+        "taste sweet blueberry aroma"
       ],
       [
         "Cảm giác khi uống",
-        "Vì xay cả vỏ, bạn có thể thấy những vụn tím nhỏ trong ly."
+        "Vì xay cả vỏ, bạn có thể thấy những vụn tím nhỏ trong ly.",
+        "look"
       ],
       [
         "Gọi cho hợp ý",
-        "Muốn giữ vị quả thì dặn ít ngọt. Bạn cũng có thể hỏi ở quầy hôm nay dùng quả tươi hay đông lạnh."
+        "Muốn giữ vị quả thì dặn ít ngọt. Bạn cũng có thể hỏi ở quầy hôm nay dùng quả tươi hay đông lạnh.",
+        "frozen"
       ]
     ]
   },
@@ -539,15 +608,18 @@
     "about": [
       [
         "Vị thế nào",
-        "Xoài chín cho vị ngọt đậm, hậu hơi chua nhẹ và mùi rất thơm."
+        "Xoài chín cho vị ngọt đậm, hậu hơi chua nhẹ và mùi rất thơm.",
+        "taste sweet mango aroma"
       ],
       [
         "Độ đặc",
-        "Sánh vừa, mịn, dễ uống với cả người không quen sinh tố béo."
+        "Sánh vừa, mịn, dễ uống với cả người không quen sinh tố béo.",
+        "thick"
       ],
       [
         "Gọi cho hợp ý",
-        "Xoài là quả ngọt nhất nhóm, nên ít đường vẫn đủ vị. Muốn chua hơn, bạn thử dâu hoặc việt quất."
+        "Xoài là quả ngọt nhất nhóm, nên ít đường vẫn đủ vị. Muốn chua hơn, bạn thử dâu hoặc việt quất.",
+        "sugar"
       ]
     ]
   },
@@ -562,15 +634,18 @@
     "about": [
       [
         "Vị thế nào",
-        "Chua dịu, sánh, có hậu ngọt nhẹ. Để lạnh thì vị rõ và mát hơn."
+        "Chua dịu, sánh, có hậu ngọt nhẹ. Để lạnh thì vị rõ và mát hơn.",
+        "taste sour ice sweet"
       ],
       [
         "Ăn kèm gì",
-        "Hợp với trái cây tươi hoặc một nắm hạt bùi. Muốn thêm topping, bạn chọn khi đặt món."
+        "Hợp với trái cây tươi hoặc một nắm hạt bùi. Muốn thêm topping, bạn chọn khi đặt món.",
+        "pair fruit seed"
       ],
       [
         "Dặn trước",
-        "Muốn ít ngọt hoặc cần biết có gì trong cốc, bạn hỏi ở quầy trước khi gọi."
+        "Muốn ít ngọt hoặc cần biết có gì trong cốc, bạn hỏi ở quầy trước khi gọi.",
+        "ask"
       ]
     ]
   },
@@ -585,15 +660,18 @@
     "about": [
       [
         "Trong ly thường có",
-        "Trà pha loãng, nước cốt chanh, đường và đá. Tỉ lệ mỗi nơi một khác, bạn hỏi quầy nếu muốn biết nền trà."
+        "Trà pha loãng, nước cốt chanh, đường và đá. Tỉ lệ mỗi nơi một khác, bạn hỏi quầy nếu muốn biết nền trà.",
+        "drop ice leaf lime sweet"
       ],
       [
         "Vị đầu lưỡi",
-        "Chua trước, chát rất nhẹ theo sau. Ít đường thì mùi trà rõ hơn."
+        "Chua trước, chát rất nhẹ theo sau. Ít đường thì mùi trà rõ hơn.",
+        "taste sour leaf"
       ],
       [
         "Gọi cùng",
-        "Một phần hướng dương 20k là vừa cho hai người ngồi lâu."
+        "Một phần hướng dương 20k là vừa cho hai người ngồi lâu.",
+        "pair cup bowl"
       ]
     ]
   },
@@ -608,15 +686,18 @@
     "about": [
       [
         "Bốn thứ trong ly",
-        "Trà nền, đào ngâm, cam và sả. Đào cho vị ngọt, cam cho vị chua, sả cho mùi thơm."
+        "Trà nền, đào ngâm, cam và sả. Đào cho vị ngọt, cam cho vị chua, sả cho mùi thơm.",
+        "drop orange leaf peach lemongrass"
       ],
       [
         "Vì sao giá cao hơn",
-        "Món này nhiều nguyên liệu nhất nhóm trà, 40k một ly, trong khi trà chanh hay trà gừng 25k."
+        "Món này nhiều nguyên liệu nhất nhóm trà, 40k một ly, trong khi trà chanh hay trà gừng 25k.",
+        "price peach orange lemongrass"
       ],
       [
         "Mẹo nhỏ",
-        "Ly có lát cam và nhánh sả thì dầm nhẹ trước ngụm đầu, mùi thơm sẽ rõ hơn."
+        "Ly có lát cam và nhánh sả thì dầm nhẹ trước ngụm đầu, mùi thơm sẽ rõ hơn.",
+        "muddle orange lemongrass"
       ]
     ]
   },
@@ -631,15 +712,18 @@
     "about": [
       [
         "Vị dâu đến từ đâu",
-        "Có nơi dầm dâu, có nơi dùng siro hoặc mứt dâu. Hỏi quầy một câu là biết ly của bạn thuộc kiểu nào."
+        "Có nơi dầm dâu, có nơi dùng siro hoặc mứt dâu. Hỏi quầy một câu là biết ly của bạn thuộc kiểu nào.",
+        "ask strawberry"
       ],
       [
         "Khác sinh tố dâu",
-        "Trà dâu trong và loãng, còn sinh tố dâu xay cả quả nên đặc và no hơn. Giá cũng chênh: 25k và 40k."
+        "Trà dâu trong và loãng, còn sinh tố dâu xay cả quả nên đặc và no hơn. Giá cũng chênh: 25k và 40k.",
+        "compare sinh-to-dau"
       ],
       [
         "Hợp với ai",
-        "Người không quen vị chát của trà, hoặc nhóm bạn muốn một ly màu đẹp để chụp ảnh."
+        "Người không quen vị chát của trà, hoặc nhóm bạn muốn một ly màu đẹp để chụp ảnh.",
+        "camera"
       ]
     ]
   },
@@ -654,15 +738,18 @@
     "about": [
       [
         "Mức cay",
-        "Gừng giã hoặc thái mỏng, ngâm càng lâu càng cay. Bạn ngại cay thì dặn trước khi pha."
+        "Gừng giã hoặc thái mỏng, ngâm càng lâu càng cay. Bạn ngại cay thì dặn trước khi pha.",
+        "spicy"
       ],
       [
         "Nên uống nóng",
-        "Hơi nóng làm mùi gừng bốc lên rõ. Chờ vài phút cho bớt bỏng rồi nhấp từng ngụm."
+        "Hơi nóng làm mùi gừng bốc lên rõ. Chờ vài phút cho bớt bỏng rồi nhấp từng ngụm.",
+        "hotmug"
       ],
       [
         "Trên menu",
-        "25k, cùng mức với trà chanh, trà dâu và trà hoa cúc."
+        "25k, cùng mức với trà chanh, trà dâu và trà hoa cúc.",
+        "board"
       ]
     ]
   },
@@ -677,15 +764,18 @@
     "about": [
       [
         "Hoa cúc nào",
-        "Menu ghi tên tiếng Anh là Chamomile tea, thường gọi là cúc La Mã. Muốn biết chắc loại hoa, bạn hỏi ở quầy."
+        "Menu ghi tên tiếng Anh là Chamomile tea, thường gọi là cúc La Mã. Muốn biết chắc loại hoa, bạn hỏi ở quầy.",
+        "flower"
       ],
       [
         "Nóng hay đá",
-        "Uống nóng thì mùi hoa rõ hơn. Trời oi, bạn hỏi quán pha lạnh được không."
+        "Uống nóng thì mùi hoa rõ hơn. Trời oi, bạn hỏi quán pha lạnh được không.",
+        "hotcold"
       ],
       [
         "Độ ngọt",
-        "Vị cúc nhẹ nên dễ bị đường lấn. Nên dặn ít ngọt ở lần gọi đầu."
+        "Vị cúc nhẹ nên dễ bị đường lấn. Nên dặn ít ngọt ở lần gọi đầu.",
+        "sugar"
       ]
     ]
   },
@@ -700,15 +790,18 @@
     "about": [
       [
         "Nền trà",
-        "Thường là trà đen pha đậm để không bị sữa lấn vị."
+        "Thường là trà đen pha đậm để không bị sữa lấn vị.",
+        "teapot"
       ],
       [
         "Uống sao cho ngon",
-        "Khuấy đều cho sữa và trà quyện vào nhau rồi uống khi đá chưa tan nhiều."
+        "Khuấy đều cho sữa và trà quyện vào nhau rồi uống khi đá chưa tan nhiều.",
+        "stir"
       ],
       [
         "Nếu bạn ngại ngọt",
-        "Dặn quầy giảm sữa đặc hoặc đường. Vị trà sẽ rõ và chát hơn một chút."
+        "Dặn quầy giảm sữa đặc hoặc đường. Vị trà sẽ rõ và chát hơn một chút.",
+        "sugar can"
       ]
     ]
   },
@@ -723,15 +816,18 @@
     "about": [
       [
         "Trong ly thường có",
-        "Trà xanh kiểu Thái pha đậm, sữa và đá. Muốn bớt ngọt, bạn dặn ngay lúc gọi."
+        "Trà xanh kiểu Thái pha đậm, sữa và đá. Muốn bớt ngọt, bạn dặn ngay lúc gọi.",
+        "drop ice leaf milk"
       ],
       [
         "So với trà Thái đỏ",
-        "Thanh và ít chát hơn, màu xanh nhạt thay vì cam đỏ. Hai món cùng giá 35k."
+        "Thanh và ít chát hơn, màu xanh nhạt thay vì cam đỏ. Hai món cùng giá 35k.",
+        "compare tra-thai-do"
       ],
       [
         "Thêm topping",
-        "Mỗi phần topping cộng 5k. Ly đã béo sẵn nên một phần thường là đủ."
+        "Mỗi phần topping cộng 5k. Ly đã béo sẵn nên một phần thường là đủ.",
+        "topping"
       ]
     ]
   }

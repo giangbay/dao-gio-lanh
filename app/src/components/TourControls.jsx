@@ -1,20 +1,27 @@
+import { useEffect, useState } from "react";
 import { FLOORS, SIDES, WALL_MODES } from "../tour/floors.js";
 import Icon from "./Icon.jsx";
 
-/** Bảng tầng: bấm tên để vào xem một tầng, bấm mắt để ẩn hay hiện tầng đó. */
-export function FloorPanel({ tour, view }) {
+/** Bảng tầng: bấm tên để vào xem một tầng, bấm mắt để ẩn hay hiện tầng đó. isShort: chỉ ghi số tầng, không có mắt. */
+export function FloorPanel({ tour, view, isShort = false, onPick }) {
   const whole = !view.focus && !view.side && view.shown.every(Boolean);
+  const pick = (action) => () => {
+    action();
+    onPick?.();
+  };
   return (
-    <div className="tour-floors" role="group" aria-label="Tầng">
-      <button type="button" className="tour-whole" aria-pressed={whole} onClick={() => tour.showAll()}>Cả căn nhà</button>
+    <div className={`tour-floors${isShort ? " is-short" : ""}`} role="group" aria-label="Tầng">
+      <button type="button" className="tour-whole" aria-pressed={whole} onClick={pick(() => tour.showAll())}>{isShort ? "Cả nhà" : "Cả căn nhà"}</button>
       {[...FLOORS].reverse().map(({ id, label }) => {
         const shown = view.shown[id - 1];
         return (
           <div key={id} className={shown ? "" : "is-hidden"}>
-            <button type="button" aria-pressed={view.focus === id} onClick={() => tour.showFloor(id)}>{label}</button>
-            <button type="button" aria-pressed={shown} aria-label={`${shown ? "Ẩn" : "Hiện"} ${label.toLowerCase()}`} onClick={() => tour.toggleFloor(id)}>
-              <Icon name={shown ? "eye" : "eyeOff"} />
-            </button>
+            <button type="button" aria-pressed={view.focus === id} aria-label={isShort ? label : undefined} onClick={pick(() => tour.showFloor(id))}>{isShort ? `T${id}` : label}</button>
+            {!isShort && (
+              <button type="button" aria-pressed={shown} aria-label={`${shown ? "Ẩn" : "Hiện"} ${label.toLowerCase()}`} onClick={() => tour.toggleFloor(id)}>
+                <Icon name={shown ? "eye" : "eyeOff"} />
+              </button>
+            )}
           </div>
         );
       })}
@@ -22,21 +29,80 @@ export function FloorPanel({ tour, view }) {
   );
 }
 
-/** Năm mặt của căn nhà và cách hiện tường. */
+/** Năm mặt của căn nhà. */
+function SideGroup({ tour, view }) {
+  return (
+    <div role="group" aria-label="Nhìn từ phía">
+      <span>Nhìn từ</span>
+      {SIDES.map(({ id, label }) => (
+        <button key={id} type="button" aria-pressed={view.side === id} onClick={() => tour.showSide(id)}>{label}</button>
+      ))}
+    </div>
+  );
+}
+
+/** Cách hiện tường và mái. */
+function WallGroup({ tour, view }) {
+  return (
+    <div role="group" aria-label="Tường và mái">
+      <span>Tường</span>
+      {WALL_MODES.map(({ id, label }) => (
+        <button key={id} type="button" aria-pressed={view.walls === id} onClick={() => tour.setWalls(id)}>{label}</button>
+      ))}
+    </div>
+  );
+}
+
+/** Tự xoay, phóng to, thu nhỏ. */
+export function ZoomGroup({ tour, view, canTurn }) {
+  return (
+    <span className="tour-zoom">
+      {canTurn && <button type="button" aria-label="Tự động xoay" aria-pressed={view.auto} onClick={() => tour.setAuto(!view.auto)}><Icon name="turn" /></button>}
+      <button type="button" aria-label="Phóng to" onClick={() => tour.zoom(0.8)}><Icon name="plus" /></button>
+      <button type="button" aria-label="Thu nhỏ" onClick={() => tour.zoom(1.25)}><Icon name="minus" /></button>
+    </span>
+  );
+}
+
 export function ViewBar({ tour, view }) {
   return (
     <div className="tour-viewbar">
-      <div role="group" aria-label="Nhìn từ phía">
-        <span>Nhìn từ</span>
-        {SIDES.map(({ id, label }) => (
-          <button key={id} type="button" aria-pressed={view.side === id} onClick={() => tour.showSide(id)}>{label}</button>
+      <SideGroup tour={tour} view={view} />
+      <WallGroup tour={tour} view={view} />
+    </div>
+  );
+}
+
+const TRAYS = [["floor", "floors", "Tầng"], ["side", "cube", "Góc nhìn"], ["wall", "wall", "Tường"]];
+
+/**
+ * Điện thoại: mọi nút nằm trong một thanh mỏng ở đáy, phần còn lại của màn hình dành trọn cho mô hình.
+ * Mỗi lần chỉ mở một ngăn; chạm vào mô hình hoặc chọn xong tầng là ngăn tự đóng.
+ */
+export function TourBar({ tour, view, onWalk, onRobot, onEdit }) {
+  const [tray, setTray] = useState("");
+  const close = () => setTray("");
+  useEffect(() => {
+    const onDown = (event) => { if (event.target.closest?.(".tour-canvas")) setTray(""); };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, []);
+  return (
+    <div className="tour-dock">
+      {tray && (
+        <div className="tour-tray" id="tour-tray" key={tray}>
+          {tray === "floor" && <FloorPanel tour={tour} view={view} onPick={close} />}
+          {tray === "side" && <><SideGroup tour={tour} view={view} /><ZoomGroup tour={tour} view={view} canTurn /></>}
+          {tray === "wall" && <WallGroup tour={tour} view={view} />}
+        </div>
+      )}
+      <div className="tour-bar" role="group" aria-label="Điều khiển mô hình 3D">
+        {TRAYS.map(([id, icon, label]) => (
+          <button key={id} type="button" aria-expanded={tray === id} aria-controls="tour-tray" onClick={() => setTray(tray === id ? "" : id)}><Icon name={icon} />{label}</button>
         ))}
-      </div>
-      <div role="group" aria-label="Tường và mái">
-        <span>Tường</span>
-        {WALL_MODES.map(({ id, label }) => (
-          <button key={id} type="button" aria-pressed={view.walls === id} onClick={() => tour.setWalls(id)}>{label}</button>
-        ))}
+        <button type="button" onClick={onWalk}><Icon name="walk" />Đi dạo</button>
+        <button type="button" onClick={onRobot}><Icon name="robot" />Robot</button>
+        <button type="button" onClick={onEdit}><Icon name="sofa" />Xếp đồ</button>
       </div>
     </div>
   );
@@ -67,7 +133,7 @@ export function FurniturePanel({ tour, items }) {
             <button type="button" disabled={!items.removed} onClick={() => restore()}>Khôi phục đồ đã xoá{items.removed ? ` (${items.removed})` : ""}</button>
             <button type="button" onClick={() => reset()}>Đặt lại bố trí</button>
           </div>
-          <p>Giữ chuột phải rồi kéo để xoay góc nhìn. Bố trí chỉ lưu trên máy này, người khác không thấy.</p>
+          <p><span>Giữ chuột phải rồi kéo để xoay góc nhìn. </span>Bố trí chỉ lưu trên máy này, người khác không thấy.</p>
         </>
       )}
     </div>

@@ -515,7 +515,9 @@
   display: none;
 }
 
-.card-track a {
+.card-track > span {
+  display: block;
+  cursor: pointer;
   width: 100%;
   flex: 0 0 100%;
   background: var(--plate-soft);
@@ -647,7 +649,16 @@
   letter-spacing: -0.005em;
 }
 
-/* Cả thẻ bấm được để mở món, riêng nút cộng nằm trên. */
+/* Mũi tên nhỏ sau tên: cho khách biết bấm phần chữ là mở trang món. */
+.drink-copy a .icon {
+  width: 13px;
+  height: 13px;
+  color: var(--plate);
+  transition: translate 0.25s var(--ease);
+  vertical-align: -1px;
+}
+
+/* Cả thẻ bấm được để mở món, riêng phần ảnh và nút cộng nằm trên. */
 .drink-copy a::after {
   position: absolute;
   inset: 0;

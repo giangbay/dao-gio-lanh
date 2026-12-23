@@ -8,11 +8,12 @@ import ProductGallery from "../components/ProductGallery.jsx";
 import { RichTextContent } from "../components/RichTextEditor.jsx";
 import SeoMetadata from "../components/SeoMetadata.jsx";
 import { DrinkPhoto } from "../components/StockPhoto.jsx";
+import Toon from "../components/Toon.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useOrder } from "../context/OrderContext.jsx";
 import { formatPrice } from "../format.js";
 import { getMenuCategory, isShopCategory } from "../menuCategories.js";
-import { getMenuItemPath } from "../menuSlug.js";
+import { getMenuItemPath, slugifyMenuName } from "../menuSlug.js";
 import { postsAbout, productGuide, productNeighbours, productPhotos, productTone, similarProducts, takesTopping } from "../productGuides.js";
 import { menuItemMeta } from "../seo.js";
 
@@ -28,7 +29,7 @@ function Stepper({ name, value, min = 0, disabled, onChange }) {
   );
 }
 
-/** Chọn topping, số ly rồi thêm vào giỏ; nút ghi sẵn tổng tiền gồm cả topping. */
+/** Một thẻ duy nhất để đặt: giá, số ly, topping và nút thêm vào giỏ. Giá đổi theo số ly và topping nên chỉ cần hiện một chỗ. */
 function Buy({ item }) {
   const { addToOrder } = useOrder();
   const [quantity, setQuantity] = useState(1);
@@ -36,6 +37,8 @@ function Buy({ item }) {
   const [added, setAdded] = useState("");
   const timer = useRef(0);
   const isSoldOut = item.status === "soldout";
+  const total = item.price * quantity + toppings * TOPPING_PRICE;
+  const sum = [quantity > 1 && `${quantity} × ${formatPrice(item.price)}`, toppings > 0 && `${toppings} topping`].filter(Boolean).join(", ");
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   function add() {
@@ -49,10 +52,14 @@ function Buy({ item }) {
 
   return (
     <div className="buy">
+      <div className="buy-top">
+        <p className="buy-price"><strong key={total}>{formatPrice(total)}</strong>{sum && <small>{sum}</small>}</p>
+        <Stepper name="Ly" value={quantity} min={1} disabled={isSoldOut} onChange={setQuantity} />
+      </div>
       {takesTopping(item) && (
         toppings === 0 ? (
           <button className="buy-topping" type="button" disabled={isSoldOut} onClick={() => setToppings(1)}>
-            <Icon name="plus" /> Thêm topping <b>+{formatPrice(TOPPING_PRICE)}</b>
+            Thêm topping <b>+{formatPrice(TOPPING_PRICE)}</b> <Icon name="plus" />
           </button>
         ) : (
           <div className="buy-topping is-on">
@@ -61,18 +68,37 @@ function Buy({ item }) {
           </div>
         )
       )}
-      <div className="buy-row">
-        <Stepper name="Ly" value={quantity} min={1} disabled={isSoldOut} onChange={setQuantity} />
-        <button className={`button buy-add${added ? " is-added" : ""}`} type="button" disabled={isSoldOut} onClick={add}>
-          <Icon name={added ? "check" : "bag"} />
-          {isSoldOut ? "Tạm hết" : added || <>Thêm vào giỏ <span>{formatPrice(item.price * quantity + toppings * TOPPING_PRICE)}</span></>}
-        </button>
-      </div>
+      <button className={`button buy-add${added ? " is-added" : ""}`} type="button" disabled={isSoldOut} onClick={add}>
+        <Icon name={added ? "check" : "bag"} /> {isSoldOut ? "Tạm hết" : added || "Thêm vào giỏ"}
+      </button>
     </div>
   );
 }
 
-/** Trang sản phẩm: ảnh, giá, nút đặt, món tương ứng và bài viết gọn trong một màn hình. */
+/** Kể về món: mỗi đoạn một hình hoạt hoạ khớp với chữ. Quán tự viết giới thiệu riêng thì hiện nguyên bài đó. */
+function About({ item, guide }) {
+  const slug = slugifyMenuName(item.name);
+  return (
+    <section className="product-about" aria-label={`Giới thiệu ${item.name}`}>
+      {item.introduction ? (
+        <article>
+          <Toon slug={slug} category={item.category} />
+          <RichTextContent className="menu-item-introduction-content" content={item.introduction} />
+        </article>
+      ) : guide.about.map(([title, text, scene]) => (
+        <article key={title}>
+          <Toon scene={scene} slug={slug} category={item.category} />
+          <div>
+            <h2>{title}</h2>
+            <p>{text}</p>
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+}
+
+/** Trang sản phẩm: ảnh, thẻ đặt món, món trước và món sau, kể về món, rồi tới món tương ứng và bài viết. */
 export default function ProductPage({ item, items, posts }) {
   const { user } = useAuth();
   const isShopItem = isShopCategory(item.category);
@@ -109,7 +135,6 @@ export default function ProductPage({ item, items, posts }) {
               <h1>{item.name}</h1>
               {item.englishName && <p lang="en">{item.englishName}</p>}
             </div>
-            <p className="product-price">{formatPrice(item.price)}</p>
             {lead && <p className="product-lead">{lead}</p>}
             <Buy key={item.id} item={item} />
             <ul className="product-facts">
@@ -118,6 +143,8 @@ export default function ProductPage({ item, items, posts }) {
             </ul>
             {user?.role === "admin" && <Link className="text-link" to={`/admin/menu?edit=${encodeURIComponent(item.id)}`}>Sửa món này</Link>}
           </div>
+
+          {(item.introduction || guide) && <About item={item} guide={guide} />}
 
           <aside className="product-side">
             {similar.items.length > 0 && (
@@ -153,17 +180,6 @@ export default function ProductPage({ item, items, posts }) {
           </aside>
         </div>
       </section>
-
-      {(item.introduction || guide) && (
-        <section className="product-about" aria-labelledby="ve-mon">
-          <div className="container">
-            <h2 id="ve-mon">Về {item.name.toLowerCase()}</h2>
-            {item.introduction
-              ? <RichTextContent className="menu-item-introduction-content" content={item.introduction} />
-              : <dl>{guide.about.map(([title, text]) => <div key={title}><dt>{title}</dt><dd>{text}</dd></div>)}</dl>}
-          </div>
-        </section>
-      )}
 
       <section className="product-reviews"><div className="container"><MenuReviews menuId={item.id} menuName={item.name} /></div></section>
     </>
