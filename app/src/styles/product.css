@@ -863,33 +863,31 @@ body:has(.product) .order-dock {
   }
 }
 
-/* ---------- Thẻ món có ảnh xoè quạt ---------- */
+/* ---------- Thẻ món có bộ ảnh xoè nhẹ ---------- */
 .drink-grid.is-fans {
-  gap: 34px 26px;
-  padding-top: 14px;
-}
-
-.drink.is-fan {
-  overflow: visible;
-  background: linear-gradient(#fff, #f7faff);
+  gap: 22px;
 }
 
 .drink.is-fan:hover {
-  z-index: 2;
+  translate: none;
 }
 
+/* Cả bộ ảnh nằm gọn trong khung này: rê chuột hay kéo ảnh cũng không lấn sang thẻ bên cạnh. */
 .is-fan .drink-photo {
-  overflow: visible;
-  background: none;
-  aspect-ratio: 1 / 0.96;
+  z-index: 1;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--tone, #a9c4f0) 34%, #fff), color-mix(in srgb, var(--tone, #a9c4f0) 12%, #fff));
+  aspect-ratio: 1 / 0.84;
 }
 
 .is-fan .drink-flag {
   z-index: 12;
 }
 
+/* spread: ảnh hai bên ló ra bao nhiêu. tilt: nghiêng bao nhiêu. Chỉ ảnh giữa và hai ảnh kề hiện ra, ảnh còn lại nằm khuất phía sau. */
 .fan {
-  --step: 0deg;
+  --spread: 0;
+  --tilt: 0deg;
 
   position: absolute;
   padding: 0;
@@ -901,49 +899,48 @@ body:has(.product) .order-dock {
   user-select: none;
 }
 
+.fan[data-open] {
+  --spread: 32%;
+  --tilt: 5deg;
+}
+
 .fan :is(li, button) {
   cursor: grab;
   touch-action: pan-y;
-}
-
-/* Đang kéo: quạt bám sát tay, xoè rộng hẳn ra. */
-.fan[data-dragging] {
-  --step: 21deg;
 }
 
 .fan[data-dragging] :is(li, button) {
   cursor: grabbing;
 }
 
-.fan[data-dragging] li {
-  transition: transform 0.13s linear;
-}
-
-.fan[data-open] {
-  --step: 13deg;
-}
-
-/* Số ảnh chẵn thì một bên nhiều hơn một ảnh: kéo cả quạt lệch lại cho cân. */
-.fan[data-even] {
-  translate: -5% 0;
-}
-
 .fan li {
   position: absolute;
   z-index: calc(10 - var(--away));
-  top: 0;
-  left: 25%;
+  top: 8%;
+  left: 23%;
   overflow: hidden;
-  width: 50%;
+  width: 54%;
   border: 4px solid #fff;
   border-radius: 18px;
-  pointer-events: auto;
-  aspect-ratio: 4 / 5.3;
+  aspect-ratio: 4 / 5.2;
   background: var(--plate-soft);
-  box-shadow: 0 4px 9px -3px rgb(14 29 60 / 34%);
-  transform: rotate(calc((var(--place) + var(--shift, 0)) * var(--step))) translateY(calc(var(--away) * 3%)) scale(calc(1.06 - var(--away) * 0.05));
-  transform-origin: 50% 118%;
-  transition: transform 0.7s cubic-bezier(0.2, 1.1, 0.3, 1), box-shadow 0.3s;
+  box-shadow: 0 10px 22px -12px rgb(14 29 60 / 52%);
+  opacity: 0;
+  transform:
+    translateX(calc((var(--place) + var(--shift, 0)) * var(--spread)))
+    rotate(calc((var(--place) + var(--shift, 0)) * var(--tilt)))
+    scale(calc(1 - var(--away) * 0.12));
+  transform-origin: 50% 90%;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+}
+
+.fan li[data-shown] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.fan[data-dragging] li {
+  transition: transform 0.12s linear, opacity 0.2s ease;
 }
 
 .fan img {
@@ -954,15 +951,15 @@ body:has(.product) .order-dock {
   user-select: none;
 }
 
-/* Ảnh phía sau tối hơn một chút. Dùng một lớp phủ thay cho filter, vì filter bắt máy vẽ lại từng ảnh khi cuộn. */
+/* Ảnh phía sau phủ một lớp trắng mờ, để mắt nhìn ngay vào ảnh giữa. Dùng lớp phủ thay cho filter vì filter bắt máy vẽ lại từng ảnh khi cuộn. */
 .fan li::after {
   position: absolute;
-  background: rgb(14 29 60 / 17%);
+  background: rgb(255 255 255 / 46%);
   content: "";
   inset: 0;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.4s;
+  transition: opacity 0.5s ease;
 }
 
 .fan li:not([data-morph])::after {
@@ -981,29 +978,29 @@ body:has(.product) .order-dock {
   outline-offset: -5px;
 }
 
+/* Rê chuột: thẻ đứng yên, hai ảnh bên ló thêm một chút, ảnh giữa nhích lên. */
 @media (hover: hover) {
-  .drink.is-fan:hover .fan {
-    --step: 20deg;
+  .drink.is-fan:hover .fan[data-open]:not([data-dragging]) {
+    --spread: 37%;
+    --tilt: 6deg;
   }
 
-  .fan li:not([data-morph]):hover {
-    box-shadow: 0 16px 30px -8px rgb(14 29 60 / 60%);
-    transform: rotate(calc((var(--place) + var(--shift, 0)) * var(--step))) translateY(calc(var(--away) * 3% - 7%)) scale(calc(1.08 - var(--away) * 0.05));
+  .drink.is-fan:hover .fan:not([data-dragging]) li[data-morph] {
+    transform: translateY(-2.5%) scale(1.035);
   }
 
-  .fan li:not([data-morph]):hover::after {
+  .drink.is-fan:hover .fan li:not([data-morph])::after {
+    opacity: 0.55;
+  }
+
+  .drink.is-fan .fan li:not([data-morph]):hover::after {
     opacity: 0;
   }
 }
 
-/* Phần ảnh chỉ để xem và đổi ảnh; phần chữ bên dưới mới mở trang món. */
-.is-fan .drink-photo {
-  z-index: 1;
-}
-
 @media (max-width: 640px) {
   .drink-grid.is-fans {
-    gap: 26px 14px;
+    gap: 14px;
   }
 
   .fan li {

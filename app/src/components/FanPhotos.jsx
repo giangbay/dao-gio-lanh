@@ -9,7 +9,7 @@ const FLING = 0.45; // điểm ảnh mỗi mili giây
 const FLICK = { time: 360, length: 20 }; // vuốt nhanh và ngắn: luôn sang đúng một ảnh
 
 /**
- * Ảnh của món xoè như quạt bài. Cuộn tới thì bộ ảnh mở ra, rê chuột thì xoè rộng hơn.
+ * Ba ảnh của món xếp gọn trong khung: một ảnh giữa, hai ảnh kề ló ra hai bên. Cuộn tới thì bộ ảnh mở ra, rê chuột thì ló thêm một chút.
  * Ảnh bên cạnh chỉ tải khi thẻ sắp vào màn hình, nên trang menu 32 món vẫn nhẹ.
  * Vuốt ngang bằng ngón tay hoặc giữ chuột kéo thì cả quạt xoay theo; bấm ảnh bên cạnh thì ảnh đó lên trước, bấm ảnh đang ở trước thì sang ảnh kế.
  * Bấm ảnh không mở trang món: việc đó dành cho tên và phần chữ của thẻ.
@@ -92,7 +92,6 @@ export default function FanPhotos({ item, loading = "lazy" }) {
       className="fan"
       ref={ref}
       data-open={isOpen || undefined}
-      data-even={count % 2 === 0 || undefined}
       aria-label={`${count} ảnh ${item.name}`}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -103,7 +102,7 @@ export default function FanPhotos({ item, loading = "lazy" }) {
         const place = ((index - front + count + half) % count) - half; // 0 là ảnh ở trước, âm là bên trái
         const stock = stockPhotoOf(photo.url);
         return (
-          <li key={photo.url} style={{ "--place": place, "--away": Math.abs(place) }} data-morph={place === 0 ? "" : undefined}>
+          <li key={photo.url} style={{ "--place": place, "--away": Math.abs(place) }} data-shown={Math.abs(place) < 2 || undefined} data-morph={place === 0 ? "" : undefined}>
             {(place === 0 || isNear) && <img
               style={focusStyle(photo.url)}
               src={stock ? stockSrc(stock.key, 480) : photo.url}

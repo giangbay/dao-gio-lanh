@@ -13,7 +13,7 @@ export default function EmptyTicket() {
         <text x="59" y="75" textAnchor="middle" fill="#fff">448</text>
         <path d="M14 106h90" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
       </svg>
-      <p><strong>Chưa có món nào</strong>Bấm vào món để thêm vào đơn. Bấm nhiều lần để tăng số ly.</p>
+      <p><strong>Chưa có món nào</strong>Bấm dấu + ở món để thêm vào đơn. Bấm nhiều lần để tăng số ly.</p>
     </div>
   );
 }

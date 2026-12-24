@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { amountText, recipeOf, SIZES, sourcesOf, SWEETNESS, tally } from "../recipes.js";
+import { amountText, recipeOf, sourcesOf, SWEETNESS, tally } from "../recipes.js";
 import { Thing } from "./Toon.jsx";
 
 const TOP = 14;
@@ -52,12 +52,11 @@ function Choice({ label, options, value, onChange }) {
   );
 }
 
-/** Công thức định lượng: chọn cỡ ly và độ ngọt thì lượng nguyên liệu, tầng nước trong ly và số calo đổi theo. */
+/** Công thức định lượng cho một ly như quán đang bán: chọn độ ngọt thì lượng nguyên liệu, tầng nước trong ly và số calo đổi theo. */
 export default function Recipe({ item }) {
   const recipe = recipeOf(item);
-  const [size, setSize] = useState(SIZES[1]);
   const [sweet, setSweet] = useState(SWEETNESS[0]);
-  const result = useMemo(() => recipe && tally(recipe, { size: size.scale, sweet: sweet.scale }), [recipe, size, sweet]);
+  const result = useMemo(() => recipe && tally(recipe, { sweet: sweet.scale }), [recipe, sweet]);
   if (!recipe) return null;
   const isSweet = tally(recipe).rows.some((row) => row.sweet);
   const serve = recipe.serve ?? "1 ly";
@@ -67,10 +66,7 @@ export default function Recipe({ item }) {
         <h2>Công thức {serve}{serve === "1 phần" ? "" : ` ${result.ml} ml`}</h2>
         <p className="recipe-kcal" aria-live="polite"><strong key={result.kcal}>{result.kcal}</strong> kcal <span>{result.sugar} g đường</span></p>
       </header>
-      <div className="recipe-choices">
-        <Choice label={serve === "1 phần" ? "Phần" : "Cỡ"} options={SIZES} value={size} onChange={setSize} />
-        {isSweet && <Choice label="Độ ngọt" options={SWEETNESS} value={sweet} onChange={setSweet} />}
-      </div>
+      {isSweet && <div className="recipe-choices"><Choice label="Độ ngọt" options={SWEETNESS} value={sweet} onChange={setSweet} /></div>}
       <div className="recipe-body">
         {serve !== "1 phần" && <MeasuredGlass rows={result.rows} />}
         <ul className="recipe-parts">
@@ -94,8 +90,8 @@ export default function Recipe({ item }) {
         <p>Calo mỗi 100 g theo bảng dinh dưỡng của Bộ Nông nghiệp Mỹ (<a href="https://fdc.nal.usda.gov/" target="_blank" rel="noreferrer">USDA FoodData Central</a>). Số thật chênh đôi chút tuỳ quả và hãng sữa.</p>
       </details>
       <p className="recipe-note">
-        Các bước viết cho cỡ vừa.
-        {recipe.sources.length > 0 && <> Dựa theo {sourcesOf(recipe).map(({ label, url }, index) => <span key={url}>{index > 0 && "; "}<a href={url} target="_blank" rel="noreferrer">{label}</a></span>)}.</>}
+        {sweet !== SWEETNESS[0] && "Các bước viết cho độ ngọt 100%, bạn giảm lượng ngọt theo bảng. "}
+        {recipe.sources.length > 0 && <>Dựa theo {sourcesOf(recipe).map(({ label, url }, index) => <span key={url}>{index > 0 && "; "}<a href={url} target="_blank" rel="noreferrer">{label}</a></span>)}.</>}
       </p>
     </article>
   );

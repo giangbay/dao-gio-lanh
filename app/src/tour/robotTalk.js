@@ -305,7 +305,7 @@ export function robotReply(question, { menu, isOpenNow, last, me = null, turn = 
   if (has(/ngon|goi y|uong gi|nen uong|goi gi|menu|thuc don|mon gi|mon nao|co gi|mon khac|may mon|bao nhieu mon|chon gi/)) {
     const chips = [...groupChips(), say("Cần tỉnh táo"), say("Buổi tối dễ ngủ"), say("Món dưới 30k")];
     // Đúng câu "Gợi ý món" thì mở luôn màn hình gọi món, giống nút Đặt món ở đầu trang.
-    if (text === "goi y mon") return { text: `Mình mở menu ${onSale.length} món cho bạn rồi. Bấm vào món để thêm vào đơn, đóng lại là về đây với mình. Chưa biết chọn gì thì kể mình nghe bạn đang cần gì.`, chips, action: { menu: true } };
+    if (text === "goi y mon") return { text: `Mình mở menu ${onSale.length} món cho bạn rồi. Bấm dấu + để thêm món vào đơn, đóng lại là về đây với mình. Chưa biết chọn gì thì kể mình nghe bạn đang cần gì.`, chips, action: { menu: true } };
     return { text: `Menu có ${onSale.length} món. Bạn đang thích uống loại nào, hay kể mình nghe bạn đang cần gì?`, chips };
   }
 

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useOrder } from "../context/OrderContext.jsx";
 import { formatPrice } from "../format.js";
 import { getMenuItemPath } from "../menuSlug.js";
+import { productTone } from "../productGuides.js";
 import CardPhotos from "./CardPhotos.jsx";
 import FanPhotos from "./FanPhotos.jsx";
 import Icon from "./Icon.jsx";
@@ -36,10 +37,10 @@ export function AddButton({ item, children }) {
   );
 }
 
-/** isFan: ảnh xoè quạt thay cho một ảnh lướt ngang. */
+/** isFan: bộ ảnh xoè nhẹ thay cho một ảnh lướt ngang. */
 export default function DrinkCard({ item, headingLevel: Heading = "h3", note, order = 0, isFan = false, ...photo }) {
   return (
-    <article className={`drink${isFan ? " is-fan" : ""}${item.status === "soldout" ? " is-soldout" : ""}`} data-reveal style={{ "--order": order % 4 }}>
+    <article className={`drink${isFan ? " is-fan" : ""}${item.status === "soldout" ? " is-soldout" : ""}`} data-reveal style={{ "--order": order % 4, "--tone": isFan ? productTone(item) : undefined }}>
       <div className="drink-photo" data-morph={isFan ? undefined : ""}>
         {isFan ? <FanPhotos item={item} loading={photo.loading} /> : <CardPhotos item={item} {...photo} />}
         {item.status === "soldout" && <span className="drink-flag">Tạm hết</span>}

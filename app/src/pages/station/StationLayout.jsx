@@ -81,7 +81,7 @@ function FullscreenButton() {
   );
 }
 
-/** Bấm vào thẻ thì xem kỹ món; dấu cộng ở góc ảnh thì thêm ngay một ly. */
+/** Bấm vào thẻ thì xem kỹ món; dấu cộng cạnh tên và giá thì thêm ngay một ly. */
 function Dish({ item, order, quantity, onOpen, onAdd, onQuantity }) {
   const isSoldOut = item.status === "soldout";
   return (
@@ -98,8 +98,10 @@ function Dish({ item, order, quantity, onOpen, onAdd, onQuantity }) {
           {isSoldOut && <em>Tạm hết</em>}
           {!isSoldOut && Boolean(item.bestSeller) && <em className="is-best">Bán chạy</em>}
         </span>
-        <strong>{item.name}</strong>
-        <span className="dish-price">{formatPrice(item.price)}</span>
+        <span className="dish-info">
+          <strong>{item.name}</strong>
+          <span className="dish-price">{formatPrice(item.price)}</span>
+        </span>
       </button>
       {quantity > 0 ? (
         <span className="dish-count">

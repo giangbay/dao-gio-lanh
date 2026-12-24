@@ -7,13 +7,12 @@ export const INGREDIENTS = DATA.ingredients;
 export const recipeOf = (item) => DATA.recipes[slugifyMenuName(item.name)];
 export const sourcesOf = (recipe) => recipe.sources.map((key) => ({ label: DATA.sources[key][0], url: DATA.sources[key][1] }));
 
-export const SIZES = [{ id: "nho", label: "Nhỏ", scale: 0.8 }, { id: "vua", label: "Vừa", scale: 1 }, { id: "lon", label: "Lớn", scale: 1.25 }];
 export const SWEETNESS = [{ id: "100", label: "100%", scale: 1 }, { id: "70", label: "70%", scale: 0.7 }, { id: "50", label: "50%", scale: 0.5 }, { id: "0", label: "Không", scale: 0 }];
 
 const step = (amount) => (amount < 3 ? 0.1 : amount < 40 ? 1 : 5);
 const round = (amount) => Math.round(amount / step(amount)) * step(amount);
 
-/** Lượng từng nguyên liệu theo cỡ ly và độ ngọt, kèm calo của từng dòng và tổng. */
+/** Lượng từng nguyên liệu theo độ ngọt, kèm calo của từng dòng và tổng. Quán đang bán một cỡ ly; size để dành cho lúc có thêm cỡ. */
 export function tally(recipe, { size = 1, sweet = 1 } = {}) {
   const rows = recipe.parts.map(([key, base]) => {
     const about = INGREDIENTS[key];

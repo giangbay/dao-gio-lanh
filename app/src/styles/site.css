@@ -729,7 +729,10 @@
   transform: none;
 }
 
+/* content-visibility cắt mọi thứ tràn khỏi khung, nên nới khung ra hai bên cho bóng đổ của thẻ ngoài cùng. */
 .menu-group {
+  margin-inline: -18px;
+  padding-inline: 18px;
   content-visibility: auto;
   contain-intrinsic-size: auto 1100px;
 }
@@ -1147,7 +1150,7 @@
 }
 
 .menu-group {
-  padding: 26px 0 30px;
+  padding-block: 26px 30px;
   scroll-margin-top: 84px;
 }
 
@@ -2107,7 +2110,7 @@
 
   .menu-group {
     scroll-margin-top: 72px;
-    padding: 18px 0 22px;
+    padding-block: 18px 22px;
   }
 
   .menu-head {

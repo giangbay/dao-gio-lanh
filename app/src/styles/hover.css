@@ -263,15 +263,6 @@
     scale: 1.08;
   }
 
-  .fan li[data-morph]:hover {
-    box-shadow: 0 18px 34px -10px rgb(14 29 60 / 62%);
-    transform: rotate(calc(var(--shift, 0) * var(--step))) translateY(-3%) scale(1.09);
-  }
-
-  .fan[data-dragging] li[data-morph]:hover {
-    transform: rotate(calc(var(--shift, 0) * var(--step))) scale(1.06);
-  }
-
   .gallery-thumbs button:hover img {
     scale: 1.1;
   }
@@ -303,6 +294,11 @@
     background: var(--plate-soft);
     color: var(--plate-dark);
     scale: 1.06;
+  }
+
+  .dish-count button:last-child:hover:not(:disabled) {
+    background: var(--plate-dark);
+    color: #fff;
   }
 
   :is(.dish-price span, .buy-count, .customer-order-quantity, .dish-count) button {

@@ -117,13 +117,15 @@ test("trang Blog: vào là thấy bài, mỗi bài hiện một lần, bài nh�
   assert.match(html, /<link rel="canonical" href="https:\/\/cafe448\.com\/blog"/);
 });
 
-test("trang món: món trước và món sau là thẻ có ảnh, tên, giá; trang danh sách nào cũng dùng thẻ ảnh xoè quạt", async () => {
+test("trang món: món trước và món sau là thẻ có ảnh, tên, giá; trang danh sách nào cũng dùng thẻ có bộ ảnh xoè", async () => {
   const tea = await page("/menu/tra");
   assert.equal(tea.match(/<ul class="fan"/g).length, 7);
   const all = await page("/menu");
   assert.equal(all.match(/<ul class="fan"/g).length, 32);
   assert.ok(all.split('<ul class="fan"').slice(1).every((part) => part.split("</ul>")[0].match(/<img/g).length === 1), "ảnh bên cạnh chỉ tải khi cuộn tới");
   const turn = await page(/href="(\/menu\/tra-gung-\d+)"/.exec(tea)[1]);
+  assert.match(turn, /class="recipe"/);
+  assert.doesNotMatch(turn, /aria-label="(Cỡ|Phần)"/, "quán đang bán một cỡ ly nên công thức không cho chọn cỡ");
   const cards = turn.slice(turn.indexOf('class="product-turn"')).split("</nav>")[0];
   assert.match(cards, /Món trước<\/small><a[^>]*>Trà dâu<\/a><b>25\.000đ[\s\S]*Món sau<\/small><a[^>]*>Trà Thái xanh<\/a><b>35\.000đ/);
   assert.equal(cards.match(/<img/g).length, 2);

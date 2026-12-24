@@ -470,7 +470,7 @@
   height: 100%;
   align-content: start;
   gap: 1px;
-  padding: 8px 8px 13px;
+  padding: 8px 8px 10px;
   border: 0;
   border-radius: inherit;
   background: none;
@@ -514,15 +514,38 @@
   color: var(--night);
 }
 
-.dish-main strong {
-  padding: 0 5px;
+/* Chừa sẵn chỗ cho nút + và bộ đếm, nên chọn món không làm thẻ đổi chiều cao. */
+.dish-info {
+  display: flex;
+  min-height: 65px;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 52px 0 5px;
+  gap: 2px;
+}
+
+.dish-info strong {
   font-weight: 660;
 }
 
 .dish-price {
-  padding: 0 5px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+
+.is-soldout .dish-info {
+  padding-right: 5px;
+}
+
+/* Đã chọn: tên nằm trên trọn bề ngang, giá và bộ đếm chung một hàng ở dưới. */
+.is-picked .dish-info {
+  justify-content: space-between;
+  padding-right: 5px;
+}
+
+.is-picked .dish-price {
+  font-size: 15px;
+  line-height: 38px;
 }
 
 .dish.is-soldout .dish-main {
@@ -533,66 +556,145 @@
   opacity: 0.45;
 }
 
-/* Nút cộng và bộ đếm nằm ở mép dưới ảnh, nên chọn món không làm thẻ đổi chiều cao. */
+/* Nút cộng và bộ đếm nằm dưới ảnh, cạnh tên và giá. */
 .dish-plus,
 .dish-count {
   position: absolute;
+  right: 11px;
   display: flex;
   align-items: center;
-  border-radius: 15px;
-  box-shadow: 0 8px 18px -6px rgb(14 29 60 / 55%);
 }
 
 .dish-plus {
-  top: calc((100cqw - 16px) / var(--photo) - 42px);
-  right: 14px;
-  width: 44px;
-  height: 44px;
+  bottom: 18px;
+  width: 46px;
+  height: 46px;
   justify-content: center;
   padding: 0;
   border: 0;
+  border-radius: 15px;
   background: var(--plate);
+  box-shadow: 0 8px 16px -8px rgb(29 79 163 / 80%);
   color: #fff;
   cursor: pointer;
 }
 
 .dish-count {
-  top: calc((100cqw - 16px) / var(--photo) - 46px);
-  right: 14px;
-  left: 14px;
-  height: 48px;
-  justify-content: space-between;
-  background: var(--paper);
-  animation: count-in 0.3s var(--spring);
-
+  bottom: 11px;
+  border-radius: 14px;
+  background: var(--mist);
+  animation: count-in 0.32s var(--ease);
 }
 
 @keyframes count-in {
-  from { left: calc(100% - 58px); opacity: 0.4; }
+  from { opacity: 0; transform: translateX(14px); }
 }
 
 .dish-count button {
   display: grid;
-  width: 46px;
-  height: 48px;
+  width: 33px;
+  height: 40px;
   place-items: center;
   padding: 0;
   border: 0;
-  border-radius: 15px;
+  border-radius: 13px;
   background: none;
   color: var(--plate-dark);
   cursor: pointer;
-  pointer-events: auto;
 }
 
 .dish-count button:last-child {
+  width: 38px;
   background: var(--plate);
   color: #fff;
 }
 
 .dish-count b {
-  font: 760 21px/1 var(--display);
+  min-width: 20px;
+  font: 760 18px/1 var(--display);
+  text-align: center;
   animation: pop 0.35s var(--spring);
+}
+
+@container (max-width: 188px) {
+  .dish-info {
+    padding-right: 46px;
+    padding-left: 3px;
+    font-size: 15px;
+  }
+
+  .is-picked .dish-info {
+    padding-right: 0;
+  }
+
+  .is-picked .dish-price {
+    font-size: 14px;
+  }
+
+  .dish-plus {
+    right: 9px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .dish-count {
+    right: 8px;
+  }
+
+  .dish-count button {
+    width: 31px;
+  }
+
+  .dish-count button:last-child {
+    width: 34px;
+  }
+
+  .dish-count b {
+    min-width: 18px;
+    font-size: 16px;
+  }
+}
+
+@container (max-width: 168px) {
+  .is-picked .dish-info {
+    padding-left: 1px;
+  }
+
+  .is-picked .dish-price {
+    font-size: 13px;
+  }
+
+  .dish-count {
+    right: 7px;
+  }
+
+  .dish-count button {
+    width: 29px;
+  }
+
+  .dish-count button:last-child {
+    width: 32px;
+  }
+
+  .dish-count b {
+    min-width: 16px;
+  }
+}
+
+@container (max-width: 150px) {
+  .is-picked .dish-price {
+    font-size: 12.5px;
+  }
+
+  .dish-count button,
+  .dish-count button:last-child {
+    width: 27px;
+  }
+
+  .dish-count b {
+    min-width: 13px;
+    font-size: 15px;
+  }
 }
 
 /* ---------- Cột đơn: tờ giấy gọi món, phần tính tiền nằm dưới mép xé ---------- */
