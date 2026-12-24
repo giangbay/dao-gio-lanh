@@ -70,7 +70,7 @@
     color: var(--rose);
   }
 
-  :is(.home-shelf, .sidewalk-board, .second-floor, .story-wall, .ticket-rail, .pane-info, .balcony-copy, .site-foot, .policy-dark, .is-night, .menu-head, .ad-slot, .work-side) a:not(.button, .brand, .cubby-pick):hover {
+  :is(.home-shelf, .sidewalk-board, .chalk, .second-floor, .story-wall, .ticket-rail, .pane-info, .balcony-copy, .site-foot, .policy-dark, .is-night, .menu-head, .ad-slot, .work-side) a:not(.button, .brand, .cubby-pick):hover {
     color: var(--bulb);
   }
 

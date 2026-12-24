@@ -37,6 +37,8 @@ test("đi qua năm phòng đúng thứ tự; bảng ngoài vỉa hè có ba món
   assert.match(street, /<h1>Cafe 448/);
   assert.equal(part('class="sidewalk-board"', 'class="facade"').match(/<li>/g).length, 3);
   assert.ok(street.includes('href="/menu"'), "không mở cửa vẫn vào thẳng menu được");
+  assert.match(street, /href="tel:\d{10}"/, "gọi quán được ngay ở màn hình đầu");
+  assert.ok(street.includes('href="/menu?xem=bang-phan"'), "bảng nhỏ ngoài vỉa hè dẫn tới bảng giá đủ 32 món");
   const upstairs = part('id="khong-gian"', 'id="ghe-quan"');
   assert.equal(upstairs.match(/class="wall-frame"/g).length, 3);
   assert.equal(upstairs.match(/href="\/blog\/[\w-]+"/g).length, 3);

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useApiResource } from "../api.js";
+import ChalkBoard from "../components/menu/ChalkBoard.jsx";
 import DrinkCard from "../components/menu/DrinkCard.jsx";
 import { GroupStoryTeaser } from "../components/menu/GroupStory.jsx";
 import Icon from "../components/common/Icon.jsx";
@@ -34,6 +35,9 @@ const SORTS = {
   high: { label: "Giá cao đến thấp", compare: (a, b) => b.price - a.price },
 };
 
+const BOARD = "bang-phan"; // /menu?xem=bang-phan mở thẳng bảng phấn
+const noChange = () => () => {};
+
 export default function MenuPage() {
   const { data: items, loading, error } = useApiResource("/menu");
   const { isKnown, orderingOpen, orderingMessage, hasShop } = useSite();
@@ -55,7 +59,19 @@ export default function MenuPage() {
       normalizeText(`${item.name} ${item.englishName} ${item.description} ${getMenuCategoryLabel(item.category)}`).includes(query));
     return SORTS[sort].compare ? [...matched].sort(SORTS[sort].compare) : matched;
   }, [drinks, query, sort]);
-  const spied = useScrollSpy(flatList ? [] : groups.map(({ slug }) => slug), { hasHash: true });
+  // Máy chủ dựng trang theo đường dẫn, không thấy phần sau dấu ?, nên bảng phấn chỉ hiện khi trang đã chạy.
+  const [params, setParams] = useSearchParams();
+  const isRunning = useSyncExternalStore(noChange, () => true, () => false);
+  const [isFresh, setIsFresh] = useState(false);
+  const isBoard = isRunning && params.get("xem") === BOARD;
+  function choose(view) {
+    setIsFresh(view === BOARD);
+    setSearchQuery("");
+    setSort("menu");
+    setParams(view ? { xem: view } : {}, { replace: true, preventScrollReset: true });
+  }
+
+  const spied = useScrollSpy(flatList || isBoard ? [] : groups.map(({ slug }) => slug), { hasHash: true });
   const currentGroup = groups.find(({ slug }) => slug === spied)?.value ?? groups[0]?.value;
 
   // Liên kết cũ kiểu /menu#nhom-tea, có thể khách đã lưu: đưa sang trang riêng của nhóm.
@@ -71,7 +87,7 @@ export default function MenuPage() {
   const shownGroups = useGradual(groups.length, 1);
   return (
     <>
-      <MenuBar groups={groups} current={flatList ? null : currentGroup}>
+      <MenuBar groups={groups} current={flatList || isBoard ? null : currentGroup}>
         <label className="menu-sort-by">
           <span className="visually-hidden">Sắp xếp</span>
           <select value={sort} onChange={(event) => setSort(event.target.value)}>
@@ -110,6 +126,12 @@ export default function MenuPage() {
           {tableProblem && <p className="menu-notice" role="status"><Icon name="seat" /> {tableProblem}</p>}
           {isKnown && !orderingOpen && <p className="menu-notice" role="status"><Icon name="clock" /> {orderingMessage}</p>}
           <ResourceStatus loading={loading} error={error} />
+          {groups.length > 0 && (
+            <div className="segmented menu-view" role="group" aria-label="Cách xem menu">
+              <button type="button" aria-pressed={!isBoard} onClick={() => choose("")}>Xem ảnh món</button>
+              <button type="button" aria-pressed={isBoard} onClick={() => choose(BOARD)}>Xem bảng giá</button>
+            </div>
+          )}
           {flatList ? (
             <>
               <p className="menu-found" aria-live="polite">
@@ -126,7 +148,7 @@ export default function MenuPage() {
                 </p>
               )}
             </>
-          ) : (
+          ) : isBoard ? <ChalkBoard groups={groups} isFresh={isFresh} /> : (
             groups.slice(0, shownGroups).map((group, groupIndex) => (
               <section className="menu-group" id={group.slug} key={group.value} aria-labelledby={`ten-${group.slug}`}>
                 <header>
@@ -142,7 +164,7 @@ export default function MenuPage() {
               </section>
             ))
           )}
-          {drinks.some((item) => isIllustration(item.image)) && (
+          {!isBoard && drinks.some((item) => isIllustration(item.image)) && (
             <p className="menu-photo-note">Ảnh món là ảnh minh hoạ, ly thật ở quán có thể khác đôi chút.</p>
           )}
         </div>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ADDRESS, CLOSES, MAPS_URL, OPENS } from "../../data/cafe.js";
+import { ADDRESS, CLOSES, MAPS_URL, OPENS, PHONE, PHONE_TEL } from "../../data/cafe.js";
 import { AddButton } from "../../components/menu/DrinkCard.jsx";
 import Icon from "../../components/common/Icon.jsx";
 import { DrinkPhoto } from "../../components/common/StockPhoto.jsx";
@@ -28,6 +28,7 @@ function SidewalkBoard({ drinks }) {
           </li>
         ))}
       </ul>
+      <Link className="sidewalk-more" to="/menu?xem=bang-phan">Xem cả bảng giá</Link>
     </aside>
   );
 }
@@ -86,6 +87,7 @@ export default function Street({ drinks }) {
           </div>
           <p className="street-where">
             <a href={MAPS_URL} target="_blank" rel="noopener noreferrer"><Icon name="pin" /> {ADDRESS}</a>
+            <a href={`tel:${PHONE_TEL}`} aria-label={`Gọi quán ${PHONE}`}><Icon name="phone" /> {PHONE}</a>
             {isKnown && <span className={`open-now${isOpenNow ? " is-open" : ""}`}>{isOpenNow ? `Đang mở cửa, tới ${CLOSES}` : `Đang nghỉ, mở lại lúc ${OPENS}`}</span>}
           </p>
         </div>

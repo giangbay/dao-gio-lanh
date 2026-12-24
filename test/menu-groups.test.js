@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { after, before, test } from "node:test";
+import { BEVERAGE_CATEGORIES } from "../src/menuCategories.js";
 import { getMenuItemPath, slugifyMenuName } from "../src/menuSlug.js";
 import { MAX_PHOTOS, postsAbout, productGuide, productPhotos, similarProducts } from "../src/data/productGuides.js";
 import { STOCK_PHOTOS } from "../src/data/stockPhotos.js";
@@ -171,4 +172,16 @@ test("ảnh trên thẻ món chỉ để xem: không ảnh nào là liên kết,
   const [, photos, head] = (await get("/")).html.split(/class="tray-photos"|class="tray-card is-head"/);
   assert.doesNotMatch(photos, /<a /);
   assert.match(head, /<a [^>]*href="\/menu\//);
+});
+
+test("bảng phấn ở trang menu: có nút chuyển, nhóm món nào cũng có hình vẽ và có chỗ trên bảng", async () => {
+  const { html } = await get("/menu");
+  assert.match(html, /aria-pressed="true"[^>]*>Xem ảnh món</);
+  assert.match(html, /aria-pressed="false"[^>]*>Xem bảng giá</);
+  const drawings = await readFile(new URL("../src/components/menu/ChalkDrawings.jsx", import.meta.url), "utf8");
+  const styles = await readFile(new URL("../src/styles/chalk.css", import.meta.url), "utf8");
+  for (const { value } of BEVERAGE_CATEGORIES) {
+    assert.match(drawings.split("const DRAWINGS = ")[1], new RegExp(`\\b${value}: `), value);
+    assert.match(styles, new RegExp(`\\[data-group="${value}"\\] \\{ grid-area`), value);
+  }
 });

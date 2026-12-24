@@ -1,0 +1,399 @@
+/* Bảng phấn ở trang menu (components/menu/ChalkBoard.jsx): cả 32 món và giá trên một tấm bảng.
+   Chữ viết tay Mali, màu phấn và năm hình vẽ lấy từ website cũ; khung gỗ giống bảng đứng ngoài vỉa hè ở trang chủ. */
+.menu-view {
+  margin-top: 6px;
+}
+
+.chalk {
+  --chalk: #f4f1e6;
+  --chalk-dim: #b9c4bc;
+  --chalk-gold: #f5d36b;
+
+  position: relative;
+  margin: 22px 0 34px;
+  color: var(--chalk);
+}
+
+.chalk-slate {
+  padding: 24px clamp(18px, 2.6vw, 38px) 26px;
+  border: 13px solid #a8713f;
+  border-color: #b98350 #96633a #8a5a34 #a8713f;
+  border-radius: 10px;
+  background:
+    radial-gradient(60% 34% at 24% 12%, rgb(244 241 230 / 7%), transparent),
+    radial-gradient(44% 46% at 86% 78%, rgb(244 241 230 / 6%), transparent),
+    linear-gradient(160deg, #223c34, #1c2f2a);
+  box-shadow: inset 0 0 0 2px rgb(20 10 4 / 45%), inset 0 10px 26px rgb(0 0 0 / 38%), var(--shadow-3);
+}
+
+.chalk-slate > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 18px;
+}
+
+.chalk h2,
+.chalk h3,
+.chalk li {
+  font-family: Mali, var(--display);
+  font-weight: 500;
+}
+
+.chalk h2 {
+  color: var(--chalk);
+  font-size: clamp(2.1rem, 3.4vw, 2.7rem);
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.chalk-slate > header p {
+  margin: 0;
+  color: var(--chalk-dim);
+}
+
+.chalk-columns {
+  display: grid;
+  margin-top: 10px;
+  column-gap: clamp(26px, 3.4vw, 52px);
+}
+
+.chalk-group {
+  min-width: 0;
+  padding-top: 12px;
+}
+
+.chalk h3 {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  padding-right: 66px;
+  margin: 0 0 2px;
+  gap: 0 10px;
+  color: var(--chalk-gold);
+  font-size: 24px;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+.chalk h3 a {
+  color: inherit;
+  white-space: nowrap;
+}
+
+.chalk small {
+  color: var(--chalk-dim);
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.chalk-drawing {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  width: 60px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.chalk ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.chalk li {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  gap: 9px;
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.chalk-name {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.chalk-name a {
+  color: inherit;
+}
+
+.chalk-name small {
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.chalk-dots {
+  min-width: 10px;
+  flex: 1;
+  border-bottom: 2px dotted rgb(244 241 230 / 32%);
+}
+
+.chalk li b {
+  color: var(--chalk-gold);
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.chalk .is-soldout .chalk-name a {
+  color: var(--chalk-dim);
+  text-decoration: line-through;
+}
+
+.chalk .is-soldout b {
+  color: var(--chalk-dim);
+}
+
+.chalk-note {
+  align-self: center;
+  justify-self: center;
+  padding-bottom: 7px;
+  margin: 22px 0 4px;
+  border-bottom: 3px solid rgb(245 211 107 / 70%);
+  border-radius: 0 0 60% 40% / 0 0 14px 8px;
+  color: var(--chalk);
+  font: 500 19px/1.4 Mali, var(--display);
+  rotate: -2deg;
+}
+
+/* Dấu cộng vẽ bằng phấn; vùng bấm vẫn đủ rộng cho ngón tay. */
+.chalk .add-drink {
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  border-radius: 50%;
+  background: none;
+  box-shadow: none;
+  color: var(--chalk);
+}
+
+.chalk .add-drink::before {
+  position: absolute;
+  inset: 7px;
+  border: 1.5px solid rgb(244 241 230 / 55%);
+  border-radius: 48% 52% 50% 50% / 52% 48% 52% 48%;
+  content: "";
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.chalk .add-drink .icon {
+  position: relative;
+  width: 17px;
+  height: 17px;
+}
+
+.chalk .add-drink:hover {
+  background: none;
+  box-shadow: none;
+  color: #1c2f2a;
+}
+
+.chalk .add-drink:hover::before {
+  border-color: var(--chalk-gold);
+  background: var(--chalk-gold);
+}
+
+.chalk .add-drink.is-added {
+  background: none !important;
+  color: #fff;
+}
+
+.chalk .add-drink.is-added::before {
+  border-color: var(--leaf);
+  background: var(--leaf);
+}
+
+.chalk .add-drink:disabled {
+  background: none;
+  color: var(--chalk-dim);
+  opacity: 0.45;
+}
+
+/* Máng để phấn và cục lau bảng dưới chân bảng. */
+.chalk-ledge {
+  position: relative;
+  height: 13px;
+  margin: 0 -7px;
+  border-radius: 3px 3px 7px 7px;
+  background: linear-gradient(#c08a55, #8a5a34);
+  box-shadow: 0 12px 16px -10px rgb(14 29 60 / 55%);
+}
+
+.chalk-ledge i {
+  position: absolute;
+  bottom: 12px;
+  left: 9%;
+  width: 34px;
+  height: 7px;
+  border-radius: 3px;
+  background: #f7f4ea;
+  transform: rotate(-3deg);
+  transform-origin: 0 100%;
+}
+
+.chalk-ledge i:nth-child(2) {
+  left: calc(9% + 44px);
+  width: 24px;
+  background: var(--chalk-gold);
+  transform: none;
+}
+
+.chalk-ledge i:nth-child(3) {
+  right: 9%;
+  left: auto;
+  width: 62px;
+  height: 16px;
+  border-radius: 4px;
+  background: linear-gradient(#d29a62 0 52%, #e9e4d6 52%);
+  transform: none;
+}
+
+/* Bảng nhỏ ngoài vỉa hè (trang chủ) dẫn tới bảng lớn. */
+.sidewalk-board .sidewalk-more {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 45%);
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 641px) and (max-width: 1000px) {
+  .chalk-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto 1fr;
+  }
+
+  .chalk-group[data-group="juice"] { grid-area: 2 / 1 / span 3; }
+  .chalk-group[data-group="smoothie"] { grid-area: 1 / 2; }
+  .chalk-group[data-group="tea"] { grid-area: 2 / 2; }
+  .chalk-group[data-group="yogurt"] { grid-area: 3 / 2; }
+  .chalk-note { grid-area: 4 / 2; }
+}
+
+/* Màn rộng: ba cột, gần như cả bảng nằm trong một màn hình máy tính. */
+@media (min-width: 1001px) {
+  .chalk-slate {
+    padding-block: 14px 18px;
+  }
+
+  .chalk-columns {
+    margin-top: 0;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .chalk-group { padding-top: 6px; }
+  .chalk-group[data-group="coffee"] { grid-area: 1 / 1; }
+  .chalk-group[data-group="tea"] { grid-area: 2 / 1 / span 2; }
+  .chalk-group[data-group="juice"] { grid-area: 1 / 2 / span 3; }
+  .chalk-group[data-group="smoothie"] { grid-area: 1 / 3; }
+  .chalk-group[data-group="yogurt"] { grid-area: 2 / 3; }
+
+  .chalk-note {
+    grid-area: 3 / 3;
+    margin-top: 8px;
+  }
+
+  .chalk li {
+    min-height: 34px;
+  }
+
+  .chalk-name small {
+    display: none;
+  }
+
+  .chalk .add-drink {
+    width: 34px;
+    height: 34px;
+    margin-right: -4px;
+  }
+
+  .chalk .add-drink::before {
+    inset: 4px;
+  }
+}
+
+@media (min-width: 1001px) and (max-width: 1240px) {
+  .chalk h3 {
+    font-size: 22px;
+  }
+
+  .chalk h3 small {
+    display: none;
+  }
+}
+
+@media (min-width: 1241px) {
+  .chalk-slate {
+    padding-inline: 30px;
+  }
+
+  .chalk-columns {
+    column-gap: 38px;
+  }
+
+  .chalk-name {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  .chalk-name small {
+    display: inline;
+  }
+}
+
+@media (max-width: 640px) {
+  .menu-view {
+    display: flex;
+  }
+
+  .menu-view button {
+    min-height: 44px;
+    flex: 1 1 0;
+    padding: 0 8px;
+  }
+
+  .chalk {
+    margin-inline: -8px;
+  }
+
+  .chalk-slate {
+    padding: 14px 14px 18px;
+    border-width: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chalk.is-fresh :is(h3, li, .chalk-note) {
+    animation: chalk-write 0.42s var(--ease) both;
+    animation-delay: calc(var(--line) * 17ms);
+  }
+
+  .chalk-steam path {
+    animation: chalk-steam 3.2s ease-in-out infinite alternate;
+  }
+
+  .chalk-steam path:nth-child(2) { animation-delay: -1.1s; }
+  .chalk-steam path:nth-child(3) { animation-delay: -2.2s; }
+}
+
+@keyframes chalk-write {
+  from { clip-path: inset(-20px 100% -20px 0); }
+  to { clip-path: inset(-20px -20px -20px 0); }
+}
+
+@keyframes chalk-steam {
+  from { opacity: 0.35; transform: translateY(5px); }
+  to { opacity: 0.9; transform: translateY(-3px); }
+}

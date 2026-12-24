@@ -38,7 +38,7 @@ export function useScrollSpy(ids, { rootRef, line = 0.35, hasHash = false } = {}
   }, [key, rootRef, line]);
 
   useEffect(() => {
-    if (!hasHash || !current) return undefined;
+    if (!hasHash || !key || !current) return undefined; // không còn phần nào để dò thì để yên địa chỉ
     // Chờ đứng yên một nhịp rồi mới ghi địa chỉ, để cuộn nhanh qua nhiều phần không ghi liên tục.
     const timer = setTimeout(() => {
       const { pathname, search, hash } = window.location;
