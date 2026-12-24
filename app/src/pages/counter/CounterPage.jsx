@@ -1,16 +1,18 @@
 import "../../styles/counter.css";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { fetchApi } from "../../api.js";
 import Drawer from "../../components/Drawer.jsx";
 import Icon from "../../components/Icon.jsx";
-import { DrinkPhoto } from "../../components/StockPhoto.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useStaffOrders } from "../../context/StaffOrdersContext.jsx";
 import { formatPrice } from "../../format.js";
 import { MENU_CATEGORIES } from "../../menuCategories.js";
 import { matcher } from "../../plainText.js";
 import { useMenu } from "../../useMenu.js";
+import ItemSheet from "../station/ItemSheet.jsx";
+import PickCard from "./PickCard.jsx";
 import Ticket, { EditDone, TicketDone } from "./Ticket.jsx";
 import { useCounterOrder } from "./useCounterOrder.js";
 import { useTicket } from "./useTicket.js";
@@ -65,6 +67,7 @@ function Counter({ order, board }) {
   const [group, setGroup] = useState("");
   // Sửa đơn trên điện thoại thì mở sẵn tờ đơn, vì phần lớn là bớt món hay đổi số ly.
   const [isOpen, setIsOpen] = useState(Boolean(order));
+  const [opened, setOpened] = useState(null); // món đang xem thông tin
   const { done, setDone, error, setError, isSaving, run, create, pay, next, deliver, cancel } = useCounterOrder(ticket, {
     reloadMenu,
     onNext() {
@@ -87,6 +90,9 @@ function Counter({ order, board }) {
     if (done) next();
     ticket.add(item.id);
   }
+  const addMany = (item, many) => {
+    for (let i = 0; i < many; i += 1) add(item);
+  };
 
   const save = () => run(async () => {
     const { seen, fulfillment, tableNumber, customerName, customerPhone, note } = ticket;
@@ -111,7 +117,7 @@ function Counter({ order, board }) {
   const title = order ? (done ? "Đã lưu" : `Đơn #${order.id}`) : done ? "Đã tạo đơn" : "Đơn mới";
 
   return (
-    <div className="counter">
+    <div className="counter" inert={Boolean(opened)}>
       <section className="counter-menu" aria-label="Chọn món">
         <header className="page-head">
           <h1>{order ? `Sửa đơn #${order.id}` : "Tạo đơn tại quầy"}</h1>
@@ -144,24 +150,18 @@ function Counter({ order, board }) {
         </div>
         {menuError && <p className="form-message form-message-error" role="alert">{menuError}</p>}
         {loading && <div className="skeleton-rows" aria-hidden="true"><i /><i /><i /></div>}
-        <div className="tiles">
+        <div className="picks">
           {shown.map((item) => {
             const quantity = done ? 0 : ticket.quantityOf(item.id);
-            const isSoldOut = item.status === "soldout";
             return (
-              <button
+              <PickCard
                 key={item.id}
-                type="button"
-                className={`tile${quantity ? " is-picked" : ""}`}
-                disabled={isSoldOut}
-                aria-label={`${item.name}, ${isSoldOut ? "tạm hết" : formatPrice(item.price)}${quantity ? `, đã chọn ${quantity}` : ""}`}
-                onClick={() => add(item)}
-              >
-                <DrinkPhoto item={item} alt="" sizes="180px" />
-                <strong>{item.name}</strong>
-                <span>{isSoldOut ? "Tạm hết" : formatPrice(item.price)}</span>
-                {quantity > 0 && <b key={quantity}>{quantity}</b>}
-              </button>
+                item={item}
+                quantity={quantity}
+                onAdd={() => add(item)}
+                onLess={() => ticket.setQuantity(item.id, quantity - 1)}
+                onOpen={() => setOpened(item)}
+              />
             );
           })}
         </div>
@@ -178,12 +178,22 @@ function Counter({ order, board }) {
         </aside>
       )}
       {!isWide && ticket.count > 0 && !isOpen && (
-        <button className="counter-bar" type="button" onClick={() => setIsOpen(true)}>
-          <b key={ticket.count}>{ticket.count}</b><span>Xem đơn</span><strong>{formatPrice(ticket.total)}</strong>
-        </button>
+        <div className="counter-dock">
+          <button className="counter-bar" type="button" onClick={() => setIsOpen(true)}>
+            <b key={ticket.count}>{ticket.count}</b>
+            <span>Xem đơn<small>{ticket.lines.map(({ name, quantity }) => (quantity > 1 ? `${quantity} ${name}` : name)).join(", ")}</small></span>
+            <strong>{formatPrice(ticket.total)}</strong>
+          </button>
+        </div>
       )}
       {!isWide && isOpen && (
         <Drawer className="counter-drawer" title={title} onClose={() => (!done ? setIsOpen(false) : order ? leave() : next())}>{panel}</Drawer>
+      )}
+      {opened && createPortal(
+        <div className="item-sheet-page">
+          <ItemSheet key={opened.id} item={opened} items={menu} quantity={done ? 0 : ticket.quantityOf(opened.id)} onAdd={addMany} onClose={() => setOpened(null)} />
+        </div>,
+        document.body,
       )}
     </div>
   );

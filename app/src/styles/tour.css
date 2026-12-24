@@ -629,7 +629,7 @@
 }
 
 /* Khung 3D chiếm đáy màn hình thì nút giỏ nổi tạm cất, đầu trang vẫn có nút giỏ. */
-body:has(.app-main[data-tour-full]) .customer-order-toggle {
+body:has(.app-main[data-tour-full]) .order-dock {
   display: none;
 }
 

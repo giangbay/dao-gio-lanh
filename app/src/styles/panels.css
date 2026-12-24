@@ -115,7 +115,7 @@
 }
 
 /* Điện thoại đang có nút giỏ hàng ở đáy thì đứng lên trên nút đó. */
-body:has(.customer-order-toggle) .page-dock[data-mode="page"] {
+body:has(.order-dock):not(:has(.reader)) .page-dock[data-mode="page"] {
   bottom: 86px;
 }
 

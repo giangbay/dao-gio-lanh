@@ -20,95 +20,169 @@
   flex: 0 1 300px;
 }
 
-.tiles {
+.picks {
   display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
 }
 
-.tile {
+.pick-card {
   position: relative;
   display: grid;
   align-content: start;
-  gap: 2px;
-  padding: 8px 8px 12px;
-  border: 0;
-  border-radius: 18px;
+  padding: 8px;
+  border-radius: 20px;
   background: var(--paper);
   box-shadow: var(--shadow-1);
-  color: var(--ink);
-  cursor: pointer;
-  font: 500 15px/1.3 var(--sans);
-  text-align: left;
-  touch-action: manipulation;
-  transition: box-shadow 0.2s, transform 0.2s var(--ease);
+  transition: box-shadow 0.25s, translate 0.35s var(--ease);
 }
 
-.tile img {
+.pick-card[data-picked] {
+  box-shadow: 0 0 0 2px var(--plate), var(--shadow-1);
+}
+
+.pick-photos {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  aspect-ratio: 1.16;
+}
+
+.pick-photos img {
+  display: block;
   width: 100%;
-  height: auto;
-  margin-bottom: 7px;
-  aspect-ratio: 1.12;
-  border-radius: 12px;
+  height: 100%;
   object-fit: cover;
 }
 
-.tile strong {
-  padding: 0 4px;
-  font-weight: 650;
+/* Bấm ảnh là sang ảnh kế, nên trên máy cảm ứng không cần mũi tên; chấm báo số ảnh nằm trên để nhường đáy cho nút +. */
+.pick-photos .card-dots {
+  top: 8px;
+  bottom: auto;
+  left: 8px;
+  translate: none;
 }
 
-.tile span {
-  padding: 0 4px;
+.pick-photos .card-turn {
+  width: 32px;
+  height: 32px;
+}
+
+.pick-count {
+  position: absolute;
+  z-index: 3;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 3px 12px rgb(14 29 60 / 26%);
+}
+
+.pick-count button {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 13px;
+  background: var(--mist);
+  color: var(--plate-dark);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.2s, scale 0.25s var(--spring);
+}
+
+.pick-count .pick-add {
+  background: var(--plate);
+  color: #fff;
+}
+
+.pick-count button:active:enabled {
+  scale: 0.9;
+}
+
+.pick-count .icon {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.4;
+}
+
+.pick-count b {
+  min-width: 32px;
+  font: 750 17px/1 var(--sans);
+  text-align: center;
+  animation: pop 0.35s var(--spring);
+}
+
+.pick-name {
+  display: grid;
+  gap: 3px;
+  padding: 9px 5px 5px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+  font: 500 15.5px/1.3 var(--sans);
+  text-align: left;
+  touch-action: manipulation;
+}
+
+.pick-name strong {
+  font-weight: 650;
+  text-decoration: underline transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.25s;
+}
+
+.pick-name span {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
-.tile b {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  display: grid;
-  min-width: 32px;
-  height: 32px;
-  place-items: center;
-  padding: 0 8px;
-  border: 3px solid var(--paper);
-  border-radius: 14px;
-  background: var(--plate);
-  color: #fff;
-  font: 750 16px/1 var(--sans);
-  animation: pop 0.35s var(--spring);
-}
-
-.tile.is-picked {
-  box-shadow: 0 0 0 2px var(--plate), var(--shadow-1);
-}
-
-.tile:active:enabled {
-  transform: scale(0.96);
-}
-
-.tile:disabled {
-  cursor: not-allowed;
-}
-
-.tile:disabled :is(img, strong) {
+.pick-card[data-soldout] :is(.card-track, strong) {
   opacity: 0.45;
 }
 
-.tile:disabled span {
+.pick-card[data-soldout] .pick-name span {
   color: var(--danger);
 }
 
+.pick-count .pick-add:disabled {
+  background: var(--mist);
+  color: #8792a8;
+  cursor: not-allowed;
+}
+
 @media (hover: hover) {
-  .tile:hover:enabled {
+  .pick-card:hover {
     box-shadow: var(--shadow-2);
-    transform: translateY(-3px);
+    translate: 0 -3px;
   }
 
-  .tile.is-picked:hover {
+  .pick-card[data-picked]:hover {
     box-shadow: 0 0 0 2px var(--plate), var(--shadow-2);
+  }
+
+  .pick-card:hover .card-turn {
+    opacity: 1;
+  }
+
+  .pick-count button:hover:enabled {
+    scale: 1.07;
+  }
+
+  .pick-name:hover strong {
+    text-decoration-color: currentcolor;
+  }
+}
+
+@media (hover: none) {
+  .pick-photos .card-turn {
+    display: none;
   }
 }
 
@@ -449,25 +523,66 @@
 }
 
 /* ---------- Màn hình hẹp: thanh xem đơn và ngăn kéo ---------- */
-.counter-bar {
+/* Nền mờ dần phía sau nút, để thẻ món không ló ra giữa nút và thanh điều hướng. */
+.counter-dock {
   position: sticky;
   z-index: 6;
-  bottom: 14px;
+  bottom: 0;
+  padding: 26px 16px 10px;
+  margin: 0 -16px;
+  background: linear-gradient(to top, #eef2f9 58%, rgb(238 242 249 / 0%));
+  pointer-events: none;
+}
+
+.counter-bar {
   display: flex;
   width: 100%;
   min-height: 60px;
   align-items: center;
-  gap: 12px;
-  margin-top: 18px;
-  padding: 0 20px 0 12px;
+  gap: 13px;
+  padding: 0 20px 0 11px;
   border: 0;
   border-radius: 20px;
   background: var(--night);
   box-shadow: var(--shadow-3);
   color: #fff;
   cursor: pointer;
-  font: 650 17px/1 var(--sans);
+  font: 650 17px/1.25 var(--sans);
+  pointer-events: auto;
+  text-align: left;
   animation: rise-in 0.4s var(--spring);
+}
+
+.counter-bar span {
+  min-width: 0;
+}
+
+.counter-bar small {
+  display: block;
+  overflow: hidden;
+  color: #b9cbe8;
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cuộn hết danh sách thì nút vẫn đứng nguyên chỗ, không nhích lên. */
+.work-page:has(.counter-dock) {
+  padding-bottom: 0;
+}
+
+/* Đang có đơn thì nút giữa của thanh điều hướng nằm phẳng, nhường chỗ nổi bật cho nút Xem đơn. */
+@media (max-width: 900px) {
+  .work:has(.counter-dock) .work-tabs .is-main .icon {
+    padding: 0;
+    margin-top: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+  }
 }
 
 .counter-bar b {
@@ -544,20 +659,14 @@
     flex-basis: 100%;
   }
 
-  .tiles {
-    gap: 9px;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .picks {
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .tile {
-    padding: 6px 6px 10px;
-    border-radius: 16px;
-    font-size: 14px;
-  }
-
-  .tile strong,
-  .tile span {
-    padding: 0 3px;
+  .pick-card {
+    padding: 6px;
+    border-radius: 18px;
   }
 
   .ticket-scroll,

@@ -1328,6 +1328,10 @@
   animation: rise-in 0.45s var(--spring);
 }
 
+.order-again {
+  display: none;
+}
+
 .customer-order-toggle.is-ready {
   background: var(--leaf);
   animation: rise-in 0.45s var(--spring), ready-pulse 1.8s 0.5s 3 ease-out;
@@ -2127,11 +2131,46 @@
     flex: 1 1 auto;
   }
 
-  .customer-order-toggle {
+  .order-dock {
+    position: fixed;
+    z-index: 25;
     right: 14px;
     bottom: calc(14px + env(safe-area-inset-bottom));
     left: 14px;
+    display: grid;
+    gap: 8px;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .order-again {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 16px 0 13px;
+    gap: 7px;
+    border-radius: 18px;
+    background: var(--bulb);
+    box-shadow: var(--shadow-3);
+    color: var(--night);
+    font: 680 16px/1 var(--sans);
+    animation: rise-in 0.45s var(--spring);
+  }
+
+  .order-again .icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .customer-order-toggle {
+    position: static;
     justify-content: center;
+    padding: 0 14px;
+    gap: 9px;
+    white-space: nowrap;
+  }
+
+  /* Đang đọc bài thì không gì che chữ: đầu trang đã có Đặt món và giỏ hàng. */
+  body:has(.reader) .order-dock {
+    display: none;
   }
 
   .drawer,
@@ -2165,8 +2204,35 @@
   }
 }
 
+/* Điện thoại: nút Đặt món luôn có mặt, giỏ hàng thu thành một ô vuông có số món ở góc. */
 @media (max-width: 719px) {
-  .site-order.has-cart {
+  .site-head .cart-button {
+    position: relative;
+    width: 46px;
+    min-height: 46px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .site-head .cart-button b {
+    position: absolute;
+    top: -8px;
+    right: -9px;
+    min-width: 17px;
+    height: 19px;
+    padding: 0 4px;
+    border: 2px solid var(--paper);
+    box-sizing: content-box;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 374px) {
+  .customer-order-toggle .icon {
+    display: none;
+  }
+
+  .site-head:has(.cart-button) .brand > span:first-child {
     display: none;
   }
 }

@@ -584,12 +584,12 @@
 
 /* Đầu trang đã có nút Giỏ hàng, nên màn hình rộng và trang sản phẩm không cần thêm nút nổi che nội dung. */
 @media (min-width: 1000px) {
-  .customer-order-toggle {
+  .order-dock {
     display: none;
   }
 }
 
-body:has(.product) .customer-order-toggle {
+body:has(.product) .order-dock {
   display: none;
 }
 

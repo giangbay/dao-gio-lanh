@@ -6,7 +6,7 @@ tag: Bài đọc
 keywords: cách làm cold brew, cách làm cold brew tại nhà, tỉ lệ cold brew, cold brew ủ bao lâu, cold brew để được bao lâu
 mon: coldbrew
 cover: /photos/quay-bar-goc-nghieng.jpg
-trich: Cold brew không khó, chỉ cần kiên nhẫn chờ qua một đêm.
+trich: Cold brew gần như toàn là nước, nên nước ngon thì cà phê cũng dễ ngon hơn.
 ---
 Làm cold brew tại nhà chỉ cần cà phê xay thô, nước sạch, một cái bình có nắp và chừng 14–18 giờ chờ. Bạn ngâm bột trong nước lạnh qua đêm, sáng hôm sau lọc bỏ bã là có một bình cà phê đặc, pha loãng với nước hoặc sữa rồi thêm đá. Không cần máy, không cần đun nước sôi.
 

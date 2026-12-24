@@ -4105,5 +4105,61 @@
       480,
       800
     ]
+  },
+  "giua-cach-lam-ca-phe-muoi-tai-nha": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/coffee-with-milk.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Matthew Henry",
+    "link": "https://www.shopify.com/stock-photos/photos/coffee-with-milk",
+    "alt": "Rót sữa vào cốc cà phê nóng trên bàn gỗ",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "giua-cach-lam-cold-brew-tai-nha": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/hand-full-of-roasted-coffee.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Brodie",
+    "link": "https://www.shopify.com/stock-photos/photos/hand-full-of-roasted-coffee",
+    "alt": "Bàn tay nâng một nắm hạt cà phê rang",
+    "ratio": "3:2",
+    "widths": [
+      480,
+      1120
+    ]
+  },
+  "them-cach-lam-ca-phe-muoi-tai-nha": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/a-morning-pour-on-the-kitchen-counter.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Tom",
+    "link": "https://www.shopify.com/stock-photos/photos/a-morning-pour-on-the-kitchen-counter",
+    "alt": "Pha cà phê bằng phễu lọc trên bàn bếp",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.5,
+      0.7
+    ]
+  },
+  "them-cach-lam-cold-brew-tai-nha": {
+    "source": "Burst",
+    "file": "https://burst.shopifycdn.com/photos/coffee-in-a-clear-cup-in-a-living-room.jpg?width=1400&format=jpg&exif=0&iptc=0",
+    "by": "Farah",
+    "link": "https://www.shopify.com/stock-photos/photos/coffee-in-a-clear-cup-in-a-living-room",
+    "alt": "Cốc thuỷ tinh đựng cà phê đen trên bàn trắng",
+    "ratio": "4:5",
+    "widths": [
+      480,
+      800
+    ],
+    "focus": [
+      0.6,
+      0.85
+    ]
   }
 }

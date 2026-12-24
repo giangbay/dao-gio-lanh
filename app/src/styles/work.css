@@ -177,7 +177,9 @@
   color: var(--danger);
 }
 
+/* Thanh điều hướng dưới là một hàng riêng của khung, nên vùng cuộn không phải chừa chỗ cho nó. */
 .work .app-main {
+  padding-bottom: 0;
   background: #eef2f9;
 }
 
@@ -2977,7 +2979,7 @@
   }
 
   .obj-savebar {
-    bottom: calc(76px + env(safe-area-inset-bottom));
+    bottom: 12px;
     flex-wrap: wrap;
     justify-self: stretch;
   }

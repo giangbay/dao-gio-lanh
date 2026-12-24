@@ -1,3 +1,4 @@
+import "../../styles/item-sheet.css";
 import { useEffect, useRef, useState } from "react";
 import Icon from "../../components/Icon.jsx";
 import ProductAbout from "../../components/ProductAbout.jsx";
@@ -8,7 +9,7 @@ import { focusStyle } from "../../photoFocus.js";
 
 const CLOSING = 260;
 
-/** Xem kỹ một món ngay trên màn hình gọi món: ảnh, công thức, kể về món, rồi chọn số ly và thêm vào đơn. */
+/** Xem kỹ một món ngay trên màn hình gọi món hay trang Tạo đơn: ảnh, công thức, kể về món, rồi chọn số ly và thêm vào đơn. */
 export default function ItemSheet({ item, items, quantity, onAdd, onClose }) {
   const [count, setCount] = useState(1);
   const [isClosing, setIsClosing] = useState(false);

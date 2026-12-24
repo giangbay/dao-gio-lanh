@@ -6,7 +6,7 @@ import { isNutrition, topicOf, topicPath } from "../blogTopics.js";
 import { SITE_URL } from "../cafe.js";
 import AdSlot from "../components/AdSlot.jsx";
 import ArticleHero, { PhotoCaption } from "../components/ArticleHero.jsx";
-import { ArticleToc, ArticleTocFold } from "../components/ArticleToc.jsx";
+import { ArticleToc, ArticleTocFold, ArticleTocMenu } from "../components/ArticleToc.jsx";
 import MiniDrink from "../components/MiniDrink.jsx";
 import { Photo } from "../components/Photo.jsx";
 import ResourceStatus from "../components/ResourceStatus.jsx";
@@ -97,6 +97,7 @@ function Reader({ post, menu, related }) {
         <div className="reader-left">{body.length > 2 && <ArticleToc sections={body} />}</div>
         <article className="reader-box" data-scroll-box="" tabIndex={0} aria-label={post.title} onClick={followLink}>
           <div className="reader-progress" aria-hidden="true" />
+          {body.length > 2 && <ArticleTocMenu sections={body} />}
           <ArticleHero post={post} />
           <ArticleBody post={post} article={article} body={body} />
           {mentioned.length > 0 && (

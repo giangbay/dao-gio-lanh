@@ -5,7 +5,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { fetchApi } from "../api.js";
 import { createClientKey } from "../clientKey.js";
 import { TOPPING_PRICE } from "../cafe.js";
@@ -16,6 +16,7 @@ import Drawer from "../components/Drawer.jsx";
 import Icon from "../components/Icon.jsx";
 import { useAuth } from "./AuthContext.jsx";
 import { useSite } from "./SiteContext.jsx";
+import { loadStationPopup, useOpenStation } from "../stationPopup.js";
 import { BARE_PAGES, WORK_PAGES } from "../workPages.js";
 
 const OrderContext = createContext(null);
@@ -49,7 +50,9 @@ function save(value) {
 }
 
 export function OrderProvider({ children }) {
-  const { pathname, search } = useLocation();
+  const location = useLocation();
+  const { pathname, search } = location;
+  const openStation = useOpenStation(location);
   const navigate = useNavigate();
   const { user } = useAuth();
   const { orderingOpen, orderingMessage, refreshSite } = useSite();
@@ -306,18 +309,22 @@ export function OrderProvider({ children }) {
               <CustomerCart />
             </Drawer>
           )}
-          <button
-            className={`customer-order-toggle${isOrderReady ? " is-ready" : ""}`}
-            key={`${cartCount}${orderResult?.status ?? ""}`}
-            type="button"
-            aria-expanded={isOrderPanelOpen}
-            onClick={() => setIsOrderPanelOpen(true)}
-          >
-            <Icon name="bag" />
-            {orderResult
-              ? `Đơn #${orderResult.id}: ${SHORT_STATUS[orderResult.status] ?? "đã gửi"}`
-              : `Xem giỏ: ${cartCount} món, ${formatPrice(cartTotal)}`}
-          </button>
+          {/* Điện thoại: gọi thêm món và xem giỏ đứng cạnh nhau. Máy tính đã có nút Đặt món ở đầu trang. */}
+          <div className="order-dock">
+            <Link className="order-again" to="/menu" data-plain="" onPointerEnter={loadStationPopup} onClick={openStation}><Icon name="plus" />Gọi thêm</Link>
+            <button
+              className={`customer-order-toggle${isOrderReady ? " is-ready" : ""}`}
+              key={`${cartCount}${orderResult?.status ?? ""}`}
+              type="button"
+              aria-expanded={isOrderPanelOpen}
+              onClick={() => setIsOrderPanelOpen(true)}
+            >
+              <Icon name="bag" />
+              {orderResult
+                ? `Đơn #${orderResult.id}: ${SHORT_STATUS[orderResult.status] ?? "đã gửi"}`
+                : `Giỏ: ${cartCount} món, ${formatPrice(cartTotal)}`}
+            </button>
+          </div>
         </>
       )}
     </OrderContext.Provider>
