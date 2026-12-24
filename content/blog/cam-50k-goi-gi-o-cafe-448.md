@@ -1,6 +1,6 @@
 ---
-title: Cafe giá rẻ Tây Sơn: cầm 50k ghé Cafe 448 gọi gì?
-description: Có 50k ở Cafe 448 Tây Sơn thì gọi được gì? Tám cách gọi từ 40k đến 50k cho một hoặc hai người, tính sẵn tiền, kèm món nên tránh nếu sát ví.
+title: Cầm 50k ghé Cafe 448 gọi được combo gì?
+description: Tìm cafe giá rẻ ở Tây Sơn? Có 50k ở Cafe 448 thì gọi được tám cách từ 40k đến 50k cho một hoặc hai người, tính sẵn tiền, kèm món dễ lố ví.
 date: 2027-01-06
 ma: C448-006
 status: review
@@ -11,7 +11,7 @@ trich: Tờ 50k đủ cho một người uống và nhâm nhi, hoặc cho hai ng
 ---
 Cầm 50k tới Cafe 448, bạn gọi được một ly nước kèm một phần hướng dương, hoặc hai ly cho hai người. Tờ 50k đủ cho một người uống và nhâm nhi, hoặc cho hai người mỗi người một ly. Không món nào trên menu vượt quá 40k, nên một mình thì chắc chắn không thiếu tiền.
 
-Đây không phải combo giảm giá. Quán tính đúng giá từng món, bài này chỉ cộng sẵn giúp bạn.
+Bạn tìm cafe giá rẻ ở Tây Sơn thì đây là cách cộng nhanh nhất, chứ không phải combo giảm giá. Quán tính đúng giá từng món, bài này cộng sẵn giúp bạn.
 
 ## Đi một mình, có đồ nhâm nhi
 
