@@ -90,7 +90,8 @@ docker run -d --name cafe448-test -p 127.0.0.1:3399:3306 -e MYSQL_ROOT_PASSWORD=
 ## Dữ liệu nằm ở đâu
 
 - **MySQL**: menu, đơn hàng, tài khoản, ca làm, bài viết soạn trong trang quản trị, số liệu.
-- **`DATA_DIR`**: `uploads/` (ảnh, video), `feedback/` (góp ý). Dùng chung với website cũ.
+- **`DATA_DIR`**: `uploads/` (ảnh, video), `feedback/` (góp ý). Dùng chung với website cũ. `web-assets/` là bản chép của `/assets` (`server/assets.js`): lúc cập nhật, tệp trong `app/build` bị thay trước khi website khởi động lại, nhờ kho này trang không mất kiểu dáng. Tệp của bản cũ tự dọn sau 3 ngày; xoá cả thư mục cũng được, lần khởi động sau tự tạo lại.
+- **`/healthz`**: `commit` là bản trên ổ đĩa, `running` là bản website đang chạy thật. Hai số khác nhau nghĩa là đang đổi bản, hoặc vừa lấy bài viết mới (không cần khởi động lại).
 - **Repo**, đọc lại khi file đổi, không cần khởi động lại:
   - `../web/content/blog/*.md`: bài của đội nội dung. Cách viết và duyệt: `../web/README.md`.
   - `../ops/status.json`: mục Lịch trình trong trang quản trị.

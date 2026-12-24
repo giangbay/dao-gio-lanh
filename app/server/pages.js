@@ -1,10 +1,11 @@
 // Trang HTML cho người đọc và máy tìm kiếm: máy chủ dựng sẵn nội dung, trình duyệt nối tiếp từ đó.
 import { resolve } from "node:path";
 import express from "express";
+import { keepAssets } from "./assets.js";
 import { BUILD_DIR, loadBuild } from "./build.js";
 import { postCards, postDetail } from "./content/posts.js";
 import { asyncRoute } from "./http.js";
-import { APP_ROOT } from "./paths.js";
+import { APP_ROOT, ASSETS_DIR } from "./paths.js";
 
 const CACHE_MS = 30_000;
 const PRIVATE_PAGES = /^\/(?:admin|login|reset-password|ho-so|chat|shifts|orders|payroll|dat-mon|hoa-don)(?:\/|$)/;
@@ -74,8 +75,12 @@ export async function createPages({ getMenu, getSite }) {
   }
 
   const router = express.Router();
-  router.use("/assets", express.static(resolve(BUILD_DIR, "client/assets"), { immutable: true, maxAge: "1y" }), (_request, response) => {
-    // File của bản cũ đã bị xoá: trả 404 thay vì trang HTML để trình duyệt không nhớ nhầm.
+  const built = resolve(BUILD_DIR, "client/assets");
+  const forever = { immutable: true, maxAge: "1y", index: false, redirect: false };
+  const kept = keepAssets(built, ASSETS_DIR);
+  if (kept) router.use("/assets", express.static(kept, forever));
+  router.use("/assets", express.static(built, forever), (_request, response) => {
+    // File của bản đã quá cũ: trả 404 thay vì trang HTML để trình duyệt không nhớ nhầm.
     response.status(404).end();
   });
   router.use(express.static(resolve(APP_ROOT, "public"), { index: false, maxAge: "1d", redirect: false }));

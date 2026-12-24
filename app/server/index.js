@@ -42,7 +42,7 @@ import { startOrderReminders } from "./reminders.js";
 import { findTable } from "./tables.js";
 import { tableLabel } from "../src/tableLabel.js";
 import { createSeoRouter, sitemapEntries } from "./routes/seo.js";
-import { currentCommit } from "./ops.js";
+import { currentCommit, RUNNING_COMMIT } from "./ops.js";
 import { getOrderingState, isOpenNow, setSetting } from "./settings.js";
 import {
   bootstrapAdmin,
@@ -2634,7 +2634,7 @@ app.get(
   asyncRoute(async (_request, response) => {
     await one("SELECT 1 AS ready");
     response.setHeader("Cache-Control", "no-store");
-    response.json({ ok: true, commit: currentCommit() });
+    response.json({ ok: true, commit: currentCommit(), running: RUNNING_COMMIT });
   }),
 );
 

@@ -22,6 +22,9 @@ export function currentCommit() {
   return (readText(".git/packed-refs").split("\n").find((line) => line.endsWith(` ${reference}`)) ?? "").slice(0, 7);
 }
 
+/** Bản mã nguồn website nạp lúc khởi động. Khác currentCommit() khi tệp trên ổ đĩa đã sang bản mới mà website chưa khởi động lại. */
+export const RUNNING_COMMIT = currentCommit();
+
 export function opsStatus() {
   let status = {};
   try {
