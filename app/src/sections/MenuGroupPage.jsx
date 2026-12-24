@@ -4,7 +4,7 @@ import { useApiResource } from "../api.js";
 import BlogCard from "../components/BlogCard.jsx";
 import DrinkCard from "../components/DrinkCard.jsx";
 import Faq from "../components/Faq.jsx";
-import GroupStory from "../components/GroupStory.jsx";
+import GroupStory, { GroupStoryTeaser } from "../components/GroupStory.jsx";
 import Icon from "../components/Icon.jsx";
 import MenuBar from "../components/MenuBar.jsx";
 import ResourceStatus from "../components/ResourceStatus.jsx";
@@ -57,8 +57,9 @@ export default function MenuGroupPage({ category }) {
           {!loading && !error && items.length === 0 && (
             <p className="menu-empty">Nhóm này đang tạm nghỉ. <Link className="text-link" to="/menu">Xem các món khác</Link></p>
           )}
-          <div className="drink-grid is-fans">
+          <div className="card-grid" style={{ "--count": items.length }}>
             {items.map((item, index) => <DrinkCard item={item} isFan headingLevel="h2" note={guide.noteOf(item)} order={index} key={item.id} loading={index < 4 ? "eager" : "lazy"} />)}
+            {items.length > 0 && <GroupStoryTeaser category={category} isDrawn />}
           </div>
           {items.some((item) => isIllustration(item.image)) && <p className="menu-photo-note">Ảnh món là ảnh minh hoạ, ly thật ở quán có thể khác đôi chút.</p>}
         </div>

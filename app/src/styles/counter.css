@@ -676,7 +676,7 @@
 }
 
 /* Đang có đơn thì nút giữa của thanh điều hướng nằm phẳng, nhường chỗ nổi bật cho nút Xem đơn. */
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .work:has(.counter-dock) .work-tabs .is-main .icon {
     padding: 0;
     margin-top: 0;
@@ -713,7 +713,7 @@
   padding: 0;
 }
 
-@media (min-width: 1060px) {
+@media (min-width: 1241px) {
   .counter {
     display: grid;
     align-items: start;

@@ -156,8 +156,6 @@
   }
 
   /* ---------- Thẻ chọn, tab ---------- */
-  .topic-tabs a,
-  .family-tabs button,
   .menu-bar nav a,
   .segmented button,
   .auth-tabs button,
@@ -172,11 +170,6 @@
     box-shadow: var(--shadow-2);
     color: var(--plate-dark);
     translate: 0 -2px;
-  }
-
-  .is-white .family-tabs button:not([aria-pressed="true"]):hover {
-    background: var(--plate-soft);
-    box-shadow: var(--shadow-1);
   }
 
   .menu-bar nav a img,

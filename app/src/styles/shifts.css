@@ -564,14 +564,14 @@
 }
 
 /* Khung rộng bày đủ bảy ngày nên tên ngày chỉ là đầu cột, không phải nút. */
-@media (min-width: 1181px) {
+@media (min-width: 1241px) {
   .week-days button {
     pointer-events: none;
   }
 }
 
 /* Khung hẹp: chọn ngày ở trên, ba ca của ngày đó xếp dọc. */
-@media (max-width: 1180px) {
+@media (max-width: 1240px) {
   .week-days {
     grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 5px;
@@ -631,7 +631,7 @@
   }
 }
 
-@media (min-width: 761px) and (max-width: 1180px) {
+@media (min-width: 761px) and (max-width: 1240px) {
   .cell {
     grid-template-columns: 1fr 1fr;
   }

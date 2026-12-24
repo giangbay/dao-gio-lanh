@@ -1,9 +1,4 @@
 /* ---------- Tham quan quán 3D (trang Không gian) ---------- */
-.site .space-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 26px;
-}
 
 .site .tour {
   --stage: calc(100dvh - var(--app-chrome-height));
@@ -772,7 +767,7 @@ body:has(.app-main[data-tour-full]) .order-dock {
   min-height: 38px;
 }
 
-@media (max-width: 370px) {
+@media (max-width: 374px) {
   .site .tour-stage .tour-bar button {
     font-size: 10.8px;
     letter-spacing: -0.02em;

@@ -1,68 +1,18 @@
 import "../../styles/counter.css";
 import "../../styles/station.css";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../../components/Icon.jsx";
 import { DrinkPhoto, StockPhoto } from "../../components/StockPhoto.jsx";
 import { formatPrice } from "../../format.js";
+import { glideTo, topOf } from "../../hooks/scroll.js";
+import { useScrollSpy } from "../../hooks/useScrollSpy.js";
+import { useSlidingMark } from "../../hooks/useSlidingMark.js";
 import { getMenuCategory, MENU_CATEGORIES } from "../../menuCategories.js";
 import { matcher } from "../../plainText.js";
 import { flyToTicket } from "./flyToTicket.js";
 import ItemSheet from "./ItemSheet.jsx";
 import { useClosePopup } from "./popupContext.js";
-import { usePagedWheel } from "../../usePagedWheel.js";
-
-/** Nhóm đang xem: nhóm cuối cùng đã lên tới phần trên của vùng cuộn. Tính theo vị trí cuộn nên nhóm ngắn cũng đúng. */
-function useCurrentGroup(scrollRef, groups, isGrouped) {
-  const [current, setCurrent] = useState("");
-  useEffect(() => {
-    if (!isGrouped || groups.length === 0) return undefined;
-    const root = scrollRef.current;
-    let frame = 0;
-    const read = () => {
-      frame = 0;
-      const line = root.scrollTop + root.clientHeight * 0.45;
-      const sections = [...root.querySelectorAll("[data-group]")];
-      setCurrent((sections.findLast((section) => section.offsetTop <= line) ?? sections[0]).dataset.group);
-    };
-    const onScroll = () => {
-      frame ||= requestAnimationFrame(read);
-    };
-    read();
-    root.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      root.removeEventListener("scroll", onScroll);
-    };
-  }, [scrollRef, groups, isGrouped]);
-  return current || groups[0]?.value;
-}
-
-const isCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** Vệt xanh sau nhóm đang xem, trượt từ nhóm này sang nhóm khác; danh sách nhóm dài thì cuộn theo. */
-function useSlidingMark(listRef, current) {
-  useLayoutEffect(() => {
-    const list = listRef.current;
-    const place = () => {
-      const active = list.querySelector("[aria-current]");
-      list.dataset.marked = active ? "" : "none";
-      if (!active) return;
-      for (const [name, value] of [["left", active.offsetLeft], ["top", active.offsetTop], ["width", active.offsetWidth], ["height", active.offsetHeight]]) {
-        list.style.setProperty(`--mark-${name}`, `${value}px`);
-      }
-      list.scrollTo({
-        left: active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2,
-        top: active.offsetTop - (list.clientHeight - active.offsetHeight) / 2,
-        behavior: isCalm() ? "instant" : "smooth",
-      });
-    };
-    place();
-    const resize = new ResizeObserver(place);
-    resize.observe(list);
-    return () => resize.disconnect();
-  }, [listRef, current]);
-}
 
 const photoOf = (category) => getMenuCategory(category).photo ?? "menu-ca-phe";
 
@@ -115,7 +65,7 @@ function Dish({ item, order, quantity, onOpen, onAdd, onQuantity }) {
 }
 
 /**
- * Màn hình gọi món: nhóm món bên trái, món ở giữa, đơn bên phải. Mỗi nhóm là một trang, vuốt là sang nhóm kế.
+ * Màn hình gọi món: nhóm món bên trái, món ở giữa, đơn bên phải. Các nhóm nối liền nhau, cuộn tới đâu thì nhóm đó sáng bên trái.
  * Khung hẹp thì nhóm món thành hàng ngang, còn đơn là tờ giấy trượt từ dưới lên.
  * Khách và nhân viên dùng chung khung này, chỉ khác phần đơn (children).
  */
@@ -144,8 +94,8 @@ export default function StationLayout({ menu, loading, error, quantityOf, onAdd,
     const matches = matcher(query);
     return menu.filter((item) => matches(`${item.name} ${item.englishName}`));
   }, [menu, query]);
-  const current = useCurrentGroup(scrollRef, groups, !isSearching);
-  usePagedWheel(scrollRef, !isSearching, { passThrough: isEmbedded });
+  const spied = useScrollSpy(isSearching ? [] : groups.map(({ value }) => `nhom-${value}`), { rootRef: scrollRef });
+  const current = spied.slice("nhom-".length) || groups[0]?.value;
   useSlidingMark(groupsRef, isSearching ? "" : `${groups.length}${current}`);
 
   function add(item, button) {
@@ -167,7 +117,8 @@ export default function StationLayout({ menu, loading, error, quantityOf, onAdd,
     // Chờ danh sách theo nhóm hiện lại sau khi thôi tìm kiếm.
     requestAnimationFrame(() => {
       const root = scrollRef.current;
-      root.scrollTo({ top: root.querySelector(`[data-group="${value}"]`)?.offsetTop ?? 0, behavior: isCalm() ? "instant" : "smooth" });
+      const group = root.querySelector(`#nhom-${value}`);
+      if (group) glideTo(root, topOf(group, root), 560);
     });
   }
 
@@ -226,22 +177,12 @@ export default function StationLayout({ menu, loading, error, quantityOf, onAdd,
               <p className="station-found" aria-live="polite">{found.length ? `${found.length} món khớp với “${query.trim()}”` : `Chưa có món nào khớp với “${query.trim()}”.`}</p>
               <div className="dishes">{found.map(dish)}</div>
             </>
-          ) : groups.map((group, index) => {
-            const next = groups[index + 1];
-            return (
-              <section key={group.value} data-group={group.value} aria-labelledby={`nhom-${group.value}`}>
-                <div className="menu-list">
-                  <h2 id={`nhom-${group.value}`}>{group.label} <small>{group.items.length} món</small></h2>
-                  <div className="dishes">{group.items.map(dish)}</div>
-                  {next && (
-                    <button className="next-list" type="button" onClick={() => goTo(next.value)}>
-                      Tiếp theo: {next.label}<Icon name="down" />
-                    </button>
-                  )}
-                </div>
-              </section>
-            );
-          })}
+          ) : groups.map((group) => (
+            <section key={group.value} id={`nhom-${group.value}`} data-group={group.value} aria-labelledby={`ten-nhom-${group.value}`}>
+              <h2 id={`ten-nhom-${group.value}`}>{group.label} <small>{group.items.length} món</small></h2>
+              <div className="dishes">{group.items.map(dish)}</div>
+            </section>
+          ))}
         </Menu>
 
         <aside className="station-ticket" aria-label={title}>

@@ -59,19 +59,19 @@ function Page({ user, isCounted }) {
       ) : usesWorkShell(pathname, user) ? (
         <Suspense fallback={null}><WorkShell /></Suspense>
       ) : (
-        <PublicShell isHome={pathname === "/"} />
+        <PublicShell />
       )}
     </>
   );
 }
 
-function PublicShell({ isHome }) {
+function PublicShell() {
   useReveal();
   useSwipePages(useSmoothLinks());
   return (
     <div className="app-shell site">
       <SiteHeader />
-      <main className={`app-main${isHome ? " is-home-page" : ""}`}>
+      <main className="app-main" tabIndex={-1}>
         <AppRoutes />
         <SiteFooter />
       </main>

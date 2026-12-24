@@ -5,19 +5,22 @@ import { StockPhoto } from "./StockPhoto.jsx";
 
 export const storyOf = (category) => STORIES[category.value];
 
-/** Chuyện của một nhóm món, bản gọn ở trang menu: một câu và lối vào bản đầy đủ. */
-export function GroupStoryTeaser({ category }) {
+/** Chuyện của một nhóm món, bản gọn: một câu và lối vào bản đầy đủ. Nằm cuối lưới món, tự dãn ra lấp kín hàng cuối. */
+export function GroupStoryTeaser({ category, isDrawn = false }) {
   const story = storyOf(category);
   if (!story) return null;
   return (
-    <Link className="story-teaser" to={`${category.path}#chuyen`}>
-      <StockPhoto name={category.storyPhoto} sizes="(max-width: 640px) 100vw, 260px" alt="" />
-      <span>
-        <strong>{story.title}</strong>
-        {story.intro}
-      </span>
-      <em>Đọc chuyện <Icon name="chevron" /></em>
-    </Link>
+    <div className="grid-fill">
+      <Link className="story-teaser" to={`${category.path}#chuyen`}>
+        {/* Trang riêng của nhóm đã có ảnh này ở phần chuyện bên dưới, nên thẻ dùng hình vẽ. */}
+        <i>{isDrawn ? <img className="is-drawn" src={`/minh-hoa/nhom-${category.value}.svg`} alt="" loading="lazy" /> : <StockPhoto name={category.storyPhoto} sizes="(max-width: 640px) 100vw, 460px" alt="" />}</i>
+        <span>
+          <strong>{story.title}</strong>
+          {story.intro}
+        </span>
+        <em>Đọc chuyện <Icon name="chevron" /></em>
+      </Link>
+    </div>
   );
 }
 

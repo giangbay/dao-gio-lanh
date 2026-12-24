@@ -272,7 +272,7 @@
   100% { transform: rotate(0); }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1240px) {
   .cubbies {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -681,7 +681,7 @@
   display: none;
 }
 
-@media (max-width: 1180px) {
+@media (max-width: 1240px) {
   .picks {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -722,7 +722,7 @@
 }
 
 /* Máy tính bảng: ảnh một bên, tên món và ly định lượng một bên, ba con số thành một hàng. */
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
   .tray-card.is-photos,
   .tray-card:is(.is-head, .is-glass) {
     grid-column: span 6;

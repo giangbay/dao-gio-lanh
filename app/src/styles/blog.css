@@ -1,0 +1,396 @@
+/* Trang Bài viết: thẻ bài, lưới bài theo loại đồ uống, kệ kéo ngang. Mục lục và hiệu ứng cuộn nằm ở scroll.css. */
+/* ---------- Danh mục ---------- */
+.topic-chip {
+  display: inline-block;
+  padding: 3px 11px;
+  border-radius: 9px;
+  background: #dbe7fb;
+  color: var(--plate-dark);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.topic-chip.is-dinh-duong {
+  background: #cfeedd;
+  color: #0c5736;
+}
+
+.topic-chip.is-cong-dong {
+  background: #fbd5de;
+  color: #8f1d40;
+}
+
+/* ---------- Thẻ bài ---------- */
+.tile {
+  position: relative;
+}
+
+.tile-photo {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--plate-soft);
+}
+
+/* Ảnh không quyết định chiều cao của thẻ: ảnh đứng hay ảnh ngang thì thẻ vẫn đều nhau. */
+.tile-photo img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tile:hover .tile-photo img {
+  transform: scale(1.06);
+}
+
+.tile :is(h2, h3, h4) {
+  letter-spacing: -0.014em;
+  text-wrap: pretty;
+}
+
+.tile a::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.tile small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.tile.is-lead {
+  display: grid;
+  overflow: hidden;
+  min-height: 0;
+  align-items: end;
+  border-radius: 28px;
+  box-shadow: var(--shadow-3);
+  color: #fff;
+  isolation: isolate;
+}
+
+.tile.is-lead > * {
+  grid-area: 1 / 1;
+}
+
+.tile.is-lead .tile-photo {
+  z-index: -1;
+  height: 100%;
+}
+
+.tile.is-lead .tile-copy {
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  padding: 120px clamp(22px, 2.6vw, 40px) clamp(20px, 2.2vw, 34px);
+  gap: 12px;
+  background: linear-gradient(transparent, rgb(9 20 46 / 52%) 34%, rgb(9 20 46 / 88%));
+}
+
+.tile.is-lead :is(h2, h3, h4) {
+  max-width: 24ch;
+  font-size: clamp(1.5rem, 2.5vw, 2.3rem);
+  line-height: 1.25;
+}
+
+.tile.is-lead p {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 62ch;
+  margin: 0;
+  -webkit-box-orient: vertical;
+  color: #dbe5f7;
+  font-size: 16.5px;
+  -webkit-line-clamp: 2;
+}
+
+.tile.is-lead small {
+  color: #c4d2ea;
+}
+
+.tile.is-row {
+  display: grid;
+  overflow: hidden;
+  min-height: 108px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 20px;
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+  color: var(--ink);
+  gap: 16px;
+  grid-template-columns: minmax(104px, 28%) minmax(0, 1fr);
+}
+
+.tile.is-row:hover {
+  box-shadow: var(--shadow-2);
+}
+
+.tile.is-row .tile-photo {
+  height: 100%;
+  min-height: 88px;
+  max-height: 230px;
+  border-radius: 13px;
+}
+
+.tile.is-row .tile-copy {
+  padding-right: 8px;
+}
+
+/* Thẻ dãn ra cho kín hàng thì có thêm phần tóm tắt. */
+.tile.is-row p {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 60ch;
+  margin: 0 0 10px;
+  -webkit-box-orient: vertical;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-line-clamp: 2;
+}
+
+.tile.is-row :is(h2, h3, h4) {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-bottom: 8px;
+  -webkit-box-orient: vertical;
+  font-size: 16.5px;
+  font-weight: 600;
+  letter-spacing: -0.008em;
+  line-height: 1.42;
+  -webkit-line-clamp: 3;
+}
+
+.tile.is-shelf {
+  display: flex;
+  overflow: hidden;
+  width: 272px;
+  flex: none;
+  flex-direction: column;
+  border-radius: 24px;
+  background: var(--paper);
+  box-shadow: var(--shadow-2);
+  scroll-snap-align: start;
+}
+
+.tile.is-shelf .tile-photo {
+  height: 200px;
+  flex: 1 1 auto;
+}
+
+.tile.is-shelf .tile-copy {
+  display: grid;
+  flex: none;
+  justify-items: start;
+  padding: 16px 18px 18px;
+  gap: 10px;
+}
+
+.tile.is-shelf h3 {
+  min-height: 4.2em;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ---------- Bố cục trang ---------- */
+.blog-page {
+  background: linear-gradient(180deg, #dfeafb, var(--mist) 420px);
+}
+
+.blog-flow {
+  display: grid;
+  min-width: 0;
+  padding-block: var(--space-m) var(--space-l);
+  gap: var(--space-l);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.blog-part {
+  min-width: 0;
+  outline: none;
+}
+
+.blog-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  gap: 12px 28px;
+}
+
+.blog-head h2 {
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  line-height: 1.25;
+}
+
+/* Một bài lớn cạnh các bài nhỏ. */
+.lead-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+.lead-grid.is-first {
+  min-height: min(calc(100dvh - var(--app-chrome-height) - 2 * var(--space-m) - 24px), 720px);
+}
+
+.lead-side {
+  display: grid;
+  gap: 14px;
+  grid-auto-rows: minmax(108px, 1fr);
+}
+
+/* Từng loại đồ uống: thẻ lớn cao ba hàng, các bài còn lại lấp kín lưới ba cột. */
+.family {
+  outline: none;
+}
+
+.family + .family {
+  margin-top: var(--space-m);
+}
+
+.family h3 {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 14px;
+  gap: 12px;
+  font-size: 20px;
+}
+
+.family h3 small {
+  color: var(--muted);
+  font: 500 14.5px/1 var(--sans);
+  letter-spacing: 0;
+}
+
+.family-grid {
+  display: grid;
+  gap: 14px;
+  grid-auto-rows: minmax(112px, auto);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.family-grid .is-lead {
+  grid-row: 1 / span var(--rows);
+  min-height: 300px;
+}
+
+.family-grid.is-flipped .is-lead {
+  grid-column: 3;
+}
+
+.family-grid .is-row:last-child {
+  grid-column-end: span var(--last);
+}
+
+.family-grid .is-lead :is(h2, h3, h4) {
+  font-size: clamp(1.2rem, 1.6vw, 1.45rem);
+}
+
+.family-grid .is-lead .tile-copy {
+  padding-inline: 22px;
+}
+
+.shelf {
+  display: flex;
+  padding: 8px 0 26px;
+  margin-block: -8px -26px;
+  gap: 18px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.shelf-turn {
+  display: flex;
+  gap: 8px;
+}
+
+.shelf-turn .is-back .icon {
+  rotate: 180deg;
+}
+
+.blog-part.is-night {
+  padding: clamp(20px, 2.6vw, 34px);
+  border-radius: var(--r-large);
+  background: radial-gradient(60% 90% at 84% 0%, rgb(255 201 77 / 18%), transparent 70%), var(--night);
+  color: #fff;
+}
+
+.blog-talk {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
+  padding: 16px 20px;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 10%);
+  gap: 10px;
+}
+
+.blog-talk p {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1240px) {
+  .family-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .family-grid .is-lead,
+  .family-grid.is-flipped .is-lead {
+    grid-row: auto;
+    grid-column: 1 / -1;
+  }
+
+  .family-grid .is-row:last-child {
+    grid-column-end: auto;
+  }
+
+  .family-grid .is-row:last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 760px) {
+  .lead-grid,
+  .family-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lead-grid.is-first {
+    min-height: 0;
+  }
+
+  .tile.is-lead {
+    min-height: 330px;
+  }
+
+  .tile.is-row p {
+    display: none;
+  }
+
+  .blog-part.is-night {
+    margin-inline: calc(var(--gutter) * -1);
+    border-radius: 0;
+  }
+}

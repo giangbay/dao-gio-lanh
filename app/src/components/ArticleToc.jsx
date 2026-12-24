@@ -1,22 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useScrollSpy } from "../hooks/useScrollSpy.js";
 import Icon from "./Icon.jsx";
 
-/** Phần đang đọc: phần cuối cùng có đề mục đã lên tới nửa trên màn hình. Bài cuộn trong khung hay cuộn cả trang đều đúng. */
-function useCurrentSection(sections) {
-  const [current, setCurrent] = useState("");
-  useEffect(() => {
-    const update = () => {
-      const line = window.innerHeight * 0.4;
-      const passed = sections.filter(({ id }) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= line);
-      setCurrent(passed.at(-1)?.id ?? "");
-    };
-    document.addEventListener("scroll", update, { passive: true, capture: true });
-    update();
-    return () => document.removeEventListener("scroll", update, { capture: true });
-  }, [sections]);
-  return current;
-}
+const useCurrentSection = (sections) => useScrollSpy(sections.map(({ id }) => id), { line: 0.4 });
 
 const Links = ({ sections, current }) => (
   <ol>

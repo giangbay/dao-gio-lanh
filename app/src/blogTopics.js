@@ -15,18 +15,23 @@ const BY_TAG = {
 };
 
 export const topicOf = (post) => TOPICS.find(({ slug }) => slug === (BY_TAG[post.tag] ?? "bai-doc"));
-export const topicPath = (topic) => `/blog?chu-de=${topic.slug}`;
+/** Mỗi danh mục là một phần có id trong trang /blog. */
+export const topicPath = (topic) => `/blog#${topic.slug}`;
 /** Bài nói về dinh dưỡng thì kèm lời nhắc không thay lời khuyên của bác sĩ. */
 export const isNutrition = (post) => topicOf(post).slug === "dinh-duong";
 
-/** Bài về dinh dưỡng xếp theo loại đồ uống mà bài nói tới đầu tiên. */
+/** Bài về dinh dưỡng xếp theo loại đồ uống mà bài nói tới đầu tiên. `id` là chỗ đánh dấu của loại đó trong trang /blog. */
 const FAMILIES = [
-  ["Cà phê", /^(?:ca-phe|bac-xiu|coldbrew)/],
-  ["Nước ép", /^nuoc-/],
-  ["Sinh tố", /^(?:sinh-to|chanh-tuyet)/],
-  ["Trà", /^tra-/],
-  ["Sữa chua và hạt", /^(?:sua-chua|huong-duong)/],
+  { id: "ca-phe", name: "Cà phê", pattern: /^(?:ca-phe|bac-xiu|coldbrew)/ },
+  { id: "nuoc-ep", name: "Nước ép", pattern: /^nuoc-/ },
+  { id: "sinh-to", name: "Sinh tố", pattern: /^(?:sinh-to|chanh-tuyet)/ },
+  { id: "tra", name: "Trà", pattern: /^tra-/ },
+  { id: "sua-chua", name: "Sữa chua và hạt", pattern: /^(?:sua-chua|huong-duong)/ },
 ];
-export const familyOf = (post) => FAMILIES.find(([, pattern]) => pattern.test(post.items?.[0] ?? ""))?.[0];
+const OTHER = { id: "hay-hoi", name: "Hay được hỏi" };
+export const familyOf = (post) => FAMILIES.find(({ pattern }) => pattern.test(post.items?.[0] ?? ""))?.name;
+/** Bài không gắn với món nào gom vào nhóm cuối, để không bài nào bị bỏ sót. */
 export const familiesOf = (posts) =>
-  FAMILIES.map(([name]) => ({ name, posts: posts.filter((post) => familyOf(post) === name) })).filter((family) => family.posts.length > 0);
+  [...FAMILIES, OTHER]
+    .map(({ id, name }) => ({ id, name, posts: posts.filter((post) => (familyOf(post) ?? OTHER.name) === name) }))
+    .filter((family) => family.posts.length > 0);

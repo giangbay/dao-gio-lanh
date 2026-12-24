@@ -7,7 +7,7 @@ import { DrinkPhoto } from "../../components/StockPhoto.jsx";
 import { useSite } from "../../context/SiteContext.jsx";
 import { formatPrice } from "../../format.js";
 import { getMenuItemPath } from "../../menuSlug.js";
-import { glideTo } from "../../usePagedWheel.js";
+import { glideTo } from "../../hooks/scroll.js";
 import Facade from "./Facade.jsx";
 
 const isCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;

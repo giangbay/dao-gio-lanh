@@ -534,12 +534,6 @@
   contain-intrinsic-size: auto 1100px;
 }
 
-.drink-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 22px;
-}
-
 /* ---------- Thẻ bài viết ---------- */
 .story-grid {
   display: grid;
@@ -1227,10 +1221,6 @@
   line-height: 1.66;
 }
 
-.site .policy-section-inner {
-  display: block;
-}
-
 .photo-credits p {
   max-width: 70ch;
   margin: 12px 0 22px;
@@ -1266,6 +1256,11 @@
   align-items: center;
   gap: clamp(28px, 6vw, 90px);
   grid-template-columns: 1fr 380px;
+}
+
+.lost img {
+  max-height: min(62vh, 480px);
+  object-fit: cover;
 }
 
 .lost h1 {
@@ -1349,7 +1344,7 @@
 }
 
 /* ---------- Màn hình vừa và nhỏ ---------- */
-@media (max-width: 1080px) {
+@media (max-width: 1240px) {
   .site-head-actions > .open-now {
     display: none;
   }
@@ -1359,7 +1354,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   :root {
     --app-chrome-height: 64px;
   }
@@ -1416,11 +1411,6 @@
     font-weight: 700;
   }
 
-  .drink-grid {
-    gap: 14px;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .story-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1444,16 +1434,8 @@
 }
 
 @media (max-width: 640px) {
-  .container {
-    width: calc(100% - 36px);
-  }
-
   .cart-button-text {
     display: none;
-  }
-
-  .drink-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .drink-copy {
@@ -1587,7 +1569,7 @@
 }
 
 /* Điện thoại: nút Đặt món luôn có mặt, giỏ hàng thu thành một ô vuông có số món ở góc. */
-@media (max-width: 719px) {
+@media (max-width: 760px) {
   .site-head .cart-button {
     position: relative;
     width: 46px;
@@ -1659,7 +1641,7 @@
   }
 }
 
-.drink-grid + .menu-photo-note {
+.card-grid + .menu-photo-note {
   margin-top: 26px;
 }
 
@@ -1836,7 +1818,7 @@
   margin-top: 12px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
   .group-guide > .container {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1849,17 +1831,20 @@
 }
 
 /* ---------- Chuyện của từng nhóm món ---------- */
+/* Thẻ chuyện của nhóm nằm cuối lưới món, co giãn theo chỗ còn trống: một ô thì xếp dọc, cả hàng thì thành dải ngang. */
 .story-teaser {
   display: grid;
   overflow: hidden;
-  align-items: center;
-  margin-top: 22px;
-  gap: 24px;
+  height: 100%;
+  min-height: 118px;
+  align-content: start;
+  padding-bottom: 18px;
   border-radius: 20px;
   background: var(--mist);
   color: var(--muted);
-  font-size: 17px;
-  grid-template-columns: 200px minmax(0, 1fr) auto;
+  font-size: 16px;
+  gap: 14px;
+  grid-template-rows: minmax(110px, 1fr) auto auto;
   transition: background 0.25s;
 }
 
@@ -1867,24 +1852,34 @@
   background: var(--plate-soft);
 }
 
+.story-teaser i {
+  position: relative;
+}
+
 .story-teaser img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  height: 118px;
+  height: 100%;
   object-fit: cover;
+}
+
+.story-teaser span {
+  padding-inline: 18px;
 }
 
 .story-teaser strong {
   display: block;
   margin-bottom: 2px;
   color: var(--ink);
-  font: 700 20px/1.3 var(--display);
+  font: 700 19px/1.3 var(--display);
 }
 
 .story-teaser em {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding-right: 24px;
+  padding-inline: 18px;
   color: var(--plate);
   font-style: normal;
   font-weight: 650;
@@ -1894,6 +1889,60 @@
 .story-teaser em .icon {
   width: 16px;
   height: 16px;
+}
+
+@container o-trong (min-width: 420px) {
+  .story-teaser {
+    align-content: center;
+    padding: 0 26px 0 0;
+    column-gap: 26px;
+    font-size: 17px;
+    grid-template-columns: minmax(180px, 42%) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
+  }
+
+  .story-teaser i {
+    grid-row: 1 / -1;
+  }
+
+  .story-teaser :is(span, em) {
+    padding-inline: 0;
+    grid-column: 2;
+  }
+
+  .story-teaser span {
+    grid-row: 2;
+  }
+
+  .story-teaser em {
+    grid-row: 3;
+  }
+
+  .story-teaser strong {
+    margin-bottom: 6px;
+    font-size: 23px;
+  }
+}
+
+@container o-trong (min-width: 960px) {
+  .story-teaser {
+    align-items: center;
+    grid-template-columns: 220px minmax(0, 1fr) auto;
+    grid-template-rows: 118px;
+  }
+
+  .story-teaser :is(span, em) {
+    grid-row: 1;
+  }
+
+  .story-teaser em {
+    grid-column: 3;
+  }
+
+  .story-teaser strong {
+    margin-bottom: 2px;
+    font-size: 20px;
+  }
 }
 
 .group-story {
@@ -1987,7 +2036,7 @@
   text-underline-offset: 3px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .group-story > .container {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2003,28 +2052,14 @@
 }
 
 @media (max-width: 640px) {
-  .story-teaser {
-    gap: 0;
-    padding-bottom: 16px;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .story-teaser span {
-    padding: 14px 18px 6px;
-    font-size: 16px;
-  }
-
-  .story-teaser em {
-    padding-left: 18px;
-  }
-
   .group-story dl div {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-.blog-more {
-  margin: 34px 0 0;
-  text-align: center;
-}
 
+.story-teaser .is-drawn {
+  padding: 14px;
+  background: var(--plate-soft);
+  object-fit: contain;
+}

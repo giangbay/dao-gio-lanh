@@ -71,6 +71,13 @@ body {
   display: contents;
 }
 
+/* Màn hình gọi món đang mở ở trên: trang phía sau nghỉ hẳn mọi chuyển động để phần cuộn ở trên được mượt. */
+.page-under[inert] *,
+.page-under[inert] *::before,
+.page-under[inert] *::after {
+  animation-play-state: paused !important;
+}
+
 .app-shell {
   background: var(--paper);
 }
@@ -78,10 +85,6 @@ body {
 .app-main {
   scroll-behavior: auto;
   scrollbar-color: #b9cbe8 transparent;
-}
-
-.app-main.is-home-page {
-  scroll-snap-type: none;
 }
 
 h1, h2, h3, h4 {
@@ -96,10 +99,6 @@ h1, h2, h3, h4 {
 
 p {
   text-wrap: pretty;
-}
-
-.container {
-  width: min(1200px, calc(100% - 48px));
 }
 
 .app-main > section[data-section-label] {
@@ -200,11 +199,6 @@ p {
   padding: 0 14px;
   border-radius: var(--r-control);
   font-size: 14px;
-}
-
-.button-danger {
-  background: var(--danger);
-  box-shadow: none;
 }
 
 .text-link {

@@ -7,7 +7,7 @@ import { buildSeedMenu } from "../server/seedMenu.js";
 import { displayImage, STOCK_PHOTOS, stockPhotoOf, stockSrc } from "../src/stockPhotos.js";
 import { appRoot } from "./helpers.js";
 
-const files = ["src", "server", "index.html", "styles.css", "cafe.css"].flatMap((entry) =>
+const files = ["src", "server", "index.html", "styles.css"].flatMap((entry) =>
   /\.\w+$/.test(entry)
     ? [join(appRoot, entry)]
     : readdirSync(join(appRoot, entry), { recursive: true, withFileTypes: true })

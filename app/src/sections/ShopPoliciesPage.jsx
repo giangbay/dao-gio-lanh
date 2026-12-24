@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ADDRESS, HOURS_LABEL, PHONE, PHONE_TEL } from "../cafe.js";
 import { CallScene, JourneyScene, OrderScene, PickupScene, PrivacyScene } from "../components/PolicyScenes.jsx";
 import Icon from "../components/Icon.jsx";
+import SectionIndex from "../components/SectionIndex.jsx";
 import { creditOf, STOCK_PHOTOS } from "../stockPhotos.js";
 
 const STOCK_SOURCES = [...new Set(Object.values(STOCK_PHOTOS).map(({ source }) => source))].join(", ");
@@ -51,14 +52,11 @@ export default function ShopPoliciesPage() {
           <div>
             <h1 id="policy-heading">Cách đặt món và nhận tại quán</h1>
             <p>Đặt trên web, ghé quán nhận, trả tiền tại quầy.</p>
-            <nav className="policy-jump" aria-label="Các mục trong trang">
-              {policies.map(({ id, label }) => <a key={id} href={`#${id}`}>{label}</a>)}
-              <a href="#ho-tro-dat-hang">Cần hỏi quán</a>
-            </nav>
-          </div>
+</div>
           <JourneyScene />
         </div>
       </section>
+      <SectionIndex isBar label="Các mục trong trang" groups={[...policies.map(({ id, label }) => ({ id, name: label })), { id: "ho-tro-dat-hang", name: "Cần hỏi quán" }, { id: "nguon-anh", name: "Nguồn ảnh" }]} />
       {policies.map(({ id, label, title, paragraphs, note, Scene }, index) => (
         <section className={`policy-section${index % 2 ? " is-tinted" : ""}`} id={id} data-section-label={label} key={id} aria-labelledby={`${id}-heading`}>
           <div className={`container policy-row${index % 2 ? " is-flipped" : ""}`}>

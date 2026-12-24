@@ -881,7 +881,7 @@
   display: none;
 }
 
-@media (min-width: 1300px) {
+@media (min-width: 1241px) {
   .floor-rail {
     --gap: 52px;
     --plate-width: 34px;
@@ -956,7 +956,7 @@
   }
 
   /* Con lật đật đi dọc theo thang khi khách cuộn trang. */
-  .doll-mark {
+  .floor-rail .doll-mark {
     position: absolute;
     top: 3px;
     left: calc(var(--plate-width) / 2 - 9px);
@@ -969,7 +969,7 @@
   }
 }
 
-@media (min-width: 1300px) and (max-width: 1439px) {
+@media (min-width: 1241px) and (max-width: 1440px) {
   /* Lật đật đứng ngay trên ô của tầng đang xem, nên ô đó không cần ký hiệu. */
   .floor-rail [aria-current] i {
     opacity: 0;
@@ -996,7 +996,7 @@
   }
 }
 
-@media (min-width: 1440px) {
+@media (min-width: 1441px) {
   .floor-rail {
     --gap: 56px;
     --plate-width: 70px;
@@ -1012,7 +1012,7 @@
     font: 660 12.5px/1 var(--sans);
   }
 
-  .doll-mark {
+  .floor-rail .doll-mark {
     top: -4px;
     left: 73px;
     width: 25px;
@@ -1021,7 +1021,7 @@
 }
 
 /* Màn hình laptop thấp: thu gọn để bảng đứng và chân cửa vẫn nằm trong màn hình đầu. */
-@media (min-width: 821px) and (max-height: 820px) {
+@media (min-width: 1001px) and (max-height: 820px) {
   .street h1 {
     font-size: min(4.1vw, 6.5vh);
   }
@@ -1055,7 +1055,7 @@
 }
 
 /* ---------- Máy tính bảng ---------- */
-@media (max-width: 1080px) {
+@media (max-width: 1240px) {
   .facade {
     min-width: 0;
   }
@@ -1066,7 +1066,7 @@
   }
 }
 
-@media (max-width: 820px) {
+@media (max-width: 1000px) {
   .street {
     min-height: 0;
   }

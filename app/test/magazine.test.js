@@ -99,21 +99,22 @@ test("ba danh mục: nhãn cũ được xếp đúng chỗ", () => {
   for (const { slug } of TOPICS) assert.ok([...posts.values()].some((post) => topicOf(post).slug === slug), slug);
 });
 
-test("trang Blog: vào là thấy bài, mỗi bài hiện một lần, bài nhỏ nào cũng có ảnh và danh mục", async () => {
+test("trang Blog: đủ mọi bài trên một trang, mỗi bài hiện một lần, mục lục nào cũng dẫn tới một phần có id", async () => {
   const html = await page("/blog");
-  const main = html.slice(html.indexOf('class="blog-front"'), html.indexOf('class="site-foot"'));
+  const main = html.slice(html.indexOf('class="blog-page"'), html.indexOf('class="site-foot"'));
   assert.match(main, /<h1 class="visually-hidden">Blog Cafe 448<\/h1>/);
-  assert.ok(main.match(/data-panel/g).length >= 4);
   const links = [...main.matchAll(/href="(\/blog\/[^"]+)"/g)].map(([, href]) => href);
-  assert.ok(links.length >= 20);
-  assert.equal(new Set(links).size, links.length);
+  assert.deepEqual([...links].sort(), [...posts.keys()].map((slug) => `/blog/${slug}`).sort());
   const rows = main.split('class="tile is-row"').slice(1).map((part) => part.slice(0, part.indexOf("</article>")));
-  assert.ok(rows.length >= 10);
+  assert.ok(rows.length >= 30);
   for (const row of rows) {
     assert.match(row, /<img/);
     assert.match(row, /topic-chip is-(?:bai-doc|dinh-duong|cong-dong)"/);
   }
-  for (const { slug } of TOPICS) assert.ok(main.includes(`/blog?chu-de=${slug}`), slug);
+  const index = main.slice(main.indexOf('class="section-index"')).split("</nav>")[0];
+  const stops = [...index.matchAll(/href="#([\w-]+)"/g)].map(([, id]) => id);
+  assert.ok(stops.length >= 8, stops.join(" "));
+  for (const id of [...stops, ...TOPICS.map(({ slug }) => slug)]) assert.equal(main.split(` id="${id}"`).length, 2, `phần #${id}`);
   assert.match(html, /<link rel="canonical" href="https:\/\/cafe448\.com\/blog"/);
 });
 

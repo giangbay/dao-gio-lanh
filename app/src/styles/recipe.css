@@ -243,7 +243,7 @@
   line-height: 1.5;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1240px) {
   .recipe-body {
     grid-template-columns: 150px minmax(0, 1fr);
   }
@@ -253,7 +253,7 @@
   }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 760px) {
   .product-about .recipe {
     padding: 18px 16px;
     align-items: stretch;
@@ -451,7 +451,7 @@
   }
 }
 
-@media (min-width: 641px) and (max-width: 1100px) {
+@media (min-width: 641px) and (max-width: 1240px) {
   .product-side > .quote {
     min-height: 0;
     grid-column: 1 / -1;

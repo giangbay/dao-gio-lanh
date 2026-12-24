@@ -17,7 +17,7 @@ import Ticket, { EditDone, TicketDone } from "./Ticket.jsx";
 import { useCounterOrder } from "./useCounterOrder.js";
 import { useTicket } from "./useTicket.js";
 
-const WIDE = "(min-width: 1060px)";
+const WIDE = "(min-width: 1241px)";
 
 function useIsWide() {
   const [isWide, setIsWide] = useState(() => window.matchMedia(WIDE).matches);

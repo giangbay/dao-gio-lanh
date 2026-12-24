@@ -42,13 +42,8 @@
     background-color: #fff8e4;
   }
 
-  .button-danger:hover:not(:disabled) {
-    background-color: #d8382f;
-    box-shadow: 0 0 0 4px rgb(216 56 47 / 24%), 0 10px 26px -8px rgb(179 38 30 / 80%);
-  }
-
   /* ---------- Nút viền, nút biểu tượng, thẻ chọn: bật nền xanh, quầng vàng ---------- */
-  :is(.button-outline, .icon-button, .page-dock button:not(.dock-next), .card-turn, .gallery-turn button):hover:not(:disabled) {
+  :is(.button-outline, .icon-button, .page-dock button, .card-turn, .gallery-turn button):hover:not(:disabled) {
     border-color: transparent;
     background-color: var(--plate);
     box-shadow: var(--glow);

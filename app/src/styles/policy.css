@@ -20,30 +20,6 @@
   order: -1;
 }
 
-.policy-jump {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 26px;
-}
-
-.policy-jump a {
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 14px;
-  background: var(--paper);
-  box-shadow: var(--shadow-1);
-  color: var(--plate-dark);
-  font-weight: 640;
-  line-height: 44px;
-  transition: box-shadow 0.25s, transform 0.25s var(--ease);
-}
-
-.policy-jump a:hover {
-  box-shadow: var(--shadow-2);
-  transform: translateY(-2px);
-}
-
 .policy-section .hero-448-actions {
   margin-top: 26px;
 }
@@ -340,21 +316,6 @@
   text-align: center;
 }
 
-.scene-tag {
-  position: absolute;
-  top: 58px;
-  right: max(-16px, -2vw);
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 12px 18px 12px 13px;
-  border-radius: 16px;
-  background: var(--paper);
-  box-shadow: var(--shadow-3);
-  font-weight: 660;
-}
-
-.scene-tag .icon,
 .scene-privacy .is-yes .icon {
   padding: 4px;
   border-radius: 9px;
@@ -510,18 +471,13 @@
   color: var(--ink);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .policy-row {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .policy-row.is-flipped > .scene {
     order: 0;
-  }
-
-  .scene-tag {
-    top: 14px;
-    right: 8px;
   }
 
   .policy-section:has(.phone-frame) .policy-row {

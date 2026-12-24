@@ -12,7 +12,7 @@ export function sourceDigest() {
     ...readdirSync(join(appRoot, "src"), { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())
       .map((entry) => join(entry.parentPath, entry.name)),
-    ...["index.html", "styles.css", "cafe.css", "vite.config.js", "package-lock.json", "../cafe-data.json"].map((file) => join(appRoot, file)),
+    ...["index.html", "styles.css", "vite.config.js", "package-lock.json", "../cafe-data.json"].map((file) => join(appRoot, file)),
   ].sort();
   const hash = createHash("sha256");
   for (const file of files) hash.update(relative(appRoot, file)).update("\0").update(readFileSync(file)).update("\0");

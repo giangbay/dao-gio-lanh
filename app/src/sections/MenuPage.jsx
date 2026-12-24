@@ -14,6 +14,7 @@ import { formatPrice } from "../format.js";
 import { BEVERAGE_CATEGORIES, getMenuCategoryLabel, isIllustration, isShopCategory } from "../menuCategories.js";
 import { PHOTOS } from "../photos.js";
 import { tableLabel } from "../tableLabel.js";
+import { useScrollSpy } from "../hooks/useScrollSpy.js";
 import { useGradual } from "../useGradual.js";
 
 // Bỏ dấu tiếng Việt để "ca phe" vẫn tìm ra "Cà phê".
@@ -32,22 +33,6 @@ const SORTS = {
   low: { label: "Giá thấp đến cao", compare: (a, b) => a.price - b.price },
   high: { label: "Giá cao đến thấp", compare: (a, b) => b.price - a.price },
 };
-
-/** Nhóm đang nằm ở đầu khung nhìn, để thanh nhóm món sáng đúng chỗ khi khách cuộn. */
-function useCurrentGroup(groups, isGrouped) {
-  const [current, setCurrent] = useState(groups[0]?.value);
-  useEffect(() => {
-    const main = document.querySelector(".app-main");
-    if (!main || !isGrouped || groups.length === 0) return undefined;
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach(({ isIntersecting, target }) => isIntersecting && setCurrent(target.dataset.group)),
-      { root: main, rootMargin: "-25% 0px -65% 0px" },
-    );
-    main.querySelectorAll("[data-group]").forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
-  }, [groups, isGrouped]);
-  return current;
-}
 
 export default function MenuPage() {
   const { data: items, loading, error } = useApiResource("/menu");
@@ -70,7 +55,8 @@ export default function MenuPage() {
       normalizeText(`${item.name} ${item.englishName} ${item.description} ${getMenuCategoryLabel(item.category)}`).includes(query));
     return SORTS[sort].compare ? [...matched].sort(SORTS[sort].compare) : matched;
   }, [drinks, query, sort]);
-  const currentGroup = useCurrentGroup(groups, !flatList);
+  const spied = useScrollSpy(flatList ? [] : groups.map(({ slug }) => slug), { hasHash: true });
+  const currentGroup = groups.find(({ slug }) => slug === spied)?.value ?? groups[0]?.value;
 
   // Liên kết cũ kiểu /menu#nhom-tea, có thể khách đã lưu: đưa sang trang riêng của nhóm.
   // Máy chủ không thấy phần sau dấu #, nên chỉ chuyển khi trang đã chạy, không đổi nội dung lần vẽ đầu.
@@ -130,7 +116,7 @@ export default function MenuPage() {
                 {flatList.length} món{query && ` khớp với “${searchQuery.trim()}”`}
               </p>
               {flatList.length > 0 ? (
-                <div className="drink-grid is-fans">
+                <div className="card-grid">
                   {flatList.map((item, index) => <DrinkCard isFan item={item} headingLevel="h2" order={index} key={item.id} />)}
                 </div>
               ) : (
@@ -142,17 +128,17 @@ export default function MenuPage() {
             </>
           ) : (
             groups.slice(0, shownGroups).map((group, groupIndex) => (
-              <section className="menu-group" id={group.slug} data-group={group.value} key={group.value} aria-labelledby={`ten-${group.slug}`}>
+              <section className="menu-group" id={group.slug} key={group.value} aria-labelledby={`ten-${group.slug}`}>
                 <header>
                   <h2 id={`ten-${group.slug}`}><Link to={group.path}>{group.label}</Link></h2>
                   <p>{group.items.length} món, từ {formatPrice(Math.min(...group.items.map((item) => item.price)))}</p>
                 </header>
-                <div className="drink-grid is-fans">
+                <div className="card-grid" style={{ "--count": group.items.length }}>
                   {group.items.map((item, index) => (
                     <DrinkCard isFan item={item} order={index} key={item.id} loading={groupIndex === 0 && index < 4 ? "eager" : "lazy"} />
                   ))}
+                  <GroupStoryTeaser category={group} />
                 </div>
-                <GroupStoryTeaser category={group} />
               </section>
             ))
           )}

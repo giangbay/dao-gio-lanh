@@ -15,7 +15,6 @@ import { StockPhoto } from "../components/StockPhoto.jsx";
 import { LeadStory, StoryRow } from "../components/StoryTile.jsx";
 import { slugifyMenuName } from "../menuSlug.js";
 import { postMeta } from "../seo.js";
-import { usePanels } from "../usePanels.js";
 import NotFoundPage from "./NotFoundPage.jsx";
 
 /** Nội dung bài là HTML đã được máy chủ lọc. */
@@ -92,8 +91,8 @@ function Reader({ post, menu, related }) {
   }
 
   return (
-    <section className="panel reader" data-panel="Bài viết" id="bai-viet" aria-label="Bài viết">
-      <div className="mag-container reader-grid">
+    <section className="reader" id="bai-viet" aria-label="Bài viết">
+      <div className="container reader-grid">
         <div className="reader-left">{body.length > 2 && <ArticleToc sections={body} />}</div>
         <article className="reader-box" data-scroll-box="" tabIndex={0} aria-label={post.title} onClick={followLink}>
           <div className="reader-progress" aria-hidden="true" />
@@ -127,12 +126,11 @@ export default function BlogPostPage() {
   const { data, loading, error, status } = useApiResource(`/blog/${slug}`);
   const { data: menu } = useApiResource("/menu");
   const { post, related = [] } = data;
-  usePanels(`${slug} ${Boolean(post)}`);
 
   if (status === 404) return <NotFoundPage />;
   if (!post) {
     return (
-      <section className="panel reader"><div className="mag-container"><ResourceStatus loading={loading} error={error} /></div></section>
+      <section className="reader"><div className="container"><ResourceStatus loading={loading} error={error} /></div></section>
     );
   }
   const [next, ...more] = related;
@@ -143,15 +141,15 @@ export default function BlogPostPage() {
       <SeoMetadata meta={postMeta(post)} />
       <Reader post={post} menu={menu} related={related} key={post.slug} />
       {next && (
-        <section className="panel is-night" data-panel="Đọc tiếp" id="doc-tiep" aria-labelledby="blog-more-heading">
-          <div className="mag-container panel-body">
-            <header className="panel-head">
+        <section className="read-on is-night" id="doc-tiep" aria-labelledby="blog-more-heading">
+          <div className="container">
+            <header className="blog-head">
               <h2 id="blog-more-heading">Đọc tiếp</h2>
               <Link className="text-link" to={topicPath(topic)}>Cả danh mục {topic.name}</Link>
             </header>
-            <div className="front">
+            <div className="lead-grid">
               <LeadStory post={next} headingLevel="h3" />
-              <div className="front-side">{more.map((entry, index) => <StoryRow post={entry} order={index} key={entry.slug} />)}</div>
+              <div className="lead-side">{more.map((entry) => <StoryRow post={entry} key={entry.slug} />)}</div>
             </div>
           </div>
         </section>

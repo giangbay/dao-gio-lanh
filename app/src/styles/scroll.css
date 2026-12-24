@@ -1,0 +1,321 @@
+/* Cuộn trang: mục lục chạy theo, nút về đầu trang, và hiệu ứng gắn với vị trí cuộn. Mọi trang dùng chung. */
+
+.app-main:focus {
+  outline: none;
+}
+
+/* ---------- Mục lục đánh dấu theo id (components/SectionIndex.jsx) ---------- */
+/* Mặc định là thanh ngang dính ở đầu trang; màn hình rộng thì thành cột đứng bên trái, trừ khi trang chọn kiểu thanh (is-bar). */
+.section-index {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  min-width: 0;
+  background: rgb(237 243 252 / 96%);
+  box-shadow: 0 10px 18px -16px rgb(14 29 60 / 55%);
+}
+
+.with-index > .section-index {
+  margin-inline: calc(var(--gutter) * -1);
+}
+
+.index-list {
+  position: relative;
+  display: flex;
+  overflow: auto hidden;
+  max-width: var(--page);
+  padding: 10px var(--gutter);
+  margin-inline: auto;
+  box-sizing: content-box;
+  gap: 6px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.with-index .index-list {
+  box-sizing: border-box;
+}
+
+.index-doll,
+.index-head.is-parent {
+  display: none;
+}
+
+.index-group {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+.section-index a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 15px;
+  border-radius: 13px;
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  gap: 8px;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: background 0.25s, color 0.25s, translate 0.35s var(--ease);
+}
+
+.section-index a small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.section-index a[aria-current] {
+  background: var(--plate);
+  color: #fff;
+}
+
+.section-index a[aria-current] small {
+  color: #d5e2f9;
+}
+
+@media (min-width: 1001px) {
+  .section-index:not(.is-bar) {
+    margin-inline: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .section-index:not(.is-bar) .index-list {
+    display: block;
+    overflow: hidden auto;
+    max-height: calc(100dvh - var(--app-chrome-height));
+    padding: var(--space-m) 0 var(--space-m) 34px;
+  }
+
+  /* Đường ray: phần đã đọc đậm dần lên theo vị trí cuộn. */
+  .section-index:not(.is-bar) .index-list::before {
+    position: absolute;
+    top: calc(var(--space-m) + 8px);
+    bottom: calc(var(--space-m) + 8px);
+    left: 13px;
+    width: 4px;
+    border-radius: 4px;
+    background: #c3d4ef;
+    content: "";
+  }
+
+  .section-index:not(.is-bar) .index-doll {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 1px;
+    display: block;
+    height: 42px;
+    transition: translate 0.55s var(--spring);
+    translate: 0 calc(var(--mark-top, 0px) + var(--mark-height, 0px) / 2 - 50%);
+  }
+
+  .index-list[data-marked="none"] .index-doll {
+    opacity: 0;
+  }
+
+  .index-doll svg {
+    display: block;
+    width: 28px;
+    height: 42px;
+    filter: drop-shadow(0 3px 4px rgb(14 29 60 / 35%));
+  }
+
+  .section-index:not(.is-bar) .index-group {
+    display: block;
+  }
+
+  .section-index:not(.is-bar) .index-group + .index-group {
+    margin-top: 14px;
+  }
+
+  .section-index:not(.is-bar) a {
+    display: flex;
+    min-height: 0;
+    align-items: baseline;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: none;
+    box-shadow: none;
+    color: var(--muted);
+    font-weight: 500;
+    white-space: normal;
+  }
+
+  .section-index:not(.is-bar) .index-head {
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 650;
+  }
+
+  .section-index:not(.is-bar) .index-item {
+    padding-left: 22px;
+  }
+
+  .section-index:not(.is-bar) a:hover {
+    background: rgb(255 255 255 / 75%);
+    color: var(--plate-dark);
+  }
+
+  .section-index:not(.is-bar) a[aria-current] {
+    color: var(--plate-dark);
+    font-weight: 650;
+    translate: 5px 0;
+  }
+
+  .section-index:not(.is-bar) a[aria-current] small {
+    color: var(--muted);
+  }
+}
+
+/* Bấm mục lục thì phần đó dừng ngay dưới thanh dính. */
+.with-index :is(section, h2, h3)[id] {
+  scroll-margin-top: var(--space-m);
+}
+
+.section-index.is-bar ~ section[id] {
+  scroll-margin-top: 63px;
+}
+
+@media (max-width: 1000px) {
+  .with-index :is(section, h2, h3)[id] {
+    scroll-margin-top: 80px;
+  }
+}
+
+/* ---------- Nút về đầu trang (components/PageDock.jsx) ---------- */
+/* Nút tròn nằm gọn trong lề phải nên không che nội dung; lề hẹp thì chỉ hiện khi người đọc cuộn ngược lên. */
+.page-dock {
+  position: absolute;
+  z-index: 8;
+  right: max(4px, calc((var(--gutter) - 44px) / 2));
+  bottom: 18px;
+  display: grid;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.page-dock button {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bulb);
+  box-shadow: 0 0 0 1px rgb(14 29 60 / 10%), var(--shadow-2);
+  color: var(--night);
+  cursor: pointer;
+  pointer-events: auto;
+  animation: dock-in 0.4s var(--spring);
+}
+
+.page-dock .icon {
+  width: 21px;
+  height: 21px;
+}
+
+.page-dock .dock-next {
+  background: var(--plate);
+  color: #fff;
+}
+
+@keyframes dock-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.6); }
+}
+
+@media (max-width: 1240px) {
+  .page-dock {
+    right: 14px;
+    bottom: 16px;
+    transition: opacity 0.25s, translate 0.35s var(--ease), visibility 0.25s;
+  }
+
+  .page-dock:not([data-rising]) {
+    opacity: 0;
+    translate: 0 16px;
+    visibility: hidden;
+  }
+
+  /* Đang có nút giỏ hàng ở đáy thì đứng lên trên nút đó. */
+  body:has(.order-dock):not(:has(.reader)) .page-dock {
+    bottom: 86px;
+  }
+}
+
+/* ---------- Hiệu ứng gắn với vị trí cuộn ---------- */
+/* Trình duyệt tự tính theo vị trí cuộn, không chạy mã; máy không hỗ trợ hoặc bật giảm chuyển động thì trang đứng yên như thường. */
+@supports (animation-timeline: view()) and (animation-range: entry) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes card-rise {
+      from { opacity: 0; transform: translateY(46px) scale(0.96); }
+    }
+
+    @keyframes photo-settle {
+      from { filter: blur(9px) saturate(0.35); scale: 1.16; }
+    }
+
+    @keyframes rail-fill {
+      from { transform: scaleY(0); }
+    }
+
+    /* Thẻ trồi lên khi vừa vào màn hình; cột sau tới chậm hơn cột trước một chút. */
+    .blog-flow .tile:not(.is-shelf) {
+      view-timeline: --the;
+      animation: card-rise linear both;
+      animation-timeline: --the;
+      animation-range: entry 0% entry 70%;
+    }
+
+    .family-grid .tile.is-row:nth-child(odd) {
+      animation-range: entry 14% entry 86%;
+    }
+
+    /* Ảnh lớn rõ nét dần rồi đứng yên. */
+    .blog-flow .tile.is-lead .tile-photo {
+      animation: photo-settle linear both;
+      animation-timeline: --the;
+      animation-range: entry 10% cover 38%;
+    }
+
+    .blog-flow .lead-grid.is-first :is(.tile, .tile-photo) {
+      animation: none;
+    }
+
+    /* Đường ray của mục lục đầy dần theo quãng đã cuộn. */
+    .section-index:not(.is-bar) .index-list::after {
+      position: absolute;
+      top: calc(var(--space-m) + 8px);
+      bottom: calc(var(--space-m) + 8px);
+      left: 13px;
+      width: 4px;
+      border-radius: 4px;
+      background: var(--plate);
+      content: "";
+      transform-origin: top;
+      animation: rail-fill linear both;
+      animation-timeline: --trang;
+    }
+
+    .app-shell.site {
+      timeline-scope: --trang;
+    }
+
+    .app-main {
+      scroll-timeline: --trang block;
+    }
+  }
+}
+
+@media (max-width: 1000px) {
+  .section-index:not(.is-bar) .index-list::after {
+    display: none;
+  }
+}

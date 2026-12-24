@@ -44,12 +44,13 @@ export function LeadStory({ post, headingLevel: Heading = "h2", eager = false })
 }
 
 /** Bài nhỏ: ảnh vuông bên cạnh, tên bài và danh mục. */
-export function StoryRow({ post, headingLevel: Heading = "h3", order = 0, eager = false }) {
+export function StoryRow({ post, headingLevel: Heading = "h3", eager = false, isWide = false }) {
   return (
-    <article className="tile is-row" style={{ "--i": order }}>
-      <Cover post={post} sizes="132px" eager={eager} />
+    <article className="tile is-row">
+      <Cover post={post} sizes={isWide ? "260px" : "132px"} eager={eager} />
       <div className="tile-copy">
         <Heading><Link to={`/blog/${post.slug}`}>{post.title}</Link></Heading>
+        {isWide && <p>{post.description}</p>}
         <small><TopicChip post={post} /><Minutes post={post} /></small>
       </div>
     </article>
@@ -57,9 +58,9 @@ export function StoryRow({ post, headingLevel: Heading = "h3", order = 0, eager 
 }
 
 /** Bài trên kệ kéo ngang: ảnh trên, chữ dưới. */
-export function ShelfStory({ post, headingLevel: Heading = "h3", order = 0 }) {
+export function ShelfStory({ post, headingLevel: Heading = "h3" }) {
   return (
-    <article className="tile is-shelf" style={{ "--i": order }}>
+    <article className="tile is-shelf">
       <Cover post={post} sizes="280px" />
       <div className="tile-copy">
         <TopicChip post={post} />

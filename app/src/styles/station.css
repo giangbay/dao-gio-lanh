@@ -64,7 +64,7 @@
 }
 
 /* Máy tính: cửa sổ nổi dưới dây đèn. Điều kiện phải khớp với STATION_POPUP trong stationWidth.js. */
-@media (min-width: 1000px) and (min-height: 560px) and (hover: hover) and (pointer: fine) {
+@media (min-width: 1001px) and (min-height: 560px) and (hover: hover) and (pointer: fine) {
   .station-pop::before {
     position: absolute;
     background: radial-gradient(80% 34% at 50% 0%, rgb(120 84 32 / 34%), transparent), rgb(7 15 35 / 82%);
@@ -343,17 +343,14 @@
   font-weight: 620;
 }
 
-/*
- * Mỗi nhóm món là một trang cao bằng vùng cuộn: vuốt một cái là sang nhóm kế, và nhóm cuối cũng lên được tới đầu.
- * Nhóm dài hơn màn hình thì cuộn tự do bên trong, tới cuối mới sang nhóm sau.
- */
+/* Các nhóm món nối liền nhau, cuộn tự do. Tên nhóm dính ở mép trên để luôn biết đang ở nhóm nào. */
 .station-menu {
   position: relative;
   overflow-y: auto;
   min-width: 0;
+  padding-bottom: 28px;
   grid-area: menu;
   overscroll-behavior: contain;
-  scroll-snap-type: y mandatory;
   scrollbar-color: #b9cbe8 transparent;
   scrollbar-width: thin;
 }
@@ -363,69 +360,16 @@
 }
 
 .station-menu section {
-  display: flex;
-  min-height: 100%;
-  padding: 16px var(--edge) 14px;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-  view-timeline: --trang-mon;
-}
-
-.menu-list {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-direction: column;
-}
-
-/* Trang đang rời lùi nhẹ ra sau, trang tới trồi lên: chuyển động đi theo đúng tay vuốt. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .menu-list {
-      animation: list-arrive linear backwards, list-leave linear forwards;
-      animation-range: entry, exit;
-      animation-timeline: --trang-mon;
-    }
-  }
-}
-
-@keyframes list-arrive {
-  from { transform: translateY(56px) scale(0.95); opacity: 0.1; }
-}
-
-@keyframes list-leave {
-  to { transform: translateY(40px) scale(0.93); opacity: 0; }
-}
-
-.next-list {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 8px;
-  align-self: center;
-  margin-top: auto;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 14px;
-  background: none;
-  color: var(--plate);
-  cursor: pointer;
-  font: 640 15px/1.2 var(--sans);
-  transition: background 0.2s;
-}
-
-.menu-list .dishes {
-  margin-bottom: 14px;
-}
-
-.next-list .icon {
-  width: 18px;
-  height: 18px;
-  transition: transform 0.3s var(--spring);
+  padding: 0 var(--edge) 22px;
 }
 
 .station-menu h2 {
-  margin-bottom: 12px;
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  padding: 14px var(--edge) 10px;
+  margin: 0 calc(var(--edge) * -1);
+  background: linear-gradient(var(--mist) 78%, transparent);
   font-size: 21px;
 }
 
@@ -434,6 +378,21 @@
   color: var(--muted);
   font: 560 15px/1 var(--sans);
   letter-spacing: 0;
+}
+
+/* Hàng món nhô lên nhẹ khi vừa vào khung; trình duyệt tự tính theo vị trí cuộn. */
+@supports (animation-timeline: view()) and (animation-range: entry) {
+  @media (prefers-reduced-motion: no-preference) {
+    .station-menu section .dish {
+      animation: dish-in 0.5s calc(var(--i) * 34ms) var(--ease) backwards, dish-rise linear both;
+      animation-range: normal, entry 0% entry 55%;
+      animation-timeline: auto, view();
+    }
+  }
+}
+
+@keyframes dish-rise {
+  from { opacity: 0.25; translate: 0 26px; }
 }
 
 .station-found {
@@ -833,10 +792,6 @@
   animation: dish-in 0.5s calc(var(--i) * 34ms) var(--ease) backwards;
 }
 
-.station-pop .station-menu section .dish {
-  animation-delay: calc(30ms + var(--i) * 34ms);
-}
-
 @keyframes dish-in {
   from { transform: translateY(34px) scale(0.94); opacity: 0; }
 }
@@ -895,14 +850,6 @@ body:has(.station) .shift-notification:not(:last-child) {
 
   .dish:hover .dish-plus {
     transform: rotate(90deg) scale(1.08);
-  }
-
-  .next-list:hover {
-    background: #dfe8f6;
-  }
-
-  .next-list:hover .icon {
-    transform: translateY(4px);
   }
 
   .dish.is-picked:hover {

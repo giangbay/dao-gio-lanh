@@ -1,14 +1,16 @@
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useApiResource } from "../api.js";
-import { familiesOf, familyOf, topicOf, topicPath, TOPICS } from "../blogTopics.js";
+import { familiesOf, familyOf, topicOf, TOPICS } from "../blogTopics.js";
 import { MAPS_URL } from "../cafe.js";
 import Icon from "../components/Icon.jsx";
 import ResourceStatus from "../components/ResourceStatus.jsx";
+import SectionIndex from "../components/SectionIndex.jsx";
 import { LeadStory, ShelfStory, StoryRow } from "../components/StoryTile.jsx";
-import { usePanels } from "../usePanels.js";
+import { glideToElement, isCalm } from "../hooks/scroll.js";
 
-const ofTopic = (posts, slug) => posts.filter((post) => topicOf(post).slug === slug);
+const [READING, NUTRITION, COMMUNITY] = TOPICS;
+const ofTopic = (posts, { slug }) => posts.filter((post) => topicOf(post).slug === slug);
 
 /** Mấy bài mới nhất, ưu tiên bài khác loại đồ uống và khác danh mục để màn hình đầu không na ná nhau. */
 function pickVaried(posts, count) {
@@ -20,97 +22,65 @@ function pickVaried(posts, count) {
   return [...varied, ...posts.filter((post) => !varied.includes(post))].slice(0, count);
 }
 
-const chunk = (list, size) => Array.from({ length: Math.ceil(list.length / size) }, (_, index) => list.slice(index * size, (index + 1) * size));
+const BESIDE_LEAD = 6; // cạnh thẻ lớn xếp được ba hàng, mỗi hàng hai bài
 
-function TopicTabs({ posts, current }) {
-  const toTop = () => document.querySelector(".app-main")?.scrollTo({ top: 0 });
-  return (
-    <nav className="topic-tabs" aria-label="Danh mục bài viết">
-      <Link to="/blog" aria-current={current ? undefined : "page"} onClick={toTop}>Mới nhất</Link>
-      {TOPICS.map((topic) => (
-        <Link key={topic.slug} to={topicPath(topic)} aria-current={current === topic ? "page" : undefined} onClick={toTop}>
-          {topic.name}<small>{ofTopic(posts, topic.slug).length}</small>
-        </Link>
-      ))}
-    </nav>
-  );
+/** Bài cuối dãn ra cho kín hàng, để lưới không có ô trống. Trả về số cột bài cuối chiếm trên lưới ba cột. */
+function lastSpan(count) {
+  if (count <= BESIDE_LEAD) return count % 2 ? 2 : 1;
+  return [1, 3, 2][(count - BESIDE_LEAD) % 3];
 }
 
-function PanelHead({ id, title, topic, count, children }) {
-  return (
-    <header className="panel-head">
-      <h2 id={id}>{title}</h2>
-      {children}
-      {topic && <Link className="text-link" to={topicPath(topic)} onClick={() => document.querySelector(".app-main")?.scrollTo({ top: 0 })}>Xem cả {count} bài</Link>}
-    </header>
-  );
-}
-
-/** Dinh dưỡng: chọn loại đồ uống, các bài của loại đó đổi ngay tại chỗ. */
-function NutritionPanel({ posts, total }) {
-  const families = familiesOf(posts);
-  const [chosen, setChosen] = useState(families[0]?.name);
-  const family = families.find(({ name }) => name === chosen) ?? families[0];
-  if (!family) return null;
+/** Một loại đồ uống: thẻ lớn và các bài còn lại. Loại sau đổi bên thẻ lớn cho đỡ đều đều. */
+function Family({ family, isFlipped }) {
   const [first, ...rest] = family.posts;
+  const last = lastSpan(rest.length);
   return (
-    <section className="panel is-white" data-panel="Dinh dưỡng" aria-labelledby="muc-dinh-duong">
-      <div className="mag-container panel-body">
-        <PanelHead id="muc-dinh-duong" title="Trong ly có gì tốt" topic={TOPICS[1]} count={total}>
-          <div className="family-tabs" role="group" aria-label="Loại đồ uống">
-            {families.map(({ name }) => (
-              <button key={name} type="button" aria-pressed={name === family.name} onClick={() => setChosen(name)}>{name}</button>
-            ))}
-          </div>
-        </PanelHead>
-        <div className="front is-swap" key={family.name}>
-          <LeadStory post={first} headingLevel="h3" />
-          <div className="row-grid">{rest.slice(0, 6).map((post, index) => <StoryRow post={post} order={index} key={post.slug} />)}</div>
-        </div>
+    <section className="family" id={family.id} aria-labelledby={`${family.id}-ten`} tabIndex={-1}>
+      <h3 id={`${family.id}-ten`}>{family.name}<small>{family.posts.length} bài</small></h3>
+      <div className={`family-grid${isFlipped ? " is-flipped" : ""}`} style={{ "--rows": Math.min(3, Math.ceil(rest.length / 2)) || 1, "--last": last }}>
+        <LeadStory post={first} headingLevel="h4" />
+        {rest.map((post, index) => <StoryRow post={post} headingLevel="h4" isWide={index === rest.length - 1 && last > 1} key={post.slug} />)}
       </div>
     </section>
   );
 }
 
 /** Bài đọc: kệ kéo ngang. */
-function ShelfPanel({ posts, total }) {
+function Shelf({ posts }) {
   const shelfRef = useRef(null);
   const slide = (way) => {
     const shelf = shelfRef.current;
-    shelf.scrollBy({ left: way * shelf.clientWidth * 0.8, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    shelf.scrollBy({ left: way * shelf.clientWidth * 0.8, behavior: isCalm() ? "instant" : "smooth" });
   };
   return (
-    <section className="panel is-blossom" data-panel="Bài đọc" aria-labelledby="muc-bai-doc">
-      <div className="mag-container panel-body">
-        <PanelHead id="muc-bai-doc" title="Hiểu món trước khi gọi" topic={TOPICS[0]} count={total}>
-          <span className="shelf-turn">
-            <button className="icon-button is-back" type="button" aria-label="Lùi lại" onClick={() => slide(-1)}><Icon name="chevron" /></button>
-            <button className="icon-button" type="button" aria-label="Xem tiếp" onClick={() => slide(1)}><Icon name="chevron" /></button>
-          </span>
-        </PanelHead>
-        <div className="shelf" ref={shelfRef}>{posts.map((post, index) => <ShelfStory post={post} order={index} key={post.slug} />)}</div>
-      </div>
+    <section className="blog-part" id={READING.slug} aria-labelledby="muc-bai-doc" tabIndex={-1}>
+      <header className="blog-head">
+        <h2 id="muc-bai-doc">Hiểu món trước khi gọi</h2>
+        <span className="shelf-turn">
+          <button className="icon-button is-back" type="button" aria-label="Lùi lại" onClick={() => slide(-1)}><Icon name="chevron" /></button>
+          <button className="icon-button" type="button" aria-label="Xem tiếp" onClick={() => slide(1)}><Icon name="chevron" /></button>
+        </span>
+      </header>
+      <div className="shelf" ref={shelfRef} data-no-swipe="">{posts.map((post) => <ShelfStory post={post} key={post.slug} />)}</div>
     </section>
   );
 }
 
 /** Cộng đồng: chuyện ở quán, và chỗ để khách góp lời. */
-function CommunityPanel({ posts }) {
+function Community({ posts }) {
   // Bài có ảnh thật của quán lên trước.
   const [first, ...rest] = [...posts].sort((a, b) => b.cover.startsWith("/photos/web/") - a.cover.startsWith("/photos/web/"));
   return (
-    <section className="panel is-night" data-panel="Cộng đồng" aria-labelledby="muc-cong-dong">
-      <div className="mag-container panel-body">
-        <PanelHead id="muc-cong-dong" title="Gặp nhau ở 448" />
-        <div className="front">
-          <LeadStory post={first} headingLevel="h3" />
-          <div className="front-side">
-            {rest.slice(0, 3).map((post, index) => <StoryRow post={post} order={index} key={post.slug} />)}
-            <div className="front-talk">
-              <p>Bạn từng ghé quán? Kể cho quán nghe chỗ nào ổn, chỗ nào cần sửa.</p>
-              <Link className="button button-small" to="/gop-y">Gửi góp ý</Link>
-              <a className="button button-small button-outline" href={MAPS_URL} target="_blank" rel="noopener noreferrer">Xem trên Google Maps</a>
-            </div>
+    <section className="blog-part is-night" id={COMMUNITY.slug} aria-labelledby="muc-cong-dong" tabIndex={-1}>
+      <header className="blog-head"><h2 id="muc-cong-dong">Gặp nhau ở 448</h2></header>
+      <div className="lead-grid">
+        <LeadStory post={first} headingLevel="h3" />
+        <div className="lead-side">
+          {rest.map((post) => <StoryRow post={post} key={post.slug} />)}
+          <div className="blog-talk">
+            <p>Bạn từng ghé quán? Kể cho quán nghe chỗ nào ổn, chỗ nào cần sửa.</p>
+            <Link className="button button-small" to="/gop-y">Gửi góp ý</Link>
+            <a className="button button-small button-outline" href={MAPS_URL} target="_blank" rel="noopener noreferrer">Xem trên Google Maps</a>
           </div>
         </div>
       </div>
@@ -118,63 +88,60 @@ function CommunityPanel({ posts }) {
   );
 }
 
-function FrontPage({ posts }) {
-  const top = pickVaried(posts, 5);
-  const [lead, ...latest] = top;
-  const rest = posts.filter((post) => !top.includes(post));
-  const count = (slug) => ofTopic(posts, slug).length;
-  const [reading, nutrition, community] = TOPICS.map(({ slug }) => ofTopic(rest, slug));
+function Stories({ posts }) {
+  const latest = pickVaried(posts, 5);
+  const rest = posts.filter((post) => !latest.includes(post));
+  const [reading, nutrition, community] = [READING, NUTRITION, COMMUNITY].map((topic) => ofTopic(rest, topic));
+  const families = familiesOf(nutrition);
+  const groups = [
+    { id: "bai-moi", name: "Mới nhất" },
+    families.length > 0 && { id: NUTRITION.slug, name: NUTRITION.name, items: families.map(({ id, name, posts: list }) => ({ id, name, count: list.length })) },
+    reading.length > 0 && { id: READING.slug, name: READING.name, count: reading.length },
+    community.length > 0 && { id: COMMUNITY.slug, name: COMMUNITY.name, count: community.length },
+  ].filter(Boolean);
+
+  // Liên kết kiểu cũ /blog?chu-de=… vẫn đưa tới đúng phần.
+  const [params] = useSearchParams();
+  const wanted = params.get("chu-de");
+  useEffect(() => {
+    if (wanted) glideToElement(document.getElementById((TOPICS.find(({ slug }) => slug === wanted) ?? topicOf({ tag: wanted })).slug), 0);
+  }, [wanted]);
+
   return (
-    <>
-      <section className="panel is-mist" data-panel="Bài mới" aria-label="Bài mới">
-        <div className="mag-container panel-body">
-          <TopicTabs posts={posts} />
-          <div className="front">
-            <LeadStory post={lead} eager />
-            <div className="front-side">{latest.map((post, index) => <StoryRow post={post} headingLevel="h2" order={index} eager key={post.slug} />)}</div>
+    <div className="container with-index">
+      <SectionIndex label="Mục lục bài viết" groups={groups} />
+      <div className="blog-flow">
+        <section className="blog-part" id="bai-moi" aria-label="Mới nhất" tabIndex={-1}>
+          <div className="lead-grid is-first">
+            <LeadStory post={latest[0]} eager />
+            <div className="lead-side">{latest.slice(1).map((post) => <StoryRow post={post} headingLevel="h2" eager key={post.slug} />)}</div>
           </div>
-        </div>
-      </section>
-      {nutrition.length > 0 && <NutritionPanel posts={nutrition} total={count("dinh-duong")} />}
-      {reading.length > 0 && <ShelfPanel posts={reading} total={count("bai-doc")} />}
-      {community.length > 0 && <CommunityPanel posts={community} />}
-    </>
+        </section>
+        {families.length > 0 && (
+          <section className="blog-part" id={NUTRITION.slug} aria-labelledby="muc-dinh-duong" tabIndex={-1}>
+            <header className="blog-head"><h2 id="muc-dinh-duong">Trong ly có gì tốt</h2></header>
+            {families.map((family, index) => <Family family={family} isFlipped={index % 2 === 1} key={family.id} />)}
+          </section>
+        )}
+        {reading.length > 0 && <Shelf posts={reading} />}
+        {community.length > 0 && <Community posts={community} />}
+      </div>
+    </div>
   );
 }
-
-/** Một danh mục: mỗi màn hình chín bài. */
-function TopicPage({ topic, posts, all }) {
-  return chunk(posts, 9).map((part, index) => (
-    <section className={`panel ${index % 2 ? "is-white" : "is-mist"}`} data-panel={`${topic.name}, phần ${index + 1}`} aria-label={`${topic.name}, phần ${index + 1}`} key={part[0].slug}>
-      <div className="mag-container panel-body">
-        {index === 0 ? <TopicTabs posts={all} current={topic} /> : <PanelHead title={`${topic.name}, phần ${index + 1}`} />}
-        <div className="row-grid is-three">{part.map((post, order) => <StoryRow post={post} headingLevel="h2" order={order} eager={index === 0} key={post.slug} />)}</div>
-      </div>
-    </section>
-  ));
-}
-
-const never = () => () => {};
 
 export default function BlogPage() {
   const { data: posts, loading, error } = useApiResource("/blog");
-  const [params] = useSearchParams();
-  // Máy chủ dựng sẵn trang đầu cho mọi địa chỉ /blog, nên danh mục trong địa chỉ chỉ áp dụng sau khi trang đã nối tiếp xong.
-  const wanted = useSyncExternalStore(never, () => params.get("chu-de") ?? "", () => "");
-  const topic = wanted ? TOPICS.find(({ slug }) => slug === wanted) ?? topicOf({ tag: wanted }) : undefined;
-  const visible = topic ? ofTopic(posts, topic.slug) : posts;
-  usePanels(`${topic?.slug ?? "moi-nhat"} ${posts.length > 0}`);
-
   return (
-    <div className="blog-front" id="blog-bai-moi">
-      <h1 className="visually-hidden">Blog Cafe 448{topic ? `, ${topic.name}` : ""}</h1>
+    <div className="blog-page">
+      <h1 className="visually-hidden">Blog Cafe 448</h1>
       {(loading || error || posts.length === 0) && (
-        <div className="mag-container panel-body">
+        <div className="container blog-part">
           <ResourceStatus loading={loading} error={error} />
           {!loading && !error && <p>Quán chưa đăng bài nào. Bạn quay lại sau nhé.</p>}
         </div>
       )}
-      {visible.length > 0 && (topic ? <TopicPage topic={topic} posts={visible} all={posts} key={topic.slug} /> : <FrontPage posts={posts} />)}
+      {posts.length > 0 && <Stories posts={posts} />}
     </div>
   );
 }

@@ -905,7 +905,7 @@
 }
 
 /* ---------- Màn hình vừa và nhỏ ---------- */
-@media (max-width: 1080px) {
+@media (max-width: 1240px) {
   .cut-section > .container {
     gap: 26px;
     grid-template: "head" auto "house" auto "panel" auto / minmax(0, 1fr);
@@ -936,7 +936,7 @@
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
   .hook > .container {
     gap: 56px;
     grid-template-columns: minmax(0, 1fr);

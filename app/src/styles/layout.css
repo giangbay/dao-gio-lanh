@@ -1,0 +1,75 @@
+/*
+ * Khung chung của mọi trang, vai trò như lưới của bootstrap. Trang nào cũng dùng các lớp và số đo ở đây,
+ * không tự đặt bề ngang, lề hay mốc màn hình riêng (test/layout.test.js kiểm tra).
+ *
+ * Năm mốc màn hình dùng chung cho @media:
+ *   480px   điện thoại nhỏ        640px   điện thoại
+ *   760px   máy bảng dọc          1000px  máy bảng ngang, laptop nhỏ
+ *   1240px  laptop                1440px  màn hình lớn
+ * Phần nào cần co giãn theo chỗ chứa chứ không theo màn hình thì dùng @container.
+ */
+:root {
+  --page: 1280px;                          /* bề ngang tối đa của nội dung */
+  --gutter: clamp(20px, 4vw, 56px);        /* lề hai bên */
+  --space-s: clamp(14px, 1.6vw, 20px);     /* khoảng cách trong một khối */
+  --space-m: clamp(24px, 3vw, 40px);       /* giữa các khối */
+  --space-l: clamp(44px, 5.6vw, 76px);     /* giữa các phần của trang */
+  --index: 208px;                          /* bề ngang cột mục lục */
+}
+
+/* Cột nội dung: header, chân trang và mọi phần đều canh theo cùng hai mép này. */
+.container {
+  width: min(var(--page), 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+/* Trang dài có mục lục: mục lục bên trái, nội dung bên phải. */
+.with-index {
+  display: grid;
+  align-items: start;
+  column-gap: clamp(24px, 3vw, 44px);
+  grid-template-columns: var(--index) minmax(0, 1fr);
+}
+
+/* Lưới thẻ chia đều. --cols, --cols-m, --cols-s: số cột trên màn hình rộng, laptop nhỏ, điện thoại. */
+.card-grid {
+  --now: var(--cols, 4);
+
+  display: grid;
+  gap: clamp(14px, 1.7vw, 22px);
+  grid-template-columns: repeat(var(--now), minmax(0, 1fr));
+}
+
+/*
+ * Ô cuối lưới tự dãn ra lấp kín hàng cuối, để không có thẻ đứng lẻ cạnh khoảng trống.
+ * --count là số thẻ đứng trước; chia hết cho số cột thì ô này chiếm trọn một hàng.
+ */
+.grid-fill {
+  container: o-trong / inline-size;
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+
+@supports (grid-column: span mod(5, 4)) {
+  .grid-fill {
+    grid-column: span calc(var(--now) - mod(var(--count, 0), var(--now)));
+  }
+}
+
+@media (max-width: 1240px) {
+  .card-grid {
+    --now: var(--cols-m, 3);
+  }
+}
+
+@media (max-width: 1000px) {
+  .with-index {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .card-grid {
+    --now: var(--cols-s, 2);
+  }
+}

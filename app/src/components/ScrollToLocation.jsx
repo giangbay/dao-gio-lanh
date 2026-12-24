@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
+import { glideTo, mainScroller, scrollerOf, topOf } from "../hooks/scroll.js";
 import { pageSettled } from "../pageMotion.js";
-import { glideTo } from "../usePagedWheel.js";
 
 const FOLLOW_FOR = 2500;
 
@@ -12,14 +12,11 @@ function followTarget(main, id) {
   const step = () => {
     const target = document.getElementById(id);
     if (target) {
-      const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 12;
-      // Bài viết trên màn hình rộng nằm trong khung cuộn riêng.
-      const box = target.closest("[data-scroll-box]");
-      const root = box && getComputedStyle(box).overflowY === "auto" ? box : main;
-      const top = Math.round(root.scrollTop + target.getBoundingClientRect().top - root.getBoundingClientRect().top - margin);
+      const root = scrollerOf(target);
+      const top = topOf(target, root);
       if (aim === null || Math.abs(top - aim) > 8) {
         aim = top;
-        glideTo(root, top, 620);
+        glideTo(root, top);
       }
     }
     if (Date.now() > deadline) stop();
@@ -45,10 +42,14 @@ export default function ScrollToLocation() {
     // Chỉ về đầu trang khi sang trang khác; đổi bộ lọc hay mở biểu mẫu thì giữ nguyên chỗ đang xem.
     const isNewPage = lastPath.current !== pathname;
     lastPath.current = pathname;
-    const main = document.querySelector(".app-main");
+    const main = mainScroller();
     if (!main) return undefined;
     if (hash) return followTarget(main, hash.slice(1));
-    if (isNewPage) main.scrollTo({ top: 0, behavior: "instant" });
+    if (isNewPage) {
+      main.scrollTo({ top: 0, behavior: "instant" });
+      // Để phím cách, PageDown, mũi tên cuộn được ngay mà không phải bấm chuột vào trang trước.
+      if (document.activeElement === document.body) main.focus({ preventScroll: true });
+    }
     return undefined;
   }, [pathname, hash, key]);
   useEffect(() => pageSettled(), [pathname]);
