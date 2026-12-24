@@ -71,6 +71,7 @@ legacy/              website cũ và game Đảo Gió Lành, giữ để quay v�
 - **`/healthz`**: `commit` là bản trên ổ đĩa, `running` là bản website đang chạy thật. Hai số khác nhau nghĩa là đang đổi bản, hoặc vừa lấy bài viết mới (không cần khởi động lại). `deploy` là số của script cập nhật trên máy chủ (`SCRIPT_VERSION` trong `deploy/startup.sh`).
 - **Repo**, đọc lại khi file đổi, không cần khởi động lại:
   - `content/blog/*.md`: bài của đội nội dung. Cách viết và duyệt: `content/README.md`.
+  - Lịch nội dung (`server/content/plan.js`): bảng `cms_items`, loại `plan`. Mỗi phút so với file Google Sheets theo mã bài; ô nào khác lần đồng bộ trước ở bên nào thì bên đó vừa sửa, cả hai cùng sửa một ô thì theo file.
   - `content/ops/status.json`: mục Lịch trình trong trang quản trị.
 - `content/cafe-data.json`: thông tin quán, và menu cho lần chạy đầu. Sau đó sửa menu, giá ở `/admin/menu`.
 
