@@ -28,6 +28,13 @@ Nguyên văn: "Vẫn đóng 22 giờ". Quán đang trang trí nội thất đón
 - Được viết: ngày 31/12/2026 quán vẫn mở 7:00 – 22:00 như mọi ngày; mô hình 3D ở trang Không gian đã trang trí đón năm mới.
 - Không được viết: quán mở qua nửa đêm, đếm ngược tại quán, vé, ưu đãi hay chương trình riêng, vì Giang chưa kể. Đồ trang trí trong mô hình 3D chưa chắc đã có ở quán, không viết như đã có thật.
 
+### Tết Dương lịch 2027 (Giang trả lời ngày 25/12/2026)
+
+Nguyên văn: "Mở như thường".
+
+- Được viết: từ 1/1 đến 3/1/2027 quán mở 7:00 – 22:00 như thường.
+- Không suy ra giờ mở cửa dịp Tết Nguyên đán 2027 (câu hỏi số 9 vẫn đang chờ).
+
 ### Nguồn hàng (Giang kể ngày 23/12/2026)
 
 Nguyên văn: "nguồn hàng: cà phê từ đơn vị xưởng, trái cây tại chợ đầu mối thành phố, giá cả hợp lý và chất lượng mới."
