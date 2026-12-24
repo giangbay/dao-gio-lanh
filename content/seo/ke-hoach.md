@@ -78,6 +78,7 @@ Mỗi món có ít nhất 2 bài, hiện ở cột "Đọc về món này" trên
 | Hẹn nhóm, sinh nhật nhỏ ở tầng 2 | quán cafe đống đa đi nhóm | cafe họp nhóm tây sơn | Không trùng ý với bài không gian: tập trung vào gọi món cho nhóm |
 | Đồ uống không cà phê, ít caffeine | đồ uống không caffeine hà nội | trà hoa cúc, nước ép | Phải khác góc bài trà |
 | Coldbrew khác cà phê pha phin thế nào | coldbrew là gì | coldbrew hà nội | |
+| Cách làm trà đào cam sả tại nhà | cách làm trà đào cam sả | cách pha trà đào cam sả tại nhà, công thức trà đào cam sả, bảo quản đào ngâm đã mở | Đã viết, nháp ở seo/nhap/cach-lam-tra-dao-cam-sa.md (24/12 tối); chờ đủ 2 ảnh minh hoạ rồi đăng |
 
 Thông tin trang đứng đầu (21/12/2026): tìm "quán cafe Tây Sơn", "cafe ngồi học Ngã Tư Sở", "cafe Đống Đa" chủ yếu ra bài danh sách của toplist.vn, greensm.com, vinwonders.com, vietcetera.com và trang quán trên foody.vn. Khoảng trống: trang của chính một quán, có giá thật và mô tả món rõ ràng.
 
@@ -109,6 +110,7 @@ Thông tin trang đứng đầu (21/12/2026): tìm "quán cafe Tây Sơn", "cafe
 
 | Ngày | Bài | Từ khoá chính |
 |---|---|---|
+| 2026-12-24 | cach-lam-tra-dao-cam-sa (lượt tối, CHƯA đăng: máy chạy không tải được ảnh từ kho ảnh, lưu nháp ở seo/nhap; GBP 2026-12-24-toi) | cách làm trà đào cam sả |
 | 2026-12-24 | cach-lam-cold-brew-tai-nha (lượt trưa, đăng ngay; + link từ bài cold brew 25k; GBP 2026-12-24-trua) | cách làm cold brew |
 | 2026-12-24 | cach-lam-ca-phe-muoi-tai-nha (lượt sáng, đăng ngay; + link từ bài cà phê muối là gì; GBP 2026-12-24-sang) | cách làm cà phê muối |
 | 2026-12-23 | 41 bài công dụng theo món (theo yêu cầu của Giang: mỗi món ít nhất 2 bài, 5 cây viết làm cùng lúc) | xem mục Bài công dụng theo món |
