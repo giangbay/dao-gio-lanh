@@ -256,8 +256,7 @@
 }
 
 .block-head h2,
-.menu-end h2,
-.blog-next h2 {
+.menu-end h2 {
   font-size: clamp(1.9rem, 3.1vw, 2.75rem);
 }
 
@@ -889,33 +888,6 @@
 }
 
 /* ---------- Dải mời ghé quán ở cuối trang ---------- */
-.blog-next {
-  padding: clamp(24px, 3vw, 40px) 0 90px;
-}
-
-.blog-next > .container {
-  display: grid;
-  overflow: hidden;
-  align-items: center;
-  border-radius: var(--r-large);
-  background: var(--night);
-  color: #fff;
-  grid-template-columns: 1fr 1.2fr;
-}
-
-.blog-next img {
-  height: 100%;
-  min-height: 320px;
-}
-
-.blog-next .container > div {
-  padding: clamp(28px, 4vw, 60px);
-}
-
-.blog-next p {
-  margin: 14px 0 24px;
-  color: #c4d2ea;
-}
 
 /* ---------- Giỏ hàng ---------- */
 .customer-order-toggle {
@@ -1228,113 +1200,31 @@
 }
 
 /* ---------- Các trang giới thiệu quán ---------- */
-.site :is(.intro, .space-moments-section, .story-values-section, .photo-strip-section, .story-shop-section, .visit, .visit-photos-section, .visit-pickup-section, .visit-faq-section, .policy-hero, .policy-section, .policy-contact-section, .comments-section, .photo-credits) {
+.site :is(.policy-hero, .policy-section, .policy-contact-section, .comments-section, .photo-credits) {
   padding-block: clamp(44px, 5.6vw, 80px);
   background: var(--paper);
 }
 
-.site :is(.space-moments-section, .story-values-section, .visit-pickup-section, .policy-section.is-tinted, .comments-section, .photo-credits) {
+.site :is(.policy-section.is-tinted, .comments-section, .photo-credits) {
   background: var(--mist);
 }
 
-.site :is(.intro, .visit, .policy-hero) h1 {
+.site .policy-hero h1 {
   max-width: 14ch;
   font-size: clamp(2.4rem, 4.6vw, 3.9rem);
   letter-spacing: -0.036em;
   line-height: 1.22;
 }
 
-.site :is(.space-moments-section, .story-values-section, .story-shop-section, .visit-pickup-section, .visit-faq-section, .policy-section, .policy-contact-section, .comments-section, .photo-credits) h2 {
+.site :is(.policy-section, .policy-contact-section, .comments-section, .photo-credits) h2 {
   font-size: clamp(1.8rem, 3vw, 2.5rem);
 }
 
-.site :is(.intro, .visit, .policy-hero, .policy-section, .policy-contact-section, .story-shop-section, .visit-pickup-section, .visit-faq-section, .comments-section) p {
+.site :is(.policy-hero, .policy-section, .policy-contact-section, .comments-section) p {
   max-width: 60ch;
   color: var(--muted);
   font-size: 17.5px;
   line-height: 1.66;
-}
-
-.intro-photo-wrap::after,
-.intro-photo-wrap::before {
-  content: none;
-}
-
-.intro-photo {
-  width: 100%;
-  height: min(66dvh, 560px);
-  border-radius: var(--r-large);
-  box-shadow: var(--shadow-3);
-  object-fit: cover;
-}
-
-.site :is(.space-moments-grid, .story-values-grid, .visit-pickup-steps, .photo-strip, .visit-photos) {
-  gap: 22px;
-}
-
-.site :is(.space-moments-grid, .story-values-grid, .visit-pickup-steps) article {
-  overflow: hidden;
-  padding: 0 0 22px;
-  border: 0;
-  border-radius: var(--r-card);
-  background: var(--paper);
-  box-shadow: var(--shadow-1);
-  transition: box-shadow 0.35s var(--ease), translate 0.35s var(--ease);
-}
-
-.site :is(.space-moments-grid, .story-values-grid, .visit-pickup-steps) article:hover {
-  box-shadow: var(--shadow-2);
-  translate: 0 -4px;
-}
-
-.site .visit-pickup-steps article {
-  padding: 24px 26px;
-}
-
-.site .visit-pickup-steps article > span {
-  display: grid;
-  width: 40px;
-  height: 40px;
-  border-radius: 13px;
-  background: var(--bulb);
-  color: var(--night);
-  font: 780 17px/1 var(--display);
-  place-items: center;
-}
-
-.site :is(.space-moments-grid, .story-values-grid) img {
-  width: 100%;
-  margin: 0;
-  border-radius: 0;
-}
-
-.site :is(.space-moments-grid, .story-values-grid) :is(h3, p) {
-  margin: 14px 24px 0;
-}
-
-.site :is(.space-moments-grid, .story-values-grid) p {
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 16px;
-}
-
-.site :is(.space-moments-grid, .story-values-grid, .visit-pickup-steps) h3 {
-  font-size: 21px;
-}
-
-.site :is(.photo-strip img, .visit-photos figure, .story-shop-grid img, .visit-map, .visit-details) {
-  overflow: hidden;
-  border: 0;
-  border-radius: var(--r-card);
-  box-shadow: var(--shadow-2);
-}
-
-.site .visit-details {
-  background: var(--paper);
-}
-
-.site .visit-details :is(span, a) {
-  font-size: 16px;
 }
 
 .site .policy-section-inner {
@@ -1536,8 +1426,7 @@
   }
 
   .lost > .container,
-  .item,
-  .blog-next > .container {
+  .item {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1548,7 +1437,6 @@
   .menu-end .container > div {
     grid-column: 1 / -1;
   }
-
 
   .site-foot-top {
     grid-template-columns: 1fr 1fr;
@@ -1937,8 +1825,7 @@
   line-height: 1.66;
 }
 
-.is-white .faq details,
-.visit-faq-section .faq details {
+.is-white .faq details {
   background: #f7faff;
 }
 

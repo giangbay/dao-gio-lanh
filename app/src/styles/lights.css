@@ -37,7 +37,8 @@
   }
 
   /* Nút vốn đã vàng thì sáng lên thành trắng ấm. */
-  .picks-list li[data-chosen] .add-drink:not(.is-added):hover {
+  :is(.picks-list li[data-chosen], .sidewalk-board) .add-drink:not(.is-added):hover,
+  :is(.balcony-copy, .ticket-rail, .pane-info, .hatch) .button:not(.button-outline, .is-added):hover:not(:disabled) {
     background-color: #fff8e4;
   }
 
@@ -74,7 +75,7 @@
     color: var(--rose);
   }
 
-  :is(.home-shelf, .sidewalk-board, .second-floor, .balcony-copy, .site-foot, .policy-dark, .is-night, .menu-head, .ad-slot, .work-side) a:not(.button, .brand, .cubby-pick):hover {
+  :is(.home-shelf, .sidewalk-board, .second-floor, .story-wall, .ticket-rail, .pane-info, .balcony-copy, .site-foot, .policy-dark, .is-night, .menu-head, .ad-slot, .work-side) a:not(.button, .brand, .cubby-pick):hover {
     color: var(--bulb);
   }
 
@@ -84,7 +85,7 @@
   }
 
   /* ---------- Thẻ: viền đèn chạy quanh, thẻ đứng yên ---------- */
-  :is(.drink, .tile, .story-card, .mini-drink, .story-teaser, .wall-frame, .dish:not(.is-soldout), .pick-card, .product-turn a, .faq details, .tray-photos button, .picks-list li:not([data-chosen]), .cubby-pick) {
+  :is(.drink, .tile, .story-card, .mini-drink, .story-teaser, .wall-frame, .way-in li, .ticket-rail li > div, .hook figure, .dish:not(.is-soldout), .pick-card, .product-turn a, .faq details, .tray-photos button, .picks-list li:not([data-chosen]), .cubby-pick) {
     outline: 3px solid rgb(255 201 77 / 0%);
     outline-offset: 0;
   }

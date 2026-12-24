@@ -1,9 +1,8 @@
-import { useEffect, useState } from "react";
 import { useApiResource } from "../api.js";
 import { TOPPING_NOTE } from "../cafe.js";
 import ResourceStatus from "../components/ResourceStatus.jsx";
 import { BEVERAGE_CATEGORIES, isShopCategory } from "../menuCategories.js";
-import { partOfDay } from "../today.js";
+import { useTimeOfDay } from "../useTimeOfDay.js";
 import DrinkShelf from "./DrinkShelf.jsx";
 import PickTray from "./PickTray.jsx";
 import Balcony from "./house/Balcony.jsx";
@@ -45,11 +44,7 @@ function homePosts(posts) {
 export default function HomePage() {
   const { data: items, loading, error } = useApiResource("/menu");
   const { data: posts } = useApiResource("/blog");
-  const [time, setTime] = useState(() => partOfDay());
-  useEffect(() => {
-    const timer = window.setInterval(() => setTime(partOfDay()), 60_000);
-    return () => window.clearInterval(timer);
-  }, []);
+  const time = useTimeOfDay();
   const drinks = items.filter((item) => !isShopCategory(item.category));
   const groups = BEVERAGE_CATEGORIES
     .map((category) => ({ ...category, items: drinks.filter((item) => item.category === category.value) }))
