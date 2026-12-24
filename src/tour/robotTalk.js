@@ -1,6 +1,6 @@
 // Lời của robot. Không dùng AI: mọi câu đều viết sẵn, lấy từ menu, hướng dẫn từng món (productGuides.json),
 // chuyện nguồn gốc (menuStories.json) và kiến thức pha chế (barista.js). Điều quán chưa công bố thì nói chưa biết và đưa số điện thoại.
-import { isFestive } from "./season.js";
+import { isFestive, isNewYear } from "./season.js";
 import { ADDRESS, CLOSES, HOURS_LABEL, OPENS, PHONE, TOPPING_PRICE } from "../data/cafe.js";
 import { formatPrice } from "../utils/format.js";
 import { BEVERAGE_CATEGORIES, getMenuCategoryLabel } from "../menuCategories.js";
@@ -174,7 +174,7 @@ function originOf(text) {
  * turn: số thứ tự lượt nói, để chuyện vui không lặp lại.
  * Trả về { text, chips, about?, action? }; chip có say (hỏi tiếp), add và count (thêm món vào giỏ) hoặc link (mở trang).
  */
-export function robotReply(question, { menu, isOpenNow, last, me = null, turn = 0 }) {
+export function robotReply(question, { menu, isOpenNow, last, me = null, turn = 0, now = Date.now() }) {
   const text = flatten(question);
   const onSale = menu.filter((item) => item.status !== "soldout" && BEVERAGE_CATEGORIES.some(({ value }) => value === item.category));
   const pick = (slugs) => slugs.map((slug) => onSale.find((item) => slugOf(item) === slug)).filter(Boolean).map(dishChip);
@@ -184,8 +184,9 @@ export function robotReply(question, { menu, isOpenNow, last, me = null, turn = 
   // Việc nhờ robot làm.
   if (has(/dung lai|dung day|o lai|dung o|dung di theo/)) return { text: "Vâng, mình đứng đây. Cần gì bạn gọi nhé.", chips: [say("Đi theo mình"), say("Gợi ý món")], action: { follow: false } };
   if (has(/di theo|\btheo (minh|toi|em|anh|chi|to)\b|di cung/)) return { text: "Mình đi theo bạn đây!", chips: [say("Đứng lại đây"), say("Gợi ý món")], action: { follow: true } };
-  if (has(/\b(dan|dua|di|len|xuong|ra|toi|qua|ve)\b/)) {
-    const place = PLACES.find(([name, pattern]) => has(pattern) && (name !== "photo" || isFestive()));
+  // "Mở cửa tới mấy giờ" là hỏi giờ, không phải nhờ dẫn ra cửa.
+  if (has(/\b(dan|dua)\b/) || (has(/\b(di|len|xuong|ra|toi|qua|ve)\b/) && !has(/\b(mo|dong) cua\b/))) {
+    const place = PLACES.find(([name, pattern]) => has(pattern) && (name !== "photo" || isFestive(now)));
     if (place) return { text: `Mời bạn đi cùng mình ${place[2]}.`, chips: [say("Gợi ý món"), say("Dẫn mình ra ban công"), say("Dẫn mình ra cửa")], action: { lead: place[0] } };
   }
 
@@ -236,8 +237,13 @@ export function robotReply(question, { menu, isOpenNow, last, me = null, turn = 
   if (isOrigin) return originOf(text);
 
   // Thông tin quán.
-  if (isFestive() && has(/giao thua|nam moi|2027|trang tri|(goc|cho|phong) (chup|nen)|check ?in/)) {
-    return { text: `Trong mô hình, quán đang trang trí đón năm mới 2027: góc chụp ảnh cạnh cửa, tầng 2 có bàn tiệc cạnh cây hoa đào, ban công treo đèn lồng. Lịch mở cửa đêm giao thừa thì bạn gọi hotline ${PHONE} hỏi cho chắc nhé.`, chips: [say("Dẫn mình tới góc chụp ảnh"), say("Dẫn mình tới cây hoa đào"), say("Dẫn mình ra ban công")] };
+  // Lịch Tết Nguyên đán chủ quán chưa cho biết, nên không trả lời bằng giờ mở cửa hằng ngày.
+  if (has(/\btet\b|am lich/)) return { text: `Lịch nghỉ và giờ mở cửa dịp Tết Nguyên đán mình chưa có thông tin. Bạn gọi hotline ${PHONE} hỏi quán nhé.`, chips: [say("Quán mở mấy giờ?"), say("Gợi ý món")] };
+  if (isFestive(now) && has(/giao thua|nam moi|2027|31 ?\/? ?12|trang tri|(goc|cho|phong) (chup|nen)|check ?in/)) {
+    const hours = isNewYear(now) ? "" : `Đêm 31/12 quán vẫn đóng cửa lúc ${CLOSES} như mọi ngày.`;
+    const decor = "Trong mô hình, quán đang trang trí đón năm mới 2027: góc chụp ảnh cạnh cửa, tầng 2 có bàn tiệc cạnh cây hoa đào, ban công treo đèn lồng.";
+    const asksHours = has(/may gio|gio mo|mo cua|dong cua|con mo|mo (toi|den|khong)|khuya|qua dem/);
+    return { text: (asksHours && hours ? [hours] : [decor, hours]).filter(Boolean).join(" "), chips: [say("Dẫn mình tới góc chụp ảnh"), say("Dẫn mình tới cây hoa đào"), say("Dẫn mình ra ban công")] };
   }
   if (has(/tang/) && has(/may tang|bao nhieu tang/)) return { text: "Căn nhà có bốn tầng. Khách ngồi ở tầng 1 và tầng 2, tầng 3 và tầng 4 là khu riêng của quán.", chips: [say("Dẫn mình lên tầng 2"), say("Dẫn mình tới quầy bar"), say("Ngồi chỗ nào hợp?")] };
   const floor = /tang ([1-4])/.exec(text)?.[1];

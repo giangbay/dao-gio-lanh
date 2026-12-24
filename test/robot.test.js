@@ -54,10 +54,21 @@ test("giờ mở cửa, địa chỉ, chỗ ngồi, tầng riêng", () => {
   assert.equal(ask("dẫn mình lên tầng 3").action, undefined);
 });
 
-test("hỏi trang trí năm mới thì kể đúng cái có trong mô hình; lịch mở cửa đêm giao thừa thì không đoán", () => {
-  const reply = ask("quán trang trí giao thừa thế nào");
+test("đêm 31/12 đóng cửa lúc 22:00 như mọi ngày; lịch Tết Nguyên đán thì chưa biết", () => {
+  const now = Date.parse("2026-12-28T12:00:00+07:00");
+  for (const text of ["đêm giao thừa quán mở tới mấy giờ", "31/12 quán có mở cửa không", "năm mới mở qua đêm không", "quán mở cửa tới mấy giờ đêm giao thừa"]) {
+    const reply = ask(text, { now });
+    assert.match(reply.text, /Đêm 31\/12 quán vẫn đóng cửa lúc 22:00/, `${text} → ${reply.text}`);
+    assert.equal(reply.action, undefined, text);
+  }
+  assert.doesNotMatch(ask("giao thừa quán mở tới mấy giờ", { now: Date.parse("2027-01-02T12:00:00+07:00") }).text, /31\/12/);
+  for (const text of ["tết quán có mở cửa không", "mùng 1 tết mở mấy giờ"]) assert.match(ask(text, { now }).text, /chưa có thông tin.*0348 211 711/, text);
+  assert.match(ask("quán mở cửa tới mấy giờ", { now }).text, /7:00|07:00/);
+});
+
+test("hỏi trang trí năm mới thì kể đúng cái có trong mô hình", () => {
+  const reply = ask("quán trang trí giao thừa thế nào", { now: Date.parse("2026-12-28T12:00:00+07:00") });
   assert.match(reply.text, /2027/);
-  assert.match(reply.text, /0348 211 711/);
   assert.doesNotMatch(reply.text, /giảm giá|khuyến mãi|miễn phí|vé/);
   assert.deepEqual(ask("dẫn mình tới góc chụp ảnh").action, { lead: "photo" });
 });
