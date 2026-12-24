@@ -13,7 +13,7 @@ Tối 31/12, bạn muốn một chỗ ngồi nhìn phố Tây Sơn mà không ph
 
 ## Ban công ở đâu, ngồi thế nào?
 
-Cafe 448 là căn nhà hai tầng ở số 448 Tây Sơn. Vào cửa là tầng 1 với quầy bar chữ U. Bạn lên tầng 2, đi qua sofa, bàn dài và cây hoa đào trang trí giữa phòng, tới cửa kính lùa. Bên kia cửa là ban công, có **quầy tựa nhìn thẳng xuống phố**.
+Cafe 448 ở số 448 Tây Sơn, có hai tầng cho khách ngồi. Vào cửa là tầng 1 với quầy bar chữ U. Bạn lên tầng 2, đi qua sofa, bàn dài và cây hoa đào trang trí giữa phòng, tới cửa kính lùa. Bên kia cửa là ban công, có **quầy tựa nhìn thẳng xuống phố**.
 
 Có hai cách ngồi:
 

@@ -1,13 +1,16 @@
 // HTML máy chủ gửi ra: có sẵn chữ khi không chạy JavaScript, đủ thẻ cho Google, giữ các địa chỉ cũ.
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { request } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { appRoot, startApp } from "./helpers.js";
 
-const slugs = readdirSync(join(appRoot, "content/blog")).filter((file) => file.endsWith(".md")).map((file) => file.slice(0, -3));
+const allSlugs = readdirSync(join(appRoot, "content/blog")).filter((file) => file.endsWith(".md")).map((file) => file.slice(0, -3));
+// Bài có mã trong Lịch nội dung chờ chủ quán duyệt; cơ sở dữ liệu của bài kiểm thử chưa duyệt bài nào nên phải ẩn hết.
+const waiting = allSlugs.filter((slug) => /^ma: C448-\d+$/m.test(readFileSync(join(appRoot, `content/blog/${slug}.md`), "utf8")));
+const slugs = allSlugs.filter((slug) => !waiting.includes(slug));
 const oldPages = ["/", "/blog", ...slugs.map((slug) => `/blog/${slug}`)];
 const newPages = ["/menu", "/space", "/story", "/visit", "/chinh-sach"];
 let app;
@@ -117,6 +120,15 @@ test("sitemap, RSS, robots giữ tên miền thật; chưa có hàng thì không
   assert.match(rss.headers.get("content-type"), /rss\+xml/);
   assert.equal(pick(rss.html, /<item>/g).length || rss.html.match(/<item>/g).length, Math.min(30, slugs.length)); // RSS chỉ lấy 30 bài mới nhất
   assert.match((await get("/robots.txt")).html, /Sitemap: https:\/\/cafe448\.com\/sitemap\.xml/);
+});
+
+test("bài chờ duyệt không lộ ra ở đâu cả: trang bài, trang blog, sitemap, RSS", async () => {
+  const places = [];
+  for (const path of ["/blog", "/sitemap.xml", "/blog/rss.xml", "/", "/api/blog"]) places.push((await get(path)).html);
+  for (const slug of waiting) {
+    assert.equal((await get(`/blog/${slug}`)).status, 404, slug);
+    for (const html of places) assert.ok(!html.includes(`/blog/${slug}`) && !html.includes(`"${slug}"`), slug);
+  }
 });
 
 test("nội dung bài viết không thoát ra khỏi khối dữ liệu, tiêu đề được mã hoá", async () => {
