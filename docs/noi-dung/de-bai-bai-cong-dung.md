@@ -3,13 +3,13 @@
 Bạn viết bài cho blog của Cafe 448, quán ở 448 Tây Sơn, Đống Đa, Hà Nội. Mỗi món trên web sẽ có một cột "Đọc về món này" cạnh ảnh món. Chủ quán yêu cầu: mỗi món có ít nhất 2 bài nói về **công dụng** của đồ uống đó.
 
 Đọc trước khi viết (chỉ đọc):
-- `web/content/seo/ke-hoach.md` (giọng văn, bài đã có), `web/content/seo/chuyen-quan.md`
+- `content/seo/ke-hoach.md` (giọng văn, bài đã có), `content/seo/chuyen-quan.md`
 - `cafe-data.json` (giá, địa chỉ, giờ mở cửa: nguồn duy nhất cho thông tin quán; giá trong đó tính bằng nghìn đồng)
-- `web/content/blog/bac-xiu-la-gi.md` (mẫu về cách trình bày) và các bài đã có về nhóm món của bạn
+- `content/blog/bac-xiu-la-gi.md` (mẫu về cách trình bày) và các bài đã có về nhóm món của bạn
 
 ## Được ghi gì, ở đâu
-- Bài viết: tạo tệp mới `web/content/blog/<slug>.md`, đúng các slug được giao. Không sửa, xoá bài đã có.
-- Phần chữ cho trang món và chuyện của nhóm: `app/src/productGuides.json` và `app/src/menuStories.json`.
+- Bài viết: tạo tệp mới `content/blog/<slug>.md`, đúng các slug được giao. Không sửa, xoá bài đã có.
+- Phần chữ cho trang món và chuyện của nhóm: `src/data/productGuides.json` và `src/data/menuStories.json`.
 - Ngoài hai chỗ đó không sửa gì khác. Không commit, không push, không build, không chạy máy chủ, không đăng mạng xã hội, không gọi thêm agent khác. Không đăng nhập hay gửi gì lên cafe448.com.
 
 ## Sự thật là quan trọng nhất
@@ -25,7 +25,7 @@ Bạn viết bài cho blog của Cafe 448, quán ở 448 Tây Sơn, Đống Đa,
 - Tiếng Việt tự nhiên, xưng "bạn", câu ngắn, chữ dễ hiểu. Câu đầu trả lời thẳng: món này có gì tốt cho bạn.
 - 600–900 từ, không kéo dài cho đủ chữ. Mỗi bài một góc riêng: **không dùng chung khuôn mục hay câu mở đầu, câu kết giữa các bài** (Google hạ hạng các trang na ná nhau). Đổi thứ tự, đổi kiểu trình bày: có bài dùng bảng, có bài hỏi đáp, có bài kể theo thời điểm trong ngày.
 - Tránh sáo ngữ và chữ phóng đại ("tuyệt vời", "thần kỳ", "siêu thực phẩm", "không thể bỏ lỡ"). Không dùng emoji. Không dùng dấu gạch ngang dài để nối ý.
-- Ít nhất 2 liên kết nội bộ, hợp ngữ cảnh: tới bài đã có `/blog/<slug>` hoặc trang nhóm `/menu/ca-phe`, `/menu/nuoc-ep`, `/menu/sinh-to`, `/menu/tra`, `/menu/sua-chua`. Chỉ liên kết tới bài đang có trong `web/content/blog/` hoặc bài chính bạn viết trong lượt này.
+- Ít nhất 2 liên kết nội bộ, hợp ngữ cảnh: tới bài đã có `/blog/<slug>` hoặc trang nhóm `/menu/ca-phe`, `/menu/nuoc-ep`, `/menu/sinh-to`, `/menu/tra`, `/menu/sua-chua`. Chỉ liên kết tới bài đang có trong `content/blog/` hoặc bài chính bạn viết trong lượt này.
 - Kết bài gọn, có giá món (từ cafe-data.json), địa chỉ 448 Tây Sơn, Đống Đa, Hà Nội, giờ mở cửa 7:00 – 22:00 và hotline 0348 211 711. Mỗi bài diễn đạt một kiểu.
 
 ## Khuôn front matter (giữ đúng tên trường)

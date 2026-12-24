@@ -1,4 +1,6 @@
 node_modules/
-data/
-web/node_modules/
-web/dist/
+/data/
+.env*
+!.env.example
+legacy/web/dist/
+legacy/data/
