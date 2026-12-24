@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T11:20:00+07:00",
+  "updated": "2026-12-24T11:50:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -27,7 +27,7 @@
           "status": "ok"
         },
         {
-          "text": "Bài 4 · 5 · 6 (T2, T4, T6) · 23/12: cà phê muối là gì, bạc xỉu là gì · 24/12: cách làm cà phê muối",
+          "text": "Bài 4 · 5 · 6 (T2, T4, T6) · 23/12: cà phê muối là gì, bạc xỉu là gì · 24/12: cách làm cà phê muối, cách làm cold brew",
           "status": "ok"
         },
         {
@@ -85,8 +85,8 @@
       "name": "Nội dung SEO",
       "desc": "blog + bài Google Business Profile",
       "schedule": "Mỗi ngày 7:37 · 11:37 · 17:37",
-      "lastRun": "2026-12-24T07:55:00+07:00",
-      "lastResult": "Lượt sáng 24/12: đăng bài \"Cách làm cà phê muối tại nhà\"; Facebook đã đăng qua Buffer; Google chờ Giang duyệt trên Supermetrics"
+      "lastRun": "2026-12-24T11:50:00+07:00",
+      "lastResult": "Lượt trưa 24/12: đăng bài \"Cách làm cold brew tại nhà\"; Facebook đã đăng qua Buffer; Google chờ Giang duyệt trên Supermetrics"
     },
     {
       "icon": "🛠️",
@@ -172,6 +172,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-24T11:50:00+07:00",
+      "who": "Đội nội dung SEO",
+      "text": "Lượt trưa: đăng bài \"Cách làm cold brew tại nhà, không cần máy\" (bài hướng dẫn, 2 ảnh thật của quán trong bài), thêm liên kết từ bài cold brew 25k. Bài mạng xã hội về 12 món nước ép (nhắc trái cây mua ở chợ đầu mối như Giang kể): Facebook đã đăng qua Buffer (ảnh quầy pha chế), Google Business Profile chờ Giang duyệt. Chưa đọc được góp ý (trang góp ý không mở được từ máy chạy).",
+      "commit": ""
+    },
     {
       "at": "2026-12-24T11:20:00+07:00",
       "who": "Đội web",
@@ -284,12 +290,6 @@
       "at": "2026-12-21T16:43:00+07:00",
       "who": "Claude",
       "text": "Nối Search Console vào Supermetrics: các đội đọc được số liệu tìm kiếm (chưa có dữ liệu, Google cần vài ngày)",
-      "commit": ""
-    },
-    {
-      "at": "2026-12-21T16:12:00+07:00",
-      "who": "Claude",
-      "text": "Giang đã xác minh cafe448.com trên Google Search Console",
       "commit": ""
     }
   ]

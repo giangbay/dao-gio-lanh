@@ -16,7 +16,7 @@ Cold brew là cà phê ủ lạnh. Bột cà phê được ngâm trong nước l
 - có vị tròn, dịu, đôi khi hơi ngọt hậu;
 - uống lạnh, dễ uống nhanh.
 
-Cách quán ủ cold brew cụ thể (bao lâu, loại hạt nào), bạn có thể hỏi trực tiếp ở quầy.
+Cách quán ủ cold brew cụ thể (bao lâu, loại hạt nào), bạn có thể hỏi trực tiếp ở quầy. Muốn tự ủ một bình ở nhà, xem [cách làm cold brew tại nhà](/blog/cach-lam-cold-brew-tai-nha).
 
 ## So với cà phê đen
 
