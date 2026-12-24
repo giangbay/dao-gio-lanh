@@ -394,3 +394,16 @@
     border-radius: 0;
   }
 }
+
+/* Máy nhỏ: ảnh thu lại, tựa bài được thêm chỗ và thêm một dòng. */
+@media (max-width: 374px) {
+  .tile.is-row {
+    gap: 12px;
+    grid-template-columns: 86px minmax(0, 1fr);
+  }
+
+  .tile.is-row :is(h2, h3, h4) {
+    font-size: 16px;
+    -webkit-line-clamp: 4;
+  }
+}

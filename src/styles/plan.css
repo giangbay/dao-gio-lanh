@@ -364,7 +364,7 @@
   cursor: pointer;
   font: 400 14px/1.35 var(--sans);
   text-align: left;
-  transition: box-shadow 0.25s, transform 0.25s var(--ease);
+  transition: box-shadow 0.3s var(--ease);
 }
 
 .plan-card[draggable="true"] {
@@ -373,7 +373,6 @@
 
 .plan-card:hover {
   box-shadow: var(--shadow-2);
-  transform: translateY(-2px);
 }
 
 .plan-card[aria-pressed="true"] {

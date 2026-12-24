@@ -1,6 +1,6 @@
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import { blinkOnTap } from "./utils/lights.js";
+import { glowOnTap } from "./utils/lights.js";
 import Root from "./Root.jsx";
 import "./styles/index.js";
 
@@ -18,4 +18,4 @@ window.addEventListener("vite:preloadError", () => window.location.reload());
 // Trang công khai có sẵn nội dung từ máy chủ; trang quản trị và bản chạy thử thì chưa.
 if (container.firstElementChild) hydrateRoot(container, app);
 else createRoot(container).render(app);
-blinkOnTap();
+glowOnTap();

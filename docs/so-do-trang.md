@@ -15,7 +15,7 @@ flowchart LR
   datmon -. đơn mới .-> donhang[Đơn hàng] --> taodon[Tạo đơn]
 ```
 
-**Mọi trang dùng chung**: `styles.css` (bộ kiểu gốc mang từ f4corp, nằm lớp dưới cùng), `base.css` (màu, chữ, nút, bóng đổ), `layout.css` (khung: bề ngang, lề, lưới, mốc màn hình), `scroll.css` (cuộn, mục lục, nút về đầu trang), `hover.css` (hiệu ứng rê chuột), `lights.css` (đèn chớp khi rê và chạm).
+**Mọi trang dùng chung**: `styles.css` (bộ kiểu gốc mang từ f4corp, nằm lớp dưới cùng), `base.css` (màu, chữ, nút, bóng đổ), `layout.css` (khung: bề ngang, lề, lưới, mốc màn hình), `scroll.css` (cuộn, mục lục, nút về đầu trang), `hover.css` (hiệu ứng rê chuột), `lights.css` (đèn sáng dần khi rê và chạm).
 
 Trên mọi trang khách, thanh đầu trang dẫn tới Menu, Không gian, Bài viết, Về quán, Ghé quán, Đặt món, Đăng nhập; chân trang có thêm Cách đặt và nhận món, Góp ý.
 

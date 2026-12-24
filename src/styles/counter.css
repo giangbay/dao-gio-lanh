@@ -263,7 +263,6 @@
 @media (hover: hover) {
   .pick-card:hover {
     box-shadow: var(--shadow-2);
-    translate: 0 -3px;
   }
 
   .pick-card[data-picked]:hover {
@@ -272,10 +271,6 @@
 
   .pick-card:hover .card-turn {
     opacity: 1;
-  }
-
-  .pick-count button:hover:enabled {
-    scale: 1.07;
   }
 
   .pick-name:hover strong {
@@ -888,12 +883,11 @@
   color: var(--ink);
   cursor: pointer;
   font: 680 17px/1 var(--sans);
-  transition: background 0.2s, color 0.2s, translate 0.3s var(--spring);
+  transition: background 0.2s, color 0.2s;
 }
 
 .pay-notes button:hover {
   background: var(--plate-soft);
-  translate: 0 -2px;
 }
 
 .pay-notes button[aria-pressed="true"] {

@@ -73,27 +73,9 @@
   aspect-ratio: 200 / 230;
 }
 
-.vessel svg,
-.vessel-fill {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  inset: 0;
-}
-
-.vessel-fill img {
-  position: absolute;
-  max-width: none;
-  object-fit: cover;
-}
-
-.vessel-fill .is-pouring {
-  animation: pour-up 0.85s cubic-bezier(0.3, 0.7, 0.2, 1) both;
-}
-
-@keyframes pour-up {
-  from { clip-path: inset(100% 0 0); transform: translateY(12%); }
-  to { clip-path: inset(0); transform: none; }
+/* ---------- Ly vẽ tay: nét men trắng, nước theo món gợi ý của ngày (components/menu/Vessel.jsx) ---------- */
+.vessel {
+  overflow: visible;
 }
 
 .vessel :is(path, circle, rect) {
@@ -101,78 +83,76 @@
   stroke-linejoin: round;
 }
 
-.vessel .rim {
-  fill: rgb(255 255 255 / 7%);
-  stroke: #fff;
-  stroke-width: 6;
+.vessel .glass { fill: rgb(255 255 255 / 9%); }
+.vessel .rim { fill: none; stroke: #fff; stroke-width: 6; }
+.vessel .metal { fill: #dfe9fb; stroke: #fff; stroke-width: 5; }
+.vessel .glint { fill: none; stroke: rgb(255 255 255 / 62%); stroke-width: 6; }
+.vessel .straw { fill: none; stroke: var(--bulb); stroke-width: 9; }
+.vessel .pipe { fill: none; stroke: #fff; stroke-width: 11; }
+.vessel .steam { fill: none; stroke: rgb(255 255 255 / 66%); stroke-width: 5; }
+.vessel .cream { fill: #fff6e6; stroke: #fff; stroke-width: 5; }
+.vessel .cherry { fill: var(--rose); stroke: #fff; stroke-width: 4; }
+.vessel .spoon { fill: #dfe9fb; stroke: #fff; stroke-width: 7; }
+.vessel .wave { fill: var(--drink); }
+.vessel .wave.is-back { fill: color-mix(in srgb, var(--drink) 62%, #fff); }
+.vessel .drip { fill: var(--drink); }
+.vessel .ice { fill: rgb(255 255 255 / 46%); stroke: rgb(255 255 255 / 82%); stroke-width: 3; }
+.vessel .bubble { fill: rgb(255 255 255 / 52%); }
+.vessel .ribbon { fill: none; stroke: color-mix(in srgb, var(--drink) 55%, #fff); stroke-width: 7; }
+.vessel .fruit { stroke: #fff; stroke-width: 2.4; }
+
+/* Nghiêng và trở lại đều là một đường chuyển, nên rời chuột giữa chừng nước vẫn về êm. */
+.vessel .tilt {
+  transform-origin: 100px 150px;
+  transition: rotate 0.9s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
-.vessel .metal {
-  fill: #dfe9fb;
-  stroke: #fff;
-  stroke-width: 5;
+@media (prefers-reduced-motion: no-preference) {
+  .vessel :is(.wave, .layer, .float, .drip, .bubble, .steam) {
+    animation: 0s linear calc(var(--wait, 0) * -1s) infinite paused;
+  }
+
+  .vessel .wave { animation-name: wave-drift; animation-duration: 7s; }
+  .vessel .wave.is-back { animation-duration: 11s; animation-direction: reverse; }
+  .vessel .float { animation-name: float-bob; animation-duration: 4.6s; animation-timing-function: ease-in-out; }
+  .vessel .drip { animation-name: drip-fall; animation-duration: 2.8s; animation-timing-function: ease-in; }
+  .vessel .bubble { animation-name: bubble-rise; animation-duration: 5s; }
+  .vessel .steam { animation-name: steam-rise; animation-duration: 3.6s; animation-timing-function: ease-in-out; }
+
+  .cubbies[data-live] .vessel :is(.wave, .float, .drip, .bubble, .steam) {
+    animation-play-state: running;
+  }
 }
 
-.vessel .glint {
-  fill: none;
-  stroke: rgb(255 255 255 / 72%);
-  stroke-width: 6;
-}
+@keyframes wave-drift { to { transform: translateX(100px); } }
+@keyframes float-bob { 0%, 100% { transform: translateY(-2px) rotate(-3deg); } 50% { transform: translateY(4px) rotate(4deg); } }
+@keyframes drip-fall { 0% { opacity: 0; transform: translateY(-4px); } 22% { opacity: 1; transform: none; } 70% { opacity: 1; } 82%, 100% { opacity: 0; transform: translateY(26px); } }
+@keyframes bubble-rise { 0% { opacity: 0; transform: none; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-86px); } }
+@keyframes steam-rise { 0%, 100% { opacity: 0; transform: translateY(6px); } 45%, 60% { opacity: 1; transform: none; } }
 
-.vessel .straw {
-  fill: none;
-  stroke: var(--bulb);
-  stroke-width: 9;
-}
+/* Nước dâng lên trong ly theo quãng cuộn khi ô kệ vào màn hình; máy không hỗ trợ thì ly đầy sẵn. */
+@supports (animation-timeline: view()) and (animation-range: entry) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cubby {
+      view-timeline: --ly block;
+    }
 
-.vessel .pipe {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 11;
-}
+    .vessel .pour {
+      animation: pour-up linear both;
+      animation-timeline: --ly;
+      animation-range: entry 35% cover 42%;
+    }
 
-.vessel .steam {
-  fill: none;
-  stroke: rgb(255 255 255 / 60%);
-  stroke-width: 5;
-}
-
-.vessel .cream {
-  fill: #fff6e6;
-  stroke: #fff;
-  stroke-width: 5;
-}
-
-.vessel .cherry {
-  fill: var(--rose);
-  stroke: #fff;
-  stroke-width: 4;
-}
-
-.vessel .spoon {
-  fill: #dfe9fb;
-  stroke: #fff;
-  stroke-width: 7;
-}
-
-.vessel .slice {
-  fill: var(--bulb);
-  stroke: #fff;
-  stroke-width: 4;
-}
-
-.vessel .slice path {
-  stroke-width: 2.6;
-}
-
-.vessel .slice-flesh {
-  fill: #ffdf8f;
-  stroke: none;
+    @keyframes pour-up {
+      from { transform: translateY(96px); }
+    }
+  }
 }
 
 /* Con lật đật: đẩy nhẹ là lắc lư rồi tự đứng lại. */
-.doll g {
+.doll > g {
   transform-origin: 100px 226px;
+  transition: rotate 0.9s cubic-bezier(0.34, 2.3, 0.5, 1);
 }
 
 .doll-red { fill: #d62839; }
@@ -221,6 +201,10 @@
   color: #dbe7fb;
 }
 
+.cubby-label p span {
+  white-space: nowrap;
+}
+
 .cubby-pick {
   position: relative;
   z-index: 1;
@@ -258,8 +242,12 @@
     opacity: 1;
   }
 
-  .cubby.is-doll:hover .doll g {
-    animation: rock 1.5s ease-out;
+  .cubby:hover .tilt {
+    rotate: -4deg;
+  }
+
+  .cubby.is-doll:hover .doll > g {
+    rotate: -9deg;
   }
 }
 
@@ -742,7 +730,7 @@
 
   .is-energy dl > div {
     display: grid;
-    align-content: end;
+    align-content: start;
     justify-content: start;
     gap: 2px;
   }
@@ -833,19 +821,49 @@
     display: none;
   }
 
+  /* Hình đứng cạnh tựa, đoạn chữ chạy hết bề ngang thẻ: máy hẹp chữ vẫn không bị ép thành cột. */
   .tray-about > .is-about {
-    flex: 0 0 82%;
-    grid-template-columns: 76px minmax(0, 1fr);
+    flex: 0 0 84%;
+    align-items: center;
+    row-gap: 10px;
+    grid-template-columns: 60px minmax(0, 1fr);
     scroll-snap-align: start;
   }
 
   .is-about .toon {
-    grid-row: span 2;
+    width: 60px;
+    height: 60px;
+    border-radius: 17px;
+  }
+
+  .is-about h4 {
+    margin: 0;
+  }
+
+  .is-about p {
+    grid-column: 1 / -1;
+  }
+
+  .is-head .button {
+    flex: 1 1 100%;
   }
 
   .picks-next {
-    display: flex;
+    display: grid;
     width: 100%;
+    padding: 7px 16px 7px 10px;
     margin-top: 14px;
+    border-radius: 18px;
+    gap: 12px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    line-height: 1.3;
+    text-align: left;
+  }
+
+  .picks-next small {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 500;
   }
 }

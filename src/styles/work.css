@@ -458,7 +458,7 @@
   color: var(--plate-dark);
   font-size: 15px;
   font-weight: 620;
-  transition: background 0.2s, transform 0.25s var(--ease), box-shadow 0.25s;
+  transition: background 0.3s var(--ease), box-shadow 0.3s var(--ease);
 }
 
 .shortcuts .is-main {
@@ -474,7 +474,6 @@
   background: var(--plate);
   box-shadow: var(--shadow-2);
   color: #fff;
-  transform: translateY(-2px);
 }
 
 .dash-body {
@@ -504,12 +503,11 @@
   background: var(--paper);
   box-shadow: var(--shadow-1);
   animation: rise-in 0.55s calc(var(--order) * 70ms) var(--ease) backwards;
-  transition: box-shadow 0.35s var(--ease), translate 0.35s var(--ease);
+  transition: box-shadow 0.32s var(--ease);
 }
 
 .kpi:hover {
   box-shadow: var(--shadow-2);
-  translate: 0 -3px;
 }
 
 .kpi h2 {
@@ -1303,7 +1301,7 @@
   grid-template-columns: minmax(190px, 1.1fr) minmax(180px, 1.5fr) 244px minmax(158px, 0.9fr) minmax(190px, auto);
   scroll-margin-top: 20px;
   animation: rise-in 0.4s var(--ease);
-  transition: box-shadow 0.3s, translate 0.3s var(--ease);
+  transition: box-shadow 0.3s var(--ease);
 }
 
 @media (min-width: 1241px) and (max-width: 1440px) {
@@ -1319,7 +1317,6 @@
 
 .order-row:hover {
   box-shadow: var(--shadow-2);
-  translate: 0 -1px;
 }
 
 .order-row:target {
@@ -2975,5 +2972,24 @@
   .obj-ring .fill,
   .obj-value b {
     animation: none;
+  }
+}
+
+/* Điện thoại nhỏ nhất: nhãn ở thanh dưới và nút chọn khoảng ngày vẫn nằm gọn một dòng. */
+@media (max-width: 374px) {
+  .work-tabs :is(a, button) {
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .work .segmented button {
+    padding-inline: 11px;
+    white-space: nowrap;
+  }
+
+  .shortcuts a {
+    padding-inline: 12px;
+    gap: 7px;
+    white-space: nowrap;
   }
 }

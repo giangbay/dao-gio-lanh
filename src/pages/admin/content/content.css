@@ -163,6 +163,7 @@
 /* Danh sách bài */
 .content-group {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 12px;
 }
@@ -807,6 +808,7 @@
 .ops-rows,
 .ops-reports {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   margin: 0;
   list-style: none;
@@ -835,6 +837,7 @@
 .ops-rows li > div {
   display: grid;
   min-width: 0;
+  overflow-wrap: anywhere;
   gap: 3px;
 }
 

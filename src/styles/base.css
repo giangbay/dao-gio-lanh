@@ -158,18 +158,17 @@ p {
   font: 650 16px/1.2 var(--sans);
   letter-spacing: 0;
   text-align: center;
-  transition: background 0.2s, box-shadow 0.25s, transform 0.25s var(--ease);
+  transition: background 0.3s var(--ease), box-shadow 0.3s var(--ease), scale 0.2s var(--ease);
 }
 
 .button:hover {
   background: var(--plate-dark);
   box-shadow: 0 2px 4px rgb(14 29 60 / 20%), 0 16px 28px -10px rgb(29 79 163 / 80%);
   color: #fff;
-  transform: translateY(-2px);
 }
 
 .button:active {
-  transform: translateY(0) scale(0.98);
+  scale: 0.97;
 }
 
 .button:disabled {
@@ -488,5 +487,13 @@ button.text-link {
     transition-duration: 0.01ms !important;
     transition-delay: 0ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Máy nhỏ: bớt lề trong của nút để chữ nằm gọn một dòng. */
+@media (max-width: 374px) {
+  .button {
+    padding-inline: 12px;
+    gap: 7px;
   }
 }

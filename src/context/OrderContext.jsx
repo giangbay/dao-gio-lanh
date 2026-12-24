@@ -320,9 +320,10 @@ export function OrderProvider({ children }) {
               onClick={() => setIsOrderPanelOpen(true)}
             >
               <Icon name="bag" />
-              {orderResult
-                ? `Đơn #${orderResult.id}: ${SHORT_STATUS[orderResult.status] ?? "đã gửi"}`
-                : `Giỏ: ${cartCount} món, ${formatPrice(cartTotal)}`}
+              <span className="cart-line">
+                <span>{orderResult ? `Đơn #${orderResult.id}` : `Giỏ: ${cartCount} món`}</span>{" "}
+                <b>{orderResult ? SHORT_STATUS[orderResult.status] ?? "đã gửi" : formatPrice(cartTotal)}</b>
+              </span>
             </button>
           </div>
         </>

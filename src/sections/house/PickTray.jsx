@@ -63,7 +63,7 @@ function Tray({ item }) {
         <dl>
           <div><dt>kcal</dt><dd>{sum.kcal}</dd></div>
           <div><dt>g đường</dt><dd>{sum.sugar}</dd></div>
-          <div><dt>ml, tính cả đá</dt><dd>{sum.ml}</dd></div>
+          <div><dt>ml cả đá</dt><dd>{sum.ml}</dd></div>
         </dl>
       </section>
     ),
@@ -114,7 +114,11 @@ export default function PickTray({ items }) {
       </ul>
       <div>
         <Tray item={items[at]} key={items[at].id} />
-        <button type="button" className="button button-outline picks-next" onClick={goNext}>Món tiếp theo: {next.name} <Icon name="chevron" /></button>
+        <button type="button" className="button button-outline picks-next" onClick={goNext}>
+          <CupMark slug={slugifyMenuName(next.name)} category={next.category} />
+          <span><small>Món tiếp theo</small> {next.name}</span>
+          <Icon name="chevron" />
+        </button>
       </div>
     </div>
   );

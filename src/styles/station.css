@@ -1041,8 +1041,9 @@ body:has(.station) .shift-notification:not(:last-child) {
   }
 
   .station-title {
+    min-width: 0;
     flex: 1;
-    font-size: 22px;
+    font-size: clamp(18px, 5.8cqi, 22px);
   }
 
   .station-leave {

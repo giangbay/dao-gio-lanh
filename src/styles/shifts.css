@@ -278,12 +278,11 @@
   cursor: pointer;
   font: 600 14.5px/1.25 var(--sans);
   text-align: left;
-  transition: box-shadow 0.25s, translate 0.3s var(--spring);
+  transition: box-shadow 0.3s var(--ease);
 }
 
 .cell:hover:not(:disabled) {
   box-shadow: var(--shadow-2);
-  translate: 0 -2px;
 }
 
 .cell:disabled {

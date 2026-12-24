@@ -364,7 +364,13 @@ export function Thing({ name }) {
   );
 }
 
-const drinkOf = (slug, category) => DRINKS[slug] ?? DRINKS[GROUP[category]] ?? DRINKS["tra-chanh"];
+/** Hình một nguyên liệu để đặt thẳng vào hình vẽ khác (kệ ở trang chủ), nét vẽ theo màu của hình chứa nó. */
+export function ThingArt({ name, transform }) {
+  return h("g", { transform }, ...thing(name).flat(3).filter(Boolean));
+}
+
+/** Màu nước, lớp kem và loại quả của một món; món mới chưa vẽ thì lấy theo nhóm. */
+export const drinkOf = (slug, category) => DRINKS[slug] ?? DRINKS[GROUP[category]] ?? DRINKS["tra-chanh"];
 
 /** Chỉ có chiếc ly đúng màu nước của món, dùng làm hình nhỏ trong danh sách. */
 export function CupMark({ slug, category }) {

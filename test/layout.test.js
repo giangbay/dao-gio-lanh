@@ -48,6 +48,11 @@ test("liên kết #id trong cùng trang nào cũng có đích", async () => {
   }
 });
 
+test("mở menu ba gạch trên điện thoại thì thanh giỏ và nút cuộn dính ở đáy ẩn đi, không đè lên menu", () => {
+  assert.match(read("src/components/layout/SiteHeader.jsx"), /site-burger"[\s\S]*?aria-expanded=\{isMenuOpen\}/);
+  assert.match(read("src/styles/site.css"), /body:has\(\.site-burger\[aria-expanded="true"\]\) :is\(\.order-dock, \.page-dock\) \{\s*display: none;/);
+});
+
 test("cột nhóm món ở màn hình gọi món: nhóm nào cũng có đích để cuộn tới", () => {
   const layout = read("src/pages/station/StationLayout.jsx");
   assert.match(layout, /id=\{`nhom-\$\{group\.value\}`\}/);

@@ -238,14 +238,14 @@
     transition: opacity 0.25s, translate 0.35s var(--ease), visibility 0.25s;
   }
 
-  .page-dock:not([data-rising]) {
+  .page-dock:not([data-rising], :focus-within) {
     opacity: 0;
     translate: 0 16px;
     visibility: hidden;
   }
 
   /* Đang có nút giỏ hàng ở đáy thì đứng lên trên nút đó. */
-  body:has(.order-dock):not(:has(.reader)) .page-dock {
+  body:has(.order-dock):not(:has(.reader, .product)) .page-dock {
     bottom: 86px;
   }
 }

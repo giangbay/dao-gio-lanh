@@ -34,12 +34,11 @@
   background: var(--paper);
   box-shadow: var(--shadow-1);
   gap: 11px;
-  transition: box-shadow 0.25s, translate 0.3s var(--ease);
+  transition: box-shadow 0.3s var(--ease);
 }
 
 .product-turn .mini-drink:hover {
   box-shadow: var(--shadow-2);
-  translate: 0 -2px;
 }
 
 .product-turn .mini-photo {
@@ -864,10 +863,6 @@ body:has(.product) .order-dock {
 }
 
 /* ---------- Thẻ món có bộ ảnh xoè nhẹ ---------- */
-.drink.is-fan:hover {
-  translate: none;
-}
-
 /* Cả bộ ảnh nằm gọn trong khung này: rê chuột hay kéo ảnh cũng không lấn sang thẻ bên cạnh. */
 .is-fan .drink-photo {
   z-index: 1;
@@ -998,5 +993,50 @@ body:has(.product) .order-dock {
   .fan li {
     border-width: 3px;
     border-radius: 13px;
+  }
+}
+
+/* Máy nhỏ: ảnh món trước, món sau thu lại để giá nằm gọn trong thẻ. */
+@media (max-width: 374px) {
+  .product-turn .mini-drink {
+    padding-right: 8px;
+    gap: 8px;
+  }
+
+  .product-turn .mini-photo {
+    width: 44px;
+    height: 56px;
+  }
+}
+
+/* Điện thoại hẹp: hình đứng cạnh tựa, đoạn chữ chạy hết bề ngang thẻ. */
+@media (max-width: 480px) {
+  .product-about article:not(.is-own, .recipe) {
+    padding: 16px;
+    gap: 10px 14px;
+    grid-template-columns: 68px minmax(0, 1fr);
+  }
+
+  .product-about article:not(.is-own, .recipe) > div {
+    display: contents;
+  }
+
+  .product-about article:not(.recipe) > .toon {
+    width: 68px;
+    height: 68px;
+    border-radius: 18px;
+  }
+
+  .product-about article:not(.is-own, .recipe) h2 {
+    margin: 0;
+  }
+
+  .product-about article:not(.is-own, .recipe) p {
+    margin: 0;
+    grid-column: 1 / -1;
+  }
+
+  .product-about article.is-own {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

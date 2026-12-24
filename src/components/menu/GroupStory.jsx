@@ -16,7 +16,7 @@ export function GroupStoryTeaser({ category, isDrawn = false }) {
         <i>{isDrawn ? <img className="is-drawn" src={`/minh-hoa/nhom-${category.value}.svg`} alt="" loading="lazy" /> : <StockPhoto name={category.storyPhoto} sizes="(max-width: 640px) 100vw, 460px" alt="" />}</i>
         <span>
           <strong>{story.title}</strong>
-          {story.intro}
+          <span>{story.intro}</span>
         </span>
         <em>Đọc chuyện <Icon name="chevron" /></em>
       </Link>

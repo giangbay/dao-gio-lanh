@@ -146,7 +146,6 @@ img {
 }
 
 .button:hover {
-  transform: translateY(-2px);
   background: #183056;
 }
 
@@ -2361,7 +2360,6 @@ img {
 }
 
 .shop-product-card:hover {
-  transform: translateY(-3px);
   box-shadow: 0 15px 34px rgb(18 37 66 / 10%);
 }
 

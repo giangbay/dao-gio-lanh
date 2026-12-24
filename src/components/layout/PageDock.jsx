@@ -5,6 +5,7 @@ import Icon from "../common/Icon.jsx";
 
 const HIDDEN = { isDeep: false, isRising: false, hasNext: false };
 const READ_ON = "#doc-tiep"; // phần Đọc tiếp ở cuối bài viết
+const REST = 2200; // dừng tay chừng này mili giây thì nút cất đi, không nằm đè lên chỗ đang đọc
 
 /** Khung 3D đang chiếm đáy màn hình: nút điều khiển của nó nằm ở đó, các nút khác phải nhường chỗ. */
 function isTourAtBottom(main) {
@@ -24,6 +25,7 @@ export default function PageDock() {
   useEffect(() => {
     const main = mainScroller();
     let frame = 0;
+    let rest = 0;
     let last = depthOf(main);
     let isRising = false;
     const read = () => {
@@ -33,6 +35,8 @@ export default function PageDock() {
       if (Math.abs(depth - last) > 6) {
         isRising = depth < last;
         last = depth;
+        window.clearTimeout(rest);
+        if (isRising) rest = window.setTimeout(() => { isRising = false; ask(); }, REST);
       }
       const isTour = isTourAtBottom(main);
       // Nút giỏ nổi cũng cất đi khi khung 3D chiếm đáy màn hình (styles/tour.css); đầu trang vẫn có nút giỏ.
@@ -53,6 +57,7 @@ export default function PageDock() {
     ask();
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(rest);
       changes.disconnect();
       document.removeEventListener("scroll", ask, { capture: true });
       window.removeEventListener("resize", ask);

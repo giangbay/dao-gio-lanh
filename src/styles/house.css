@@ -704,7 +704,7 @@
   grid-column: 1 / -1;
 }
 
-/* Khung ảnh treo đinh: hơi lệch, rê chuột thì được chỉnh cho ngay. */
+/* Khung ảnh treo đinh: hơi lệch, rê chuột thì được chỉnh cho ngay. Con trỏ tính theo ô <li> đứng yên, nên khung xoay mà chuột không tuột ra. */
 .wall-frame {
   position: relative;
   padding: 11px 11px 15px;
@@ -714,7 +714,7 @@
   box-shadow: 0 22px 30px -14px #1b0803;
   color: var(--ink);
   rotate: var(--lean, -1deg);
-  transition: rotate 0.5s var(--spring), box-shadow 0.35s;
+  transition: rotate 0.6s var(--ease), box-shadow 0.32s var(--ease), outline-color 0.32s var(--ease);
 }
 
 .second-wall li:nth-child(2) { --lean: 1.6deg; }
@@ -761,7 +761,7 @@
 }
 
 @media (hover: hover) {
-  .wall-frame:hover {
+  .second-wall li:hover .wall-frame {
     rotate: 0deg;
   }
 

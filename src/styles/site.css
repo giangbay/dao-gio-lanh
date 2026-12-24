@@ -81,6 +81,11 @@
   transform: scaleX(1);
 }
 
+.site-head-row > .brand,
+.site-head-actions {
+  flex: 0 0 auto;
+}
+
 .site-head-actions {
   display: flex;
   align-items: center;
@@ -274,12 +279,11 @@
   border-radius: var(--r-card);
   background: var(--paper);
   box-shadow: var(--shadow-1);
-  transition: box-shadow 0.35s var(--ease), translate 0.35s var(--ease);
+  transition: box-shadow 0.32s var(--ease), outline-color 0.32s var(--ease);
 }
 
 .drink:hover {
   box-shadow: var(--shadow-2);
-  translate: 0 -5px;
 }
 
 .drink-photo {
@@ -503,7 +507,6 @@
 
 .add-drink:not(.button):hover {
   background: var(--plate-dark);
-  transform: scale(1.09);
 }
 
 .add-drink:not(.button):active {
@@ -541,12 +544,11 @@
   border-radius: var(--r-card);
   background: var(--paper);
   box-shadow: var(--shadow-1);
-  transition: box-shadow 0.35s var(--ease), translate 0.35s var(--ease);
+  transition: box-shadow 0.32s var(--ease), outline-color 0.32s var(--ease);
 }
 
 .story-card:hover {
   box-shadow: var(--shadow-2);
-  translate: 0 -5px;
 }
 
 .story-card-photo {
@@ -900,6 +902,16 @@
 
 .order-again {
   display: none;
+}
+
+.cart-line {
+  display: inline-flex;
+  gap: 7px;
+}
+
+.cart-line b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
 }
 
 .customer-order-toggle.is-ready {
@@ -1379,6 +1391,16 @@
     animation: fade-in 0.2s ease;
   }
 
+  /* Đang mở menu ba gạch thì các thanh dính ở đáy nhường chỗ, không đè lên số điện thoại và dòng cuối của menu. */
+  body:has(.site-burger[aria-expanded="true"]) :is(.order-dock, .page-dock) {
+    display: none;
+  }
+
+  /* Nút giỏ nổi ở góc: chân trang chừa chỗ để cuộn hết trang vẫn đọc được dòng cuối. */
+  body:has(.order-dock):not(:has(.reader, .product)) .site-foot {
+    padding-bottom: 104px;
+  }
+
   .site-sheet nav a {
     display: block;
     padding: 13px 0;
@@ -1431,6 +1453,9 @@
   }
 
   .drink-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
     padding: 12px 12px 14px;
   }
 
@@ -1438,13 +1463,29 @@
     font-size: 16px;
   }
 
+  /* Nút cộng chỉ cao ngang dòng giá, nên tên tiếng Anh được dùng hết bề ngang thẻ. */
   .drink-copy p {
-    padding-right: 44px;
+    padding-right: 0;
+  }
+
+  /* Hai thẻ cạnh nhau cao bằng nhau: giá luôn nằm ở đáy, ngang hàng nút cộng. */
+  .drink-copy strong {
+    padding-top: 9px;
+    margin-top: auto;
   }
 
   .drink > .add-drink {
-    right: 10px;
-    bottom: 10px;
+    right: 8px;
+    bottom: 8px;
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+  }
+
+  .drink > .add-drink::before {
+    position: absolute;
+    content: "";
+    inset: -5px;
   }
 
   .story-grid {
@@ -1487,13 +1528,18 @@
     flex: 1 1 auto;
   }
 
+  /* Nền kín như đầu trang, nên chữ của trang không lẫn vào giữa hai nút. */
   .order-dock {
     position: fixed;
     z-index: 25;
-    right: 14px;
-    bottom: calc(14px + env(safe-area-inset-bottom));
-    left: 14px;
+    right: 0;
+    bottom: 0;
+    left: 0;
     display: grid;
+    padding: 9px 14px calc(9px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: rgb(255 255 255 / 94%);
+    backdrop-filter: blur(14px);
     gap: 8px;
     grid-template-columns: auto minmax(0, 1fr);
   }
@@ -1503,9 +1549,8 @@
     align-items: center;
     padding: 0 16px 0 13px;
     gap: 7px;
-    border-radius: 18px;
+    border-radius: 16px;
     background: var(--bulb);
-    box-shadow: var(--shadow-3);
     color: var(--night);
     font: 680 16px/1 var(--sans);
     animation: rise-in 0.45s var(--spring);
@@ -1518,13 +1563,29 @@
 
   .customer-order-toggle {
     position: static;
+    min-height: 52px;
     justify-content: center;
     padding: 0 14px;
-    gap: 9px;
+    border-radius: 16px;
+    box-shadow: none;
+    gap: 10px;
     white-space: nowrap;
   }
 
-  /* Đang đọc bài thì không gì che chữ: đầu trang đã có Đặt món và giỏ hàng. */
+  /* Số món một dòng, số tiền một dòng: máy hẹp hay giỏ nhiều tiền vẫn đủ chỗ. */
+  .cart-line {
+    display: grid;
+    gap: 3px;
+    font-size: 13px;
+    font-weight: 560;
+    text-align: left;
+  }
+
+  .cart-line b {
+    font-size: 16.5px;
+  }
+
+  /* Đang đọc bài thì không gì che chữ: đầu trang đã có nút giỏ hàng. */
   body:has(.reader) .order-dock {
     display: none;
   }
@@ -1541,7 +1602,17 @@
   }
 
   .site-foot {
-    padding-bottom: 96px;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+
+  /* Có thêm thanh giỏ thì chừa đủ chỗ cho cả nút về đầu trang đứng trên thanh đó. */
+  body:has(.order-dock):not(:has(.reader, .product)) .site-foot {
+    padding-bottom: calc(144px + env(safe-area-inset-bottom));
+  }
+
+  /* Khoảng trống cho thanh ở đáy đã tính trong chân trang, nên hết trang không còn dải trắng. */
+  .site .app-main:has(> .site-foot) {
+    padding-bottom: 0;
   }
 
   .site-foot-top {
@@ -1583,13 +1654,36 @@
   }
 }
 
+/*
+ * Thanh đầu trang phải vừa màn hình cả khi đủ biển số, giỏ hàng, tài khoản và nút mở menu.
+ * Đã có giỏ thì nút Đặt món nhường chỗ: thanh ở đáy có "Gọi thêm", trong giỏ cũng có nút chọn thêm món.
+ */
+@media (max-width: 480px) {
+  .site-head-row,
+  .site-head-actions {
+    gap: 8px;
+  }
+
+  .site-order.has-cart {
+    display: none;
+  }
+}
+
 @media (max-width: 374px) {
-  .customer-order-toggle .icon {
+  .site-head:has(.cart-button, .account) .brand > span:first-child {
     display: none;
   }
 
-  .site-head:has(.cart-button) .brand > span:first-child {
-    display: none;
+  .drink-copy {
+    padding-inline: 10px;
+  }
+
+  .drink-copy strong {
+    font-size: 15.5px;
+  }
+
+  .drink > .add-drink {
+    right: 6px;
   }
 }
 
@@ -1660,6 +1754,17 @@
 .menu-bar nav .menu-bar-all {
   min-height: 52px;
   padding: 0 16px;
+}
+
+/* Màn hẹp: dải nhóm món chạy sát hai mép màn hình, nên thẻ trôi ra ngoài mép chứ không bị cắt ngang chữ ở giữa lề. */
+@media (max-width: 760px) {
+  .menu-bar > .container {
+    padding-inline: 0;
+  }
+
+  .menu-bar nav {
+    padding-inline: 18px;
+  }
 }
 
 .menu-group h2 a:hover {
@@ -1856,7 +1961,7 @@
   object-fit: cover;
 }
 
-.story-teaser span {
+.story-teaser > span {
   padding-inline: 18px;
 }
 
@@ -1883,6 +1988,25 @@
   height: 16px;
 }
 
+@container o-trong (max-width: 180px) {
+  .story-teaser > :is(span, em) {
+    padding-inline: 14px;
+  }
+
+  .story-teaser span > span {
+    display: none;
+  }
+
+  .story-teaser strong {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  .story-teaser em .icon {
+    display: none;
+  }
+}
+
 @container o-trong (min-width: 420px) {
   .story-teaser {
     align-content: center;
@@ -1897,12 +2021,12 @@
     grid-row: 1 / -1;
   }
 
-  .story-teaser :is(span, em) {
+  .story-teaser > :is(span, em) {
     padding-inline: 0;
     grid-column: 2;
   }
 
-  .story-teaser span {
+  .story-teaser > span {
     grid-row: 2;
   }
 
@@ -1923,7 +2047,7 @@
     grid-template-rows: 118px;
   }
 
-  .story-teaser :is(span, em) {
+  .story-teaser > :is(span, em) {
     grid-row: 1;
   }
 

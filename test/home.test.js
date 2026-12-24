@@ -1,10 +1,10 @@
 // Trang chủ là căn nhà 448: vỉa hè, tầng 1, cầu thang, tầng 2, ban công. Kệ "Hôm nay uống gì?" đổi theo ngày, khay "Chọn nhanh vài món" có đủ thẻ con.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { SHELF_PHOTOS } from "../src/data/shelfPhotos.js";
-import { STOCK_PHOTOS } from "../src/data/stockPhotos.js";
 import { dayLabel, dayNumber, partOfDay, todaysPick } from "../src/utils/today.js";
-import { startApp } from "./helpers.js";
+import { appRoot, startApp } from "./helpers.js";
 
 let app;
 let html;
@@ -47,15 +47,19 @@ test("đi qua năm phòng đúng thứ tự; bảng ngoài vỉa hè có ba món
   for (const text of ["448 Tây Sơn", "tel:", "Mở Google Maps", 'href="/gop-y"']) assert.ok(balcony.includes(text), text);
 });
 
-test("kệ có năm nhóm món và con lật đật, mỗi ô có món gợi ý; ảnh trên kệ có thật và không lặp", () => {
+test("kệ có năm nhóm món và con lật đật, mỗi ô có món gợi ý; ly vẽ tay đựng đúng màu nước của món đó", () => {
   const shelf = html.slice(html.indexOf('class="cubbies"'), html.indexOf('id="chon-nhanh"'));
   assert.equal(shelf.match(/class="cubby is-/g).length, 6);
   assert.equal(shelf.match(/Hôm nay thử/g).length, 5);
   for (const path of ["/menu/ca-phe", "/menu/nuoc-ep", "/menu/sinh-to", "/menu/tra", "/menu/sua-chua"]) assert.ok(shelf.includes(`href="${path}"`), path);
-  const keys = Object.values(SHELF_PHOTOS).flat();
-  assert.equal(new Set(keys.map((key) => STOCK_PHOTOS[key].link)).size, keys.length);
-  const others = Object.values(STOCK_PHOTOS).filter(({ key }) => !keys.includes(key)).map(({ link }) => link);
-  assert.deepEqual(keys.filter((key) => others.includes(STOCK_PHOTOS[key].link)), [], "ảnh trên kệ không dùng lại ở trang khác");
+  assert.ok(!shelf.includes("<img"), "kệ chỉ có bản vẽ, không lẫn ảnh chụp");
+  const colors = new Map([...readFileSync(join(appRoot, "src/components/menu/Toon.jsx"), "utf8").matchAll(/^ {2}"?([\w-]+)"?: \{ (?:kind: "\w+", )?c: "(#\w+)"/gm)].map(([, slug, color]) => [slug, color]));
+  const cubbies = shelf.split('class="cubby is-').slice(1, 6);
+  for (const cubby of cubbies) {
+    const [, slug] = cubby.match(/class="cubby-pick" href="\/menu\/([\w-]+?)(?:-\d+)?"/);
+    assert.ok(colors.has(slug), `${slug} chưa có màu nước trong DRINKS`);
+    assert.ok(cubby.includes(`--drink:${colors.get(slug)}`), slug);
+  }
 });
 
 test("chọn nhanh: mười món trong bảng, khay của món đầu có bốn ảnh và các thẻ con", () => {
