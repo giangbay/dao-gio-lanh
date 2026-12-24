@@ -110,6 +110,7 @@ Thông tin trang đứng đầu (21/12/2026): tìm "quán cafe Tây Sơn", "cafe
 
 | Ngày | Bài | Từ khoá chính |
 |---|---|---|
+| 2026-12-25 | (lượt 0:50, không đăng bài: vẫn bị chặn tải ảnh từ kho ảnh; nháp trà đào cam sả còn chờ; GBP 2026-12-25-sang qua Buffer, cả Facebook và Google) | — |
 | 2026-12-24 | cach-lam-tra-dao-cam-sa (lượt tối, CHƯA đăng: máy chạy không tải được ảnh từ kho ảnh, lưu nháp ở seo/nhap; GBP 2026-12-24-toi) | cách làm trà đào cam sả |
 | 2026-12-24 | cach-lam-cold-brew-tai-nha (lượt trưa, đăng ngay; + link từ bài cold brew 25k; GBP 2026-12-24-trua) | cách làm cold brew |
 | 2026-12-24 | cach-lam-ca-phe-muoi-tai-nha (lượt sáng, đăng ngay; + link từ bài cà phê muối là gì; GBP 2026-12-24-sang) | cách làm cà phê muối |

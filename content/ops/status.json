@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T17:50:00+07:00",
+  "updated": "2026-12-25T01:05:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -85,8 +85,8 @@
       "name": "Nội dung SEO",
       "desc": "blog + bài Google Business Profile",
       "schedule": "Mỗi ngày 7:37 · 11:37 · 17:37",
-      "lastRun": "2026-12-24T17:50:00+07:00",
-      "lastResult": "Lượt tối: bài \"Cách làm trà đào cam sả tại nhà\" viết xong nhưng chưa đăng vì máy chạy không tải được ảnh minh hoạ (lưu nháp, lượt sau đăng). Facebook đã đăng qua Buffer; Google Business Profile chờ Giang duyệt."
+      "lastRun": "2026-12-25T01:05:00+07:00",
+      "lastResult": "Lượt 25/12 (chạy lúc 0:50): chưa đăng bài blog mới vì máy chạy vẫn bị chặn tải ảnh từ các kho ảnh; bài trà đào cam sả vẫn nằm ở bản nháp. Bài cà phê buổi sáng đã đăng lên Facebook và Google Business Profile qua Buffer."
     },
     {
       "icon": "🛠️",
@@ -172,6 +172,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-25T01:05:00+07:00",
+      "who": "Đội nội dung SEO",
+      "text": "Lượt 25/12 (chạy lúc 0:50, sớm hơn giờ hẹn): không đăng bài blog mới. Máy chạy vẫn không tải được ảnh từ Burst, freestocks, Unsplash (mạng của máy chặn các trang này), nên không đủ 2 ảnh minh hoạ; bài \"Cách làm trà đào cam sả tại nhà\" vẫn chờ ở content/seo/nhap và không viết thêm nháp mới vì cùng bị chặn. Bài mạng xã hội về cà phê buổi sáng (cà phê muối, giờ mở đêm 31/12): Facebook và Google Business Profile đã đăng qua Buffer, ảnh tầng 1. Chưa đọc được trang góp ý.",
+      "commit": ""
+    },
     {
       "at": "2026-12-24T17:50:00+07:00",
       "who": "Đội nội dung SEO",
@@ -284,12 +290,6 @@
       "at": "2026-12-21T21:42:00+07:00",
       "who": "Claude",
       "text": "Nối Google Business Profile vào Supermetrics. 28 ngày qua: 182 lượt xem hồ sơ, 17 lượt hỏi đường, 4 lượt vào website",
-      "commit": ""
-    },
-    {
-      "at": "2026-12-21T21:36:00+07:00",
-      "who": "Claude",
-      "text": "Website lấy giờ mở cửa 7:00–22:00 và link Google Maps từ hồ sơ Google Business của quán",
       "commit": ""
     }
   ]
