@@ -50,3 +50,32 @@ test("đèn chỉ sáng dần, không chớp: không có đường chuyển nào
   assert.deepEqual(light.slice(0, top + 1), light.slice(0, top + 1).toSorted((a, b) => a - b), "sáng dần tới đỉnh");
   assert.deepEqual(light.slice(top), light.slice(top).toSorted((a, b) => b - a), "rồi tắt dần, một lần duy nhất");
 });
+
+/** Tương phản WCAG giữa hai màu dạng #rrggbb. */
+function contrast(one, two) {
+  const [light, dark] = [one, two].map((hex) => {
+    const [r, g, b] = hex.match(/[\da-f]{2}/gi).map((part) => Number.parseInt(part, 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  }).toSorted((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
+}
+
+test("chữ khi rê chuột lấy màu theo nền: nền sáng chữ xanh, nền tối chữ vàng, không ghi thẳng màu vàng", () => {
+  const yellowText = styles.flatMap((path) => [...read(path).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .filter(([, selectors, body]) => selectors.includes(":hover") && /(?:^|[;\s])color:\s*var\(--bulb\)/.test(body))
+    .map(([, selectors]) => `${path}: ${selectors.trim()}`));
+  assert.deepEqual(yellowText, [], "dùng var(--hover-ink) thay cho var(--bulb)");
+
+  const base = read("src/styles/base.css");
+  const lights = read("src/styles/lights.css");
+  const color = (name) => base.match(new RegExp(`--${name}:\\s*(#[\\da-f]{6})`, "i"))[1];
+  const inks = [...lights.matchAll(/([^{}]+)\{[^{}]*--hover-ink:\s*var\(--([\w-]+)\)/g)];
+  const onPaper = inks.find(([, selectors]) => selectors.includes(":root"));
+  const onDark = inks.find(([, selectors]) => selectors.includes(".second-floor"));
+  for (const paper of ["#ffffff", "#fffaf1", color("plate-soft")]) assert.ok(contrast(color(onPaper[2]), paper) >= 4.5, `chữ xanh trên ${paper}`);
+  for (const dark of ["night", "plate"]) assert.ok(contrast(color(onDark[2]), color(dark)) >= 4.5, `chữ vàng trên --${dark}`);
+
+  for (const card of [".wall-frame", ".tile:not(.is-lead)", ".story-card", ".drink", ".mini-drink", ".story-teaser", ".dish", ".pick-card"]) {
+    assert.ok(onPaper[1].includes(card), `${card} là thẻ giấy sáng, treo ở khu nền tối thì chữ bên trong vẫn phải xanh`);
+  }
+});

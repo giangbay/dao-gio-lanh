@@ -270,7 +270,7 @@
   }
 
   .seat-panel li > button:hover {
-    background: #fff3d2;
+    background: var(--hover-fill);
     color: var(--plate-dark);
   }
 }
@@ -543,8 +543,9 @@
   }
 
   .hook-groups a:hover {
+    --hover-ink: var(--night);
+
     background: var(--bulb);
-    color: var(--night);
   }
 
   .tumblers button:hover {

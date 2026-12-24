@@ -88,12 +88,8 @@
   .work li > a:not([class]):hover,
   .work li > div > a:not([class]):hover {
     background-size: 100% 2px;
-    color: var(--plate-dark);
+    color: var(--hover-ink);
     text-decoration-color: transparent;
-  }
-
-  :is(.is-night, .policy-dark, .site-foot, .menu-head, .chalk, .second-floor, .balcony-copy, .ad-slot, .mag-hero.is-quan) :is(a:not(.button), .text-link):hover {
-    color: var(--bulb);
   }
 
   .site-foot a:not(.button, .brand) {
@@ -186,11 +182,7 @@
   }
 
   :is(.tile, .story-card, .drink, .mini-drink):hover :is(h2, h3, h4, .mini-copy) a {
-    color: var(--plate);
-  }
-
-  .tile.is-lead:hover :is(h2, h3) a {
-    color: #ffe3a3;
+    color: var(--hover-ink);
   }
 
   .is-row:hover .topic-chip,

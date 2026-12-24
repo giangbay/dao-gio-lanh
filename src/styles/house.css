@@ -951,7 +951,7 @@
   }
 
   .floor-rail button:not([aria-current]):hover {
-    background: var(--bulb);
+    background: var(--hover-fill);
     box-shadow: var(--glow);
   }
 

@@ -1542,6 +1542,7 @@
     backdrop-filter: blur(14px);
     gap: 8px;
     grid-template-columns: auto minmax(0, 1fr);
+    container-type: inline-size;
   }
 
   .order-again {
@@ -1583,6 +1584,23 @@
 
   .cart-line b {
     font-size: 16.5px;
+  }
+
+  /* Cửa sổ rất hẹp: bớt biểu tượng túi trước, rồi nút Gọi thêm chỉ còn dấu cộng, số tiền luôn đủ chỗ. */
+  @container (max-width: 290px) {
+    .customer-order-toggle > .icon {
+      display: none;
+    }
+  }
+
+  @container (max-width: 255px) {
+    .order-again {
+      width: 52px;
+      justify-content: center;
+      padding: 0;
+      gap: 0;
+      font-size: 0;
+    }
   }
 
   /* Đang đọc bài thì không gì che chữ: đầu trang đã có nút giỏ hàng. */

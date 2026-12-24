@@ -1,11 +1,37 @@
 /*
- * Đèn bảng hiệu: rê chuột vào nút, liên kết hay thẻ thì chỗ đó sáng dần lên như vặn núm đèn: men xanh tươi hơn, quầng vàng
- * bóng đèn hiện quanh viền. Rời chuột thì tắt dần theo đúng nhịp đó. Không chớp, không đổi màu hai lần, khung đứng yên.
- * Nhịp và màu chỉ khai báo ở đây; tệp khác thêm nút mới thì dùng lại --light và --glow. Màn cảm ứng: xem src/utils/lights.js.
+ * Đèn bảng hiệu: rê chuột vào nút, liên kết hay thẻ thì chỗ đó sáng dần lên như vặn núm đèn, rời chuột thì tắt dần theo đúng
+ * nhịp đó. Không chớp, không đổi màu hai lần, khung đứng yên. Màn cảm ứng: xem src/utils/lights.js.
+ *
+ * Màu khi sáng đi theo nền ngay dưới nó: nền sáng thì men xanh, nền tối thì vàng bóng đèn. Chữ vàng trên giấy trắng chỉ đạt
+ * tương phản 1,5 nên không đọc được. Nhịp và màu chỉ khai báo ở đây; nơi khác dùng lại các biến, đừng ghi thẳng màu vàng:
+ *   --hover-ink màu chữ, --hover-fill nền nút nhạt, --hover-ring viền thẻ, --hover-cast bóng thẻ, --glow quầng quanh nút.
  */
+:root,
+:is(.wall-frame, .tile:not(.is-lead), .story-card, .drink, .mini-drink, .story-teaser, .dish, .pick-card, .picks-list li, .tray-photos) > * {
+  --hover-ink: var(--plate-dark);
+  --hover-fill: var(--plate-soft);
+  --hover-ring: rgb(29 79 163 / 72%);
+  --hover-cast: rgb(21 60 128 / 38%);
+  --glow: 0 0 0 3px rgb(29 79 163 / 24%), 0 12px 26px -12px rgb(21 60 128 / 52%);
+}
+
 :root {
   --light: 0.32s var(--ease);
-  --glow: 0 0 0 3px rgb(255 201 77 / 68%), 0 12px 28px -10px rgb(255 178 40 / 72%);
+}
+
+/* Nền tối, gồm trời đêm ở vỉa hè và ban công. Thẻ giấy sáng treo trên nền tối: viền ngoài vàng, chữ bên trong vẫn xanh (danh sách ở trên). */
+:is(.home-shelf, .sidewalk-board, .chalk, .second-floor, .story-wall, .ticket-rail, .pane-info, .balcony-copy, .site-foot, .policy-dark, .is-night, .menu-head, .ad-slot, .work-side, .mag-hero.is-quan),
+.house[data-time="night"] :is(.street, .balcony) {
+  --hover-ink: var(--bulb);
+  --hover-fill: #fff3d2;
+  --hover-ring: rgb(255 201 77 / 86%);
+  --hover-cast: rgb(255 170 30 / 46%);
+  --glow: 0 0 0 3px rgb(255 201 77 / 58%), 0 12px 28px -10px rgb(255 178 40 / 56%);
+}
+
+/* Bài lớn: chữ nằm trên ảnh tối, thẻ thì nằm trên trang sáng. */
+.tile.is-lead > * {
+  --hover-ink: #ffe3a3;
 }
 
 @media (hover: hover) {
@@ -18,7 +44,7 @@
       scale 0.2s var(--ease), rotate 0.4s var(--ease), translate var(--light), transform var(--light);
   }
 
-  /* ---------- Nút đặc: men xanh sáng lên, quầng vàng quanh viền ---------- */
+  /* ---------- Nút đặc: men xanh sáng lên, quầng đèn quanh viền ---------- */
   :is(.button:not(.button-outline, .button-danger, .is-added), .add-drink:not(.is-added), .cart-button, .dish-plus, .pick-count .pick-add, .page-dock .dock-next):hover:not(:disabled) {
     background-color: #2a63c4;
     box-shadow: var(--glow);
@@ -36,37 +62,37 @@
     color: var(--night);
   }
 
-  /* ---------- Nút viền, nút biểu tượng, nút lật ảnh: ánh vàng nhạt trên nền trắng ---------- */
+  /* ---------- Nút viền, nút biểu tượng, nút lật ảnh: ửng nhẹ theo màu đèn ---------- */
   :is(.button-outline, .icon-button, .page-dock button:not(.dock-next), .card-turn, .gallery-turn button, .account-toggle):hover:not(:disabled) {
     box-shadow: var(--glow);
   }
 
   :is(.button-outline, .icon-button, .page-dock button:not(.dock-next), .card-turn, .gallery-turn button):hover:not(:disabled) {
-    border-color: var(--bulb);
-    background-color: #fff8e4;
+    border-color: var(--hover-ring);
+    background-color: var(--hover-fill);
     color: var(--plate-dark);
   }
 
   /* ---------- Thẻ chọn, tab ---------- */
   :is(.topic-tabs a, .family-tabs button, .menu-bar nav a, .segmented button, .auth-tabs button, .ordering-switch button, .revenue-report-tabs button):not([aria-current], [aria-pressed="true"], [aria-selected="true"], .active, .is-active, :disabled):hover {
-    background-color: #fff3d2;
-    box-shadow: inset 0 0 0 2px var(--bulb);
+    background-color: var(--hover-fill);
+    box-shadow: inset 0 0 0 2px var(--hover-ring);
     color: var(--ink);
   }
 
   /* ---------- Thanh trang và liên kết chữ ---------- */
   .site-links a:not([aria-current="page"]):hover {
-    background-color: #fff3d2;
+    background-color: var(--hover-fill);
     color: var(--plate-dark);
   }
 
-  :is(.home-shelf, .sidewalk-board, .chalk, .second-floor, .story-wall, .ticket-rail, .pane-info, .balcony-copy, .site-foot, .policy-dark, .is-night, .menu-head, .ad-slot, .work-side) a:not(.button, .brand, .cubby-pick):hover {
-    color: var(--bulb);
+  :is(.home-shelf, .sidewalk-board, .chalk, .second-floor, .story-wall, .ticket-rail, .pane-info, .balcony-copy, .site-foot, .policy-dark, .is-night, .menu-head, .ad-slot, .work-side, .mag-hero.is-quan) :is(a:not(.button, .brand, .cubby-pick), .text-link):hover {
+    color: var(--hover-ink);
   }
 
   /* ---------- Thẻ: viền đèn hiện dần quanh thẻ, thẻ đứng yên ---------- */
   :is(.drink, .tile, .story-card, .mini-drink, .story-teaser, .wall-frame, .dish:not(.is-soldout), .pick-card, .product-turn a, .faq details, .tray-photos button, .picks-list li:not([data-chosen]), .cubby-pick) {
-    outline: 3px solid rgb(255 201 77 / 0%);
+    outline: 2px solid transparent;
     outline-offset: 0;
   }
 
@@ -75,18 +101,18 @@
   }
 
   :is(.drink, .tile, .story-card, .mini-drink, .story-teaser, .wall-frame, .dish:not(.is-soldout), .pick-card, .product-turn a, .faq details, .tray-photos button, .picks-list li:not([data-chosen]), .cubby-pick):hover {
-    outline-color: var(--bulb);
+    outline-color: var(--hover-ring);
   }
 
   :is(.drink, .tile, .story-card, .story-teaser, .pick-card, .product-turn a):hover {
-    box-shadow: 0 1px 3px rgb(14 29 60 / 9%), 0 18px 40px -14px rgb(255 170 30 / 58%);
+    box-shadow: 0 1px 3px rgb(14 29 60 / 9%), 0 18px 36px -16px var(--hover-cast);
   }
 
   .picks-list li:not([data-chosen]):hover {
-    background-color: #fff8e4;
+    background-color: var(--hover-fill);
   }
 
   .cubby-pick:hover {
-    background-color: #fff3d2;
+    background-color: var(--hover-fill);
   }
 }
