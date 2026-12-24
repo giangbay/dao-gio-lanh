@@ -346,6 +346,7 @@
 /* Các nhóm món nối liền nhau, cuộn tự do. Tên nhóm dính ở mép trên để luôn biết đang ở nhóm nào. */
 .station-menu {
   position: relative;
+  z-index: 0;
   overflow-y: auto;
   min-width: 0;
   padding-bottom: 28px;
@@ -359,8 +360,33 @@
   margin: 16px var(--edge);
 }
 
-.station-menu section {
+.station .station-menu section[id] {
   padding: 0 var(--edge) 22px;
+  scroll-margin-top: 0;
+}
+
+/* Nhóm cuối cao bằng khung để bấm nhóm nào thì nhóm đó cũng lên được tới mép trên. */
+.station-menu section:last-of-type {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+.menu-over {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: center;
+  justify-content: center;
+  padding-top: 24px;
+  margin-block: auto;
+  color: var(--muted);
+  gap: 6px 14px;
+}
+
+.menu-over svg {
+  width: 34px;
+  height: 50px;
 }
 
 .station-menu h2 {

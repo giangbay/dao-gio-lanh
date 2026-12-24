@@ -47,3 +47,10 @@ test("liên kết #id trong cùng trang nào cũng có đích", async () => {
     await app.stop();
   }
 });
+
+test("cột nhóm món ở màn hình gọi món: nhóm nào cũng có đích để cuộn tới", () => {
+  const layout = read("src/pages/station/StationLayout.jsx");
+  assert.match(layout, /id=\{`nhom-\$\{group\.value\}`\}/);
+  assert.match(layout, /useScrollSpy\(/);
+  assert.match(read("src/styles/station.css"), /section\[id\] \{[^}]*scroll-margin-top: 0/);
+});
