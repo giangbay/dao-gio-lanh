@@ -3,6 +3,7 @@ import "../../styles/station.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../../components/common/Icon.jsx";
+import { DollMark } from "../../components/menu/Vessel.jsx";
 import { DrinkPhoto, StockPhoto } from "../../components/common/StockPhoto.jsx";
 import { formatPrice } from "../../utils/format.js";
 import { glideTo, topOf } from "../../hooks/scroll.js";
@@ -177,10 +178,13 @@ export default function StationLayout({ menu, loading, error, quantityOf, onAdd,
               <p className="station-found" aria-live="polite">{found.length ? `${found.length} món khớp với “${query.trim()}”` : `Chưa có món nào khớp với “${query.trim()}”.`}</p>
               <div className="dishes">{found.map(dish)}</div>
             </>
-          ) : groups.map((group) => (
+          ) : groups.map((group, index) => (
             <section key={group.value} id={`nhom-${group.value}`} data-group={group.value} aria-labelledby={`ten-nhom-${group.value}`}>
               <h2 id={`ten-nhom-${group.value}`}>{group.label} <small>{group.items.length} món</small></h2>
               <div className="dishes">{group.items.map(dish)}</div>
+              {index === groups.length - 1 && index > 0 && (
+                <p className="menu-over"><DollMark />Hết menu rồi. <button className="text-link" type="button" onClick={() => goTo(groups[0].value)}>Xem lại từ đầu</button></p>
+              )}
             </section>
           ))}
         </Menu>
