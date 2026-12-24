@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T11:50:00+07:00",
+  "updated": "2026-12-24T17:07:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -93,8 +93,8 @@
       "name": "Web",
       "desc": "vá lỗi, tốc độ, SEO kỹ thuật",
       "schedule": "10:41 và 16:41 mỗi ngày",
-      "lastRun": "2026-12-24T11:20:00+07:00",
-      "lastResult": "Không đẩy thay đổi: test 176/177, bài cách làm cà phê muối tại nhà mới có 1 ảnh (cần 3); đã tìm ra lỗi nhảy chữ ở /menu, chờ lượt sau"
+      "lastRun": "2026-12-24T17:07:00+07:00",
+      "lastResult": "Biển \"Đang mở cửa\" trên cửa trang chủ không còn bị cắt trên điện thoại, chữ nhỏ trên trang chủ lên 13px; test 190/190"
     },
     {
       "icon": "⏰",
@@ -106,7 +106,7 @@
     }
   ],
   "lighthouse": {
-    "performance": 81,
+    "performance": 87,
     "accessibility": 100,
     "bestPractices": 100,
     "seo": 100,
@@ -172,6 +172,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-24T17:07:00+07:00",
+      "who": "Đội web",
+      "text": "Website mới (app/): sửa biển \"Đang mở cửa · 07:00 – 22:00\" treo trên cửa kính ở trang chủ: trên điện thoại biển rộng hơn cánh cửa nên bị cắt mất chữ đầu và giờ; nay biển xuống dòng gọn trong cánh cửa và nằm trên tay nắm. Chữ giờ mở cửa và chữ \"Hôm nay thử\" ở kệ đồ uống lên 13px. Test 190/190, đặt món thử và đổi trạng thái đơn ở /admin/orders được. Lighthouse điện thoại đo cục bộ: trang chủ 87/100/100/100, /menu 55 do chữ nhảy (CLS 0,24) chưa sửa. Lượt này không xem được cafe448.com từ máy chạy.",
+      "commit": ""
+    },
     {
       "at": "2026-12-24T11:50:00+07:00",
       "who": "Đội nội dung SEO",
@@ -284,12 +290,6 @@
       "at": "2026-12-21T16:50:00+07:00",
       "who": "Đội web",
       "text": "Logo đầu trang: bỏ nhãn aria thừa để trình đọc màn hình đọc đúng chữ hiển thị “Cafe 448”. Lighthouse điện thoại 96/100/100/100.",
-      "commit": ""
-    },
-    {
-      "at": "2026-12-21T16:43:00+07:00",
-      "who": "Claude",
-      "text": "Nối Search Console vào Supermetrics: các đội đọc được số liệu tìm kiếm (chưa có dữ liệu, Google cần vài ngày)",
       "commit": ""
     }
   ]
