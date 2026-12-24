@@ -15,6 +15,7 @@ Mỗi bài giữ một từ khoá chính riêng để các bài không tranh nha
 | /blog/khong-gian-cafe-448-tay-son | quán cafe tây sơn có ban công | quán cafe đống đa ngồi nhóm, cafe quầy bar hà nội |
 | /blog/tra-dao-cam-sa-tra-thai-tay-son | trà đào cam sả tây sơn | quán trà đống đa, trà thái xanh hà nội, trà thái đỏ, trà gừng, trà hoa cúc |
 | /blog/ca-phe-muoi-la-gi | cà phê muối là gì | cách uống cà phê muối, nguồn gốc cà phê muối, cà phê muối huế |
+| /blog/cach-lam-ca-phe-muoi-tai-nha | cách làm cà phê muối | cách pha cà phê muối tại nhà, cách làm kem muối, công thức cà phê muối, kem muối bằng whipping cream |
 | /blog/bac-xiu-la-gi | bạc xỉu là gì | nguồn gốc bạc xỉu, bạc xỉu khác cà phê sữa, bạc tẩy xỉu, bạc xỉu hà nội |
 
 ### Bài công dụng theo món (41 bài, 23/12/2026)
@@ -107,6 +108,7 @@ Thông tin trang đứng đầu (21/12/2026): tìm "quán cafe Tây Sơn", "cafe
 
 | Ngày | Bài | Từ khoá chính |
 |---|---|---|
+| 2026-12-24 | cach-lam-ca-phe-muoi-tai-nha (lượt sáng, đăng ngay; + link từ bài cà phê muối là gì; GBP 2026-12-24-sang) | cách làm cà phê muối |
 | 2026-12-23 | 41 bài công dụng theo món (theo yêu cầu của Giang: mỗi món ít nhất 2 bài, 5 cây viết làm cùng lúc) | xem mục Bài công dụng theo món |
 | 2026-12-23 | bac-xiu-la-gi (lượt tối, đăng ngay; + link từ bài so sánh cà phê; GBP 2026-12-23-toi) | bạc xỉu là gì |
 | 2026-12-23 | ca-phe-muoi-la-gi (đăng ngay 23/12 theo yêu cầu của Giang: bỏ duyệt, viết xong là đăng; + link từ bài so sánh cà phê) | cà phê muối là gì |

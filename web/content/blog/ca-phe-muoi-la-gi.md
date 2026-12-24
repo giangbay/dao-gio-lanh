@@ -26,7 +26,7 @@ Mỗi quán pha một kiểu, nhưng một ly cà phê muối thường có ba l
 
 Khi đặt lên bàn, ly cà phê muối thường nhìn rõ các lớp màu: trắng ngà ở trên, nâu đậm ở giữa.
 
-Cách pha cụ thể của từng quán (loại kem, lượng muối, cà phê gì) khác nhau. Ở Cafe 448, nếu bạn muốn biết ly của quán pha ra sao, cứ hỏi ở quầy.
+Cách pha cụ thể của từng quán (loại kem, lượng muối, cà phê gì) khác nhau. Ở Cafe 448, nếu bạn muốn biết ly của quán pha ra sao, cứ hỏi ở quầy. Còn nếu muốn tự pha ở nhà, xem [cách làm cà phê muối tại nhà](/blog/cach-lam-ca-phe-muoi-tai-nha).
 
 ## Vị cà phê muối thế nào?
 

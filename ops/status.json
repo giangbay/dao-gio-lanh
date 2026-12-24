@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23T17:45:00+07:00",
+  "updated": "2026-12-24T07:55:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -27,8 +27,8 @@
           "status": "ok"
         },
         {
-          "text": "Bài 4 · 5 · 6 (T2, T4, T6) · 23/12: đã đăng bài cà phê muối là gì, bạc xỉu là gì",
-          "status": "run"
+          "text": "Bài 4 · 5 · 6 (T2, T4, T6) · 23/12: cà phê muối là gì, bạc xỉu là gì · 24/12: cách làm cà phê muối",
+          "status": "ok"
         },
         {
           "text": "Trang /menu + mã QR",
@@ -85,8 +85,8 @@
       "name": "Nội dung SEO",
       "desc": "blog + bài Google Business Profile",
       "schedule": "Mỗi ngày 7:37 · 11:37 · 17:37",
-      "lastRun": "2026-12-23T17:45:00+07:00",
-      "lastResult": "Lượt tối 23/12: đăng bài \"Bạc xỉu là gì?\"; Facebook đã đăng qua Buffer; Google chờ Giang duyệt trên Supermetrics"
+      "lastRun": "2026-12-24T07:55:00+07:00",
+      "lastResult": "Lượt sáng 24/12: đăng bài \"Cách làm cà phê muối tại nhà\"; Facebook đã đăng qua Buffer; Google chờ Giang duyệt trên Supermetrics"
     },
     {
       "icon": "🛠️",
@@ -172,6 +172,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-24T07:55:00+07:00",
+      "who": "Đội nội dung SEO",
+      "text": "Lượt sáng: đăng bài \"Cách làm cà phê muối tại nhà bằng phin, từng bước\" (bài hướng dẫn), thêm liên kết từ bài cà phê muối là gì. Bài mạng xã hội về trà gừng, trà hoa cúc ngày lạnh: Facebook đã đăng qua Buffer (ảnh tầng 2), Google Business Profile chờ Giang duyệt. Chưa đọc được góp ý (trang góp ý không mở được từ máy chạy).",
+      "commit": ""
+    },
     {
       "at": "2026-12-23T17:45:00+07:00",
       "who": "Đội nội dung SEO",
@@ -285,12 +291,6 @@
       "who": "Claude",
       "text": "Bài của đội hiện trong mục Bài viết; quy trình duyệt trước 1 tuần (góp ý, yêu cầu sửa, duyệt); Tổng quan có Chờ bạn duyệt và Sắp đăng",
       "commit": ""
-    },
-    {
-      "at": "2026-12-21T10:50:00+07:00",
-      "who": "Claude",
-      "text": "Web: sửa thứ bậc đề mục ở /blog và vùng điều hướng cho thanh liên hệ nhanh trên điện thoại (axe-core sạch)",
-      "commit": "3aaf463"
     }
   ]
 }

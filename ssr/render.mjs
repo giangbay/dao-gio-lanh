@@ -189,6 +189,7 @@ ${[["/",P,"1.0"],["/blog",P,"0.8"],...k.map(O=>[`/blog/${O.slug}`,O.updated||O.d
 Allow: /
 Disallow: /admin
 Disallow: /quan-tri
+Disallow: /object
 Disallow: /api/
 Sitemap: ${er}/sitemap.xml
 `;function lc(k){return`<?xml version="1.0" encoding="UTF-8"?>
