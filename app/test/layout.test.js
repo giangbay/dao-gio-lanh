@@ -54,3 +54,11 @@ test("cột nhóm món ở màn hình gọi món: nhóm nào cũng có đích đ
   assert.match(layout, /useScrollSpy\(/);
   assert.match(read("src/styles/station.css"), /section\[id\] \{[^}]*scroll-margin-top: 0/);
 });
+
+test("trang không tự cuộn khi khách dừng tay; điện thoại mẫu chỉ giữ cú vuốt sau khi được bấm vào", async () => {
+  assert.doesNotMatch(read("src/components/ShopTour.jsx"), /setTimeout\(centre/);
+  for (const path of styles) assert.doesNotMatch(read(path), /content-visibility: auto/, `${path}: chiều cao đoán sai làm trang giật khi cuộn trên iPhone`);
+  const phone = read("src/components/OrderPhone.jsx");
+  assert.match(phone, /inert=\{Boolean\(Station\) && !isOn\}/);
+  assert.match(phone, /className="phone-wake"/);
+});

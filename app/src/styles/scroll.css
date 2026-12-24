@@ -255,7 +255,7 @@
 @supports (animation-timeline: view()) and (animation-range: entry) {
   @media (prefers-reduced-motion: no-preference) {
     @keyframes card-rise {
-      from { opacity: 0; transform: translateY(46px) scale(0.96); }
+      from { opacity: 0.35; transform: translateY(34px) scale(0.97); }
     }
 
     @keyframes photo-settle {
@@ -271,11 +271,11 @@
       view-timeline: --the;
       animation: card-rise linear both;
       animation-timeline: --the;
-      animation-range: entry 0% entry 70%;
+      animation-range: entry 0% entry 42%;
     }
 
     .family-grid .tile.is-row:nth-child(odd) {
-      animation-range: entry 14% entry 86%;
+      animation-range: entry 8% entry 50%;
     }
 
     /* Ảnh lớn rõ nét dần rồi đứng yên. */
