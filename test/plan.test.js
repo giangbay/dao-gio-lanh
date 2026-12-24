@@ -67,7 +67,10 @@ test("bài đã duyệt lên web lúc 7:00 và file ghi Đã đăng kèm link; b
   await until(() => fake.row("C448-009")[6] === "Đã đăng", "file chưa đổi trạng thái");
   assert.equal(fake.row("C448-009")[9], "https://cafe448.com/blog/tra-gung\nhttps://nguon.example/cu");
   assert.equal(await live("nuoc-ep"), false, "chưa duyệt thì giữ lại dù đã qua giờ");
-  assert.equal((await app.api("/api/blog")).data.find((entry) => entry.slug === "tra-gung").date, "2026-12-26");
+  const card = (await app.api("/api/blog")).data.find((entry) => entry.slug === "tra-gung");
+  assert.deepEqual([card.date, card.title], ["2026-12-26", "Trà gừng mật ong"], "ngày và tiêu đề theo lịch");
+  await patch("C448-009", { title: "Trà gừng mật ong ngày rét" });
+  assert.equal((await app.api("/api/blog/tra-gung")).data.post.title, "Trà gừng mật ong ngày rét");
 });
 
 test("duyệt trên web: ghi ngay vào file và bài lên luôn nếu đã tới giờ", async () => {

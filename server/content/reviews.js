@@ -20,7 +20,8 @@ export function reviewState(post, today = vietnamDate()) {
     const row = planRow(post.plan);
     const live = isPlanLive(row);
     const state = live ? "published" : row?.status === APPROVED ? "scheduled" : needsFix ? "changes" : row?.status === WAITING ? "pending" : "writing";
-    return { state, live, publishOn: row?.date || post.date, deadline: "", review };
+    // Ngày đăng và tiêu đề theo lịch, để chủ quán sửa ở lịch hay ở file là bài đổi theo.
+    return { state, live, title: row?.title || post.title, publishOn: row?.date || post.date, deadline: "", review };
   }
   if (!post.status) {
     const live = post.date <= today;

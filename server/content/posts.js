@@ -122,8 +122,8 @@ export function publicPosts() {
   const today = vietnamDate();
   return [
     ...repoPosts().flatMap((post) => {
-      const { live, publishOn } = reviewState(post, today);
-      return live ? [post.plan ? { ...post, date: publishOn } : post] : [];
+      const { live, publishOn, title } = reviewState(post, today);
+      return live ? [post.plan ? { ...post, date: publishOn, title } : post] : [];
     }),
     ...listItems("post").map((post) => publicCmsPost(post, today)).filter(Boolean),
   ].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
