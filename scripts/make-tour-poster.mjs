@@ -16,7 +16,7 @@ try {
     contentType: "text/html",
     body: `<style>body{margin:0}#khung{width:${SIZE.width}px;height:${SIZE.height}px}canvas{width:100%;height:100%}</style><div id="khung"></div>
 <script type="module">
-import "/src/styles.js";
+import "/src/styles/index.js";
 import { startTour } from "/src/tour/tour.js";
 const nothing = () => {};
 await startTour({ container: document.getElementById("khung"), label: "", onLost: nothing, onSay: nothing, onFurniture: nothing, onChange: nothing, onWalk: nothing, onRobotAt: nothing });

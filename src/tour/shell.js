@@ -1,6 +1,6 @@
-// Vỏ nhà: ẩn hiện từng tầng, hạ bức tường che tầm nhìn, đậy và mở mái. Không biết gì về nút bấm.
+// Vỏ nhà: ẩn hiện từng tầng, hạ bức tường che tầm nhìn, đậy và mở trần, hai tầng trên chỉ hiện mờ. Không biết gì về nút bấm.
 import { createGlide } from "./motion.js";
-import { FH } from "./plan.js";
+import { FH, OPEN_FLOORS } from "./plan.js";
 
 const LOW_WALL = 0.045; // tường hạ xuống vẫn chừa một gờ thấp, để còn thấy hình căn phòng
 const FACING = { left: [-1, 0], right: [1, 0], back: [0, -1], front: [0, 1] };
@@ -30,7 +30,7 @@ export function makeFadable(root, amount, apart = new Set()) {
   })(root);
 }
 
-export function createShell({ floors, items, walls, fronts, roof, lights }) {
+export function createShell({ floors, items, walls, fronts, roof, ghost, lights }) {
   const storeys = floors.map((group, index) => ({ group, index, glide: createGlide(1), amount: { value: 1 }, value: 1 }));
   const top = { group: roof, glide: createGlide(1), amount: { value: 1 } };
   const sheets = walls.map((wall) => ({ ...wall, glide: createGlide(1), maps: [wall.mesh.material].flat().map(({ map }) => map).filter(Boolean).map((map) => ({ map, full: map.repeat.y })) }));
@@ -42,11 +42,14 @@ export function createShell({ floors, items, walls, fronts, roof, lights }) {
   faces.forEach(({ group, amount }) => makeFadable(group, amount));
   things.forEach(({ item, amount }) => makeFadable(item, amount));
   makeFadable(roof, top.amount);
-  roof.position.y = 4 * FH;
+  roof.position.y = OPEN_FLOORS * FH;
+  const mist = { glide: createGlide(1), parts: [] };
+  ghost.traverse(({ material }) => material && mist.parts.push({ material, full: material.opacity }));
 
-  // cut: các tầng cao hơn số này đã tan đi, số lẻ là đang tan dở (dive.js).
-  const settings = { closed: true, shown: [true, true, true, true], walls: "auto", openFront: false, cut: 4 };
-  let lastCut = 4;
+  // cut: các tầng cao hơn số này đã tan đi, số lẻ là đang tan dở. inside: máy quay đứng trong nhà, tường, trần và mặt tiền hiện đủ.
+  // ghost: có hiện hình mờ của tầng 3, tầng 4 không. glow: đèn trong nhà sáng thêm khi trời tối.
+  const settings = { closed: true, shown: [true, true, true, true], walls: "auto", openFront: false, inside: false, ghost: true, glow: 0, cut: OPEN_FLOORS };
+  let lastCut = OPEN_FLOORS;
   const lowered = { left: false, right: false, back: false, front: false };
 
   /** Bức tường nào đang chắn giữa máy quay và căn phòng. Có khoảng đệm để không bật tắt liên tục ở góc giao. */
@@ -58,11 +61,11 @@ export function createShell({ floors, items, walls, fronts, roof, lights }) {
     }
   }
   const wallUp = (side) => {
-    if (settings.closed || settings.walls === "all") return true;
+    if (settings.closed || settings.inside || settings.walls === "all") return true;
     return settings.walls === "auto" && !lowered[side];
   };
   function frontUp() {
-    if (settings.closed || settings.walls === "all") return true;
+    if (settings.closed || settings.inside || settings.walls === "all") return true;
     if (settings.walls === "none") return false;
     return !(settings.openFront && lowered.front);
   }
@@ -77,7 +80,7 @@ export function createShell({ floors, items, walls, fronts, roof, lights }) {
       lastCut = settings.cut;
       for (const storey of storeys) {
         const { group, index, glide, amount } = storey;
-        const shown = settings.closed || settings.shown[index];
+        const shown = index < OPEN_FLOORS && (settings.closed || settings.shown[index]);
         glide.to(shown ? 1 : 0, now, pace(shown ? index * 70 : (3 - index) * 70, 750));
         moving = glide.step(now) || moving;
         storey.value = glide.value * (settings.closed ? 1 : Math.min(1, Math.max(0, settings.cut - index)));
@@ -85,12 +88,16 @@ export function createShell({ floors, items, walls, fronts, roof, lights }) {
         group.position.y = index * FH + (1 - storey.value) * 1.8;
         group.visible = storey.value > 0.004;
       }
-      const covered = settings.closed || (settings.walls === "all" && settings.shown[3] && settings.cut > 3.5);
+      const covered = settings.closed || settings.inside || (settings.walls === "all" && settings.shown[OPEN_FLOORS - 1] && settings.cut > OPEN_FLOORS - 0.5);
       top.glide.to(covered ? 1 : 0, now, pace(0, 900));
       moving = top.glide.step(now) || moving;
       top.amount.value = top.glide.value;
-      roof.position.y = 4 * FH + (1 - top.glide.value) * 2.6;
+      roof.position.y = OPEN_FLOORS * FH + (1 - top.glide.value) * 2.6;
       roof.visible = top.glide.value > 0.004;
+      mist.glide.to(settings.ghost ? 1 : 0, now, pace(0, 700));
+      moving = mist.glide.step(now) || moving;
+      ghost.visible = mist.glide.value > 0.004;
+      for (const { material, full } of mist.parts) material.opacity = full * mist.glide.value * (1 - settings.glow * 0.8);
 
       for (const { mesh, side, floor, glide, maps } of sheets) {
         glide.to(wallUp(side) ? 1 : 0, now, pace(floor * 80, 800));
@@ -116,7 +123,7 @@ export function createShell({ floors, items, walls, fronts, roof, lights }) {
         amount.value = storeys[floor].value * held;
         item.visible = amount.value > 0.004;
       }
-      for (const { light, floor, power } of lights) light.intensity = power * storeys[floor].value;
+      for (const { light, floor, power } of lights) light.intensity = power * storeys[floor].value * (1 + settings.glow * 0.35);
       return moving;
     },
   };

@@ -1,5 +1,6 @@
 // Lời của robot. Không dùng AI: mọi câu đều viết sẵn, lấy từ menu, hướng dẫn từng món (productGuides.json),
 // chuyện nguồn gốc (menuStories.json) và kiến thức pha chế (barista.js). Điều quán chưa công bố thì nói chưa biết và đưa số điện thoại.
+import { isFestive } from "./season.js";
 import { ADDRESS, CLOSES, HOURS_LABEL, OPENS, PHONE, TOPPING_PRICE } from "../data/cafe.js";
 import { formatPrice } from "../utils/format.js";
 import { BEVERAGE_CATEGORIES, getMenuCategoryLabel } from "../menuCategories.js";
@@ -25,20 +26,19 @@ const GROUPS = [
   ["tea", /\btra\b/],
 ];
 const PLACES = [
+  ["photo", /(goc|cho|phong) (chup|nen)|check ?in/, "tới góc chụp ảnh năm mới, ngay cạnh cửa"],
   ["balcony", /ban cong/, "ra ban công tầng 2"],
   ["blossom", /hoa dao|cay dao/, "tới cây hoa đào ở tầng 2"],
   ["bar", /quay bar|quay pha che|\bquay\b/, "tới quầy bar"],
   ["door", /\bcua\b|loi ra/, "ra cửa chính"],
   ["sofa", /sofa|tang 2|tang hai/, "lên tầng 2"],
   ["tables", /tang 1|tang mot|ban cao/, "về bàn cao ở tầng 1"],
-  ["third", /tang 3|tang ba/, "lên tầng 3. Ngoài đời đây là khu riêng của quán nhé"],
-  ["fourth", /tang 4|tang tu|tang bon/, "lên tầng 4. Ngoài đời đây là kho của quán nhé"],
 ];
 const FLOORS = {
   1: { text: "Tầng 1 có quầy bar và bàn cao, hợp khi bạn ghé nhanh hoặc đi một mình.", go: "Dẫn mình tới quầy bar" },
   2: { text: "Tầng 2 có tường gạch, sofa xanh, bàn dài, cây hoa đào và ban công nhìn xuống phố Tây Sơn.", go: "Dẫn mình lên tầng 2" },
-  3: { text: "Tầng 3 là khu riêng của quán, không phải chỗ ngồi cho khách. Trong mô hình này bạn vẫn lên xem được.", go: "Dẫn mình lên tầng 3" },
-  4: { text: "Tầng 4 là kho của quán, không phải chỗ ngồi cho khách. Trong mô hình này bạn vẫn lên xem được.", go: "Dẫn mình lên tầng 4" },
+  3: { text: "Tầng 3 là khu riêng của quán, không phải chỗ ngồi cho khách. Trong mô hình tầng này chỉ hiện mờ, chưa vào xem được.", go: "Dẫn mình lên tầng 2" },
+  4: { text: "Tầng 4 là kho của quán, không phải chỗ ngồi cho khách. Trong mô hình tầng này chỉ hiện mờ, chưa vào xem được.", go: "Dẫn mình lên tầng 2" },
 };
 const FACTS = [
   "Bạn có biết: trà xanh và trà đen đều từ một loài cây, chỉ khác cách chế biến lá.",
@@ -185,7 +185,7 @@ export function robotReply(question, { menu, isOpenNow, last, me = null, turn = 
   if (has(/dung lai|dung day|o lai|dung o|dung di theo/)) return { text: "Vâng, mình đứng đây. Cần gì bạn gọi nhé.", chips: [say("Đi theo mình"), say("Gợi ý món")], action: { follow: false } };
   if (has(/di theo|\btheo (minh|toi|em|anh|chi|to)\b|di cung/)) return { text: "Mình đi theo bạn đây!", chips: [say("Đứng lại đây"), say("Gợi ý món")], action: { follow: true } };
   if (has(/\b(dan|dua|di|len|xuong|ra|toi|qua|ve)\b/)) {
-    const place = PLACES.find(([, pattern]) => has(pattern));
+    const place = PLACES.find(([name, pattern]) => has(pattern) && (name !== "photo" || isFestive()));
     if (place) return { text: `Mời bạn đi cùng mình ${place[2]}.`, chips: [say("Gợi ý món"), say("Dẫn mình ra ban công"), say("Dẫn mình ra cửa")], action: { lead: place[0] } };
   }
 
@@ -236,6 +236,9 @@ export function robotReply(question, { menu, isOpenNow, last, me = null, turn = 
   if (isOrigin) return originOf(text);
 
   // Thông tin quán.
+  if (isFestive() && has(/giao thua|nam moi|2027|trang tri|(goc|cho|phong) (chup|nen)|check ?in/)) {
+    return { text: `Trong mô hình, quán đang trang trí đón năm mới 2027: góc chụp ảnh cạnh cửa, tầng 2 có bàn tiệc cạnh cây hoa đào, ban công treo đèn lồng. Lịch mở cửa đêm giao thừa thì bạn gọi hotline ${PHONE} hỏi cho chắc nhé.`, chips: [say("Dẫn mình tới góc chụp ảnh"), say("Dẫn mình tới cây hoa đào"), say("Dẫn mình ra ban công")] };
+  }
   if (has(/tang/) && has(/may tang|bao nhieu tang/)) return { text: "Căn nhà có bốn tầng. Khách ngồi ở tầng 1 và tầng 2, tầng 3 và tầng 4 là khu riêng của quán.", chips: [say("Dẫn mình lên tầng 2"), say("Dẫn mình tới quầy bar"), say("Ngồi chỗ nào hợp?")] };
   const floor = /tang ([1-4])/.exec(text)?.[1];
   if (floor) return { text: FLOORS[floor].text, chips: [say(FLOORS[floor].go), say("Ngồi chỗ nào hợp?")] };

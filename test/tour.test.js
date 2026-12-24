@@ -1,13 +1,14 @@
 // Mô hình 3D của quán: đủ bốn tầng, đúng biển hiệu, và khách không xem 3D thì không phải tải.
-import { DEEPEST, depthOf, diveAngles, diveView, floorAt, HIGHEST } from "../src/tour/dive.js";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import * as THREE from "three";
 import { FLOORS, fromSide, intoFloor, SIDES, wholeHouse } from "../src/tour/floors.js";
+import { DEEPEST, entryOf, floorAt, HIGHEST, poseAt, stopAt, STOPS } from "../src/tour/journey.js";
 import { createFollower, createGlide } from "../src/tour/motion.js";
-import { FH } from "../src/tour/plan.js";
+import { FH, frontAt, HW, OPEN_FLOORS, ZB } from "../src/tour/plan.js";
+import { isFestive, untilNewYear } from "../src/tour/season.js";
 import { appRoot } from "./helpers.js";
 
 /** Canvas giả: đủ để vẽ hoa văn trong Node và ghi lại mọi chữ được viết lên biển. */
@@ -57,25 +58,42 @@ test("chuyển động bắt đầu và kết thúc chậm; đổi ý giữa ch�
   }
 });
 
-test("phóng to là bay từ cả nhà xuống tầng 4, 3, 2 rồi 1; tầng đã qua tan dần, khoảng cách không nhảy", () => {
-  for (const aspect of [0.5, 1.8]) {
-    const seen = [];
-    let last = diveView(HIGHEST, aspect);
-    for (let depth = HIGHEST; depth <= DEEPEST; depth += 0.01) {
-      const view = diveView(depth, aspect);
-      assert.ok(view.cut <= last.cut + 1e-9 && view.y <= last.y + 1e-9 + (depth < 0.62 ? 9 : 0), "chỉ đi xuống");
-      assert.ok(Math.abs(view.radius - last.radius) < 0.6 && Math.abs(view.y - last.y) < 0.3 && last.cut - view.cut < 0.1, "đi êm, không nhảy");
-      if (seen.at(-1) !== floorAt(depth)) seen.push(floorAt(depth));
-      last = view;
+test("phóng to là đi qua từng góc quán: từ ngoài phố vào tầng 1, theo cầu thang lên tầng 2, ra ban công rồi giao thừa", () => {
+  assert.deepEqual(STOPS.map(({ floor }) => floor ?? 0), [0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 0]);
+  assert.ok(STOPS.every(({ floor }) => !floor || floor <= OPEN_FLOORS), "không đi vào tầng còn để mờ");
+  assert.deepEqual([entryOf(1), entryOf(2), floorAt(3.2), floorAt(8), floorAt(0), stopAt(99), stopAt(-1)], [2, 7, 1, 2, null, DEEPEST, 0]);
+  for (const aspect of [0.5, 1, 1.8]) {
+    const eyeOf = ({ x, y, z, radius, theta, phi }) => [x + radius * Math.sin(phi) * Math.sin(theta), y + radius * Math.cos(phi), z + radius * Math.sin(phi) * Math.cos(theta)];
+    let last = null;
+    for (let depth = 0; depth <= DEEPEST + 1e-9; depth += 0.01) {
+      const pose = poseAt(depth, aspect);
+      const eye = eyeOf(pose);
+      const where = `độ sâu ${depth.toFixed(2)}, khung ${aspect}`;
+      assert.ok([...eye, pose.fov, pose.night].every(Number.isFinite) && pose.fov >= 36 && pose.fov <= 86 && pose.night >= 0 && pose.night <= 1, where);
+      if (pose.inside && eye[2] < 2.2) {
+        assert.ok(Math.abs(eye[0]) < HW - 0.2 && eye[2] > ZB + 0.2 && eye[2] < frontAt(eye[0]), `${where}: máy quay ra ngoài tường`);
+        assert.ok(eye[1] > 1.2 && eye[1] < OPEN_FLOORS * FH, `${where}: cao ${eye[1].toFixed(2)}`);
+      }
+      if (last) {
+        assert.ok(Math.hypot(...eye.map((value, axis) => value - last.eye[axis])) < (pose.inside && last.inside ? 0.6 : 1.4), `${where}: máy quay nhảy`);
+        const turned = Math.abs(Math.atan2(Math.sin(pose.theta - last.theta), Math.cos(pose.theta - last.theta)));
+        assert.ok(turned < 0.16, `${where}: quay ngoắt ${turned.toFixed(2)}`);
+      }
+      last = { ...pose, eye };
     }
-    assert.deepEqual(seen, [null, 4, 3, 2, 1]);
-    assert.equal(last.cut, 1, "tầng 1 không bao giờ tan");
-    for (const floor of [4, 3, 2, 1]) assert.deepEqual([floorAt(depthOf(floor)), Math.round(diveView(depthOf(floor), aspect).cut)], [floor, floor]);
   }
-  // Đang nhìn ngang mà bay xuống hết thì gần như nhìn thẳng từ trên, đi theo vòng xoay gần nhất.
-  let angles = { theta: 6, phi: 1.14 };
-  for (let depth = 0.05; depth < 2; depth += 0.05) angles = diveAngles(angles, 0.05, depth, 0.5);
-  assert.ok(angles.phi < 0.4 && Math.abs(angles.theta - 2 * Math.PI) < 0.1);
+  assert.ok(poseAt(HIGHEST, 1.8).radius > poseAt(0, 1.8).radius, "vẫn lùi ra xa thêm được");
+  assert.ok(poseAt(0, 1.8).night === 0 && poseAt(DEEPEST, 1.8).night === 1, "đi từ ban ngày tới nửa đêm");
+});
+
+test("đồ trang trí năm mới tự cất sau rằm; số ngày còn lại tính theo giờ Hà Nội", () => {
+  assert.equal(isFestive(Date.parse("2026-12-24T12:00:00+07:00")), true);
+  assert.equal(isFestive(Date.parse("2027-02-21T23:00:00+07:00")), true);
+  assert.equal(isFestive(Date.parse("2027-02-22T00:01:00+07:00")), false);
+  assert.equal(untilNewYear(Date.parse("2026-12-24T22:00:00+07:00")), "Còn 7 ngày nữa sang năm 2027");
+  assert.equal(untilNewYear(Date.parse("2026-12-31T20:30:00+07:00")), "Còn 3 giờ nữa sang năm 2027");
+  assert.equal(untilNewYear(Date.parse("2026-12-31T23:50:00+07:00")), "Còn 10 phút nữa sang năm 2027");
+  assert.equal(untilNewYear(Date.parse("2027-01-01T00:00:00+07:00")), "Chúc mừng năm mới 2027");
 });
 
 test("mô hình có bốn tầng, cửa mở được, biển ghi Café 448 Tây Sơn", async () => {
@@ -84,10 +102,10 @@ test("mô hình có bốn tầng, cửa mở được, biển ghi Café 448 Tây
   try {
     const { buildShop } = await import("../src/tour/building.js");
     const scene = new THREE.Scene();
-    const { floors, doors, items, walls, fronts, roof } = buildShop(scene);
+    const { floors, doors, items, walls, fronts, roof } = buildShop(scene, { festive: true });
     assert.equal(floors.length, 4);
     const names = items.map((item) => item.userData.item.name);
-    for (const name of ["Quầy bar", "Cây hoa đào", "Robot", "Bàn cao trước quầy", "Tủ đông 2", "Pallet hàng đi Nga"]) assert.ok(names.includes(name), name);
+    for (const name of ["Quầy bar", "Cây hoa đào", "Robot", "Bàn cao bên phải", "Góc chụp ảnh 2027", "Bàn tiệc năm mới", "Tủ đông 2", "Pallet hàng đi Nga"]) assert.ok(names.includes(name), name);
     assert.ok(names.every(Boolean), "món nào cũng có tên");
     assert.deepEqual(walls.map(({ floor, side }) => `${floor}${side}`).sort(), [0, 1, 2, 3].flatMap((floor) => ["back", "left", "right"].map((side) => `${floor}${side}`)));
     assert.equal(fronts.length, 4);
@@ -102,6 +120,12 @@ test("mô hình có bốn tầng, cửa mở được, biển ghi Café 448 Tây
     assert.equal(doors.length, 3, "hai cánh cửa chính và cửa nhà vệ sinh");
     assert.ok(words.includes("Café") && words.includes("448") && words.includes("Tây Sơn"), words.join(" | "));
     assert.ok(!words.some((text) => /Anh Giang/i.test(text)));
+    assert.ok(words.includes("2027") && words.includes("Chúc mừng năm mới"));
+    // Hết mùa thì không còn món trang trí nào, bàn ghế vẫn ở chỗ mới.
+    words.length = 0;
+    const plain = buildShop(new THREE.Scene(), { festive: false }).items.map((item) => item.userData.item.name);
+    assert.ok(!plain.some((name) => /2027|năm mới/.test(name)) && plain.includes("Bàn cao bên phải"));
+    assert.ok(!words.includes("2027"));
     scene.traverse((object) => {
       assert.ok([object.position.x, object.position.y, object.position.z].every(Number.isFinite), object.name);
     });
@@ -136,7 +160,7 @@ test("gộp khối cho nhẹ máy: ít lượt vẽ hơn hẳn, hình không đ�
     const after = measure(scene);
     assert.ok(items.every((item) => item.parent && item.children.length), "đồ vật vẫn dời riêng được");
     assert.ok(before.meshes > 700, `trước: ${before.meshes}`);
-    assert.ok(after.meshes < 320, `sau: ${after.meshes}`);
+    assert.ok(after.meshes < 380, `sau: ${after.meshes}`);
     assert.equal(after.triangles, before.triangles);
     assert.deepEqual(after.size, before.size);
     assert.deepEqual(doors.map((door) => door.children.length), doorParts);
@@ -152,7 +176,7 @@ test("tường che tầm nhìn thì hạ, đồ treo trên đó ẩn theo; ẩn 
     const { createShell } = await import("../src/tour/shell.js");
     const scene = new THREE.Scene();
     const shop = buildShop(scene);
-    scene.add(shop.roof);
+    scene.add(shop.roof, shop.ghost);
     const shell = createShell(shop);
     let clock = 0;
     const settle = (side) => { let steps = 0; const { theta, phi } = SIDES.find(({ id }) => id === side); while (shell.step((clock += 40), { theta, phi, calm: false }) && steps < 200) steps += 1; assert.ok(steps < 100, "phải dừng lại"); };
@@ -168,20 +192,26 @@ test("tường che tầm nhìn thì hạ, đồ treo trên đó ẩn theo; ẩn 
     assert.ok(height("left") < 0.1 && height("right") === 1 && shelf.visible);
     settle("top");
     assert.ok(["left", "right", "back"].every((side) => height(side) === 1), "nhìn từ trên thì không tường nào che");
-    shell.settings.shown = [true, true, false, true];
+    shell.settings.shown = [false, true, true, true];
     settle("front");
-    assert.deepEqual(shop.floors.map((floor) => floor.visible), [true, true, false, true]);
+    assert.deepEqual(shop.floors.map((floor) => floor.visible), [false, true, false, false], "tầng 3, tầng 4 chỉ có hình mờ, không bao giờ hiện đồ đạc");
+    assert.ok(shop.ghost.visible);
     shell.settings.shown = [true, true, true, true];
-    shell.settings.cut = 2.5;
+    shell.settings.cut = 1.5;
+    shell.settings.ghost = false;
     settle("front");
-    assert.deepEqual(shop.floors.map((floor) => floor.visible), [true, true, true, false], "đang bay qua tầng 3");
-    assert.ok(shop.floors[2].position.y > 2 * 3.3 + 0.5, "tầng đang tan thì nhấc lên");
-    shell.settings.cut = 4;
+    assert.deepEqual(shop.floors.map((floor) => floor.visible), [true, true, false, false], "tầng 2 đang tan một nửa");
+    assert.ok(shop.floors[1].position.y > FH + 0.5, "tầng đang tan thì nhấc lên");
+    assert.equal(shop.ghost.visible, false);
+    shell.settings.cut = OPEN_FLOORS;
     shell.settings.walls = "none";
     settle("front");
     assert.ok(["left", "right", "back"].every((side) => height(side) < 0.1));
+    shell.settings.inside = true;
+    settle("front");
+    assert.ok(["left", "right", "back"].every((side) => height(side) === 1) && shop.roof.visible, "đứng trong nhà thì tường và trần hiện đủ");
+    shell.settings.inside = false;
     shell.settings.walls = "all";
-    shell.settings.shown = [true, true, true, true];
     settle("back");
     assert.ok(height("back") === 1 && shop.roof.visible);
   } finally {

@@ -4,14 +4,14 @@ import { HOURS_LABEL } from "../../data/cafe.js";
 import { FLOORS } from "../../tour/floors.js";
 import { introLines } from "../../tour/intro.js";
 import Icon from "../common/Icon.jsx";
-import { FloorPanel, FurniturePanel, TourBar, ViewBar, ZoomGroup } from "./TourControls.jsx";
+import { FloorPanel, FurniturePanel, JourneyBar, TourBar, ViewBar, ZoomGroup } from "./TourControls.jsx";
 
 // Máy chủ chỉ dựng phần chữ và ảnh tĩnh, nên bản dựng của máy chủ không kéo theo three.
 const loadTour = import.meta.env.SSR ? null : () => import("../../tour/tour.js");
 // Phần đi dạo và lời robot khá nhiều chữ, chỉ tải khi khách bấm Đi dạo hoặc Gọi robot.
 const TourWalk = lazy(() => import("./TourWalk.jsx"));
 const MODEL_LABEL = "Mô hình 3D căn nhà bốn tầng của Cafe 448";
-const FIRST_VIEW = { mode: "look", open: false, focus: null, side: null, auto: false, shown: [true, true, true, true], walls: "auto" };
+const FIRST_VIEW = { mode: "look", open: false, focus: null, side: null, auto: false, shown: [true, true, false, false], walls: "auto", stop: 0, travelling: false, festive: true };
 const NO_ITEMS = { selected: null, removed: 0, allLocked: false };
 const NO_WALK = { floor: 1, up: false, down: false, robot: "away", following: false, nearRobot: false };
 const LINES = introLines(HOURS_LABEL.replace(" – ", " đến "));
@@ -181,6 +181,8 @@ export default function ShopTour() {
   }
   const running = status === "running";
   const { mode } = view;
+  const viewNow = useRef(view);
+  viewNow.current = view;
   const isGreeting = mode === "intro";
   const callRobot = () => {
     centre();
@@ -228,8 +230,13 @@ export default function ShopTour() {
   const controls = running && entered && engaged;
   useEffect(() => {
     if (!controls || mode !== "look") return undefined;
-    say(window.matchMedia("(hover: hover)").matches ? "Kéo để xoay, lăn chuột để bay xuyên các tầng" : "Một ngón để xoay, hai ngón để bay xuyên các tầng");
-    const press = (event) => { if (event.key === "Escape" && !document.querySelector("dialog[open]")) exit(); };
+    say(window.matchMedia("(hover: hover)").matches ? "Cuộn để đi qua từng góc quán, kéo để ngó quanh" : "Chụm hai ngón để đi tới, một ngón để ngó quanh");
+    const press = (event) => {
+      if (document.querySelector("dialog[open]") || event.target.closest?.("input, textarea")) return;
+      if (event.key === "Escape") exit();
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (step) tour.current.goTo(viewNow.current.stop + step);
+    };
     document.addEventListener("keydown", press);
     return () => document.removeEventListener("keydown", press);
   }, [controls, mode]);
@@ -237,7 +244,7 @@ export default function ShopTour() {
     <section className="tour" id="tham-quan-3d" data-section-label="Tham quan 3D" aria-labelledby="tour-heading">
       <header className="container tour-head">
         <h2 id="tour-heading">Tham quan quán 3D</h2>
-        <p>Cuộn xuống là cửa mở, robot ra đón. Bạn xoay căn nhà, bay xuyên từng tầng, đi dạo trong quán hoặc hỏi robot về món.</p>
+        <p>Cuộn xuống là cửa mở, robot ra đón. Cuộn tiếp để đi qua từng góc quán, từ ngoài phố lên tới ban công, hoặc tự đi dạo và hỏi robot về món.</p>
       </header>
 
       <div className="tour-track" ref={track}>
@@ -265,6 +272,7 @@ export default function ShopTour() {
               </div>
             </div>
           )}
+          {controls && mode === "look" && <JourneyBar tour={tour.current} view={view} isSmall={isSmall} />}
           {controls && mode === "look" && isSmall && <TourBar tour={tour.current} view={view} onWalk={startWalk} onRobot={callRobot} onEdit={startEdit} />}
           {controls && (isSmall ? mode === "edit" : mode === "look" || mode === "edit") && <FloorPanel tour={tour.current} view={view} isShort={isSmall} />}
           {controls && mode === "look" && !isSmall && <ViewBar tour={tour.current} view={view} />}

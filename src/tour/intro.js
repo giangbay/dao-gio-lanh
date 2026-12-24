@@ -4,7 +4,7 @@
 export const introLines = (hours) => [
   "Chào bạn, mình là robot của Cafe 448. Mời bạn vào quán.",
   `Tầng 1 có quầy bar. Tầng 2 có sofa xanh, cây hoa đào và ban công nhìn xuống phố. Quán mở ${hours} mỗi ngày.`,
-  "Kéo một ngón để xoay, chụm hai ngón để bay xuyên các tầng. Muốn hỏi món thì gọi mình nhé.",
+  "Cuộn hoặc chụm hai ngón là đi qua từng góc quán, kéo để ngó quanh. Muốn hỏi món thì gọi mình nhé.",
 ];
 
 const LINE_TIME = [3.8, 5.6, 5.2];

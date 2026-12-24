@@ -1,5 +1,5 @@
 // Lối đi trong nhà: chỗ nào đứng được, đi từ đây tới kia theo đường nào, cầu thang nối tầng nào.
-import { FH, frontAt, HW, ZB } from "./plan.js";
+import { FH, frontAt, HW, OPEN_FLOORS, ZB } from "./plan.js";
 
 const BODY = 0.11; // nửa bề ngang của người và robot, nhỏ hơn hình vẽ để lách được lối hẹp
 const CELL = 0.05;
@@ -9,13 +9,12 @@ const ROWS = Math.ceil((frontAt(-HW) - ZB) / CELL);
 /** Chỗ robot biết dẫn tới. */
 export const SPOTS = {
   door: { floor: 0, x: 0, z: 3.1 },
-  bar: { floor: 0, x: 0.1, z: 0.55 },
-  tables: { floor: 0, x: -0.35, z: 1.85 },
-  sofa: { floor: 1, x: -0.05, z: 0.55 },
-  blossom: { floor: 1, x: 0.8, z: -0.8 },
+  bar: { floor: 0, x: -0.1, z: 0.62 },
+  tables: { floor: 0, x: -0.6, z: 2.2 },
+  photo: { floor: 0, x: 0.75, z: 2.75 },
+  sofa: { floor: 1, x: 0.35, z: 0.5 },
+  blossom: { floor: 1, x: 0.8, z: -0.95 },
   balcony: { floor: 1, x: 0.35, z: 2.86 },
-  third: { floor: 2, x: 0, z: 0.8 },
-  fourth: { floor: 3, x: 0.5, z: 0.9 },
 };
 
 // Phần cố định của từng tầng mà không ai đi qua được: [trái, phải, sau, trước].
@@ -36,10 +35,10 @@ const STAIRS = [
   [[1.55, 0, -2.85], [-1.22, FH, -2.85], [-1.5, FH, -2.85]],
 ].map((points) => points.map(([x, y, z]) => ({ x, y, z })));
 
-/** Đầu cầu thang trên tầng này: { up, down }, thiếu nếu không có. */
+/** Đầu cầu thang trên tầng này: { up, down }, thiếu nếu không có hoặc tầng trên chưa vào được. */
 export function stairEnds(floor) {
   const below = STAIRS[floor - 1];
-  return { up: STAIRS[floor]?.[0], down: below?.at(-1) };
+  return { up: floor + 1 < OPEN_FLOORS ? STAIRS[floor]?.[0] : undefined, down: below?.at(-1) };
 }
 
 /** items: đồ vật từ buildShop. Gọi refresh() mỗi khi đồ đổi chỗ. */

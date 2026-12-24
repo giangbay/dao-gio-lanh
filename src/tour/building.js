@@ -1,100 +1,14 @@
 // Căn nhà 448 Tây Sơn bằng hình khối 3D: bốn tầng, đồ đạc và biển hiệu.
 // Dựng lại từ mô hình "Tham quan 3D" của Giang. Đơn vị là mét; x là bề ngang, y là chiều cao, z hướng ra phố.
 import * as THREE from "three";
-import { FH, HW, TH, ZB, ZF0, ZF1 } from "./plan.js";
+import { dressTable, layCarpet, midnightClock, newYearScreen, partyHat, trimBlossom, trimHouse } from "./party.js";
+import { FH, HW, OPEN_FLOORS, TH, ZB, ZF0, ZF1 } from "./plan.js";
+import { isFestive } from "./season.js";
+import { add, box, cyl, drawTexture, group, matte, onWall, place, plate, random, seeThrough, sph, textured } from "./shapes.js";
 
 // Đổi toạ độ milimét trên bản vẽ mặt bằng sang toạ độ trong mô hình.
 function P(xm, ym) {
   return [xm / 1000 - HW, ym / 1000 + ZB];
-}
-function random(s) {
-  return function () {
-    s = (s * 16807) % 2147483647;
-    return s / 2147483647;
-  };
-}
-function drawTexture(w, h, fn) {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  fn(c.getContext("2d"), w, h);
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.anisotropy = 4;
-  return t;
-}
-function textured(tex, rx, ry, o) {
-  const t = tex.clone();
-  t.needsUpdate = true;
-  t.repeat.set(rx, ry);
-  const p = { map: t, roughness: 0.8 };
-  if (o) for (const k in o) p[k] = o[k];
-  return new THREE.MeshStandardMaterial(p);
-}
-function plate(tx, w, h, bg, fg, fs) {
-  const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = Math.max(32, Math.round((512 * h) / w));
-  const g = c.getContext("2d");
-  g.fillStyle = bg || "#f6efe0";
-  g.fillRect(0, 0, c.width, c.height);
-  g.fillStyle = fg || "#1f4f4c";
-  g.font = `700 ${fs || Math.round(c.height * 0.5)}px "Hanken Grotesk Variable", Arial, sans-serif`;
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.fillText(tx, c.width / 2, c.height / 2 + 2, c.width * 0.92);
-  const t = new THREE.CanvasTexture(c);
-  t.anisotropy = 4;
-  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t }));
-}
-
-function matte(c, r, o) {
-  const p = { color: c, roughness: r == null ? 0.8 : r };
-  if (o) for (const k in o) p[k] = o[k];
-  return new THREE.MeshStandardMaterial(p);
-}
-function add(p, g, m, x, y, z, sx, sy, sz) {
-  const o = new THREE.Mesh(g, m);
-  o.position.set(x || 0, y || 0, z || 0);
-  if (sx) o.scale.set(sx, sy, sz);
-  o.castShadow = true;
-  o.receiveShadow = true;
-  p.add(o);
-  return o;
-}
-function box(p, w, h, d, m, x, y, z) {
-  return add(p, new THREE.BoxGeometry(w, h, d), m, x, y, z);
-}
-function cyl(p, rt, rb, h, m, x, y, z, sg) {
-  return add(p, new THREE.CylinderGeometry(rt, rb, h, sg || 16), m, x, y, z);
-}
-function sph(p, r, m, x, y, z, sx, sy, sz) {
-  return add(p, new THREE.SphereGeometry(r, 16, 12), m, x, y, z, sx, sy, sz);
-}
-function group(p, x, y, z, ry) {
-  const g = new THREE.Group();
-  g.position.set(x || 0, y || 0, z || 0);
-  g.rotation.y = ry || 0;
-  p.add(g);
-  return g;
-}
-
-// Đặt một món đồ có tên lên sàn của tầng p. Khách dời được món này khi bật chế độ sắp xếp.
-function place(p, x, z, ry, name) {
-  const g = group(p, x, 0, z, ry);
-  g.userData.item = { name, floor: p.userData.floor, hung: false };
-  return g;
-}
-// Treo một món đồ lên tường trái ('l') hoặc tường phải ('r'). Dời đi đâu cũng bám tường.
-function onWall(p, z, side, name) {
-  const g = side === "l" ? place(p, -HW + 0.2, z, Math.PI / 2, name) : place(p, HW - 0.2, z, -Math.PI / 2, name);
-  g.userData.item.hung = true;
-  return g;
-}
-// Kính: bấm xuyên qua được để mở cửa phía sau.
-function seeThrough(o) {
-  o.userData.seeThrough = true;
-  return o;
 }
 
 // Biển hiệu, vẽ theo biển thật ở mặt tiền.
@@ -178,14 +92,18 @@ function solidsOf(item) {
 
 /**
  * Dựng cả căn nhà vào scene, chia theo tầng để ẩn, hiện từng phần.
- * walls: tường từng tầng theo phía; fronts: mặt tiền từng tầng; items: đồ dời được; roof chưa nằm trong scene.
+ * walls: tường từng tầng theo phía; fronts: mặt tiền từng tầng; items: đồ dời được.
+ * roof: tấm trần đậy tầng cao nhất vào xem được, ghost: hình mờ của các tầng trên nữa; hai thứ này chưa nằm trong scene.
+ * festive: có đồ trang trí đón năm mới hay không.
  */
-export function buildShop(scene) {
+export function buildShop(scene, { festive = isFestive() } = {}) {
   // ---------- textures ----------
   const tWood = drawTexture(256, 256, (c, w, h) => {
     const r = random(7);
     for (let i = 0; i < 8; i++) {
-      c.fillStyle = `rgb(${(66 + r() * 20) | 0},${(40 + r() * 10) | 0},${(28 + r() * 8) | 0})`;
+      // Nan gỗ óc chó tối như tường thật: đậm nhạt khác nhau, cùng một tông nâu.
+      const tone = 0.82 + r() * 0.36;
+      c.fillStyle = `rgb(${(66 * tone) | 0},${(41 * tone) | 0},${(31 * tone) | 0})`;
       c.fillRect(i * 32, 0, 32, h);
       c.fillStyle = "rgba(0,0,0,.4)";
       c.fillRect(i * 32, 0, 2, h);
@@ -284,7 +202,8 @@ export function buildShop(scene) {
   };
 
   // ---------- lights, ground ----------
-  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x8a7a66, 0.55));
+  const air = new THREE.HemisphereLight(0xfff4e0, 0x8a7a66, 0.55);
+  scene.add(air);
   const sun = new THREE.DirectionalLight(0xfff0d0, 0.6);
   sun.position.set(-10, 22, 16);
   sun.target.position.set(0, 3, 0);
@@ -300,16 +219,18 @@ export function buildShop(scene) {
   sc.far = 80;
   scene.add(sun);
   scene.add(sun.target);
-  const gnd = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), matte(0xb7c3d4, 1));
-  gnd.rotation.x = -Math.PI / 2;
-  gnd.position.y = -0.42;
-  gnd.receiveShadow = true;
-  scene.add(gnd);
-  const st = new THREE.Mesh(new THREE.PlaneGeometry(500, 15), matte(0x808c9e, 0.95));
-  st.rotation.x = -Math.PI / 2;
-  st.position.set(0, -0.4, 14);
-  st.receiveShadow = true;
-  scene.add(st);
+  // Mặt đất phẳng màu, chỉ nhận bóng đổ: đèn trong nhà không hắt thành vệt trắng ra ngoài.
+  const flat = (color, y, depth, z) => {
+    const sheet = new THREE.Mesh(new THREE.PlaneGeometry(500, depth).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color, toneMapped: false }));
+    sheet.position.set(0, y, z);
+    scene.add(sheet);
+    return sheet;
+  };
+  const ground = [flat(0xcddaf0, -0.42, 500, 0), flat(0xa9b8d2, -0.4, 15, 14)];
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(500, 500).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ color: 0x1b2c55, opacity: 0.2, depthWrite: false }));
+  shade.position.y = -0.39;
+  shade.receiveShadow = true;
+  scene.add(shade);
   box(scene, 40, 0.34, 3.4, matte(0xc8c6bf, 0.9), 0, -0.27, 5.6);
   function tree(x, z) {
     const g = group(scene, x, -0.1, z);
@@ -415,6 +336,7 @@ export function buildShop(scene) {
   const fronts = floors.map((floor) => group(floor, 0, 0, 0));
   const lights = [];
   function lamp(i, color, power, reach, x, y, z) {
+    if (i >= OPEN_FLOORS) return;
     const light = new THREE.PointLight(color, power, reach);
     light.position.set(x, i * FH + y, z);
     scene.add(light);
@@ -473,12 +395,12 @@ export function buildShop(scene) {
     2.7,
     0.14,
   );
-  const bulbM = new THREE.MeshBasicMaterial({ color: 0xffd27a });
+  const bulbM = new THREE.MeshBasicMaterial({ color: 0xffd27a, toneMapped: false });
   for (let b = 0; b < 12; b++) {
     add(fac, new THREE.SphereGeometry(0.035, 8, 6), bulbM, -1.7 + b * 0.31, 2.18 - 0.04 * Math.sin(b * 0.9), 0.3).castShadow =
       false;
   }
-  lamp(0, 0xffc880, 0.5, 6, 0.15, 2, 4.63);
+  lamp(0, 0xffc070, 0.55, 4.5, 0.15, 2, 4.63);
 
   // ---------- facade tầng 2, 3: cửa lùa kính + ban công ----------
   function balconyFront(i) {
@@ -599,15 +521,17 @@ export function buildShop(scene) {
     }
     const a = Math.atan2(r, t2);
     const L = Math.hypot(N * t2, N * r);
+    // Tầng trên còn để mờ thì tay vịn dừng dưới trần, không chọc qua.
+    const M = i + 1 < OPEN_FLOORS ? N : 10;
     [-1, 1].forEach((sd) => {
       const z = zc + (sd * wz) / 2;
       const sb = box(g, L, 0.22, 0.04, dk, x0 - (N * t2) / 2, (N * r) / 2 - 0.12, z);
       sb.rotation.z = -a;
-      const hr = box(g, L, 0.05, 0.05, dk, x0 - (N * t2) / 2, (N * r) / 2 + 0.95, z);
+      const hr = box(g, (L * M) / N, 0.05, 0.05, dk, x0 - (M * t2) / 2, (M * r) / 2 + 0.95, z);
       hr.rotation.z = -a;
-      for (let k = 1; k <= N; k++) cyl(g, 0.016, 0.016, 0.85, wd, x0 - t2 * (k - 0.5), k * r + 0.45, z, 6);
+      for (let k = 1; k <= M; k++) cyl(g, 0.016, 0.016, 0.85, wd, x0 - t2 * (k - 0.5), k * r + 0.45, z, 6);
       box(g, 0.08, 1.1, 0.08, dk, x0, 0.55, z);
-      box(g, 0.08, 1.1, 0.08, dk, x0 - N * t2 + 0.05, N * r + 0.55, z);
+      box(g, 0.08, 1.1, 0.08, dk, x0 - M * t2 + 0.05, M * r + 0.55, z);
     });
   }
   stairs(0);
@@ -631,7 +555,7 @@ export function buildShop(scene) {
       y,
       0,
     ).castShadow = false;
-    add(g, new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }), 0, y - 0.04, 0);
+    add(g, new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd9a0, toneMapped: false }), 0, y - 0.04, 0);
     return g;
   }
   function stool(p, x, z, h, col) {
@@ -765,7 +689,7 @@ export function buildShop(scene) {
       cyl(g, 0.05, 0.05, 0.02, matte(0x333), x, 1.1, 0.13, 12).rotation.x = Math.PI / 2;
     });
     box(g, 1.0, 0.58, 0.04, matte(0x15171a, 0.3), 0, 1.58, -0.15);
-    const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.52), new THREE.MeshBasicMaterial({ color: 0x4fa8c4 }));
+    const sc = new THREE.Mesh(new THREE.PlaneGeometry(0.94, 0.52), festive ? new THREE.MeshBasicMaterial({ map: newYearScreen(), toneMapped: false }) : new THREE.MeshBasicMaterial({ color: 0x4fa8c4 }));
     sc.position.set(0, 1.58, -0.128);
     g.add(sc);
     cyl(g, 0.16, 0.16, 0.02, matte(0xe9e6df, 0.4), 0.8, 1.9, -0.19, 24).rotation.x = Math.PI / 2;
@@ -784,21 +708,14 @@ export function buildShop(scene) {
     cyl(g, 0.07, 0.06, 0.06, matte(0xd4a640, 0.3), 0, 0.87, 0, 10);
     sph(g, 0.05, matte(0xd4a640, 0.3), 0.22, 0.88, -0.05);
   })();
-  // bàn cao + ghế đẩu dọc tường trái
-  highTable("Bàn cao tường trái 1", -1.35, 0.55, 0.6, 1.0, [
-    [0.55, -0.25],
-    [0.55, 0.25],
-  ]);
-  highTable("Bàn cao tường trái 2", -1.35, 1.5, 0.6, 1.0, [
-    [0.55, -0.25],
-    [0.55, 0.25],
-  ]);
-  highTable("Bàn cao trước quầy", 0.95, 1.0, 0.6, 1.2, [
-    [-0.5, -0.3],
-    [-0.5, 0.3],
-    [0.5, -0.3],
-    [0.5, 0.3],
-  ]);
+  // Bàn cao quay đầu vào tường, ghế ở hai bên bàn: giữa nhà chừa một lối thẳng từ cửa tới quầy bar.
+  const facing = [[-0.2, -0.5], [0.2, -0.5], [-0.2, 0.5], [0.2, 0.5]];
+  [
+    highTable("Bàn cao bên trái 1", -1.33, 1.52, 0.8, 0.6, facing),
+    highTable("Bàn cao bên trái 2", -1.33, 2.92, 0.8, 0.6, facing),
+    highTable("Bàn cao bên phải", 1.33, 1.5, 0.8, 0.6, facing),
+  ].forEach((table) => festive && dressTable(table, 1.025, 0.8, 0.6));
+  if (festive) layCarpet(f0);
   // quầy bar chữ L trắng ốp nan ngang
   (function () {
     const g = place(f0, 0.55, -0.2, 0, "Quầy bar");
@@ -890,7 +807,8 @@ export function buildShop(scene) {
     });
     box(g, 0.5, 0.02, 0.4, matte(0xd9d6cf, 0.5), 0, 0.2, 0);
   })();
-  [-0.5, 0.48].forEach((x, index) => {
+  // Dạt sang phải 22 cm để lối ra cầu thang rộng hơn nửa mét.
+  [-0.28, 0.7].forEach((x, index) => {
     const fz = place(f0, x, -1.3, 0, `Tủ đông ${index + 1}`);
     box(fz, 0.95, 0.82, 0.6, matte(0xf6f6f4, 0.4), 0, 0.41, 0);
     box(fz, 0.93, 0.04, 0.58, matte(0xe0e0de, 0.4), 0, 0.84, 0);
@@ -917,19 +835,24 @@ export function buildShop(scene) {
     box(c, 1.7, 0.52, 0.03, wm, 0, 0.26, 0.015);
     [-0.56, 0, 0.56].forEach((x) => {
       dolls(c, x, 0.02, 0.15, 0);
+      if (festive) partyHat(c, x, 0.27, 0.15, 0.09, x ? 0x17356f : 0xe6b54a);
     });
   })();
   wallFan("Quạt tường phải", 0.8, "r");
   wallFan("Quạt tường trái", -0.2, "l");
   [
-    [-0.5, -1.1],
-    [0.6, -0.9],
-    [1.0, 0.9],
+    [-0.28, -1.1],
+    [0.7, -0.9],
+    [1.33, 1.5],
+    [-1.33, 1.52],
+    [-1.33, 2.92],
   ].forEach((q) => {
     pendant(f0, q[0], q[1], 2.5);
   });
-  lamp(0, 0xffd9a0, 1.0, 11, 0, 2.8, 0.5);
-  plant(f0, 1.5, 0.35, 1.0);
+  lamp(0, 0xffcd8a, 1.0, 7.5, 0, 2.6, 1.2);
+  lamp(0, 0xffcd8a, 0.6, 5.5, 0, 2.6, -1.3);
+  // Cây và robot đứng nép hai bên, để trước quầy trống chỗ đứng gọi món.
+  plant(f0, -1.5, 0.12, 0.8);
   // nhà vệ sinh (sau cầu thang, bên phải)
   (function () {
     const g = group(f0, 0, 0, 0);
@@ -973,35 +896,6 @@ export function buildShop(scene) {
     wp.position.set(0.35, 1.55, 0.025);
     pv.add(wp);
   })();
-  // khu đóng hàng ngay lối vào
-  (function () {
-    const g = place(f0, 0, 2.2, 0, "Vạch khu đóng hàng");
-    const d = plate("KHU ĐÓNG HÀNG", 2.4, 0.5, "#f2c94c", "#3a2a10");
-    d.rotation.x = -Math.PI / 2;
-    d.position.set(0, 0.014, 0);
-    g.add(d);
-    box(g, 3.2, 0.004, 0.06, matte(0xf2c94c, 0.6), 0, 0.012, -0.4);
-  })();
-  (function () {
-    const g = onWall(f0, 2.4, "r", "Biển đóng hàng đi Nga");
-    const nt = plate("ĐÓNG HÀNG ĐI NGA", 1.3, 0.3, "#f6efe0", "#8a1c1c");
-    nt.position.set(0, 1.7, 0.012);
-    g.add(nt);
-  })();
-  (function () {
-    const g = place(f0, 1.28, 2.65, 0, "Bàn đóng hàng");
-    box(g, 0.8, 0.05, 1.4, matte(0xc9ced2, 0.35), 0, 0.9, 0);
-    [-1, 1].forEach((sx) => {
-      [-1, 1].forEach((sz) => {
-        box(g, 0.05, 0.88, 0.05, matte(0x555a60, 0.5), sx * 0.36, 0.44, sz * 0.62);
-      });
-    });
-    box(g, 0.7, 0.03, 1.3, matte(0xb8a58a, 0.6), 0, 0.3, 0);
-    cyl(g, 0.06, 0.06, 0.05, matte(0xb78a4a), -0.2, 0.96, -0.45, 14).rotation.x = Math.PI / 2;
-    cyl(g, 0.07, 0.07, 0.3, matte(0xf2f2f2, 0.3, { transparent: true, opacity: 0.85 }), 0.25, 1.08, -0.5, 14);
-    box(g, 0.32, 0.04, 0.3, matte(0x7a7f85, 0.4), 0, 0.945, 0.05);
-    box(g, 0.18, 0.1, 0.04, matte(0x1c1c1f, 0.3), 0, 1.0, -0.12);
-  })();
   // ----- tầng 2 -----
   const f1 = floors[1];
   (function () {
@@ -1019,6 +913,7 @@ export function buildShop(scene) {
     [-1, 1].forEach((sx) => {
       box(g, 0.07, 2.3, 0.1, dk, (sx * w) / 2, 1.15, 0);
     });
+    if (festive) midnightClock(g, 1.62, 0.07);
   })();
   const bl = [
     [1950, 3100],
@@ -1038,51 +933,46 @@ export function buildShop(scene) {
       len - 0.3,
       0,
       [
-        [0.45, -len / 4, -Math.PI / 2],
-        [0.45, len / 4, -Math.PI / 2],
+        // Dãy cuối sát vách kính ban công: hai ghế dịch vào trong cho khỏi chạm kính.
+        [0.45, -len / 4 - (i === 3 ? 0.08 : 0), -Math.PI / 2],
+        [0.45, len / 4 - (i === 3 ? 0.17 : 0), -Math.PI / 2],
       ].map((c) => {
         return [c[0], c[1], c[2], 0x4a2e22];
       }),
     );
   });
-  [2540, 4350].forEach((y, i) => {
-    const p = P(3070, y);
-    tableSet(
-      f1,
-      p[0] - 0.1,
-      p[1],
-      1.2,
-      0.6,
-      0,
-      [
-        [-0.3, -0.55, 0],
-        [0.3, -0.55, 0],
-        [-0.3, 0.55, Math.PI],
-        [0.3, 0.55, Math.PI],
-      ].map((c) => {
-        return [c[0], c[1], c[2], 0x4a2e22];
-      }),
-    );
-  });
+  // Bên phải chỉ còn một bàn đôi sát tường gạch; chỗ kia để bàn tiệc, nên từ cầu thang ra ban công đi thẳng một mạch.
+  const pair = [[0, -0.55, 0, 0x4a2e22], [0, 0.55, Math.PI, 0x4a2e22]];
+  tableSet(f1, 1.4, 1.45, 0.6, 0.7, 0, pair);
+  if (!festive) tableSet(f1, 1.4, 0.02, 0.6, 0.7, 0, pair);
   // cây hoa đào
   (function () {
     const p = P(3500, 3440);
     const g = place(f1, p[0] - 0.1, p[1], 0, "Cây hoa đào");
     cyl(g, 0.08, 0.12, 2.0, matte(0x4a2e22, 0.8), 0, 1, 0, 8).rotation.z = 0.12;
-    const pk = [0xf4a9c4, 0xee8fb4, 0xf7bfd3];
+    // Hoa mọc thành chùm nhỏ theo ba cành, như cây thật ở quán; chất liệu hơi tự sáng để mặt dưới tán không xỉn đi.
+    const pk = [0xf7a8c6, 0xf08cb4, 0xfcc6da, 0xf59abc].map((color) => matte(color, 0.9, { emissive: 0x4a1c30 }));
+    [[-0.55, 2.35, 0.3, 0.7], [-0.45, 2.4, -0.42, -0.75], [-0.75, 2.15, 0, 0.1]].forEach(([x, y, z]) => {
+      const limb = cyl(g, 0.02, 0.045, Math.hypot(x, y - 1.75, z), matte(0x4a2e22, 0.8), x / 2 - 0.05, (1.75 + y) / 2, z / 2, 6);
+      limb.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(x, y - 1.75, z).normalize());
+    });
     const r = random(21);
-    for (let k = 0; k < 22; k++) {
+    for (let k = 0; k < 92; k++) {
       const a = r() * 6.28;
-      const rad = 0.2 + r() * 0.55;
-      const size = 0.28 + r() * 0.22;
+      const rad = 0.12 + Math.sqrt(r()) * 0.7;
+      const size = 0.09 + r() * 0.1;
       // Cây đứng sát tường phải: tán lệch vào phòng, không đâm xuyên tường.
-      sph(g, size, matte(pk[k % 3], 0.9), Math.min(Math.cos(a) * rad - 0.3, 0.24 - size), 1.9 + r() * 0.8, Math.sin(a) * rad, 1, 0.8, 1);
+      const x = Math.min(Math.cos(a) * rad - 0.36, 0.24 - size);
+      const rise = 1 - rad / 0.95;
+      const petal = add(g, new THREE.SphereGeometry(size, 7, 5), pk[k % 4], x, 1.96 + r() * 0.26 + r() * rise * 1, Math.sin(a) * rad * 1.05, 1, 0.85, 1);
+      petal.castShadow = k % 4 === 0;
     }
+    if (festive) trimBlossom(g);
   })();
   [P(1600, 2500), P(2900, 5200)].forEach((q) => {
     pendant(f1, q[0], q[1], 2.5);
   });
-  lamp(1, 0xffc890, 0.9, 11, 0, 2.8, 0.5);
+  lamp(1, 0xffc27c, 0.95, 7.5, 0, 2.6, 0.6);
 
   // ban công tầng 2: quầy tựa lan can + 5 ghế đẩu
   (function () {
@@ -1141,9 +1031,38 @@ export function buildShop(scene) {
     cartonBox(g, 0.4, 0.24, 0.3, 0.25, 0.12, 0, kraft2[2]);
     cartonBox(g, 0.4, 0.24, 0.3, 0, 0.34, 0, kraft2[1]);
   })();
+  // Khu đóng hàng dọn từ lối vào tầng 1 lên kho, để cửa vào thoáng.
+  (function () {
+    const g = place(f3, 0, 2.2, 0, "Vạch khu đóng hàng");
+    const d = plate("KHU ĐÓNG HÀNG", 2.4, 0.5, "#f2c94c", "#3a2a10");
+    d.rotation.x = -Math.PI / 2;
+    d.position.set(0, 0.014, 0);
+    g.add(d);
+    box(g, 3.2, 0.004, 0.06, matte(0xf2c94c, 0.6), 0, 0.012, -0.4);
+  })();
+  (function () {
+    const g = onWall(f3, 2.4, "r", "Biển đóng hàng đi Nga");
+    const nt = plate("ĐÓNG HÀNG ĐI NGA", 1.3, 0.3, "#f6efe0", "#8a1c1c");
+    nt.position.set(0, 1.7, 0.012);
+    g.add(nt);
+  })();
+  (function () {
+    const g = place(f3, 1.28, 2.55, 0, "Bàn đóng hàng");
+    box(g, 0.8, 0.05, 1.4, matte(0xc9ced2, 0.35), 0, 0.9, 0);
+    [-1, 1].forEach((sx) => {
+      [-1, 1].forEach((sz) => {
+        box(g, 0.05, 0.88, 0.05, matte(0x555a60, 0.5), sx * 0.36, 0.44, sz * 0.62);
+      });
+    });
+    box(g, 0.7, 0.03, 1.3, matte(0xb8a58a, 0.6), 0, 0.3, 0);
+    cyl(g, 0.06, 0.06, 0.05, matte(0xb78a4a), -0.2, 0.96, -0.45, 14).rotation.x = Math.PI / 2;
+    cyl(g, 0.07, 0.07, 0.3, matte(0xf2f2f2, 0.3, { transparent: true, opacity: 0.85 }), 0.25, 1.08, -0.5, 14);
+    box(g, 0.32, 0.04, 0.3, matte(0x7a7f85, 0.4), 0, 0.945, 0.05);
+    box(g, 0.18, 0.1, 0.04, matte(0x1c1c1f, 0.3), 0, 1.0, -0.12);
+  })();
   // robot phục vụ tầng 1
   (function () {
-    const g = place(f0, -0.15, 1.3, 0, "Robot");
+    const g = place(f0, 1.41, 0.46, -0.55, "Robot");
     const wh = matte(0xf2f2ee, 0.35);
     const dk = matte(0x2a2e33, 0.4);
     const ac = matte(0x1f6f6b, 0.5);
@@ -1160,6 +1079,7 @@ export function buildShop(scene) {
     box(g, 0.08, 0.015, 0.005, ey, 0, 0.83, 0.162);
     cyl(g, 0.01, 0.01, 0.12, dk, 0, 1.06, 0, 6);
     sph(g, 0.03, matte(0xd64545, 0.4), 0, 1.13, 0);
+    if (festive) partyHat(g, 0.09, 1.0, 0, 0.13, 0x17356f);
     [-1, 1].forEach((s) => {
       const a = box(g, 0.06, 0.32, 0.06, wh, s * 0.25, 0.5, 0);
       a.rotation.z = s * 0.15;
@@ -1177,17 +1097,25 @@ export function buildShop(scene) {
   })();
   lamp(3, 0xf4f8ff, 0.9, 11, 0, 2.8, 0.2);
 
-  // ---------- mái ----------
-  roof.position.y = 4 * FH;
-  const top = new THREE.ExtrudeGeometry(outline(null), { depth: 0.2, bevelEnabled: false });
-  top.rotateX(-Math.PI / 2);
-  add(roof, top, matte(0xd8d0c2, 0.9));
-  wall(roof, -HW + 0.1, ZB, -HW + 0.1, ZF0, 0.5, 0.2, "plaster", 0.2);
-  wall(roof, HW - 0.1, ZB, HW - 0.1, ZF1, 0.5, 0.2, "plaster", 0.2);
-  wall(roof, -HW + 0.2, ZB + 0.1, HW - 0.2, ZB + 0.1, 0.5, 0.2, "plaster", 0.2);
-  box(group(roof, 0, 0.2, (ZF0 + ZF1) / 2 - 0.1, TH), LF, 0.5, 0.2, matte(0xe3d8c2, 0.9), 0, 0.25, 0);
+  if (festive) trimHouse({ floors, fronts });
+
+  // ---------- trần tầng trên cùng và hai tầng mờ phía trên ----------
+  const lid = new THREE.ExtrudeGeometry(outline(null), { depth: 0.14, bevelEnabled: false });
+  lid.rotateX(-Math.PI / 2);
+  add(roof, lid, matte(0x7a4a2e, 0.7));
+  const ghost = new THREE.Group();
+  const mist = new THREE.MeshBasicMaterial({ color: 0x8fabd6, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide });
+  const edge = new THREE.LineBasicMaterial({ color: 0x5377b4, transparent: true, opacity: 0.5, depthWrite: false });
+  for (let i = OPEN_FLOORS; i < 4; i++) {
+    const shape = new THREE.ExtrudeGeometry(outline(null), { depth: FH - 0.16, bevelEnabled: false });
+    shape.rotateX(-Math.PI / 2);
+    const volume = seeThrough(new THREE.Mesh(shape, mist));
+    volume.position.y = i * FH + 0.15;
+    volume.add(new THREE.LineSegments(new THREE.EdgesGeometry(shape), edge));
+    ghost.add(volume);
+  }
 
   const items = floors.flatMap((floor) => floor.children.filter((child) => child.userData.item));
   items.forEach((item) => (item.userData.solids = solidsOf(item)));
-  return { floors, doors, items, walls, fronts, roof, lights };
+  return { floors, doors, items, walls, fronts, roof, ghost, lights, air, sun, ground };
 }

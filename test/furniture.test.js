@@ -62,12 +62,12 @@ test("khoá thì không dời, xoay, đổi tầng hay xoá được", () => {
   assert.equal(said[0], "Bàn: đã khoá");
 });
 
-test("đổi tầng: lên tới tầng 4, xuống tới tầng 1 rồi dừng", () => {
+test("đổi tầng: lên tới tầng 2, xuống tới tầng 1 rồi dừng; tầng 3, tầng 4 đang để mờ nên không đưa đồ lên", () => {
   const { furniture, floors, items: [table], said } = room();
   furniture.select(table);
   for (let i = 0; i < 6; i++) furniture.changeFloor(1);
-  assert.equal(table.parent, floors[3]);
-  assert.equal(said.at(-1), "Bàn: đã chuyển lên tầng 4");
+  assert.equal(table.parent, floors[1]);
+  assert.equal(said.at(-1), "Bàn: đã chuyển lên tầng 2");
   for (let i = 0; i < 6; i++) furniture.changeFloor(-1);
   assert.equal(table.parent, floors[0]);
 });

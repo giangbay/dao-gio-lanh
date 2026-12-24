@@ -1,10 +1,35 @@
 import { useEffect, useState } from "react";
 import { FLOORS, SIDES, WALL_MODES } from "../../tour/floors.js";
+import { DEEPEST, STOPS } from "../../tour/journey.js";
+import { untilNewYear } from "../../tour/season.js";
 import Icon from "../common/Icon.jsx";
 
-/** Bảng tầng: bấm tên để vào xem một tầng, bấm mắt để ẩn hay hiện tầng đó. isShort: chỉ ghi số tầng, không có mắt. */
+/** Đang ở góc nào của chuyến tham quan. Cuộn hay chụm là đi; hai mũi tên và các vạch để sang thẳng một góc. */
+export function JourneyBar({ tour, view, isSmall }) {
+  const { stop, travelling, festive } = view;
+  const { label, note, plain } = STOPS[stop];
+  const isLast = stop === DEEPEST;
+  const text = isLast && festive ? untilNewYear() : stop === 0 && isSmall ? "Chụm hai ngón để vào quán" : (!festive && plain) || note;
+  return (
+    <div className={`tour-journey${travelling ? " is-moving" : ""}`} role="group" aria-label="Các góc của quán">
+      <button type="button" aria-label="Lùi lại góc trước" disabled={stop === 0} onClick={() => tour.goTo(stop - 1)}><Icon name="chevron" /></button>
+      <div>
+        <p key={stop} role="status"><b>{isLast && !festive ? "Lên đèn" : label}</b><span>{text}</span></p>
+        <ol>
+          {STOPS.map(({ id, label: name }, index) => (
+            <li key={id}><button type="button" title={name} aria-label={name} aria-current={index === stop ? "step" : undefined} data-past={index < stop || undefined} onClick={() => tour.goTo(index)} /></li>
+          ))}
+        </ol>
+      </div>
+      <button type="button" aria-label="Sang góc kế tiếp" disabled={isLast} onClick={() => tour.goTo(stop + 1)}><Icon name="chevron" /></button>
+    </div>
+  );
+}
+
+/** Bảng tầng: bấm tên để vào xem một tầng, bấm mắt để ẩn hay hiện tầng đó. Tầng chưa vào được thì chỉ ghi tên, để mờ. isShort: chỉ ghi số tầng, không có mắt. */
 export function FloorPanel({ tour, view, isShort = false, onPick }) {
-  const whole = !view.focus && !view.side && view.shown.every(Boolean);
+  const open = FLOORS.filter(({ closed }) => !closed);
+  const whole = !view.focus && !view.side && open.every(({ id }) => view.shown[id - 1]);
   const pick = (action) => () => {
     action();
     onPick?.();
@@ -12,7 +37,8 @@ export function FloorPanel({ tour, view, isShort = false, onPick }) {
   return (
     <div className={`tour-floors${isShort ? " is-short" : ""}`} role="group" aria-label="Tầng">
       <button type="button" className="tour-whole" aria-pressed={whole} onClick={pick(() => tour.showAll())}>{isShort ? "Cả nhà" : "Cả căn nhà"}</button>
-      {[...FLOORS].reverse().map(({ id, label }) => {
+      {!isShort && FLOORS.filter(({ closed }) => closed).reverse().map(({ id, label }) => <p key={id} className="tour-ghost">{label}</p>)}
+      {[...open].reverse().map(({ id, label }) => {
         const shown = view.shown[id - 1];
         return (
           <div key={id} className={shown ? "" : "is-hidden"}>
@@ -25,7 +51,6 @@ export function FloorPanel({ tour, view, isShort = false, onPick }) {
           </div>
         );
       })}
-      {!isShort && <button type="button" className="tour-dive" aria-pressed={view.diving} onClick={pick(() => tour.dive())}><Icon name="down" /> Bay xuyên tầng</button>}
     </div>
   );
 }
@@ -114,6 +139,7 @@ export function TourBar({ tour, view, onWalk, onRobot, onEdit }) {
 export function FurniturePanel({ tour, items }) {
   const { toggleLock, rotate, changeFloor, remove, restore, reset, toggleLockAll } = tour.furniture;
   const { selected } = items;
+  const open = FLOORS.filter(({ closed }) => !closed).length;
   return (
     <div className="tour-panel" role="group" aria-label="Sắp xếp đồ">
       {selected ? (
@@ -122,7 +148,7 @@ export function FurniturePanel({ tour, items }) {
           <div>
             <button type="button" aria-pressed={selected.locked} onClick={() => toggleLock()}>{selected.locked ? "Mở khoá" : "Khoá"}</button>
             <button type="button" disabled={selected.locked || selected.hung} onClick={() => rotate()}>Xoay</button>
-            <button type="button" disabled={selected.locked || selected.floor === 3} onClick={() => changeFloor(1)}>Lên tầng</button>
+            <button type="button" disabled={selected.locked || selected.floor >= open - 1} onClick={() => changeFloor(1)}>Lên tầng</button>
             <button type="button" disabled={selected.locked || selected.floor === 0} onClick={() => changeFloor(-1)}>Xuống tầng</button>
             <button type="button" className="is-delete" disabled={selected.locked} onClick={() => remove()}>Xoá</button>
           </div>

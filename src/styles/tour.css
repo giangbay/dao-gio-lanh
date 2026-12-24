@@ -117,7 +117,7 @@
   from { opacity: 0; translate: 0 10px; }
 }
 
-.site :is(.tour-exit, .tour-back, .tour-intro, .tour-floors, .tour-viewbar, .tour-actions, .tour-panel, .tour-chat, .tour-here, .tour-prompts, .tour-stick) {
+.site :is(.tour-exit, .tour-back, .tour-intro, .tour-journey, .tour-floors, .tour-viewbar, .tour-actions, .tour-panel, .tour-chat, .tour-here, .tour-prompts, .tour-stick) {
   position: absolute;
   z-index: 1;
   animation: tour-in 0.5s 0.15s var(--ease) backwards;
@@ -177,7 +177,7 @@
   flex: none;
 }
 
-.site .tour-stage :is(.tour-floors, .tour-viewbar > div, .tour-actions > *, .tour-panel, .tour-chat, .tour-here, .tour-prompts > button):not(.is-main) {
+.site .tour-stage :is(.tour-journey, .tour-floors, .tour-viewbar > div, .tour-actions > *, .tour-panel, .tour-chat, .tour-here, .tour-prompts > button):not(.is-main) {
   border-radius: 16px;
   background-color: var(--paper);
   box-shadow: var(--shadow-2);
@@ -865,22 +865,106 @@ body:has(.app-main[data-tour-full]) .order-dock {
   background: var(--plate);
 }
 
-.site .tour-stage .tour-dive {
-  justify-content: flex-start;
-  margin-top: 4px;
-  padding-inline: 10px;
-  background: var(--bulb);
+/* ---------- Đang ở góc nào của chuyến tham quan ---------- */
+.site .tour-journey {
+  top: 20px;
+  left: 50%;
+  display: grid;
+  width: min(420px, calc(100% - 560px));
+  min-width: 320px;
+  box-sizing: border-box;
+  align-items: center;
+  padding: 6px;
+  translate: -50% 0;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 6px;
+}
+
+.site .tour-stage .tour-journey > button {
+  padding: 0;
+}
+
+.site .tour-journey > button:first-child .icon {
+  rotate: 180deg;
+}
+
+.site .tour-journey p {
+  display: grid;
+  margin: 0;
+  animation: tour-stop 0.45s var(--ease);
+  text-align: center;
+}
+
+.site .tour-journey b {
+  font: 720 18px/1.25 var(--display);
+}
+
+.site .tour-journey span {
+  overflow: hidden;
+  color: var(--muted);
   font-size: 14px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.site .tour-stage .tour-dive:hover {
-  background: #ffbb24;
+.site .tour-journey ol {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.site .tour-tray .tour-floors .tour-dive {
-  justify-content: center;
-  margin: 2px 0 0;
-  grid-column: 1 / -1;
+.site .tour-journey li {
+  flex: 1;
+}
+
+/* Vạch mảnh nhưng vùng bấm cao đủ 24px. */
+.site .tour-stage .tour-journey li button {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 24px;
+  padding: 0;
+  background: none;
+}
+
+.site .tour-journey li button::after {
+  position: absolute;
+  inset: 9px 2px auto;
+  height: 5px;
+  border-radius: 3px;
+  background: #d3deef;
+  content: "";
+  transition: background 0.4s, scale 0.3s;
+}
+
+.site .tour-journey li button:hover::after {
+  background: var(--plate);
+  scale: 1 1.5;
+}
+
+.site .tour-journey li button[data-past]::after {
+  background: #8faad8;
+}
+
+.site .tour-journey li button[aria-current]::after {
+  background: var(--bulb);
+}
+
+@keyframes tour-stop {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* Tầng 3, tầng 4 tạm thời chỉ hiện mờ. */
+.site .tour-floors .tour-ghost {
+  margin: 0;
+  padding: 8px 14px;
+  color: #7584a0;
+  font: 600 15px/1.2 var(--sans);
 }
 
 @media (max-width: 760px) {
@@ -911,6 +995,40 @@ body:has(.app-main[data-tour-full]) .order-dock {
   min-height: 44px;
   padding-inline: 14px;
   font-size: 14.5px;
+}
+
+.site .is-small .tour-journey {
+  top: 10px;
+  left: 10px;
+  width: min(300px, calc(100% - 130px));
+  min-width: 0;
+  padding: 4px 2px;
+  translate: 0 0;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  gap: 0;
+}
+
+.site .is-small .tour-journey b {
+  font-size: 16px;
+}
+
+.site .is-small .tour-journey span {
+  font-size: 13px;
+}
+
+/* Vạch quá hẹp để bấm bằng ngón tay: trên điện thoại chỉ để xem, sang góc khác bằng mũi tên. */
+.site .is-small .tour-journey ol {
+  padding-inline: 4px;
+  pointer-events: none;
+}
+
+.site .is-small .tour-journey li button {
+  min-height: 14px;
+}
+
+.site .is-small .tour-journey li button::after {
+  inset: 5px 1px auto;
+  height: 4px;
 }
 
 .site .is-small .tour-here {

@@ -1,10 +1,10 @@
 // Gộp các khối đứng yên có cùng chất liệu thành một, để điện thoại vẽ vài chục lượt thay vì cả nghìn.
 import * as THREE from "three";
 
-/** Khối một màu, không hoa văn thì gộp được. Màu chuyển vào từng đỉnh, nên khác màu vẫn chung một khối. */
+/** Khối một màu, không hoa văn, cùng độ tự sáng thì gộp được. Màu chuyển vào từng đỉnh, nên khác màu vẫn chung một khối. */
 function mergeKey({ material, castShadow, receiveShadow, userData }) {
   if (Array.isArray(material) || material.map || material.transparent || userData.seeThrough) return null;
-  return [material.type, material.roughness, material.side, castShadow, receiveShadow].join("|");
+  return [material.type, material.toneMapped, material.emissive?.getHex(), material.roughness, material.side, castShadow, receiveShadow].join("|");
 }
 
 function joinMeshes(root, meshes) {

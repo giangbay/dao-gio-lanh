@@ -1,7 +1,7 @@
 // Sắp xếp đồ trong mô hình: chọn, dời, xoay, đổi tầng, khoá, xoá. Bố trí chỉ lưu trên máy của người xem.
-import { FH, frontAt, HW, ZB } from "./plan.js";
+import { FH, frontAt, HW, OPEN_FLOORS, ZB } from "./plan.js";
 
-export const STORAGE_KEY = "cafe448-bo-tri-3d-v1";
+export const STORAGE_KEY = "cafe448-bo-tri-3d-v2"; // đổi bố trí gốc thì tăng số, để bản khách lưu theo bố trí cũ không áp nhầm
 
 // Cầu thang và ô trống trên sàn của từng tầng: [trái, phải, sau, trước].
 const STAIRWELLS = [
@@ -117,7 +117,7 @@ export function createFurniture({ floors, items, storage, say }) {
     changeFloor(step) {
       const item = editable();
       const next = item && info(item).floor + step;
-      if (!item || !floors[next]) return;
+      if (!item || next < 0 || next >= OPEN_FLOORS) return;
       info(item).floor = next;
       floors[next].add(item);
       const spot = clampSpot({ floor: next, x: item.position.x, z: item.position.z, hung: info(item).hung });

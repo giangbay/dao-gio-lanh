@@ -50,6 +50,16 @@ test("giờ mở cửa, địa chỉ, chỗ ngồi, tầng riêng", () => {
   assert.match(ask("đi 6 người ngồi chỗ nào").text, /tầng 2/i);
   assert.match(ask("mình đi một mình").text, /quầy bar/i);
   assert.match(ask("tầng 4 có gì").text, /không phải chỗ ngồi/);
+  assert.match(ask("dẫn mình lên tầng 3").text, /chỉ hiện mờ/);
+  assert.equal(ask("dẫn mình lên tầng 3").action, undefined);
+});
+
+test("hỏi trang trí năm mới thì kể đúng cái có trong mô hình; lịch mở cửa đêm giao thừa thì không đoán", () => {
+  const reply = ask("quán trang trí giao thừa thế nào");
+  assert.match(reply.text, /2027/);
+  assert.match(reply.text, /0348 211 711/);
+  assert.doesNotMatch(reply.text, /giảm giá|khuyến mãi|miễn phí|vé/);
+  assert.deepEqual(ask("dẫn mình tới góc chụp ảnh").action, { lead: "photo" });
 });
 
 test("nhờ dẫn đường thì có việc để làm", () => {

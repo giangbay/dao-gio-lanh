@@ -2,14 +2,16 @@
 // File này kéo theo three, nên chỉ được tải bằng import() khi khách cuộn tới gần mục 3D.
 import * as THREE from "three";
 import { buildShop } from "./building.js";
-import { DEEPEST, depthOf, diveAngles, diveView, floorAt, GROUND, HIGHEST } from "./dive.js";
 import { farAway, fromSide, intoFloor, SIDES, wholeHouse } from "./floors.js";
 import { createFurniture } from "./furniture.js";
 import { INTRO_SCENES } from "./intro.js";
+import { DEEPEST, entryOf, floorAt, HIGHEST, poseAt, stopAt } from "./journey.js";
 import { mergeStill } from "./merge.js";
 import { createFollower } from "./motion.js";
 import { createNav, SPOTS, stairEnds } from "./nav.js";
-import { FH } from "./plan.js";
+import { createNight } from "./night.js";
+import { FH, OPEN_FLOORS } from "./plan.js";
+import { isFestive } from "./season.js";
 import { createShell } from "./shell.js";
 import { createVisitor, footShadow } from "./visitor.js";
 import { createWalker } from "./walker.js";
@@ -18,7 +20,8 @@ const NEAREST = 3;
 const FARTHEST = 60;
 const STEEPEST = 0.03; // nhìn từ trên xuống
 const FLATTEST = 1.56; // nhìn ngang
-const PINCH_POWER = 1.35; // chụm một lần là qua được một hai tầng
+const PINCH_POWER = 1.6; // chụm một lần là đi được một hai góc
+const EVENING = 0.52; // nhìn cả một tầng thì trời nhá nhem, đèn trang trí lên rõ
 const TALK_GAP = 0.85; // robot dừng cách khách chừng này
 const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 
@@ -26,7 +29,7 @@ const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
 function waitForFonts() {
   const fonts = [
     document.fonts.load('700 78px "Bricolage Grotesque Variable"', "Café 448 Tây Sơn"),
-    document.fonts.load('700 78px "Hanken Grotesk Variable"', "KHU ĐÓNG HÀNG ĐI NGA"),
+    document.fonts.load('800 78px "Be Vietnam Pro"', "2027 Chúc mừng năm mới"),
   ];
   return Promise.race([Promise.allSettled(fonts), new Promise((done) => setTimeout(done, 1500))]);
 }
@@ -46,26 +49,28 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   let sharpness = Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(sharpness);
+  // Nén vùng quá sáng: dưới đèn ấm thì sàn và thảm vẫn giữ màu, không cháy thành mảng.
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.25;
   renderer.shadowMap.enabled = true;
   // Chỉ tính lại bóng đổ khi cửa, tường hay đồ đạc dời chỗ.
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
 
   const scene = new THREE.Scene();
-  const sky = new THREE.Color(0xe4edf6);
-  scene.background = sky;
-  scene.fog = new THREE.Fog(sky, 34, 92);
-  const { floors, doors, items, walls, fronts, roof, lights } = buildShop(scene);
-  scene.add(roof);
+  const festive = isFestive();
+  const { floors, doors, items, walls, fronts, roof, ghost, lights, air, sun, ground } = buildShop(scene, { festive });
+  const night = createNight({ scene, air, sun, ground });
+  scene.add(roof, ghost);
   const robotBody = items.find((item) => item.userData.item.name === "Robot");
   robotBody.traverse((part) => (part.castShadow = false));
   robotBody.add(footShadow(0.34));
   items.forEach((item) => mergeStill(item));
   fronts.forEach((front) => mergeStill(front, doors));
   floors.forEach((floor) => mergeStill(floor, [...items, ...fronts, ...doors]));
-  mergeStill(scene, [...floors, roof]);
+  mergeStill(scene, [...floors, roof, ghost, ...ground]);
   mergeStill(roof);
-  const shell = createShell({ floors, items, walls, fronts, roof, lights });
+  const shell = createShell({ floors, items, walls, fronts, roof, ghost, lights });
 
   let storage = null;
   try {
@@ -82,14 +87,15 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
   let aspect = 1.6;
   let pose = farAway; // góc nhìn đang giữ, để tính lại khi khung đổi cỡ
-  const eye = createFollower({ ...pose(aspect), shiftX: 0, shiftY: 0, cut: 4 });
+  const eye = createFollower({ ...pose(aspect), shiftX: 0, shiftY: 0, cut: OPEN_FLOORS, fov: 40, night: 0, depth: 0, yaw: 0, pitch: 0, join: 0 });
   let lag = 0.45;
   let room = 1; // phần chiều cao khung không bị nút che
 
   const status = { mode: "look", open: false, focus: null, side: null, auto: false };
   const openDoors = new Set();
-  let depth = 0; // đang bay xuống sâu tới đâu, xem dive.js
-  let diving = false; // đang tự bay xuống
+  let travelling = false; // đang đi trên đường tham quan (journey.js), không phải tự xoay quanh nhà
+  let lastStop = 0;
+  let leftFrom = null; // góc nhìn lúc vừa rời để vào đường tham quan, hoà dần sang cho êm
   let engaged = false; // khách đang ở trong phần 3D: con lăn để phóng, không cuộn trang
   let holdsWheel = false;
   let lastWheel = 0;
@@ -98,54 +104,113 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
   let onScreen = true;
 
   /** Tầng nào đang thấy được: tính cả tầng khách tự ẩn lẫn tầng đã bay qua. */
-  const visibleFloors = () => shell.settings.shown.map((value, index) => value && index < Math.round(eye.goal.cut));
-  const announce = () => onChange({ ...status, diving, shown: visibleFloors(), walls: shell.settings.walls });
+  const visibleFloors = () => shell.settings.shown.map((value, index) => value && index < OPEN_FLOORS && index < Math.round(eye.goal.cut));
+  const announce = () => onChange({ ...status, stop: stopAt(eye.goal.depth), travelling, festive, shown: visibleFloors(), walls: shell.settings.walls });
 
   // ---------- máy quay ----------
-  function aim(next, seconds = 0.45) {
+  function aim(next, seconds = 0.45, dusk = 0) {
     pose = next;
+    travelling = false;
+    shell.settings.inside = false;
     const target = next(aspect);
     // Đi vòng ngắn nhất tới hướng mới, dù khách đã xoay mấy vòng.
     const turns = Math.round((eye.now.theta - target.theta) / (2 * Math.PI));
-    Object.assign(eye.goal, target, { theta: target.theta + turns * 2 * Math.PI, radius: target.radius / room });
+    Object.assign(eye.goal, target, { theta: target.theta + turns * 2 * Math.PI, radius: target.radius / room, fov: 40, night: dusk, yaw: 0, pitch: 0 });
     lag = seconds;
     requestDraw();
   }
-  /** factor nhỏ hơn 1 là lại gần. Đang xem cả nhà thì lại gần là bay xuyên các tầng; đang nhìn một mặt, đi dạo hay xếp đồ thì chỉ đổi khoảng cách. */
-  function zoom(factor, seconds = 0.25) {
-    if (status.mode === "look" && !status.side) moveDepth(-Math.log(factor) * PINCH_POWER, seconds);
+  /** factor nhỏ hơn 1 là lại gần. Đang xem quán thì lại gần là đi tiếp trên đường tham quan; đang nhìn một mặt, đi dạo hay xếp đồ thì chỉ đổi khoảng cách. */
+  function zoom(factor, seconds = 0.3) {
+    if (status.mode === "look" && !status.side) moveAlong(-Math.log(factor) * PINCH_POWER, seconds);
     else {
       eye.goal.radius = clamp(eye.goal.radius * factor, NEAREST, FARTHEST);
       lag = seconds;
       requestDraw();
     }
   }
-  function moveDepth(change, seconds) {
-    const before = floorAt(depth);
-    depth = clamp(depth + change, HIGHEST, DEEPEST);
-    const { y, radius, cut } = diveView(depth, aspect);
-    Object.assign(eye.goal, diveAngles(eye.goal, change, depth, aspect), { x: 0, y, z: 0, cut, radius: radius / room });
-    pose = (ratio) => ({ ...eye.goal, radius: diveView(depth, ratio).radius });
+  /** Từ góc nhìn tự do vào đường tham quan ở độ sâu start, hoà dần cho êm. */
+  function joinPath(start) {
+    const { x, y, z, radius, theta, phi, fov, night: dusk } = eye.now;
+    leftFrom = { x, y, z, radius, theta, phi, fov, night: dusk };
+    Object.assign(eye.now, { join: 1, depth: start, yaw: 0, pitch: 0 });
+    Object.assign(eye.goal, { join: 0, depth: start, yaw: 0, pitch: 0, cut: OPEN_FLOORS });
+    travelling = true;
+    Object.assign(status, { side: null, auto: false });
+    Object.assign(shell.settings, { openFront: false, ghost: true });
+    showOnly([true, true, true, true]);
+  }
+  function setDepth(depth, seconds) {
+    eye.goal.depth = clamp(depth, HIGHEST, DEEPEST);
     lag = seconds;
-    const floor = floorAt(depth);
-    status.focus = floor;
-    shell.settings.openFront = floor !== null;
-    if (floor !== before) announce();
+    const stop = stopAt(eye.goal.depth);
+    status.focus = floorAt(eye.goal.depth);
+    if (stop > 0) openDoors.add("main");
+    if (stop !== lastStop) announce();
+    lastStop = stop;
     requestDraw();
   }
-  /** Tự bay từ trên tầng 4 xuống tầng 1. */
-  function dive() {
-    showAll();
-    diving = true;
-    announce();
+  /** Đi tới hay lùi lại một đoạn trên đường tham quan. */
+  function moveAlong(change, seconds) {
+    if (!travelling) {
+      if (change <= 0 && eye.goal.depth <= HIGHEST) return;
+      // Đứng nhìn cả một tầng thì vào góc đầu tiên của tầng đó.
+      joinPath(status.focus ? entryOf(status.focus) - 0.5 : eye.goal.depth);
+      lastStop = -1;
+    }
+    // Đi tiếp thì mắt quay dần về hướng chính của góc sắp tới.
+    const back = Math.exp(-2.2 * Math.abs(change));
+    eye.goal.yaw *= back;
+    eye.goal.pitch *= back;
+    setDepth(eye.goal.depth + change, seconds);
   }
-  function stopDive() {
-    if (!diving) return;
-    diving = false;
-    announce();
+  /** Sang một góc: gần thì bay dọc đường, xa thì hoà thẳng sang cho khỏi lướt qua cả quán. */
+  function goTo(stop) {
+    const next = clamp(stop, 0, DEEPEST);
+    if (next === 0) {
+      showAll();
+      return;
+    }
+    const from = travelling || !status.focus ? eye.goal.depth : entryOf(status.focus);
+    if (!travelling || Math.abs(next - from) > 2.2) joinPath(!status.focus && next === 1 ? 0 : next - Math.sign(next - from || 1) * 0.5);
+    Object.assign(eye.goal, { yaw: 0, pitch: 0 });
+    lastStop = -1;
+    setDepth(next, 1.05);
+  }
+  /** Máy quay đang ở trên đường tham quan: tính thẳng từ độ sâu, cộng phần khách tự ngó quanh. */
+  function ride() {
+    const { depth, yaw, pitch, join } = eye.now;
+    const on = poseAt(depth, aspect);
+    shell.settings.inside = on.inside && join < 0.5;
+    const flat = on.radius * Math.sin(on.phi);
+    const spot = [on.x + flat * Math.sin(on.theta), on.y + on.radius * Math.cos(on.phi), on.z + flat * Math.cos(on.theta)];
+    let { theta } = on;
+    let phi = clamp(on.phi, 0.05, 3);
+    if (on.inside) {
+      // Trong nhà: đứng yên một chỗ mà ngó quanh.
+      theta += yaw;
+      phi = clamp(phi + pitch, 0.7, 2.3);
+      const reach = on.radius * Math.sin(phi);
+      Object.assign(on, { x: spot[0] - reach * Math.sin(theta), y: spot[1] - on.radius * Math.cos(phi), z: spot[2] - reach * Math.cos(theta) });
+    } else {
+      // Ngoài nhà: đi vòng quanh căn nhà.
+      theta -= yaw;
+      phi = clamp(phi - pitch, 0.2, Math.max(1.5, on.phi));
+    }
+    theta += Math.round((eye.now.theta - theta) / (2 * Math.PI)) * 2 * Math.PI;
+    const place = { x: on.x, y: on.y, z: on.z, radius: on.radius, theta, phi, fov: on.fov, night: on.night };
+    if (join > 0.001 && leftFrom) for (const key of Object.keys(place)) place[key] += (leftFrom[key] - place[key]) * join;
+    Object.assign(eye.now, place);
+    Object.assign(eye.goal, place);
+    // Lùi về tới chỗ thấy cả căn nhà thì lại xoay tự do quanh nhà.
+    if (eye.goal.depth === 0 && depth < 0.004 && join < 0.001 && Math.abs(yaw) < 0.01) {
+      travelling = false;
+      pose = wholeHouse;
+      announce();
+    }
   }
   function turn(angle) {
-    eye.goal.theta += angle;
+    if (travelling) eye.goal.yaw += angle;
+    else eye.goal.theta += angle;
     lag = 0.25;
     requestDraw();
   }
@@ -156,9 +221,11 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
     aspect = width / height;
     renderer.setSize(width, height, false);
     camera.aspect = aspect;
-    const scale = pose(aspect).radius / before;
-    eye.goal.radius *= scale;
-    eye.now.radius *= scale;
+    if (!travelling) {
+      const scale = pose(aspect).radius / before;
+      eye.goal.radius *= scale;
+      eye.now.radius *= scale;
+    }
     requestDraw();
   }
 
@@ -170,41 +237,39 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
   }
   function showAll() {
     Object.assign(status, { focus: null, side: null });
-    depth = 0;
-    diving = false;
-    eye.goal.cut = 4;
-    shell.settings.openFront = false;
+    Object.assign(eye.goal, { cut: OPEN_FLOORS, depth: 0 });
+    Object.assign(shell.settings, { openFront: false, ghost: true });
     showOnly([true, true, true, true]);
-    aim(wholeHouse, 0.5);
+    aim(wholeHouse, 0.6);
     announce();
   }
   function showFloor(id) {
+    if (id > OPEN_FLOORS) return;
     Object.assign(status, { focus: id, side: null });
-    shell.settings.openFront = true;
-    depth = depthOf(id);
-    diving = false;
-    eye.goal.cut = id; // các tầng trên tan dần từ trên xuống
+    // Tầng trên tan đi; hình mờ của tầng 3, tầng 4 cũng cất đi cho thoáng.
+    Object.assign(eye.goal, { cut: id, depth: entryOf(id) });
+    Object.assign(shell.settings, { openFront: true, ghost: false });
     showOnly([true, true, true, true]);
-    aim((ratio) => intoFloor(id, ratio), 0.5);
+    aim((ratio) => intoFloor(id, ratio), 0.6, EVENING);
     announce();
   }
   function toggleFloor(id) {
+    if (id > OPEN_FLOORS) return;
+    if (travelling) showAll();
     const shown = visibleFloors().map((value, index) => (index === id - 1 ? !value : value));
     status.focus = null;
-    diving = false;
-    eye.goal.cut = 4;
+    eye.goal.cut = OPEN_FLOORS;
     showOnly(shown);
     announce();
   }
   function showSide(id) {
     const side = SIDES.find((item) => item.id === id);
-    diving = false;
     const visible = visibleFloors().map((value, index) => value && index).filter((index) => index !== false);
     const low = visible.length ? visible[0] * FH : 0;
-    const high = visible.length ? (visible.at(-1) + 1) * FH : 4 * FH;
+    const high = visible.length ? (visible.at(-1) + 1) * FH : OPEN_FLOORS * FH;
     status.side = id;
-    shell.settings.openFront = false;
-    aim((ratio) => fromSide(side, ratio, low, high), 0.55);
+    Object.assign(shell.settings, { openFront: false, ghost: id !== "top" });
+    aim((ratio) => fromSide(side, ratio, low, high), 0.55, id === "top" ? EVENING : 0);
     announce();
   }
 
@@ -272,10 +337,10 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
     sendRobotHome(); // robot có thể còn đang trên đường về chỗ sau màn chào
     nav.refresh();
     const floor = status.focus ? status.focus - 1 : 0;
-    depth = 0;
-    diving = false;
-    eye.goal.cut = 4;
-    me.jump(floor === 0 ? SPOTS.door : [null, SPOTS.sofa, SPOTS.third, SPOTS.fourth][floor]);
+    travelling = false;
+    Object.assign(eye.goal, { cut: OPEN_FLOORS, depth: 0, yaw: 0, pitch: 0, fov: 40, night: EVENING });
+    Object.assign(shell.settings, { inside: false, ghost: false });
+    me.jump(floor === 0 ? SPOTS.door : SPOTS.sofa);
     visitor.body.rotation.y = Math.PI;
     Object.assign(status, { mode: "walk", focus: null, side: null, auto: false });
     shell.settings.openFront = true;
@@ -332,7 +397,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
   }
   function takeStairs(step) {
     const floor = me.at.floor + step;
-    const end = floors[floor] && stairEnds(floor)[step > 0 ? "down" : "up"];
+    const end = floor >= 0 && floor < OPEN_FLOORS && stairEnds(floor)[step > 0 ? "down" : "up"];
     if (!end || !me.travel({ floor, x: end.x, z: end.z })) return;
     requestDraw();
   }
@@ -348,7 +413,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
     }
     sceneAt = index;
     sceneLeft = next.time;
-    aim(next.pose, next.lag);
+    aim(next.pose, next.lag, 0.3);
     if (next.opensDoor) {
       openDoors.add("main");
       robot.walker.travel(SPOTS.door);
@@ -362,9 +427,8 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
     const home = { parent: robotBody.parent, position: robotBody.position.clone(), turn: robotBody.rotation.y };
     robot = { home, follow: false, state: "greeting", walker: createWalker({ body: robotBody, floors, nav, speed: 1.5, at: { floor: Math.max(0, floors.indexOf(home.parent)), x: home.position.x, z: home.position.z } }) };
     Object.assign(status, { mode: "intro", focus: null, side: null, auto: false });
-    Object.assign(shell.settings, { closed: true, shown: [true, true, true, true] });
-    depth = 0;
-    eye.goal.cut = 4;
+    Object.assign(shell.settings, { closed: true, inside: false, ghost: true, shown: [true, true, true, true] });
+    Object.assign(eye.goal, { cut: OPEN_FLOORS, depth: 0 });
     playScene(0);
     announce();
   }
@@ -432,6 +496,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
     // Tầng phía trên chỉ hiện khi khách đã lên gần tới nơi, để không che mất người trên cầu thang.
     const highest = me.at.floor + (me.at.y > 2 ? 1 : 0);
     shell.settings.shown = [0, 1, 2, 3].map((floor) => floor <= highest);
+    shell.settings.openFront = true;
     if (walking || moving) followMe();
     tellWalk();
     return moving;
@@ -473,14 +538,12 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
       if (robot.walker.step(seconds)) moving = true;
       else sendRobotHome();
     }
-    if (diving) {
-      moveDepth(seconds * 0.4, 0.3);
-      if (depth >= GROUND) stopDive();
-      moving = true;
-    }
     if (calm.matches) eye.settle();
     else moving = eye.step(seconds, lag) || moving;
+    if (travelling) ride();
     shell.settings.cut = eye.now.cut;
+    shell.settings.glow = eye.now.night;
+    moving = night.step(seconds, eye.now.night, { fires: festive, calm: calm.matches }) || moving;
 
     for (const item of items) {
       if (item === robotBody && robot) continue;
@@ -506,6 +569,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
 
     const { x, y, z, radius, theta, phi } = eye.now;
     const flat = radius * Math.sin(phi);
+    camera.fov = eye.now.fov;
     camera.position.set(x + flat * Math.sin(theta), y + radius * Math.cos(phi), z + flat * Math.cos(theta));
     camera.lookAt(x, y, z);
     camera.setViewOffset(container.clientWidth, container.clientHeight, eye.now.shiftX, eye.now.shiftY, container.clientWidth, container.clientHeight);
@@ -560,10 +624,10 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
 
   function pressDown(event) {
     if ((event.pointerType === "mouse" && event.button === 1) || status.mode === "intro") return;
-    stopDive();
     Object.assign(spin, { theta: 0, phi: 0, at: event.timeStamp });
     // Chạm vào khi hình còn đang trôi thì dừng ngay dưới ngón tay.
-    Object.assign(eye.goal, { theta: eye.now.theta, phi: eye.now.phi });
+    if (travelling) Object.assign(eye.goal, { yaw: eye.now.yaw, pitch: eye.now.pitch });
+    else Object.assign(eye.goal, { theta: eye.now.theta, phi: eye.now.phi });
     turning = event.pointerType === "mouse" && (event.button === 2 || event.ctrlKey);
     pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     canvas.setPointerCapture(event.pointerId);
@@ -627,6 +691,15 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
     }
     // Ngón tay: vuốt hết bề ngang màn hình là xoay hơn nửa vòng. Chuột thì đi quãng dài hơn nên xoay chậm hơn.
     const isMouse = event.pointerType === "mouse";
+    if (travelling) {
+      // Kéo khung cảnh theo tay: hết bề ngang khung là ngó sang chừng một khung hình.
+      const sight = (eye.now.fov * Math.PI) / 180;
+      eye.goal.yaw = clamp(eye.goal.yaw + (dx / container.clientHeight) * sight * (isMouse ? 1.2 : 1.6), -2.6, 2.6);
+      eye.goal.pitch = clamp(eye.goal.pitch + (dy / container.clientHeight) * sight * (isMouse ? 1.1 : 1.4), -0.7, 0.7);
+      lag = 0.07;
+      requestDraw();
+      return;
+    }
     const turned = -dx * (isMouse ? 0.006 : 4.3 / Math.min(container.clientWidth, 900));
     const tilted = -dy * (isMouse ? 0.005 : 3.6 / Math.min(container.clientHeight, 900));
     eye.goal.theta += turned;
@@ -644,7 +717,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
     if (!pointers.delete(event.pointerId)) return;
     const wasDragging = Boolean(grabbed);
     dropItem();
-    if (pointers.size === 0 && !wasDragging && travelled > 12 && event.timeStamp - spin.at < 60 && !calm.matches) {
+    if (pointers.size === 0 && !travelling && !wasDragging && travelled > 12 && event.timeStamp - spin.at < 60 && !calm.matches) {
       eye.goal.theta += clamp(spin.theta * 0.3, -2, 2);
       eye.goal.phi = tilt(eye.goal.phi + clamp(spin.phi * 0.16, -0.4, 0.4));
       lag = 0.5;
@@ -678,31 +751,41 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
     mark.visible = true;
     requestDraw();
   }
-  /** Lăn chuột là phóng. Riêng lúc xem: vừa cuộn trang tới thì đà cuộn còn lại vẫn là của trang; lùi hết cỡ rồi mà còn lăn xuống thì trang cuộn tiếp. */
+  /**
+   * Lúc xem, lăn xuống là đi tiếp trên đường tham quan, lăn lên là lùi lại. Vừa cuộn trang tới thì đà cuộn còn lại vẫn là của trang;
+   * đi hết đường mà còn lăn, hoặc lùi hết cỡ mà còn lăn lên, thì trang cuộn tiếp như thường.
+   */
   function wheel(event) {
     if (status.mode === "intro") return;
-    if (status.mode === "look" && !event.ctrlKey && !event.metaKey) {
+    const amount = event.deltaY || event.deltaX;
+    const isPinch = event.ctrlKey || event.metaKey;
+    if (status.mode === "look" && !isPinch) {
       const isRested = event.timeStamp - lastWheel > 320;
       lastWheel = event.timeStamp;
       if (!engaged || !(holdsWheel || isRested)) return;
-      if (event.deltaY > 0 && !status.side && depth <= HIGHEST + 0.001) {
-        holdsWheel = false;
+      const isDone = amount > 0 ? eye.goal.depth >= DEEPEST - 0.001 : eye.goal.depth <= 0.001;
+      if (isDone && !status.side) {
+        // Vừa tới cuối đường thì giữ lại đã, nghỉ tay rồi lăn tiếp mới rời đi: không bị trôi mất góc cuối theo đà.
+        if (holdsWheel && !isRested) event.preventDefault();
+        else holdsWheel = false;
         return;
       }
       holdsWheel = true;
-      stopDive();
+      event.preventDefault();
+      if (status.side) zoom(Math.exp(clamp(amount, -100, 100) * 0.0015));
+      else moveAlong(clamp(amount, -140, 140) * 0.0026, 0.32);
+      return;
     }
     event.preventDefault();
-    const amount = event.deltaY || event.deltaX;
     if (status.mode === "edit" && event.shiftKey) act("rotate")(clamp(amount, -60, 60) * 0.003);
-    else zoom(Math.exp(clamp(amount, -100, 100) * (event.ctrlKey ? 0.006 : 0.0015)));
+    else zoom(Math.exp(clamp(amount, -100, 100) * (isPinch ? 0.006 : 0.0015)));
   }
 
   function setEditing(value) {
     if (value === (status.mode === "edit")) return;
     if (value) endWalk();
     if (value) endIntro();
-    diving = false;
+    if (value && travelling) showFloor(status.focus ?? 1);
     status.mode = value ? "edit" : "look";
     grabbed = null;
     choose(null);
@@ -778,7 +861,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
       showAll();
       openDoors.clear();
       Object.assign(status, { open: false, auto: false });
-      Object.assign(shell.settings, { closed: true, walls: "auto" });
+      Object.assign(shell.settings, { closed: true, inside: false, ghost: true, walls: "auto" });
       aim(farAway, 0.6);
       announce();
     },
@@ -793,7 +876,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
     },
     nextLine: () => status.mode === "intro" && playScene(sceneAt + 1),
     skipIntro: endIntro,
-    dive,
+    goTo,
     showAll,
     showFloor,
     toggleFloor,
@@ -804,6 +887,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
       announce();
     },
     setAuto(value) {
+      if (value && travelling) showAll();
       status.auto = value;
       status.side = null;
       requestDraw();
@@ -816,7 +900,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
       const before = room;
       room = status.mode === "look" ? clamp(1 - bottom / container.clientHeight, 0.6, 1) : 1;
       Object.assign(eye.goal, { shiftX: right / 2, shiftY: bottom / 2 });
-      if (status.mode === "look") eye.goal.radius *= before / room;
+      if (status.mode === "look" && !travelling) eye.goal.radius *= before / room;
       requestDraw();
     },
     setEditing,
@@ -828,7 +912,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
     },
     takeStairs,
     goToFloor(id) {
-      if (me.travel([SPOTS.tables, SPOTS.sofa, SPOTS.third, SPOTS.fourth][id - 1])) requestDraw();
+      if (id <= OPEN_FLOORS && me.travel([SPOTS.tables, SPOTS.sofa][id - 1])) requestDraw();
     },
     callRobot,
     lead,
