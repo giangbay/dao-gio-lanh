@@ -8,7 +8,7 @@ export const isFestive = (now = Date.now()) => now < Date.parse(`${LAST_DAY}T23:
 export function untilNewYear(now = Date.now()) {
   const minutes = Math.ceil((Date.parse("2027-01-01T00:00:00+07:00") - now) / 60000);
   if (minutes <= 0) return "Chúc mừng năm mới 2027";
-  if (minutes >= 2880) return `Còn ${Math.floor(minutes / 1440)} ngày nữa sang năm 2027`;
-  if (minutes >= 60) return `Còn ${Math.floor(minutes / 60)} giờ nữa sang năm 2027`;
-  return `Còn ${minutes} phút nữa sang năm 2027`;
+  if (minutes >= 2880) return `Còn ${Math.floor(minutes / 1440)} ngày nữa tới 2027`;
+  if (minutes >= 60) return `Còn ${Math.floor(minutes / 60)} giờ nữa tới 2027`;
+  return `Còn ${minutes} phút nữa tới 2027`;
 }

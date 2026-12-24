@@ -46,9 +46,9 @@ export function createShell({ floors, items, walls, fronts, roof, ghost, lights 
   const mist = { glide: createGlide(1), parts: [] };
   ghost.traverse(({ material }) => material && mist.parts.push({ material, full: material.opacity }));
 
-  // cut: các tầng cao hơn số này đã tan đi, số lẻ là đang tan dở. inside: máy quay đứng trong nhà, tường, trần và mặt tiền hiện đủ.
+  // cut: các tầng cao hơn số này đã tan đi, số lẻ là đang tan dở. inside: máy quay đứng trong nhà, tường, trần và mặt tiền hiện đủ. lid: đậy trần dù đứng ngoài.
   // ghost: có hiện hình mờ của tầng 3, tầng 4 không. glow: đèn trong nhà sáng thêm khi trời tối.
-  const settings = { closed: true, shown: [true, true, true, true], walls: "auto", openFront: false, inside: false, ghost: true, glow: 0, cut: OPEN_FLOORS };
+  const settings = { closed: true, shown: [true, true, true, true], walls: "auto", openFront: false, inside: false, lid: false, ghost: true, glow: 0, cut: OPEN_FLOORS };
   let lastCut = OPEN_FLOORS;
   const lowered = { left: false, right: false, back: false, front: false };
 
@@ -88,7 +88,7 @@ export function createShell({ floors, items, walls, fronts, roof, ghost, lights 
         group.position.y = index * FH + (1 - storey.value) * 1.8;
         group.visible = storey.value > 0.004;
       }
-      const covered = settings.closed || settings.inside || (settings.walls === "all" && settings.shown[OPEN_FLOORS - 1] && settings.cut > OPEN_FLOORS - 0.5);
+      const covered = settings.closed || settings.inside || settings.lid || (settings.walls === "all" && settings.shown[OPEN_FLOORS - 1] && settings.cut > OPEN_FLOORS - 0.5);
       top.glide.to(covered ? 1 : 0, now, pace(0, 900));
       moving = top.glide.step(now) || moving;
       top.amount.value = top.glide.value;

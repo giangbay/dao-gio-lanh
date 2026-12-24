@@ -6,22 +6,25 @@ import Icon from "../common/Icon.jsx";
 
 /** Đang ở góc nào của chuyến tham quan. Cuộn hay chụm là đi; hai mũi tên và các vạch để sang thẳng một góc. */
 export function JourneyBar({ tour, view, isSmall }) {
-  const { stop, travelling, festive } = view;
-  const { label, note, plain } = STOPS[stop];
+  const { travelling, festive, focus } = view;
+  // Bấm vào bảng tầng thì đang nhìn cả một tầng từ trên, chưa đứng ở góc nào.
+  const isFloor = Boolean(focus) && !travelling;
+  const stop = isFloor ? -1 : view.stop;
   const isLast = stop === DEEPEST;
+  const { label, note, plain } = STOPS[stop] ?? { label: `Tầng ${focus}`, note: isSmall ? "Chụm hai ngón để xem từng góc" : "Cuộn tiếp để xem từng góc" };
   const text = isLast && festive ? untilNewYear() : stop === 0 && isSmall ? "Chụm hai ngón để vào quán" : (!festive && plain) || note;
   return (
     <div className={`tour-journey${travelling ? " is-moving" : ""}`} role="group" aria-label="Các góc của quán">
-      <button type="button" aria-label="Lùi lại góc trước" disabled={stop === 0} onClick={() => tour.goTo(stop - 1)}><Icon name="chevron" /></button>
+      <button type="button" aria-label="Lùi lại góc trước" disabled={stop === 0} onClick={() => tour.step(-1)}><Icon name="chevron" /></button>
       <div>
-        <p key={stop} role="status"><b>{isLast && !festive ? "Lên đèn" : label}</b><span>{text}</span></p>
+        <p key={isFloor ? `tang-${focus}` : stop} role="status"><b>{isLast && !festive ? "Lên đèn" : label}</b><span>{text}</span></p>
         <ol>
           {STOPS.map(({ id, label: name }, index) => (
             <li key={id}><button type="button" title={name} aria-label={name} aria-current={index === stop ? "step" : undefined} data-past={index < stop || undefined} onClick={() => tour.goTo(index)} /></li>
           ))}
         </ol>
       </div>
-      <button type="button" aria-label="Sang góc kế tiếp" disabled={isLast} onClick={() => tour.goTo(stop + 1)}><Icon name="chevron" /></button>
+      <button type="button" aria-label="Sang góc kế tiếp" disabled={isLast} onClick={() => tour.step(1)}><Icon name="chevron" /></button>
     </div>
   );
 }

@@ -31,7 +31,7 @@ const MARKS = [
   { at: 3, eye: [-0.85, 1.95, 1.75], look: [0.75, 1.15, -0.75], fov: 62, night: 0.45, inside: true },
   { at: 4, eye: [-1.2, 1.85, 0.95], look: [1.3, 1.1, 2.75], fov: 60, night: 0.5, inside: true },
   { at: 5, eye: [1.3, 2.12, 0.5], look: [-1.1, 0.8, 2.45], fov: 64, night: 0.5, inside: true },
-  { at: 6, eye: [-0.72, 1.8, 1.05], look: [-1.12, 1.1, -2.4], fov: 58, night: 0.5, inside: true },
+  { at: 6, eye: [-0.6, 1.95, 0.62], look: [-1.12, 1, -2.4], fov: 60, night: 0.5, inside: true },
   { at: 6.32, eye: [-1.2, 2.3, -1.9], look: [-1.15, 1.75, -3.7], fov: 68, night: 0.5, inside: true },
   { at: 6.52, eye: [-1, 3.35, -3.35], look: [0.7, 3.5, -3.64], fov: 70, night: 0.52, inside: true },
   { at: 6.68, eye: [0.35, 4.5, -3.6], look: [1.6, 4.7, -2.5], fov: 68, night: 0.54, inside: true },

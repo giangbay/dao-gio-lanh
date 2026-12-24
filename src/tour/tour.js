@@ -111,7 +111,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
   function aim(next, seconds = 0.45, dusk = 0) {
     pose = next;
     travelling = false;
-    shell.settings.inside = false;
+    Object.assign(shell.settings, { inside: false, lid: false });
     const target = next(aspect);
     // Đi vòng ngắn nhất tới hướng mới, dù khách đã xoay mấy vòng.
     const turns = Math.round((eye.now.theta - target.theta) / (2 * Math.PI));
@@ -176,11 +176,17 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
     lastStop = -1;
     setDepth(next, 1.05);
   }
+  /** Mũi tên và phím trái, phải. Đang nhìn cả một tầng thì đi tới là vào góc đầu tiên của tầng, lùi là ra xem cả căn nhà. */
+  function step(way) {
+    if (!travelling && status.focus) goTo(way > 0 ? entryOf(status.focus) : 0);
+    else goTo(stopAt(eye.goal.depth) + way);
+  }
   /** Máy quay đang ở trên đường tham quan: tính thẳng từ độ sâu, cộng phần khách tự ngó quanh. */
   function ride() {
     const { depth, yaw, pitch, join } = eye.now;
     const on = poseAt(depth, aspect);
     shell.settings.inside = on.inside && join < 0.5;
+    shell.settings.lid = depth > DEEPEST - 1;
     const flat = on.radius * Math.sin(on.phi);
     const spot = [on.x + flat * Math.sin(on.theta), on.y + on.radius * Math.cos(on.phi), on.z + flat * Math.cos(on.theta)];
     let { theta } = on;
@@ -267,7 +273,8 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
     const visible = visibleFloors().map((value, index) => value && index).filter((index) => index !== false);
     const low = visible.length ? visible[0] * FH : 0;
     const high = visible.length ? (visible.at(-1) + 1) * FH : OPEN_FLOORS * FH;
-    status.side = id;
+    Object.assign(status, { side: id, focus: null });
+    eye.goal.depth = 0;
     Object.assign(shell.settings, { openFront: false, ghost: id !== "top" });
     aim((ratio) => fromSide(side, ratio, low, high), 0.55, id === "top" ? EVENING : 0);
     announce();
@@ -339,7 +346,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
     const floor = status.focus ? status.focus - 1 : 0;
     travelling = false;
     Object.assign(eye.goal, { cut: OPEN_FLOORS, depth: 0, yaw: 0, pitch: 0, fov: 40, night: EVENING });
-    Object.assign(shell.settings, { inside: false, ghost: false });
+    Object.assign(shell.settings, { inside: false, lid: false, ghost: false });
     me.jump(floor === 0 ? SPOTS.door : SPOTS.sofa);
     visitor.body.rotation.y = Math.PI;
     Object.assign(status, { mode: "walk", focus: null, side: null, auto: false });
@@ -877,6 +884,7 @@ export async function startTour({ container, label, onLost, onSay, onFurniture, 
     nextLine: () => status.mode === "intro" && playScene(sceneAt + 1),
     skipIntro: endIntro,
     goTo,
+    step,
     showAll,
     showFloor,
     toggleFloor,

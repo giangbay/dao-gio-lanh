@@ -181,8 +181,7 @@ export default function ShopTour() {
   }
   const running = status === "running";
   const { mode } = view;
-  const viewNow = useRef(view);
-  viewNow.current = view;
+  const isInside = view.travelling && view.stop > 0;
   const isGreeting = mode === "intro";
   const callRobot = () => {
     centre();
@@ -209,7 +208,7 @@ export default function ShopTour() {
     if (bar) tour.current.setCovered(stage.current.clientHeight - bar.offsetTop);
     else if (isNarrow()) tour.current.setCovered(chatOpen ? stage.current.clientHeight * 0.4 : 90);
     else tour.current.setCovered(40, chatOpen ? 380 : 0);
-  }, [running, entered, engaged, chatOpen, mode, isSmall]);
+  }, [running, entered, engaged, chatOpen, mode, isSmall, isInside]);
 
   useEffect(() => {
     if (mode !== "edit") return undefined;
@@ -235,7 +234,7 @@ export default function ShopTour() {
       if (document.querySelector("dialog[open]") || event.target.closest?.("input, textarea")) return;
       if (event.key === "Escape") exit();
       const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-      if (step) tour.current.goTo(viewNow.current.stop + step);
+      if (step) tour.current.step(step);
     };
     document.addEventListener("keydown", press);
     return () => document.removeEventListener("keydown", press);
@@ -275,7 +274,8 @@ export default function ShopTour() {
           {controls && mode === "look" && <JourneyBar tour={tour.current} view={view} isSmall={isSmall} />}
           {controls && mode === "look" && isSmall && <TourBar tour={tour.current} view={view} onWalk={startWalk} onRobot={callRobot} onEdit={startEdit} />}
           {controls && (isSmall ? mode === "edit" : mode === "look" || mode === "edit") && <FloorPanel tour={tour.current} view={view} isShort={isSmall} />}
-          {controls && mode === "look" && !isSmall && <ViewBar tour={tour.current} view={view} />}
+          {/* Đang đi trong quán thì cất thanh chọn mặt nhà và tường, để dành chỗ cho cảnh. */}
+          {controls && mode === "look" && !isSmall && !isInside && <ViewBar tour={tour.current} view={view} />}
           {controls && mode === "edit" && <FurniturePanel tour={tour.current} items={items} />}
           {controls && mode === "walk" && <Suspense fallback={null}><TourWalk tour={tour.current} walk={walk} chatOpen={chatOpen} onChat={setChatOpen} /></Suspense>}
           {controls && !isGreeting && !(isSmall && mode === "look") && (

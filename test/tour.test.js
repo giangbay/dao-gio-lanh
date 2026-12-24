@@ -90,9 +90,9 @@ test("đồ trang trí năm mới tự cất sau rằm; số ngày còn lại t�
   assert.equal(isFestive(Date.parse("2026-12-24T12:00:00+07:00")), true);
   assert.equal(isFestive(Date.parse("2027-02-21T23:00:00+07:00")), true);
   assert.equal(isFestive(Date.parse("2027-02-22T00:01:00+07:00")), false);
-  assert.equal(untilNewYear(Date.parse("2026-12-24T22:00:00+07:00")), "Còn 7 ngày nữa sang năm 2027");
-  assert.equal(untilNewYear(Date.parse("2026-12-31T20:30:00+07:00")), "Còn 3 giờ nữa sang năm 2027");
-  assert.equal(untilNewYear(Date.parse("2026-12-31T23:50:00+07:00")), "Còn 10 phút nữa sang năm 2027");
+  assert.equal(untilNewYear(Date.parse("2026-12-24T22:00:00+07:00")), "Còn 7 ngày nữa tới 2027");
+  assert.equal(untilNewYear(Date.parse("2026-12-31T20:30:00+07:00")), "Còn 3 giờ nữa tới 2027");
+  assert.equal(untilNewYear(Date.parse("2026-12-31T23:50:00+07:00")), "Còn 10 phút nữa tới 2027");
   assert.equal(untilNewYear(Date.parse("2027-01-01T00:00:00+07:00")), "Chúc mừng năm mới 2027");
 });
 

@@ -531,7 +531,7 @@
 .site .tour-toast {
   position: absolute;
   z-index: 2;
-  top: 24px;
+  top: 104px; /* dưới thẻ tên góc, không đè lên nó */
   left: 50%;
   max-width: calc(100% - 32px);
   padding: 10px 16px;
@@ -745,7 +745,11 @@ body:has(.app-main[data-tour-full]) .order-dock {
 /* Ngăn Tầng: mỗi tầng một cột, tên ở trên, mắt ẩn hiện ở dưới. */
 .site .tour-tray .tour-floors {
   display: grid;
-  grid-template-columns: repeat(5, auto);
+  grid-template-columns: 1.25fr 1fr 1fr;
+}
+
+.site .tour-tray .tour-floors .tour-ghost {
+  display: none;
 }
 
 .site .tour-tray .tour-floors .tour-whole {
@@ -780,6 +784,7 @@ body:has(.app-main[data-tour-full]) .order-dock {
   background: var(--night);
   box-shadow: var(--shadow-2);
   color: #fff;
+  outline: 1px solid rgb(255 255 255 / 34%); /* nền đêm cùng màu với nút, viền mảnh để vẫn thấy nút */
 }
 
 .site .tour-stage :is(.tour-exit, .tour-back):hover {
@@ -1029,6 +1034,12 @@ body:has(.app-main[data-tour-full]) .order-dock {
 .site .is-small .tour-journey li button::after {
   inset: 5px 1px auto;
   height: 4px;
+}
+
+.site .is-small .tour-toast {
+  top: 82px;
+  width: max-content;
+  font-size: 14px;
 }
 
 .site .is-small .tour-here {
