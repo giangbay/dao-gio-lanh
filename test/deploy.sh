@@ -48,6 +48,8 @@ case "$url" in
   *metadata.google.internal*) cat "$S/meta/${url##*/}" 2>/dev/null || exit 22;;
   *127.0.0.1:*) # website "hỏng" khi bản đang có chứa file hong
     [ -f "$S/opt/dao-gio-lanh/hong" ] && exit 7
+    # Trong lúc chạy thử bản mới, website đang chạy còn đọc được ảnh và bài viết ở chỗ cũ không?
+    [[ "$url" == *:8099/ ]] && [ -f "$S/opt/dao-gio-lanh/app/build/client/anh" ] && [ -f "$S/opt/dao-gio-lanh/app/public/anh2" ] && [ -f "$S/opt/dao-gio-lanh/web/content/blog/a.md" ] && touch "$S/cho-cu-con-doc-duoc"
     [[ "$url" == */healthz ]] || echo '<h1>Cafe 448</h1>';;
 esac
 STUB
@@ -63,6 +65,7 @@ G="$T/kho"; git() { "$REAL_GIT" -c user.name=t -c user.email=t@example.com -c ad
 mkdir -p "$G/app"; git init -q -b main "$G"
 printf '{}' > "$G/package-lock.json"; printf '{}' > "$G/app/package-lock.json"; mkdir -p "$G/node_modules" "$G/app/node_modules"
 touch "$G/node_modules/.giu" "$G/app/node_modules/.giu" "$G/server.js" "$G/cms.js"
+mkdir -p "$G/app/build/client" "$G/app/public" "$G/public" "$G/ops"; touch "$G/app/build/client/anh" "$G/app/public/anh2" "$G/public/cu" "$G/ops/status.json"
 commit() { git -C "$G" add -A; git -C "$G" commit -qm "$1"; git -C "$G" rev-parse HEAD; }
 HEAD_NOW() { git -C "$S/opt/dao-gio-lanh" rev-parse HEAD; }
 printf 'file://%s' "$G" > "$S/meta/repo"; printf 'cafe448.test' > "$S/meta/domain"
@@ -132,6 +135,31 @@ mkdir -p "$G/web/content/blog"; echo bai > "$G/web/content/blog/a.md"; D="$(comm
 update; ok "bài blog mới: lấy về, không khởi động lại" is "$(HEAD_NOW) $(grep -c 'không cần khởi động lại' "$T/up.log")" "$D 1"
 echo moi > "$G/app/moi"; commit app >/dev/null
 update; ok "website đổi: chạy lại startup" has "$T/up.log" "chạy lại startup"
+
+echo "Dời thư mục: website mới từ app/ ra ngoài cùng, website cũ vào legacy/"
+WEB="$S/opt/dao-gio-lanh"; folder_of() { sed -n 's/^WorkingDirectory=//p' "$UNITS/$1.service"; }
+startup; OLD="$(HEAD_NOW)"; mkdir -p "$WEB/app/node_modules/thu-vien"; rm -f "$S/cho-cu-con-doc-duoc"
+ok "trước khi dời, website chạy ở app/" is "$(folder_of cafe448)" "$WEB/app"
+mkdir -p "$G/server" "$G/content" "$G/legacy/node_modules"; touch "$G/server/index.js" "$G/legacy/node_modules/.giu"; printf '{"moi":1}' > "$G/package-lock.json"; printf '{}' > "$G/legacy/package-lock.json"
+mv "$G/public" "$G/legacy/public"; mv "$G/app/public" "$G/public"; mv "$G/app/build" "$G/build"; mv "$G/web/content/blog" "$G/content/blog"; mv "$G/ops" "$G/content/ops"; mv "$G/server.js" "$G/cms.js" "$G/legacy/"; rm -rf "$G/app" "$G/web"
+touch "$G/hong"; commit "doi hong" >/dev/null
+startup; ok "bản dời bị lỗi: quay về bản trước" is "$(HEAD_NOW)" "$OLD"
+ok "và website lại chạy ở app/" is "$(folder_of cafe448) $(test -f "$S/active/cafe448" && echo chay)" "$WEB/app chay"
+ok "không còn lối nối tạm nào" test -z "$(find "$WEB" -type l)"
+rm "$G/hong"; E="$(commit "doi tot")"; mkdir -p "$WEB/app/node_modules/thu-vien"
+startup; ok "bản dời chạy tốt thì dùng" is "$(HEAD_NOW)" "$E"
+ok "website chạy ở thư mục ngoài cùng" is "$(folder_of cafe448) $(test -f "$S/active/cafe448" && echo chay)" "$WEB chay"
+ok "trong lúc đổi, chỗ cũ vẫn đọc được" test -f "$S/cho-cu-con-doc-duoc"
+ok "đổi xong thì dọn chỗ cũ" test ! -e "$WEB/app" -a ! -e "$WEB/web" -a ! -L "$WEB/ops"
+into_sandbox "$S/usr/local/bin/dao-gio-lanh-update" > "$T/update.sh"
+echo bai2 > "$G/content/blog/b.md"; F="$(commit bai2)"
+update; ok "bài blog mới ở chỗ mới: không khởi động lại" is "$(HEAD_NOW) $(grep -c 'không cần khởi động lại' "$T/up.log")" "$F 1"
+echo x > "$G/server/moi.js"; commit server >/dev/null
+update; ok "đổi server/: chạy lại startup" has "$T/up.log" "chạy lại startup"
+printf legacy > "$S/meta/site"; startup
+ok "website cũ chạy từ legacy/" is "$(folder_of dao-gio-lanh) $(test -f "$S/active/dao-gio-lanh" && echo chay)" "$WEB/legacy chay"
+printf new > "$S/meta/site"; startup
+ok "bật lại website mới" test -f "$S/active/cafe448" -a ! -f "$S/active/dao-gio-lanh"
 
 # ---- Cloud Shell ----
 echo "Lệnh trong Cloud Shell"

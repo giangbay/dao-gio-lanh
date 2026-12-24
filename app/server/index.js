@@ -2634,7 +2634,8 @@ app.get(
   asyncRoute(async (_request, response) => {
     await one("SELECT 1 AS ready");
     response.setHeader("Cache-Control", "no-store");
-    response.json({ ok: true, commit: currentCommit(), running: RUNNING_COMMIT });
+    // deploy: máy chủ đang dùng script cập nhật nào (deploy/startup.sh, SCRIPT_VERSION).
+    response.json({ ok: true, commit: currentCommit(), running: RUNNING_COMMIT, deploy: Number(process.env.DEPLOY_SCRIPT) || 1 });
   }),
 );
 

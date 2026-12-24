@@ -1,7 +1,8 @@
 #!/bin/bash
 # Chạy trên máy ảo Google Compute Engine mỗi lần khởi động và mỗi lần cập nhật (deploy/gce-deploy.sh đặt file này vào metadata).
-# Website Cafe 448 (thư mục app/) chạy bằng Node.js + MySQL, sau Caddy (HTTPS).
-#   metadata site=legacy : chạy website cũ (server.js ở thư mục gốc). Dữ liệu hai bản nằm chung chỗ nên đổi qua lại được.
+# Website Cafe 448 (server/, src/, build/ ở thư mục gốc) chạy bằng Node.js + MySQL, sau Caddy (HTTPS).
+#   metadata site=legacy : chạy website cũ (thư mục legacy/). Dữ liệu hai bản nằm chung chỗ nên đổi qua lại được.
+# Script này chạy được cả với cách xếp thư mục trước đây (website mới ở app/, website cũ ở thư mục gốc).
 # Bản mới luôn được chạy thử ở cổng phụ trước. Chạy thử hỏng thì website đang có vẫn chạy tiếp và bản hỏng bị bỏ qua.
 # Mật khẩu được tạo ngay trên máy, nằm trong /etc/cafe448 (chỉ root đọc được), không in ra log.
 set -euo pipefail
@@ -9,6 +10,7 @@ exec 8>/run/cafe448-deploy.lock; flock 8
 
 APP=/opt/dao-gio-lanh DATA=/var/lib/dao-gio-lanh ETC=/etc/cafe448 STATE=/var/lib/cafe448
 MYSQL_PORT=3307 CHECK_PORT=8099
+SCRIPT_VERSION=2 # hiện ở /healthz (deploy), để biết máy chủ đã có script nào
 export DEBIAN_FRONTEND=noninteractive
 
 say() { echo "[cafe448] $*"; }
@@ -45,12 +47,31 @@ fi
 
 # ---- Mã nguồn ----
 commit() { git -C "$APP" rev-parse "$1" 2>/dev/null; }
+# Hai cách xếp thư mục: website mới ở gốc và website cũ ở legacy/, hoặc (trước đây) app/ và gốc.
+app_dir() { if [ -f "$APP/server/index.js" ]; then echo "$APP"; else echo "$APP/app"; fi; }
+legacy_dir() { if [ -f "$APP/legacy/server.js" ]; then echo "$APP/legacy"; else echo "$APP"; fi; }
+# Lúc dời thư mục, website đang chạy vẫn đọc ảnh và bài viết ở chỗ cũ cho tới khi khởi động lại: nối tạm chỗ cũ sang chỗ mới.
+BRIDGES=("app/build:build" "app/public:public" "web/content:content" "ops:content/ops")
+drop_bridges() {
+  local pair
+  for pair in "${BRIDGES[@]}"; do if [ -L "$APP/${pair%%:*}" ]; then rm "$APP/${pair%%:*}"; fi; done
+  rmdir "$APP/web" 2>/dev/null || true
+}
+add_bridges() {
+  local pair old
+  systemctl is-active -q cafe448 && [ "$(app_dir)" = "$APP" ] || return 0
+  for pair in "${BRIDGES[@]}"; do
+    old="$APP/${pair%%:*}"
+    if [ ! -e "$old" ] && [ -e "$APP/${pair#*:}" ]; then mkdir -p "$(dirname "$old")" && ln -s "$APP/${pair#*:}" "$old"; fi
+  done
+}
+use_commit() { drop_bridges; git -C "$APP" reset --hard "$1"; add_bridges; }
 if [ -d "$APP/.git" ]; then
   git -C "$APP" fetch --depth 1 origin "$BRANCH"
   if [ "$SITE" != legacy ] && [ "$(commit FETCH_HEAD)" = "$(cat "$STATE/bad-commit" 2>/dev/null)" ]; then
     say "Bỏ qua bản $(commit FETCH_HEAD | cut -c1-7): lần trước chạy thử bị lỗi."
   else
-    git -C "$APP" reset --hard FETCH_HEAD
+    use_commit FETCH_HEAD
   fi
 else
   git clone --depth 1 --branch "$BRANCH" "$REPO" "$APP"
@@ -108,8 +129,8 @@ Wants=network-online.target docker.service
 
 [Service]
 User=game
-WorkingDirectory=$APP/app
-Environment=NODE_ENV=production PORT=$2 HOST=$3 DATA_DIR=$DATA APP_URL=$PUBURL
+WorkingDirectory=$(app_dir)
+Environment=DEPLOY_SCRIPT=$SCRIPT_VERSION NODE_ENV=production PORT=$2 HOST=$3 DATA_DIR=$DATA APP_URL=$PUBURL
 EnvironmentFile=$ETC/app.env
 # Gmail gửi thư: GMAIL_USER, GMAIL_APP_PASSWORD (đã có sẵn từ website cũ)
 EnvironmentFile=-$DATA/pos.env
@@ -139,7 +160,7 @@ Wants=network-online.target
 
 [Service]
 User=game
-WorkingDirectory=$APP
+WorkingDirectory=$(legacy_dir)
 Environment=NODE_ENV=production $listen DATA_DIR=$DATA ALLOWED_ORIGINS=$ALLOWED
 Environment=ADMIN_USERS=$ADMINS PUBLIC_URL=$PUBURL
 EnvironmentFile=-$DATA/pos.env
@@ -157,9 +178,12 @@ PrivateTmp=true
 WantedBy=multi-user.target
 UNIT
 }
-write_legacy_unit
-write_app_unit cafe448 "$PORT" "$HOST" always
-write_app_unit cafe448-check "$CHECK_PORT" 127.0.0.1 no
+write_units() {
+  write_legacy_unit
+  write_app_unit cafe448 "$PORT" "$HOST" always
+  write_app_unit cafe448-check "$CHECK_PORT" 127.0.0.1 no
+}
+write_units
 
 cat > /usr/local/bin/cafe448-backup <<'BACKUP'
 #!/bin/bash
@@ -199,7 +223,7 @@ NEW="$(git rev-parse FETCH_HEAD)"
 [ "$(git rev-parse HEAD)" = "$NEW" ] && exit 0
 if systemctl is-active -q cafe448; then
   [ "$NEW" = "$(cat /var/lib/cafe448/bad-commit 2>/dev/null || true)" ] && exit 0
-  if git diff --quiet HEAD FETCH_HEAD -- app cafe-data.json package-lock.json; then
+  if git diff --quiet HEAD FETCH_HEAD -- server src build package-lock.json content/cafe-data.json app cafe-data.json; then
     exec 8>/run/cafe448-deploy.lock; flock 8
     git reset -q --hard "$NEW"; git tag -f last-good >/dev/null
     rm -f /var/lib/cafe448/bad-commit
@@ -207,7 +231,7 @@ if systemctl is-active -q cafe448; then
     exit 0
   fi
 else
-  for f in server.js cms.js; do
+  for f in legacy/server.js legacy/cms.js server.js cms.js; do
     if git cat-file -e "FETCH_HEAD:$f" 2>/dev/null && ! git show "FETCH_HEAD:$f" | node --check - 2>/dev/null; then
       echo "Bỏ qua bản ${NEW:0:7}: $f lỗi cú pháp"; exit 1
     fi
@@ -261,7 +285,7 @@ healthy() { # cổng, dịch vụ: chờ tới khi website nối được cơ s�
 }
 check_new() { # chạy thử ở cổng phụ, website đang có không bị đụng tới
   local result=0
-  install_deps "$APP/app" || return 1
+  install_deps "$(app_dir)" || return 1
   systemctl reset-failed cafe448-check 2>/dev/null || true
   systemctl restart cafe448-check || return 1
   healthy "$CHECK_PORT" cafe448-check || { result=1; journalctl -u cafe448-check -n 25 --no-pager || true; }
@@ -276,7 +300,7 @@ use_new() {
   healthy "$PORT" cafe448
 }
 use_legacy() {
-  install_deps "$APP"
+  install_deps "$(legacy_dir)"
   systemctl stop cafe448 2>/dev/null || true
   systemctl disable --quiet cafe448 2>/dev/null || true
   systemctl enable --quiet dao-gio-lanh
@@ -293,6 +317,9 @@ elif create_secrets && start_mysql; then
   if check_new && use_new; then
     git -C "$APP" tag -f last-good >/dev/null
     rm -f "$STATE/bad-commit"
+    # Website đã chạy ở chỗ mới: bỏ các lối nối tạm và phần còn sót của thư mục app/ cũ.
+    drop_bridges
+    if [ "$(app_dir)" = "$APP" ] && [ -d "$APP/app" ] && [ ! -e "$APP/app/package.json" ]; then rm -rf "$APP/app"; fi
     say "Website mới đang chạy, bản ${NOW:0:7}."
   else
     failed=1
@@ -304,8 +331,9 @@ elif create_secrets && start_mysql; then
       echo "$NOW" > "$STATE/bad-commit"
       if [ -n "$GOOD" ]; then
         say "Bản ${NOW:0:7} chạy thử bị lỗi. Giữ bản ${GOOD:0:7}."
-        git -C "$APP" reset --hard "$GOOD"
-        install_deps "$APP/app"
+        use_commit "$GOOD"
+        write_units; systemctl daemon-reload # bản trước có thể xếp thư mục theo cách khác
+        install_deps "$(app_dir)"
         # Khởi động lại để website và file trên đĩa chắc chắn cùng một bản.
         use_new || say "Bản ${GOOD:0:7} cũng chưa trả lời. Xem: journalctl -u cafe448 -n 50"
       else
