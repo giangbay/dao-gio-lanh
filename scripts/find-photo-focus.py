@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tìm điểm nổi bật của từng ảnh minh hoạ rồi ghi vào src/photoFocus.json, để ảnh bị cắt vuông hay cắt ngang vẫn giữ đúng chủ thể.
+"""Tìm điểm nổi bật của từng ảnh minh hoạ rồi ghi vào src/data/photoFocus.json, để ảnh bị cắt vuông hay cắt ngang vẫn giữ đúng chủ thể.
 
 Cách tính, trên ảnh thu nhỏ 96 điểm:
   1. Độ khác màu với nền chung và với vùng quanh nó (không gian màu Lab).
@@ -17,7 +17,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 PHOTOS = ROOT / "public/photos/minh-hoa"
-FIXED = json.loads((ROOT / "src/photoFocus.fixed.json").read_text()) if (ROOT / "src/photoFocus.fixed.json").exists() else {}
+FIXED = json.loads((ROOT / "src/data/photoFocus.fixed.json").read_text()) if (ROOT / "src/data/photoFocus.fixed.json").exists() else {}
 
 
 def lab(image):
@@ -76,8 +76,8 @@ def focus(path):
 
 
 if __name__ == "__main__":
-    photos = json.loads((ROOT / "src/stockPhotos.json").read_text())
+    photos = json.loads((ROOT / "src/data/stockPhotos.json").read_text())
     points = {key: FIXED.get(key) or focus(PHOTOS / f"{key}-{min(photo['widths'])}.webp") for key, photo in photos.items()}
     lines = ",\n".join(f"  {json.dumps(key)}: {json.dumps(point)}" for key, point in points.items())
-    (ROOT / "src/photoFocus.json").write_text("{\n" + lines + "\n}\n")
+    (ROOT / "src/data/photoFocus.json").write_text("{\n" + lines + "\n}\n")
     print(f"Đã tìm điểm chính của {len(points)} ảnh", file=sys.stderr)
