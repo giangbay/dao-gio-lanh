@@ -1,8 +1,8 @@
-// Kho nội dung (bài soạn trong trang quản trị, quyết định duyệt, số liệu): bảng cms_items, giữ sẵn trong bộ nhớ.
+// Kho nội dung (bài soạn trong trang quản trị, quyết định duyệt, số liệu, lịch nội dung): bảng cms_items, giữ sẵn trong bộ nhớ.
 import { execute, many } from "../database.js";
 import { now } from "../lib/clock.js";
 
-export const KINDS = ["post", "metric", "review"];
+export const KINDS = ["post", "metric", "review", "plan"];
 const items = Object.fromEntries(KINDS.map((kind) => [kind, new Map()]));
 
 export async function loadStore() {

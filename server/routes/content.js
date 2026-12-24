@@ -5,7 +5,8 @@ import { resolve } from "node:path";
 import express from "express";
 import { requireAdmin, requireAuth } from "../auth.js";
 import { adminPosts, contentOverview, postCards, postDetail, saveMetric, savePost } from "../content/posts.js";
-import { decide, reviewFeed, reviewList } from "../content/reviews.js";
+import { addPlan, approvePlan, connectSheet, movePlan, planBoard, syncPlan, updatePlan } from "../content/plan.js";
+import { decide, describeDraft, reviewFeed, reviewList } from "../content/reviews.js";
 import { listItems, removeItem } from "../content/store.js";
 import { feedbackImage, feedbackStatus, listFeedback, markFeedbackRead, submitFeedback } from "../services/feedback.js";
 import { asyncRoute, rateLimit, userError } from "../lib/http.js";
@@ -72,6 +73,22 @@ function createAdminRouter() {
   router.get("/reviews", (_request, response) => response.json(reviewList()));
   router.post("/reviews/decide", asyncRoute(async (request, response) => {
     sendResult(response, await decide(request.body, request.user.name));
+  }));
+
+  // Lịch nội dung. Mỗi lần sửa đều ghi luôn vào file Google Sheets rồi trả lại cả lịch.
+  const board = async (response, extra) => response.json({ ...(await planBoard({ describe: describeDraft })), ...extra });
+  router.get("/plan", asyncRoute(async (_request, response) => board(response)));
+  router.post("/plan", asyncRoute(async (request, response) => board(response, { added: await addPlan(request.body) })));
+  router.post("/plan/approve", asyncRoute(async (request, response) => board(response, { approved: await approvePlan(request.body?.codes, request.body?.undo === true) })));
+  router.post("/plan/move", asyncRoute(async (request, response) => {
+    await movePlan(String(request.body?.code), String(request.body?.date));
+    await board(response);
+  }));
+  router.post("/plan/sync", asyncRoute(async (_request, response) => { await syncPlan(); await board(response); }));
+  router.post("/plan/sheet", asyncRoute(async (request, response) => { await connectSheet(request.body?.url); await board(response); }));
+  router.patch("/plan/:code", asyncRoute(async (request, response) => {
+    await updatePlan(request.params.code, request.body);
+    await board(response);
   }));
 
   router.get("/posts", (_request, response) => response.json(adminPosts()));

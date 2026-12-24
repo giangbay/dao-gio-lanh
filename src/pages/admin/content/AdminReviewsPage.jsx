@@ -6,8 +6,8 @@ import { REVIEW_STATES, today } from "./labels.js";
 import { Empty, Heading, Pill } from "./parts.jsx";
 
 const GROUPS = [
-  { title: "Chờ bạn duyệt", states: ["pending"], empty: "Không có bài nào chờ duyệt.", soonest: "deadline" },
-  { title: "Đội đang làm", states: ["changes", "approved"] },
+  { title: "Chờ bạn duyệt", states: ["pending"], empty: "Không có bài nào chờ duyệt.", soonest: true },
+  { title: "Đội đang làm", states: ["changes", "approved", "writing"] },
   { title: "Sắp đăng", states: ["scheduled"] },
   { title: "Đã đăng", states: ["published", "auto"] },
 ];
@@ -18,13 +18,13 @@ export default function AdminReviewsPage() {
   return (
     <section className="admin-insight-page" id="duyet-bai" data-section-label="Duyệt bài">
       <Heading eyebrow="Nội dung" title="Bài của đội nội dung">
-        Bạn duyệt trước ngày đăng ít nhất 7 ngày. Tới ngày đăng mà bạn chưa quyết định thì bài tự lên web.
+        Bài có trong Lịch nội dung chỉ lên web khi bạn đã duyệt. <Link to="/admin/plan">Về Lịch nội dung</Link>
       </Heading>
       <ResourceStatus loading={loading} error={error} />
       {!loading && !error && GROUPS.map(({ title, states, empty, soonest }) => {
         const group = posts
           .filter((post) => states.includes(post.state))
-          .sort((a, b) => (soonest ? a.deadline.localeCompare(b.deadline) : b.publishOn.localeCompare(a.publishOn)));
+          .sort((a, b) => (soonest ? a.publishOn.localeCompare(b.publishOn) : b.publishOn.localeCompare(a.publishOn)));
         if (group.length === 0 && !empty) return null;
         return (
           <section className="content-group" key={title}>
@@ -33,7 +33,7 @@ export default function AdminReviewsPage() {
             <ul className="content-list">
               {group.map((post) => {
                 const [label, tone] = REVIEW_STATES[post.state];
-                const late = post.state === "pending" && post.deadline < today();
+                const late = post.state === "pending" && post.deadline && post.deadline < today();
                 return (
                   <li key={post.slug}>
                     <Link to={`/admin/reviews/${post.slug}`}>
@@ -46,7 +46,7 @@ export default function AdminReviewsPage() {
                       </span>
                       <span className="content-list-side">
                         <Pill tone={late ? "is-error" : tone}>{label}</Pill>
-                        {post.state === "pending" && <span>{late ? "Quá hạn duyệt" : "Hạn duyệt"} {formatDate(post.deadline)}</span>}
+                        {post.state === "pending" && post.deadline && <span>{late ? "Quá hạn duyệt" : "Hạn duyệt"} {formatDate(post.deadline)}</span>}
                       </span>
                     </Link>
                   </li>

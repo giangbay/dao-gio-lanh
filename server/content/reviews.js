@@ -1,8 +1,12 @@
 // Duyệt bài của đội nội dung. Đội viết bài với status: review và ngày đăng dự kiến; chủ quán góp ý, duyệt hoặc
 // yêu cầu sửa. Bài đã duyệt lên web khi đội đổi sang status: scheduled và ngày đăng cách ngày duyệt ít nhất 7 ngày.
 // Đến ngày đăng mà chưa có quyết định thì bài tự đăng.
+// Riêng bài có mã trong Lịch nội dung (plan.js): duyệt ở lịch hay ở file Google Sheets, chưa duyệt thì giữ lại.
+import { STOCK_PHOTOS, stockSrc } from "../../src/data/stockPhotos.js";
 import { now, vietnamDate } from "../lib/clock.js";
+import { APPROVED, isPlanLive, planRow, updatePlan, WAITING, WRITING } from "./plan.js";
 import { repoPosts } from "./repoPosts.js";
+import { socialOf } from "./social.js";
 import { getItem, putItem } from "./store.js";
 import { oneOf, text } from "./text.js";
 
@@ -12,6 +16,12 @@ const addDays = (date, days) => new Date(Date.parse(`${date}T00:00:00Z`) + days 
 export function reviewState(post, today = vietnamDate()) {
   const review = getItem("review", post.slug);
   const needsFix = review?.decision === "changes" && post.rev <= review.rev;
+  if (post.plan) {
+    const row = planRow(post.plan);
+    const live = isPlanLive(row);
+    const state = live ? "published" : row?.status === APPROVED ? "scheduled" : needsFix ? "changes" : row?.status === WAITING ? "pending" : "writing";
+    return { state, live, publishOn: row?.date || post.date, deadline: "", review };
+  }
   if (!post.status) {
     const live = post.date <= today;
     return { state: needsFix ? "changes" : live ? "published" : "scheduled", live, publishOn: post.date, deadline: "", review };
@@ -38,10 +48,22 @@ export function reviewList() {
     return {
       ...details,
       ...state,
+      social: socialOf(post.plan),
+      photos: ["bia", "giua", "them"].map((part) => `${part}-${post.slug}`).filter((key) => STOCK_PHOTOS[key])
+        .map((key) => ({ src: stockSrc(key, 800), alt: STOCK_PHOTOS[key].alt })),
       comments: review?.comments ?? [],
       approvedOn: review?.decision === "approved" ? review.approvedOn : "",
     };
   });
+}
+
+/** Vài dòng về bản nháp để hiện trên thẻ của Lịch nội dung. */
+export function describeDraft(post) {
+  if (!post) return null;
+  const { state, review } = reviewState(post);
+  const { slug, title, minutes } = post;
+  const cover = post.cover || (STOCK_PHOTOS[`bia-${slug}`] ? stockSrc(`bia-${slug}`, 480) : "");
+  return { slug, title, minutes, cover, state, comments: review?.comments?.length ?? 0, hasSocial: Boolean(socialOf(post.plan)) };
 }
 
 export async function decide(body, user) {
@@ -61,6 +83,9 @@ export async function decide(body, user) {
   if (action === "approve") Object.assign(next, { decision: "approved", rev: post.rev, approvedOn: vietnamDate() });
   if (action === "changes") Object.assign(next, { decision: "changes", rev: post.rev, approvedOn: "" });
   await putItem("review", slug, next);
+  if (post.plan && planRow(post.plan) && action !== "comment") {
+    await updatePlan(post.plan, { status: action === "approve" ? APPROVED : WRITING });
+  }
   return { value: reviewList().find((entry) => entry.slug === slug) };
 }
 
@@ -68,11 +93,11 @@ export async function decide(body, user) {
 export function reviewFeed() {
   return {
     today: vietnamDate(),
-    rule: "Bài chỉ lên web khi đã duyệt, status: scheduled, và ngày đăng cách ngày duyệt ít nhất 7 ngày.",
+    rule: "Bài có ma (Lịch nội dung) chỉ lên web lúc 7:00 của ngày trong lịch, sau khi chủ quán duyệt. Bài không có ma: đã duyệt, status: scheduled, và ngày đăng cách ngày duyệt ít nhất 7 ngày.",
     posts: reviewList()
       .filter((post) => post.status || post.comments.length > 0)
-      .map(({ slug, title, date, tag, status, rev, state, live, publishOn, deadline, comments, approvedOn }) => ({
-        slug, title, date, tag, status, rev, state, live, publishOn, deadline,
+      .map(({ slug, plan, title, date, tag, status, rev, state, live, publishOn, deadline, comments, approvedOn }) => ({
+        slug, ...(plan && { ma: plan }), title, date, tag, status, rev, state, live, publishOn, deadline,
         comments: comments.map((comment) => ({
           at: new Date(comment.at + 7 * 3_600_000).toISOString().slice(0, 16).replace("T", " "),
           rev: comment.rev,

@@ -24,7 +24,11 @@ function useWorkBadges(isAdmin, pathname) {
         .catch(() => {});
     load();
     window.addEventListener("focus", load);
-    return () => window.removeEventListener("focus", load);
+    window.addEventListener("work-changed", load); // vừa duyệt bài xong thì con số giảm ngay
+    return () => {
+      window.removeEventListener("focus", load);
+      window.removeEventListener("work-changed", load);
+    };
   }, [isAdmin, pathname]);
   return { orders: waitingCount, ...content };
 }

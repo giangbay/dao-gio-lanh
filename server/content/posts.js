@@ -121,7 +121,10 @@ function publicCmsPost(post, today) {
 export function publicPosts() {
   const today = vietnamDate();
   return [
-    ...repoPosts().filter((post) => reviewState(post, today).live),
+    ...repoPosts().flatMap((post) => {
+      const { live, publishOn } = reviewState(post, today);
+      return live ? [post.plan ? { ...post, date: publishOn } : post] : [];
+    }),
     ...listItems("post").map((post) => publicCmsPost(post, today)).filter(Boolean),
   ].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }
@@ -172,8 +175,9 @@ export function contentOverview() {
   return {
     published: publicPosts().length,
     drafts: listItems("post").filter((post) => ["idea", "draft", "review"].includes(post.status)).length,
-    pending: reviews.filter((post) => post.state === "pending").sort((a, b) => a.deadline.localeCompare(b.deadline)).map(brief),
-    working: reviews.filter((post) => ["changes", "approved"].includes(post.state)).map(brief),
+    pending: reviews.filter((post) => post.state === "pending")
+      .sort((a, b) => (a.deadline || a.publishOn).localeCompare(b.deadline || b.publishOn)).map(brief),
+    working: reviews.filter((post) => ["changes", "approved", "writing"].includes(post.state)).map(brief),
     upcoming: [
       ...reviews.filter((post) => post.state === "scheduled").map(brief),
       ...listItems("post")

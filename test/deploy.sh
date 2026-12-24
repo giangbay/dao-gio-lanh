@@ -189,5 +189,28 @@ rm "$S/vung"; cloud; ok "không thấy máy thì dừng, không tự tạo máy 
 ok "và không tạo gì" hasnt "$S/gcloud.log" "create"
 cloud CREATE=1 PROJECT=quan-cafe; ok "CREATE=1 mới tạo máy" has "$S/gcloud.log" "instances create"
 
+echo "Nối Google Sheets"
+echo asia-southeast1-c > "$S/vung"; echo khac > "$S/project"; rm -f "$S/khoa-tren-may"
+stub gcloud <<'STUB'
+echo "gcloud $*" >> "$S/gcloud.log"
+case "$*" in
+  "config get-value project") cat "$S/project";;
+  "projects list"*) printf 'khac\nquan-cafe\n';;
+  *"--project quan-cafe"*"instances list"*) cat "$S/vung";;
+  *"keys create"*) [ -f "$S/cam-tao-khoa" ] && exit 1; for a in "$@"; do case "$a" in /*) printf '{"client_email": "robot@quan-cafe.test", "private_key": "BI-MAT"}' > "$a";; esac; done;;
+  *"compute ssh"*"sed -n"*) sed -n 's/.*"client_email": "\([^"]*\)".*/\1/p' "$S/khoa-tren-may" 2>/dev/null;;
+  *"compute ssh"*"cat >"*) cat > "$S/khoa-tren-may";;
+esac
+exit 0
+STUB
+link() { rm -f "$S/gcloud.log"; env PATH="$BIN:$PATH" "$@" bash deploy/noi-google-sheets.sh > "$T/noi.log" 2>&1; }
+link; ok "chạy xong và in địa chỉ robot" has "$T/noi.log" "@quan-cafe.iam.gserviceaccount.com"
+ok "khoá tới được máy chủ" has "$S/khoa-tren-may" "BI-MAT"
+ok "không in khoá ra màn hình" hasnt "$T/noi.log" "BI-MAT"
+ok "khoá trên máy chủ chỉ website đọc được" has "$S/gcloud.log" "umask 077; cat > /var/lib/dao-gio-lanh/google-sheets.json.moi && chown game:game"
+link; ok "chạy lại không tạo thêm khoá, in lại đúng địa chỉ" is "$(grep -c 'keys create' "$S/gcloud.log") $(grep -c 'robot@quan-cafe.test' "$T/noi.log")" "0 1"
+link MOI=1; ok "MOI=1 thì tạo khoá mới" has "$S/gcloud.log" "keys create"
+rm "$S/khoa-tren-may"; touch "$S/cam-tao-khoa"; link; ok "Google không cho tạo khoá thì dừng, máy chủ không nhận file rỗng" test $? -ne 0 -a ! -e "$S/khoa-tren-may"
+
 for f in deploy/*.sh; do ok "$f đúng cú pháp" bash -n "$f"; done
 echo; if [ "$FAILS" -eq 0 ]; then echo "Đạt tất cả."; else echo "$FAILS mục hỏng."; exit 1; fi

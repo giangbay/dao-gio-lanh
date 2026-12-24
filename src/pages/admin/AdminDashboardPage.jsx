@@ -169,7 +169,7 @@ function TopItems({ items, name }) {
 function Todo({ data }) {
   const { content, shifts, soldOut } = data;
   const tasks = [
-    { count: content.pending, label: "bài chờ bạn duyệt", note: content.nextDeadline && `Hạn gần nhất ${formatDate(content.nextDeadline, { day: "numeric", month: "numeric" })}`, to: "/admin/reviews", icon: "review" },
+    { count: content.pending, label: "bài chờ bạn duyệt", note: content.nextDeadline && `Hạn gần nhất ${formatDate(content.nextDeadline, { day: "numeric", month: "numeric" })}`, to: "/admin/plan", icon: "review" },
     { count: content.unreadFeedback, label: "góp ý chưa đọc", to: "/admin/feedback", icon: "feedback" },
     { count: shifts.unconfirmed, label: "ca chờ xác nhận công", note: "Xác nhận xong mới được tính lương", to: "/shifts#bang-cong", icon: "payroll" },
     { count: shifts.waiting, label: "ca chờ duyệt", to: "/shifts", icon: "calendar" },

@@ -130,6 +130,16 @@ Lệnh tự tìm máy chủ đang có, cập nhật rồi in địa chỉ websit
 - **Mật khẩu** được tạo ngay trên máy chủ, ở `/etc/cafe448` (chỉ root đọc được). Gmail gửi thư: `/var/lib/dao-gio-lanh/pos.env` với `GMAIL_USER`, `GMAIL_APP_PASSWORD`. Không đưa bí mật vào repo hay metadata.
 - **Tạo máy mới** (có tính phí): `CREATE=1 DOMAIN=cafe448.com bash deploy/gce-deploy.sh`, rồi trỏ bản ghi A của tên miền về IP in ra.
 
+### Nối Lịch nội dung với Google Sheets
+
+Chạy một lần trong Cloud Shell, bằng tài khoản Google đang giữ máy chủ:
+
+```bash
+cd "$(mktemp -d)" && git clone -q --depth 1 https://github.com/giangbay/dao-gio-lanh.git . && bash deploy/noi-google-sheets.sh
+```
+
+Lệnh tạo một địa chỉ robot chỉ dùng cho việc này, đặt khoá của nó lên máy chủ (không vào repo) rồi in địa chỉ đó. Chia sẻ file Google Sheets cho địa chỉ này với quyền Người chỉnh sửa, sau đó dán đường dẫn file ở trang quản trị, mục Lịch nội dung. Muốn ngắt: bỏ chia sẻ file.
+
 - Chạy đúng **một** tiến trình Node: giới hạn đăng nhập và Socket.IO nằm trong bộ nhớ.
 
 Trên máy chủ (`gcloud compute ssh dao-gio-lanh`):

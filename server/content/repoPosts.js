@@ -37,6 +37,8 @@ function parsePost(file) {
     // Câu trích ở lề bài đọc, chép đúng một câu có trong bài.
     quote: meta.trich || "",
     draft: meta.draft === "true",
+    // Mã bài trong Lịch nội dung (dòng "ma: C448-009"). Có mã thì ngày đăng và việc duyệt theo lịch, không theo tệp này.
+    plan: /^C448-\d{3,5}$/.test(meta.ma ?? "") ? meta.ma : "",
     // review: chờ duyệt; scheduled: đã duyệt, đội đã sửa, chờ tới ngày. Không có status: bài cũ, đăng theo ngày.
     status: ["review", "scheduled"].includes(meta.status) ? meta.status : "",
     rev: Math.max(1, Number.parseInt(meta.rev, 10) || 1),

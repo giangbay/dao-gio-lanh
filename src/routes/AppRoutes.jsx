@@ -39,6 +39,7 @@ const AdminStaffPage = lazy(() => import("../pages/admin/AdminStaffPage.jsx"));
 const OrderManagementSection = lazy(() => import("../pages/admin/OrderManagementSection.jsx"));
 const AdminPostsPage = lazy(() => import("../pages/admin/content/AdminPostsPage.jsx"));
 const AdminPostEditorPage = lazy(() => import("../pages/admin/content/AdminPostEditorPage.jsx"));
+const AdminPlanPage = lazy(() => import("../pages/admin/content/AdminPlanPage.jsx"));
 const AdminReviewsPage = lazy(() => import("../pages/admin/content/AdminReviewsPage.jsx"));
 const AdminReviewPage = lazy(() => import("../pages/admin/content/AdminReviewPage.jsx"));
 const AdminFeedbackPage = lazy(() => import("../pages/admin/content/AdminFeedbackPage.jsx"));
@@ -74,6 +75,7 @@ export default function AppRoutes() {
           <Route index element={<AdminDashboardPage />} />
           <Route path="posts" element={<AdminPostsPage />} />
           <Route path="posts/:id" element={<AdminPostEditorPage />} />
+          <Route path="plan" element={<AdminPlanPage />} />
           <Route path="reviews" element={<AdminReviewsPage />} />
           <Route path="reviews/:slug" element={<AdminReviewPage />} />
           <Route path="feedback" element={<AdminFeedbackPage />} />

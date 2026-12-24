@@ -34,7 +34,7 @@ export default function AdminReviewPage() {
     }
   }
 
-  const back = <Link className="content-back" to="/admin/reviews">← Bài của đội nội dung</Link>;
+  const back = <Link className="content-back" to={post?.plan ? `/admin/plan?bai=${post.plan}` : "/admin/plan"}>← Lịch nội dung</Link>;
   if (!post) {
     return (
       <section className="admin-insight-page">
@@ -62,7 +62,21 @@ export default function AdminReviewPage() {
       <div className="post-form">
         <article className="content-panel review-article">
           <h2>{post.title}</h2>
+          {post.photos?.length > 0 && (
+            <div className="review-photos">
+              {post.photos.map(({ src, alt }) => <img key={src} src={src} alt={alt} loading="lazy" />)}
+            </div>
+          )}
           <div className="prose" dangerouslySetInnerHTML={{ __html: post.html }} />
+          {post.social && (
+            <section className="review-social" aria-labelledby="bai-mang-xa-hoi">
+              <h3 id="bai-mang-xa-hoi">Bài đăng kèm trên Google và Facebook</h3>
+              {post.social.photo && <img src={post.social.photo} alt="Ảnh đăng kèm" loading="lazy" />}
+              {[["Google", post.social.google], ["Facebook", post.social.facebook]].map(([name, words]) => words && (
+                <div key={name}><strong>{name}</strong><p>{words}</p></div>
+              ))}
+            </section>
+          )}
         </article>
 
         <aside className="post-form-side" aria-label="Duyệt bài">
@@ -84,7 +98,9 @@ export default function AdminReviewPage() {
             {message.text && (
               <p className={`content-message${message.error ? " is-error" : ""}`} role={message.error ? "alert" : "status"}>{message.text}</p>
             )}
-            <p className="content-hint">Duyệt kèm góp ý thì đội sửa xong mới lên lịch. Bài lên web sớm nhất 7 ngày sau ngày duyệt.</p>
+            <p className="content-hint">{post.plan
+                ? "Duyệt xong, bài tự lên web lúc 7:00 của ngày đăng. Chưa duyệt thì bài được giữ lại."
+                : "Duyệt kèm góp ý thì đội sửa xong mới lên lịch. Bài lên web sớm nhất 7 ngày sau ngày duyệt."}</p>
           </fieldset>
 
           <fieldset>

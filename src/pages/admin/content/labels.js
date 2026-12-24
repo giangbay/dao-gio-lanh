@@ -11,6 +11,11 @@ export const REVIEW_STATES = {
   scheduled: ["Đã lên lịch", "is-info"],
   published: ["Đã đăng", ""],
   auto: ["Tự đăng (chưa duyệt)", "is-warning"],
+  writing: ["Đội đang viết", "is-muted"],
+};
+/** Màu của từng trạng thái trong Lịch nội dung, khớp 5 trạng thái của file Google Sheets. */
+export const PLAN_TONES = {
+  "Ý tưởng": "plan-idea", "Đang viết nháp": "plan-writing", "Chờ duyệt": "plan-waiting", "Đã duyệt": "plan-approved", "Đã đăng": "plan-published",
 };
 export const POST_TONES = { idea: "is-muted", draft: "is-muted", review: "is-warning", scheduled: "is-info", published: "" };
 

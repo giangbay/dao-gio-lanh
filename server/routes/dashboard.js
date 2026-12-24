@@ -174,7 +174,7 @@ export function createDashboardRouter() {
         drafts: content.drafts,
         upcoming: content.upcoming.length,
         pending: content.pending.length,
-        nextDeadline: content.pending[0]?.deadline ?? null,
+        nextDeadline: content.pending[0]?.deadline || content.pending[0]?.date || null,
         unreadFeedback: listFeedback().filter((entry) => !entry.read).length,
       },
     });

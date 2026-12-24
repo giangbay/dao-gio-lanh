@@ -38,6 +38,7 @@ import { createPushRouter } from "./routes/push.js";
 import { createProfileRouter } from "./routes/profile.js";
 import { createTablesRouter } from "./routes/tables.js";
 import { pushToAdmins, pushToUser, pushToWorkers } from "./services/push.js";
+import { startPlanClock } from "./services/planClock.js";
 import { startOrderReminders } from "./services/reminders.js";
 import { findTable } from "./services/tables.js";
 import { tableLabel } from "../src/utils/tableLabel.js";
@@ -2672,6 +2673,7 @@ app.use((error, _request, response, _next) => {
 });
 
 const stopReminders = startOrderReminders({ announceOrder });
+const stopPlanClock = startPlanClock();
 const host = process.env.HOST?.trim() || undefined;
 const server = httpServer.listen({ port, host }, () => {
   console.log(`Cafe 448 đang chạy tại http://localhost:${port}`);
@@ -2679,6 +2681,7 @@ const server = httpServer.listen({ port, host }, () => {
 
 function shutdown() {
   stopReminders();
+  stopPlanClock();
   io.close(() => {
     server.close(async () => {
       await closeDatabase();
