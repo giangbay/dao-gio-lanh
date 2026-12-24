@@ -406,21 +406,6 @@
   letter-spacing: 0;
 }
 
-/* Hàng món nhô lên nhẹ khi vừa vào khung; trình duyệt tự tính theo vị trí cuộn. */
-@supports (animation-timeline: view()) and (animation-range: entry) {
-  @media (prefers-reduced-motion: no-preference) {
-    .station-menu section .dish {
-      animation: dish-in 0.5s calc(var(--i) * 34ms) var(--ease) backwards, dish-rise linear both;
-      animation-range: normal, entry 0% entry 55%;
-      animation-timeline: auto, view();
-    }
-  }
-}
-
-@keyframes dish-rise {
-  from { opacity: 0.25; translate: 0 26px; }
-}
-
 .station-found {
   margin: 8px 0 14px;
   color: var(--muted);
@@ -1066,6 +1051,7 @@ body:has(.station) .shift-notification:not(:last-child) {
   }
 
   .station-rail {
+    min-height: 64px; /* chừa sẵn chỗ cho hàng nhóm món, để menu không bị đẩy xuống lúc vừa mở */
     padding: 0;
     background: var(--paper);
     box-shadow: 0 8px 18px -14px rgb(14 29 60 / 50%);

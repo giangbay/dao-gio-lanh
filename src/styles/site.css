@@ -526,14 +526,6 @@
   transform: none;
 }
 
-/* content-visibility cắt mọi thứ tràn khỏi khung, nên nới khung ra hai bên cho bóng đổ của thẻ ngoài cùng. */
-.menu-group {
-  margin-inline: -18px;
-  padding-inline: 18px;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 1100px;
-}
-
 /* ---------- Thẻ bài viết ---------- */
 .story-grid {
   display: grid;
@@ -2062,4 +2054,19 @@
   padding: 14px;
   background: var(--plate-soft);
   object-fit: contain;
+}
+
+/* Có giỏ hàng thì đầu trang trên điện thoại chật hơn: nút giữ một dòng và khít lại. */
+.site-head .button {
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .site-head:has(.cart-button) .site-head-actions {
+    gap: 7px;
+  }
+
+  .site-head:has(.cart-button) .site-head-actions .button {
+    padding-inline: 13px;
+  }
 }

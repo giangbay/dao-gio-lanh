@@ -127,7 +127,6 @@ export default function ShopTour() {
     const main = track.current.closest(".app-main");
     const savesData = navigator.connection?.saveData;
     let frame = 0;
-    let rest = 0;
     function check() {
       frame = 0;
       if (!track.current) return; // vừa rời trang, khung đã gỡ mà lần kiểm tra này còn chờ
@@ -140,8 +139,7 @@ export default function ShopTour() {
       // Đã cuộn qua hẳn phía dưới thì coi như thoát, để lúc quay lên không bị giữ lại ở đây.
       if (inside.current && bottom < screen.height * 0.7) engage(false);
       // Vào khi khung chiếm phần lớn màn hình, ra khi đã cuộn ngược lên hẳn; hai mốc cách xa nhau để không giật qua lại.
-      window.clearTimeout(rest);
-      if (inside.current && top > 1 && top < screen.height * 0.38) rest = window.setTimeout(centre, 180);
+      // Không tự kéo khung vào giữa khi khách dừng tay: trang chỉ dịch khi khách cuộn hoặc bấm nút.
       const next = isIn.current ? top < screen.height * 0.72 : top < screen.height * 0.38 && bottom > screen.height * 0.3;
       if (next === isIn.current) return;
       isIn.current = next;
@@ -161,7 +159,6 @@ export default function ShopTour() {
       main.removeEventListener("scroll", later);
       window.removeEventListener("resize", later);
       window.clearTimeout(toastTimer.current);
-      window.clearTimeout(rest);
       close();
     };
   }, []);

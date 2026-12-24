@@ -106,6 +106,7 @@
 
 .phone-frame {
   position: relative;
+  isolation: isolate; /* tai thỏ không vẽ đè lên thanh mục lục dính ở đầu trang */
   width: min(410px, 100%);
   height: clamp(540px, calc(100dvh - var(--app-chrome-height) - 68px), 800px);
   padding: 9px;
@@ -226,6 +227,48 @@
 
 .phone-screen .station-menu {
   overscroll-behavior: auto;
+}
+
+.phone-live {
+  height: 100%;
+}
+
+/* Đang chọn món trên máy mẫu: máy có thanh đơn riêng, thanh giỏ nổi của trang nhường chỗ. */
+body:has(.phone-screen[data-on]) .order-dock {
+  display: none;
+}
+
+/* Lớp phủ khi chưa bấm vào: trong suốt để vẫn xem được menu, và để vuốt qua thì trang cuộn tiếp. */
+.phone-wake {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding: 0 0 92px;
+  border: 0;
+  background: linear-gradient(transparent 55%, rgb(14 29 60 / 34%));
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.phone-wake span {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  padding: 0 20px;
+  border-radius: 15px;
+  background: var(--bulb);
+  box-shadow: var(--shadow-3);
+  color: var(--night);
+  font: 650 16px/1 var(--sans);
+  gap: 10px;
+}
+
+.phone-wake .icon {
+  width: 20px;
+  height: 20px;
 }
 
 .phone {
