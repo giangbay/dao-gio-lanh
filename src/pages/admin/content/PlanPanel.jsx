@@ -15,7 +15,7 @@ const watchWidth = (notify) => {
 
 const EMPTY = { title: "", group: "", keyword: "", summary: "" };
 
-export default function PlanPanel({ item, newDate, today, statuses, groups, isOpen, busy, onClose, onApprove, onSave, onAdd, onAskFix }) {
+export default function PlanPanel({ item, newDate, today, approval, statuses, groups, isOpen, busy, onClose, onApprove, onHold, onSave, onAdd, onAskFix }) {
   const [edits, setEdits] = useState({});
   const [fix, setFix] = useState(null);
   const panel = useRef(null);
@@ -39,7 +39,8 @@ export default function PlanPanel({ item, newDate, today, statuses, groups, isOp
   if (!item && !isNew) return null;
   const isPublished = item?.status === "Đã đăng";
   const links = (item?.link ?? "").split(/\s+/).filter((link) => /^https?:\/\//.test(link));
-  const canApprove = item?.status === "Chờ duyệt" && item.draft && !isDirty;
+  const canApprove = approval && item?.status === "Chờ duyệt" && item.draft && !isDirty;
+  const isHeld = ["Ý tưởng", "Đang viết nháp"].includes(item?.status);
 
   const content = (
     <>
@@ -95,7 +96,13 @@ export default function PlanPanel({ item, newDate, today, statuses, groups, isOp
             {item.draft && !item.live && <Link className="button button-outline" to={`/admin/reviews/${item.draft.slug}`}>Đọc bản nháp và ảnh</Link>}
             {item.live && item.draft && <a className="button button-outline" href={`/blog/${item.draft.slug}`} target="_blank" rel="noopener">Xem trên web</a>}
             {item.draft && !item.live && fix === null && <button className="button button-outline" type="button" onClick={() => setFix("")}>Yêu cầu sửa</button>}
-            {!item.draft && <p className="plan-hint">Đội nội dung chưa gửi bản nháp cho bài này nên chưa duyệt được.</p>}
+            {!approval && item.draft && !item.live && (
+              <button className={`button${isHeld ? "" : " button-outline"}`} type="button" disabled={busy} onClick={() => onHold(item.code, !isHeld)}>
+                {isHeld ? "Cho đăng theo lịch" : "Giữ lại bài này"}
+              </button>
+            )}
+            {!item.draft && <p className="plan-hint">Đội nội dung chưa gửi bản nháp cho bài này{approval && " nên chưa duyệt được"}.</p>}
+            {!approval && item.draft && !item.live && isHeld && <p className="plan-hint">Bài đang được giữ lại, chưa lên web dù tới ngày.</p>}
             {item.status === "Đã duyệt" && item.draft && !item.live && <p className="plan-hint">Bài sẽ tự lên web lúc 7:00 ngày {shortDay(item.date)}.</p>}
           </div>
         )}

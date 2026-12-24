@@ -124,7 +124,7 @@ export default function AdminPlanPage() {
 
   if (!board) return <section className="plan-page"><ResourceStatus loading={!loadError} error={loadError} /></section>;
 
-  const { items, today, connection } = board;
+  const { items, today, connection, approval } = board;
   const first = start || today;
   const days = Array.from({ length: DAYS }, (_, index) => shiftDay(first, index));
   const held = items.filter((item) => item.status !== "Đã đăng" && (!item.date || item.date < today));
@@ -146,6 +146,9 @@ export default function AdminPlanPage() {
     const text = approved.length === 1 ? `Đã duyệt "${list[0].title}".` : `Đã duyệt ${approved.length} bài${rangeOf(list)}.`;
     return { text, undo: approved };
   });
+  const switchApproval = (on) => write(() => post("/approval", { on }), on
+    ? "Đã bật bước duyệt. Từ giờ bản nháp mới sẽ chờ bạn duyệt."
+    : "Đã bỏ bước duyệt. Bài có bản nháp sẽ tự lên đúng ngày.");
   const undo = (codes) => write(() => post("/approve", { codes, undo: true }), "Đã bỏ duyệt, bài về lại Chờ duyệt.");
 
   return (
@@ -157,11 +160,19 @@ export default function AdminPlanPage() {
         </div>
         <div className="plan-head-actions">
           {connection.url && <a className="button button-outline" href={connection.url} target="_blank" rel="noopener">Mở file Google Sheets</a>}
-          <button className="button" type="button" disabled={busy || ready.length === 0} onClick={() => approve(ready.map(({ code }) => code))}>
+          {approval && <button className="button" type="button" disabled={busy || ready.length === 0} onClick={() => approve(ready.map(({ code }) => code))}>
             {ready.length === 0 ? "Không có bài chờ duyệt" : ready.length === 1 ? "Duyệt 1 bài đang chờ" : `Duyệt cả ${ready.length} bài đang chờ`}
-          </button>
+          </button>}
         </div>
       </header>
+
+      <label className="plan-switch">
+        <input type="checkbox" role="switch" checked={!approval} disabled={busy} onChange={(event) => switchApproval(!event.target.checked)} />
+        <span>
+          <b>Tự đăng, không cần duyệt</b>
+          <small>{approval ? "Đang tắt: bài chỉ lên web sau khi bạn duyệt." : "Đang bật: bài có bản nháp tự lên web lúc 7:00 của ngày đăng."}</small>
+        </span>
+      </label>
 
       <div className="plan-bar">
         <ul className="plan-counts" aria-label="Số bài trong hai tuần đang xem">
@@ -188,7 +199,7 @@ export default function AdminPlanPage() {
         <div className="plan-main">
           {held.length > 0 && (
             <section className="plan-held" aria-labelledby="bai-giu-lai">
-              <h3 id="bai-giu-lai">Đang giữ lại <small>quá ngày mà chưa duyệt, hoặc chưa có ngày</small></h3>
+              <h3 id="bai-giu-lai">Đang giữ lại <small>{approval ? "quá ngày mà chưa duyệt, hoặc chưa có ngày" : "quá ngày mà chưa có bản nháp, hoặc bạn đang giữ"}</small></h3>
               <ul>
                 {held.map((item) => (
                   <li key={item.code}>
@@ -212,7 +223,10 @@ export default function AdminPlanPage() {
             })}
           </ol>
           <p className="plan-foot">
-            Bài đã duyệt tự lên web lúc 7:00 của ngày đăng. Bài chưa duyệt thì được giữ lại. Kéo thẻ sang ngày khác để đổi lịch.{" "}
+            {approval
+              ? "Bài đã duyệt tự lên web lúc 7:00 của ngày đăng. Bài chưa duyệt thì được giữ lại."
+              : "Bài tự lên web lúc 7:00 của ngày đăng. Muốn dừng một bài, bấm vào bài rồi chọn Giữ lại."}{" "}
+            Kéo thẻ sang ngày khác để đổi lịch.{" "}
             <Link to="/admin/reviews">Xem danh sách mọi bản nháp</Link>
           </p>
         </div>
@@ -222,12 +236,17 @@ export default function AdminPlanPage() {
           item={adding ? null : shown}
           newDate={adding}
           today={today}
+          approval={approval}
           statuses={board.statuses}
           groups={[...new Set(items.map(({ group }) => group).filter(Boolean))]}
           isOpen={Boolean(adding || picked)}
           busy={busy}
           onClose={() => open("")}
           onApprove={(code) => approve([code])}
+          onHold={(code, hold) => write(
+            () => fetchApi(`/admin/cms/plan/${code}`, { method: "PATCH", body: JSON.stringify({ status: hold ? "Đang viết nháp" : "Đã duyệt" }) }),
+            hold ? "Đã giữ lại. Bài chưa lên web cho tới khi bạn cho đăng." : "Bài sẽ lên web theo lịch.",
+          )}
           onSave={(code, changes) => write(async () => {
             // Đổi ngày thì đi qua đường đổi chỗ, các ô khác lưu thẳng.
             const { date, ...rest } = changes;

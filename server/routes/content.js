@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import express from "express";
 import { requireAdmin, requireAuth } from "../auth.js";
 import { adminPosts, contentOverview, postCards, postDetail, saveMetric, savePost } from "../content/posts.js";
-import { addPlan, approvePlan, connectSheet, movePlan, planBoard, syncPlan, updatePlan } from "../content/plan.js";
+import { addPlan, approvePlan, connectSheet, movePlan, planBoard, setApproval, syncPlan, updatePlan } from "../content/plan.js";
 import { decide, describeDraft, reviewFeed, reviewList } from "../content/reviews.js";
 import { listItems, removeItem } from "../content/store.js";
 import { feedbackImage, feedbackStatus, listFeedback, markFeedbackRead, submitFeedback } from "../services/feedback.js";
@@ -84,6 +84,7 @@ function createAdminRouter() {
     await movePlan(String(request.body?.code), String(request.body?.date));
     await board(response);
   }));
+  router.post("/plan/approval", asyncRoute(async (request, response) => { await setApproval(request.body?.on); await board(response); }));
   router.post("/plan/sync", asyncRoute(async (_request, response) => { await syncPlan(); await board(response); }));
   router.post("/plan/sheet", asyncRoute(async (request, response) => { await connectSheet(request.body?.url); await board(response); }));
   router.patch("/plan/:code", asyncRoute(async (request, response) => {

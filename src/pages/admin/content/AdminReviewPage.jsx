@@ -91,14 +91,16 @@ export default function AdminReviewPage() {
               onChange={(event) => setNote(event.target.value)}
             />
             <div className="review-actions">
-              {!decided && <button className="button" type="button" disabled={busy} onClick={() => send("approve")}>Duyệt bài</button>}
+              {!decided && <button className="button" type="button" disabled={busy} onClick={() => send("approve")}>{post.approval ? "Duyệt bài" : "Cho đăng theo lịch"}</button>}
               <button className="button button-outline" type="button" disabled={busy} onClick={() => send("changes")}>Yêu cầu sửa</button>
               <button className="button button-outline" type="button" disabled={busy} onClick={() => send("comment")}>Chỉ góp ý</button>
             </div>
             {message.text && (
               <p className={`content-message${message.error ? " is-error" : ""}`} role={message.error ? "alert" : "status"}>{message.text}</p>
             )}
-            <p className="content-hint">{post.plan
+            <p className="content-hint">{!post.approval
+              ? "Bài tự lên web lúc 7:00 của ngày đăng, không cần duyệt. Bấm Yêu cầu sửa thì bài được giữ lại cho tới khi đội sửa xong."
+              : post.plan
                 ? "Duyệt xong, bài tự lên web lúc 7:00 của ngày đăng. Chưa duyệt thì bài được giữ lại."
                 : "Duyệt kèm góp ý thì đội sửa xong mới lên lịch. Bài lên web sớm nhất 7 ngày sau ngày duyệt."}</p>
           </fieldset>

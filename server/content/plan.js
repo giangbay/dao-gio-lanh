@@ -48,7 +48,9 @@ export const isReleased = (date) => {
   const today = vietnamDate();
   return Boolean(date) && (date < today || (date === today && vietnamMinutes() >= RELEASE_MINUTE));
 };
-/** Bài của kế hoạch chỉ hiện trên web khi đã duyệt và tới giờ đăng. Chưa duyệt thì giữ lại, dù đã qua ngày. */
+/** Giang chọn ngày 25/12/2026: bài có bản nháp tự lên đúng ngày, không cần duyệt. Bật lại bước duyệt bằng công tắc ở /admin/plan. */
+export const needsApproval = () => getItem("option", "plan")?.approval ?? process.env.PLAN_APPROVAL === "1";
+/** Bài của kế hoạch chỉ hiện trên web khi ở trạng thái "Đã duyệt" và tới giờ đăng. "Đang viết nháp" là đang giữ lại. */
 export const isPlanLive = (row) => Boolean(row) && (row.status === PUBLISHED || (row.status === APPROVED && isReleased(row.date)));
 
 const nextCode = (taken) => {
@@ -74,8 +76,20 @@ async function adoptDrafts() {
   }
 }
 
+/** Không cần duyệt thì bài nào có bản nháp và đang chờ duyệt được chuyển luôn sang "Đã duyệt", ở web lẫn trong file. */
+async function approveAll() {
+  if (needsApproval()) return 0;
+  const waiting = rows().filter((row) => row.status === WAITING && draftOf(row.code));
+  for (const row of waiting) {
+    // Chưa nối file: web tự đổi chứ không phải chủ quán đổi, nên lúc nối, trạng thái trong file vẫn được ưu tiên.
+    await save(row.code, { status: APPROVED, ...(row.first && { first: { ...row.first, status: APPROVED } }) });
+  }
+  return waiting.length;
+}
+
 /** Tới giờ đăng: bài đã duyệt chuyển thành "Đã đăng" và có link trong file. */
 async function markPublished() {
+  let count = 0;
   for (const row of rows()) {
     if (row.status !== APPROVED || !isReleased(row.date)) continue;
     const draft = draftOf(row.code);
@@ -83,7 +97,9 @@ async function markPublished() {
     const url = `${SITE}/blog/${draft.slug}`;
     const link = (row.link ?? "").includes(url) ? row.link : [url, row.link].filter(Boolean).join("\n");
     await save(row.code, { status: PUBLISHED, link });
+    count += 1;
   }
+  return count;
 }
 
 // ---------- Nối với file ----------
@@ -175,16 +191,21 @@ async function synchronise() {
 }
 
 let running = null;
-async function run() {
+async function readAndWriteSheet() {
   try {
-    await adoptDrafts();
-    await markPublished();
     await synchronise();
     Object.assign(state, { syncedAt: now(), error: "" });
   } catch (error) {
     if (!(error instanceof SheetError)) throw error;
     state.error = error.message;
   }
+}
+async function run() {
+  await adoptDrafts();
+  // Đọc file trước rồi mới đăng, để bài vừa được giữ lại trong file không kịp lên web. Google hỏng thì vẫn đăng theo bản sao.
+  await readAndWriteSheet();
+  const changed = (await approveAll()) + (await markPublished());
+  if (changed > 0 && !state.error) await readAndWriteSheet();
 }
 /** Mỗi lúc chỉ một lượt. Gọi giữa chừng thì chạy thêm một lượt sau đó, để thay đổi vừa lưu chắc chắn được ghi. */
 export async function syncPlan() {
@@ -221,7 +242,7 @@ export async function planBoard({ describe }) {
   const items = rows()
     .map(({ base, first, hidden, id, updated, ...row }) => ({ ...row, live: isPlanLive(row), draft: describe(draftOf(row.code)) }))
     .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999") || a.code.localeCompare(b.code));
-  return { now: now(), connection: await planConnection(), statuses: PLAN_STATUSES, today: vietnamDate(), items };
+  return { now: now(), approval: needsApproval(), connection: await planConnection(), statuses: PLAN_STATUSES, today: vietnamDate(), items };
 }
 
 function findRow(code) {
@@ -276,6 +297,12 @@ export async function approvePlan(codes, undo = false) {
   return ready.map((row) => row.code);
 }
 
+/** Bật hay tắt bước duyệt. Bài đã duyệt trước đó giữ nguyên. */
+export async function setApproval(on) {
+  await putItem("option", "plan", { approval: on === true });
+  await syncPlan();
+}
+
 export async function connectSheet(url) {
   const id = /\/d\/([\w-]{20,})/.exec(String(url))?.[1] ?? (/^[\w-]{20,}$/.test(String(url).trim()) ? String(url).trim() : "");
   if (!id) throw userError(400, "Đường dẫn chưa đúng. Bạn mở file Google Sheets rồi chép địa chỉ trên thanh trình duyệt.");
@@ -283,8 +310,9 @@ export async function connectSheet(url) {
   await syncPlan();
 }
 
-/** Bài của ngày mai chưa duyệt, để nhắc chủ quán từ 18:00 hôm nay. */
+/** Bài của ngày mai chưa duyệt, để nhắc chủ quán từ 18:00 hôm nay. Không cần duyệt thì không nhắc. */
 export function unapprovedTomorrow() {
+  if (!needsApproval()) return [];
   const tomorrow = shiftVietnamDate(vietnamDate(), 1);
   return rows().filter((row) => row.date === tomorrow && ![APPROVED, PUBLISHED].includes(row.status));
 }

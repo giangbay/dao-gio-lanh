@@ -18,7 +18,7 @@ export default function AdminReviewsPage() {
   return (
     <section className="admin-insight-page" id="duyet-bai" data-section-label="Duyệt bài">
       <Heading eyebrow="Nội dung" title="Bài của đội nội dung">
-        Bài có trong Lịch nội dung chỉ lên web khi bạn đã duyệt. <Link to="/admin/plan">Về Lịch nội dung</Link>
+        Bài có trong Lịch nội dung lên web theo ngày trong lịch. <Link to="/admin/plan">Về Lịch nội dung</Link>
       </Heading>
       <ResourceStatus loading={loading} error={error} />
       {!loading && !error && GROUPS.map(({ title, states, empty, soonest }) => {

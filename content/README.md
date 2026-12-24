@@ -2,7 +2,7 @@
 
 | Đường dẫn | Nội dung |
 |---|---|
-| `blog/*.md` | Bài viết. Bài có `ma` chờ Giang duyệt trong Lịch nội dung |
+| `blog/*.md` | Bài viết. Bài có `ma` lên web theo ngày trong Lịch nội dung |
 | `gbp/` | Bài đăng Google Business Profile và Facebook |
 | `seo/ke-hoach.md`, `seo/chuyen-quan.md` | Kế hoạch từ khoá; chuyện chủ quán đã kể |
 | `cafe-data.json` | Thông tin quán và menu gốc. Trường trống thì website tự ẩn. Chỉ điền khi Giang cung cấp |
@@ -34,7 +34,7 @@ Nội dung Markdown. Dùng ## cho đề mục. Liên kết nội bộ dạng [Me
 ```
 
 - Bài có `draft: true` không được đăng.
-- Từ 25/12/2026 bài mới đi theo **Lịch nội dung** (`/admin/plan`, nối hai chiều với file Google Sheets của Giang). Thêm vào phần đầu bài: `ma: C448-009` (mã trong lịch), `status: review`, `rev: 1`, `date` là ngày dự kiến. Đẩy lên thì bài chỉ hiện trong trang quản trị; Giang duyệt rồi thì tự lên web lúc 7:00 của ngày đăng, chưa duyệt thì được giữ lại. Ngày đăng lấy theo lịch, không theo `date`.
+- Từ 25/12/2026 bài mới đi theo **Lịch nội dung** (`/admin/plan`, nối hai chiều với file Google Sheets của Giang). Thêm vào phần đầu bài: `ma: C448-009` (mã trong lịch), `status: review`, `rev: 1`, `date` là ngày dự kiến. Bài tự lên web lúc 7:00 của ngày trong lịch, không cần duyệt (Giang chọn ngày 25/12/2026; bật lại bước duyệt bằng công tắc ở `/admin/plan`). Dòng ghi "Đang viết nháp" hoặc "Ý tưởng" thì bài được giữ lại. Ngày đăng và tiêu đề lấy theo lịch, không theo `date`, `title` trong tệp.
 - Bài không có `ma` và không có `status`: đẩy lên là đăng ngay, như các bài trước 25/12.
 - Bài Google và Facebook đi kèm nằm ở `gbp/<mã bài>.md`: phần đầu có `ma` và `anh: /photos/...` (ảnh thật của quán), rồi hai mục `## Google` và `## Facebook`. Giang đọc được cùng lúc với bản nháp.
 - Mỗi bài có ít nhất ba ảnh: ảnh đầu bài, `giua-<slug>` và `them-<slug>` trong `src/data/stockPhotos.json`. Xem mục Ảnh minh hoạ ở `docs/giao-dien.md`.

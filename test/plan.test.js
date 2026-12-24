@@ -20,7 +20,7 @@ let fake;
 let cookie;
 const dataDir = mkdtempSync(join(tmpdir(), "cafe448-lich-"));
 // 6:59:52 sáng 26/12 ở Hà Nội: đủ để xem cả trước và sau giờ đăng.
-const env = (now) => ({ BLOG_DIR: folder, SOCIAL_DIR: folder, TEST_GOOGLE_URL: fake.url, TEST_NOW: now, PLAN_POLL_MS: "300", TEST_PUSH_OUTBOX: "push.jsonl" });
+const env = (now) => ({ BLOG_DIR: folder, SOCIAL_DIR: folder, TEST_GOOGLE_URL: fake.url, TEST_NOW: now, PLAN_POLL_MS: "300", TEST_PUSH_OUTBOX: "push.jsonl", PLAN_APPROVAL: "1" });
 const admin = (path = "", options = {}) => app.api(`/api/admin/cms/plan${path}`, { cookie, ...options });
 const post = (path, body) => admin(path, { method: "POST", body });
 const patch = (code, body) => admin(`/${code}`, { method: "PATCH", body });
@@ -173,6 +173,44 @@ test("duyệt và đổi ngày trước khi nối Google thì lần nối đầu
     assert.equal((await other.api("/api/blog/tra-gung")).status, 200, "bài đã lên thì không bị gỡ");
     assert.deepEqual([sheet.row("C448-009")[6], sheet.row("C448-009")[4], sheet.row("C448-009")[3]], ["Đã đăng", "Tên trong file", "Mùa đông"]);
     assert.equal(sheet.row("C448-011")[2], serial("2027-01-09"));
+  } finally {
+    await other.stop();
+    await sheet.stop();
+  }
+});
+
+test("không cần duyệt (mặc định): bài có bản nháp tự lên lúc 7:00, file ghi Đã duyệt; giữ lại hay yêu cầu sửa thì không lên; không nhắc duyệt", async () => {
+  const sheet = await startFakeSheets([
+    line("C448-009", "2026-12-26", "Trà gừng", "Chờ duyệt"),
+    line("C448-010", "2026-12-26", "Nước ép", "Đang viết nháp"),
+    line("C448-001", "2026-12-26", "Chưa có bản nháp", "Chờ duyệt"),
+  ]);
+  const other = await startApp({ env: { ...env("2026-12-26T11:00:00Z"), TEST_GOOGLE_URL: sheet.url, PLAN_APPROVAL: "" }, dataDir: (() => { const folderOf = mkdtempSync(join(tmpdir(), "cafe448-tudang-")); writeFakeKey(folderOf); return folderOf; })() });
+  try {
+    const own = await other.admin();
+    const status = async (slug) => (await other.api(`/api/blog/${slug}`)).status;
+    const call = (path, body, method = "POST") => other.api(`/api/admin/cms/plan${path}`, { method, cookie: own, body });
+    await until(async () => (await status("tra-gung")) === 200, "bài tới ngày phải tự lên");
+    await until(() => sheet.row("C448-009")[6] === "Đã đăng", "file chưa ghi Đã đăng");
+    assert.equal(sheet.row("C448-011")[6], "Đã duyệt", "bài ngày mai có bản nháp thì sẵn sàng đăng");
+    assert.equal(await status("ngay-mai"), 404, "chưa tới ngày thì chưa lên");
+    assert.equal(await status("nuoc-ep"), 404, "đang giữ lại");
+    assert.equal(sheet.row("C448-001")[6], "Chờ duyệt", "chưa có bản nháp thì để nguyên");
+    await call("/C448-010", { status: "Đã duyệt" }, "PATCH");
+    assert.equal(await status("nuoc-ep"), 200, "cho đăng thì lên ngay vì đã tới ngày");
+
+    await other.api("/api/admin/cms/reviews/decide", { method: "POST", cookie: own, body: { slug: "ngay-mai", action: "changes", text: "Thêm giá" } });
+    assert.equal(sheet.row("C448-011")[6], "Đang viết nháp", "yêu cầu sửa thì giữ lại");
+    sheet.row("C448-011")[6] = "Chờ duyệt"; // đội sửa xong
+    await until(() => sheet.row("C448-011")[6] === "Đã duyệt", "sửa xong thì tự về lịch đăng");
+    assert.throws(() => readFileSync(join(other.dataDir, "push.jsonl")), "không nhắc duyệt");
+
+    const { data } = await call("/approval", { on: true });
+    assert.equal(data.approval, true);
+    sheet.row("C448-011")[6] = "Chờ duyệt";
+    await call("/sync", {});
+    await new Promise((done) => setTimeout(done, 700));
+    assert.equal(sheet.row("C448-011")[6], "Chờ duyệt", "bật lại bước duyệt thì chờ");
   } finally {
     await other.stop();
     await sheet.stop();

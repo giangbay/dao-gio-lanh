@@ -1,10 +1,10 @@
 // Duyệt bài của đội nội dung. Đội viết bài với status: review và ngày đăng dự kiến; chủ quán góp ý, duyệt hoặc
 // yêu cầu sửa. Bài đã duyệt lên web khi đội đổi sang status: scheduled và ngày đăng cách ngày duyệt ít nhất 7 ngày.
 // Đến ngày đăng mà chưa có quyết định thì bài tự đăng.
-// Riêng bài có mã trong Lịch nội dung (plan.js): duyệt ở lịch hay ở file Google Sheets, chưa duyệt thì giữ lại.
+// Riêng bài có mã trong Lịch nội dung (plan.js): ngày đăng và trạng thái theo lịch hay theo file Google Sheets.
 import { STOCK_PHOTOS, stockSrc } from "../../src/data/stockPhotos.js";
 import { now, vietnamDate } from "../lib/clock.js";
-import { APPROVED, isPlanLive, planRow, updatePlan, WAITING, WRITING } from "./plan.js";
+import { APPROVED, isPlanLive, needsApproval, planRow, updatePlan, WAITING, WRITING } from "./plan.js";
 import { repoPosts } from "./repoPosts.js";
 import { socialOf } from "./social.js";
 import { getItem, putItem } from "./store.js";
@@ -49,6 +49,7 @@ export function reviewList() {
     return {
       ...details,
       ...state,
+      approval: !post.plan || needsApproval(),
       social: socialOf(post.plan),
       photos: ["bia", "giua", "them"].map((part) => `${part}-${post.slug}`).filter((key) => STOCK_PHOTOS[key])
         .map((key) => ({ src: stockSrc(key, 800), alt: STOCK_PHOTOS[key].alt })),
@@ -94,7 +95,11 @@ export async function decide(body, user) {
 export function reviewFeed() {
   return {
     today: vietnamDate(),
-    rule: "Bài có ma (Lịch nội dung) chỉ lên web lúc 7:00 của ngày trong lịch, sau khi chủ quán duyệt. Bài không có ma: đã duyệt, status: scheduled, và ngày đăng cách ngày duyệt ít nhất 7 ngày.",
+    approval: needsApproval(),
+    rule: (needsApproval()
+      ? "Bài có ma (Lịch nội dung) chỉ lên web lúc 7:00 của ngày trong lịch, sau khi chủ quán duyệt. "
+      : "Bài có ma (Lịch nội dung) tự lên web lúc 7:00 của ngày trong lịch, không cần duyệt; dòng ghi Đang viết nháp hoặc Ý tưởng thì được giữ lại. ") +
+      "Bài không có ma: đã duyệt, status: scheduled, và ngày đăng cách ngày duyệt ít nhất 7 ngày.",
     posts: reviewList()
       .filter((post) => post.status || post.comments.length > 0)
       .map(({ slug, plan, title, date, tag, status, rev, state, live, publishOn, deadline, comments, approvedOn }) => ({
