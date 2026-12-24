@@ -5,6 +5,7 @@
 @import "./fonts.css";
 @import "./base.css";
 @import "./site.css";
+@import "./home.css";
 @import "./tour.css";
 @import "./policy.css";
 @import "./toon.css";
@@ -13,3 +14,4 @@
 @import "./panels.css";
 @import "./magazine.css";
 @import "./hover.css";
+@import "./lights.css";

@@ -324,5 +324,20 @@
   "giua-cach-lam-ca-phe-muoi-tai-nha": [0.39, 0.48],
   "giua-cach-lam-cold-brew-tai-nha": [0.49, 0.49],
   "them-cach-lam-ca-phe-muoi-tai-nha": [0.49, 0.57],
-  "them-cach-lam-cold-brew-tai-nha": [0.48, 0.83]
+  "them-cach-lam-cold-brew-tai-nha": [0.48, 0.83],
+  "ke-ca-phe-1": [0.5, 0.46],
+  "ke-ca-phe-2": [0.43, 0.28],
+  "ke-ca-phe-3": [0.42, 0.47],
+  "ke-nuoc-ep-1": [0.44, 0.4],
+  "ke-nuoc-ep-2": [0.56, 0.47],
+  "ke-nuoc-ep-3": [0.42, 0.61],
+  "ke-sinh-to-1": [0.44, 0.39],
+  "ke-sinh-to-2": [0.44, 0.43],
+  "ke-sinh-to-3": [0.41, 0.62],
+  "ke-tra-1": [0.73, 0.54],
+  "ke-tra-2": [0.45, 0.52],
+  "ke-tra-3": [0.53, 0.42],
+  "ke-sua-chua-1": [0.42, 0.6],
+  "ke-sua-chua-2": [0.58, 0.36],
+  "ke-sua-chua-3": [0.45, 0.55]
 }

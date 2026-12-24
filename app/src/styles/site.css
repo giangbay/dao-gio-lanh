@@ -412,62 +412,6 @@
   color: var(--muted);
 }
 
-/* ---------- Ô nhóm món ---------- */
-.group-tiles {
-  display: grid;
-  grid-auto-rows: 262px;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 18px;
-}
-
-.group-tile {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--r-card);
-  box-shadow: var(--shadow-2);
-  color: #fff;
-  grid-column: span 2;
-  isolation: isolate;
-}
-
-.group-tile:nth-child(-n + 2) {
-  grid-column: span 3;
-}
-
-.group-tile img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 1s var(--ease);
-}
-
-.group-tile::after {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(transparent 38%, rgb(10 21 46 / 82%));
-  content: "";
-}
-
-.group-tile span {
-  position: absolute;
-  z-index: 1;
-  right: 22px;
-  bottom: 18px;
-  left: 22px;
-  display: grid;
-  font-size: 15px;
-  line-height: 1.4;
-}
-
-.group-tile strong {
-  font: 720 27px/1.2 var(--display);
-  letter-spacing: -0.02em;
-}
-
-.group-tile:hover img {
-  transform: scale(1.07);
-}
-
 /* ---------- Thẻ món ---------- */
 .drink {
   position: relative;
@@ -741,24 +685,6 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 22px;
-}
-
-.drink-rail {
-  display: grid;
-  overflow-x: auto;
-  grid-auto-columns: 252px;
-  grid-auto-flow: column;
-  gap: 20px;
-  margin: 0 calc((100% - 100vw) / 2 + 8px) 0 0;
-  padding: 6px 24px 34px 4px;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  scrollbar-color: #b9cbe8 transparent;
-  scrollbar-width: thin;
-}
-
-.drink-rail > * {
-  scroll-snap-align: start;
 }
 
 /* ---------- Các góc trong quán ---------- */
@@ -2007,40 +1933,6 @@
 
   .cart-button-text {
     display: none;
-  }
-
-  .group-tiles {
-    grid-auto-rows: 172px;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  .group-tile,
-  .group-tile:nth-child(-n + 2) {
-    grid-column: span 1;
-  }
-
-  .group-tile:first-child {
-    grid-column: 1 / -1;
-  }
-
-  .group-tile span {
-    right: 14px;
-    bottom: 12px;
-    left: 14px;
-    font-size: 14px;
-  }
-
-  .group-tile strong {
-    font-size: 21px;
-  }
-
-  .drink-rail {
-    grid-auto-columns: 62vw;
-    gap: 14px;
-    margin-inline: -18px;
-    padding-inline: 18px;
-    scroll-padding: 18px;
   }
 
   .drink-grid {

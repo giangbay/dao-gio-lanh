@@ -364,9 +364,20 @@ export function Thing({ name }) {
   );
 }
 
+const drinkOf = (slug, category) => DRINKS[slug] ?? DRINKS[GROUP[category]] ?? DRINKS["tra-chanh"];
+
+/** Chỉ có chiếc ly đúng màu nước của món, dùng làm hình nhỏ trong danh sách. */
+export function CupMark({ slug, category }) {
+  return (
+    <svg className="cup-mark" viewBox="-34 -40 68 74" width="48" height="52" aria-hidden="true" focusable="false" stroke={INK} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+      {h("g", null, ...cup(drinkOf(slug, category)))}
+    </svg>
+  );
+}
+
 /** Hình trang trí cạnh đoạn chữ, nên trình đọc màn hình bỏ qua. */
 export default function Toon({ scene = "person", slug, category }) {
-  const drink = DRINKS[slug] ?? DRINKS[GROUP[category]] ?? DRINKS["tra-chanh"];
+  const drink = drinkOf(slug, category);
   const [name, ...args] = scene.split(" ");
   return (
     <svg className="toon" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true" focusable="false" stroke={INK} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ "--tint": drink.c }}>

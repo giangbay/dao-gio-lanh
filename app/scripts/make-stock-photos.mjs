@@ -15,12 +15,12 @@ const force = process.argv.includes("--force");
 const quality = (width) => (width > 800 ? 62 : 68);
 mkdirSync(target, { recursive: true });
 
-const plans = Object.entries(photos).map(([key, { photo, file, ratio, widths, flip, focus = [0.5, 0.5] }]) => {
+const plans = Object.entries(photos).map(([key, { photo, file, ratio, widths, flip, zoom = 1, focus = [0.5, 0.5] }]) => {
   const [across, down] = ratio.split(":").map(Number);
   const sizes = widths
     .map((width) => ({ width, height: Math.round((width * down) / across), out: fileURLToPath(new URL(`${key}-${width}.webp`, target)) }))
     .filter(({ out }) => force || !existsSync(out));
-  return { key, photo, file, flip, focus, sizes };
+  return { key, photo, file, flip, zoom, focus, sizes };
 }).filter(({ sizes }) => sizes.length > 0);
 
 async function download(url) {
@@ -29,13 +29,13 @@ async function download(url) {
   return Buffer.from(await response.arrayBuffer());
 }
 
-/** Cắt đúng tỉ lệ quanh điểm chính của ảnh, rồi thu nhỏ. */
-async function crop({ file, flip, focus, sizes }, folder) {
+/** Cắt đúng tỉ lệ quanh điểm chính của ảnh, rồi thu nhỏ. zoom lớn hơn 1 thì chỉ lấy một phần ảnh, để chủ thể to ra. */
+async function crop({ file, flip, zoom, focus, sizes }, folder) {
   const original = join(folder, "goc");
   writeFileSync(original, await download(file));
   const [wide, tall] = execFileSync("identify", ["-format", "%w %h", `${original}[0]`]).toString().split(" ").map(Number);
   for (const { width, height, out } of sizes) {
-    const scale = Math.min(wide / width, tall / height);
+    const scale = Math.min(wide / width, tall / height) / zoom;
     const [w, h] = [Math.round(width * scale), Math.round(height * scale)];
     const [x, y] = [Math.round((wide - w) * focus[0]), Math.round((tall - h) * focus[1])];
     execFileSync("convert", [`${original}[0]`, "-crop", `${w}x${h}+${x}+${y}`, "+repage", ...(flip ? ["-flop"] : []), "-resize", `${width}x${height}!`, "-strip", "-quality", quality(width), "-define", "webp:method=6", out]);

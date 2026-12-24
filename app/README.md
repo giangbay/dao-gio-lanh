@@ -40,6 +40,9 @@ npm test                 # cần MySQL thử ở cổng 3399, xem dưới
 - **Câu nói hay ở trang món** (`src/quotes.json`, `src/components/QuoteCard.jsx`): 10 chủ đề, mỗi chủ đề 10 câu, câu nào cũng ghi người nói.
 - **Ảnh tự căn vào điểm chính** (`src/photoFocus.js`): ảnh có sẵn đã tính trước trong `src/photoFocus.json`; thêm ảnh minh hoạ thì chạy `python3 scripts/find-photo-focus.py` (cần numpy, Pillow). Ảnh quán tải lên thì trình duyệt tự tính.
 - **Vuốt ngang để sang trang** (`src/useSwipePages.js`): chỉ trên màn hình cảm ứng, theo thứ tự `src/sitePages.js`. Vùng có cử chỉ riêng thì thêm `data-no-swipe`.
+- **Kệ "Hôm nay uống gì?"** ở trang chủ (`src/sections/DrinkShelf.jsx`, `src/components/Vessel.jsx`): dựng theo kệ ô trắng ở quầy bar, năm chiếc ly vẽ tay chứa ảnh nguyên liệu và con lật đật. Ảnh (`src/shelfPhotos.js`) và món gợi ý đổi theo ngày ở Hà Nội (`src/today.js`).
+- **"Chọn nhanh vài món"** (`src/sections/PickTray.jsx`): bảng tên món và khay của món đang chọn, gồm bộ ảnh, giá, ly định lượng, năng lượng và ba đoạn kể. Chữ và số lấy từ `productGuides.json`, `recipes.json`.
+- **Đèn chớp** (`src/styles/lights.css`): rê chuột vào nút, liên kết, thẻ thì chớp hai nhịp vàng rồi sáng hẳn; màn cảm ứng thì chớp khi chạm (`src/lights.js`). Máy bật giảm chuyển động thì chỉ đổi màu.
 - **Hiệu ứng rê chuột** nằm chung ở `src/styles/hover.css`; nút hay liên kết mới dùng lớp có sẵn (`button`, `icon-button`, `text-link`) là có hiệu ứng.
 - **Thẻ câu hỏi** (`src/components/Faq.jsx`): mở một thẻ thì các thẻ cùng `name` tự đóng.
 - **Trang Blog** (`src/sections/BlogPage.jsx`): ba danh mục Bài đọc, Dinh dưỡng, Cộng đồng (`src/blogTopics.js`, nhãn cũ như "Công dụng" tự xếp vào đúng danh mục). `/blog?chu-de=dinh-duong` mở một danh mục.

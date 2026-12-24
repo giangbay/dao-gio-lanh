@@ -158,7 +158,7 @@ test("mỗi đoạn kể về món có một hình hoạt hoạ, cảnh có th�
 });
 
 test("ảnh trên thẻ món chỉ để xem: không ảnh nào là liên kết, tên món mới mở trang món", async () => {
-  for (const path of ["/menu", "/menu/tra", "/"]) {
+  for (const path of ["/menu", "/menu/tra"]) {
     const { html } = await get(path);
     const cards = html.split('class="drink-photo"').slice(1).map((part) => part.split('class="drink-copy"'));
     assert.ok(cards.length >= 7, path);
@@ -167,4 +167,8 @@ test("ảnh trên thẻ món chỉ để xem: không ảnh nào là liên kết,
       assert.match(copy, /^[^]*?<a [^>]*href="\/menu\//, path);
     }
   }
+  // Trang chủ: ảnh trong khay chỉ để đổi ảnh, đường vào trang món nằm ở thẻ tên.
+  const [, photos, head] = (await get("/")).html.split(/class="tray-photos"|class="tray-card is-head"/);
+  assert.doesNotMatch(photos, /<a /);
+  assert.match(head, /<a [^>]*href="\/menu\//);
 });

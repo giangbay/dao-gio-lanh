@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useApiResource } from "../api.js";
 import { ADDRESS, FACEBOOK_URL, HOURS_LABEL, MAPS_URL, PHONE, PHONE_TEL, TOPPING_NOTE } from "../cafe.js";
 import BlogCard from "../components/BlogCard.jsx";
-import DrinkCard, { AddButton } from "../components/DrinkCard.jsx";
+import { AddButton } from "../components/DrinkCard.jsx";
 import Icon from "../components/Icon.jsx";
 import { Photo } from "../components/Photo.jsx";
 import ResourceStatus from "../components/ResourceStatus.jsx";
@@ -12,6 +12,8 @@ import { formatPrice } from "../format.js";
 import { BEVERAGE_CATEGORIES, isShopCategory } from "../menuCategories.js";
 import { getMenuItemPath } from "../menuSlug.js";
 import { PHOTOS } from "../photos.js";
+import DrinkShelf from "./DrinkShelf.jsx";
+import PickTray from "./PickTray.jsx";
 
 const CORNERS = [
   { title: "Tầng 2, dưới cây hoa đào", text: "Tường gạch, sofa xanh và cửa kính lùa ra ban công.", photo: PHOTOS.blossom },
@@ -111,44 +113,21 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="home-block" id="menu" aria-labelledby="home-groups">
+      <section className="home-shelf" id="menu" aria-label="Các nhóm món">
         <div className="container">
-          <header className="block-head" data-reveal>
-            <h2 id="home-groups">Hôm nay uống gì?</h2>
-            <Link className="text-link" to="/menu">Xem cả {drinks.length || ""} món</Link>
-          </header>
           <ResourceStatus loading={loading} error={error} />
-          <div className="group-tiles">
-            {groups.map((group, index) => (
-              <Link className={`group-tile is-${group.value}`} to={group.path} key={group.value} data-reveal style={{ "--order": index }}>
-                {/* Ô đầu rộng cả hàng trên điện thoại, các ô sau rộng nửa hàng (hai ô đầu nửa, ba ô sau một phần ba trên máy tính). */}
-                <StockPhoto
-                  name={group.photo}
-                  sizes={index === 0 ? "(max-width: 640px) 100vw, 600px" : index === 1 ? "(max-width: 640px) 50vw, 600px" : "(max-width: 640px) 50vw, 400px"}
-                  alt=""
-                />
-                <span>
-                  <strong>{group.label}</strong>
-                  {group.items.length} món, từ {formatPrice(Math.min(...group.items.map((item) => item.price)))}
-                </span>
-              </Link>
-            ))}
-          </div>
+          {groups.length > 0 && <DrinkShelf groups={groups} total={drinks.length} />}
         </div>
       </section>
 
       {drinks.length > 0 && (
         <section className="home-block is-mist" id="chon-nhanh" aria-labelledby="home-picks">
           <div className="container">
-            <header className="block-head" data-reveal>
+            <header className="block-head">
               <h2 id="home-picks">Chọn nhanh vài món</h2>
-              <p>Bấm dấu cộng là món vào giỏ. {TOPPING_NOTE}.</p>
+              <p>Bấm tên món để xem ảnh, vị và công thức. Bấm dấu cộng là món vào giỏ. {TOPPING_NOTE}.</p>
             </header>
-            <div className="drink-rail">
-              {pickDrinks(drinks, 10).map((item, index) => (
-                <DrinkCard item={item} key={item.id} order={index} sizes="(max-width: 760px) 62vw, 260px" />
-              ))}
-            </div>
+            <PickTray items={pickDrinks(drinks, 10)} />
           </div>
         </section>
       )}

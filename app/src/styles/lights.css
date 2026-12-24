@@ -1,0 +1,122 @@
+/*
+ * Đèn bảng hiệu: rê chuột vào nút, liên kết hay thẻ thì nó chớp hai nhịp rồi sáng hẳn, như dây đèn vàng trước cửa quán lúc bật.
+ * Nhịp chớp nằm trong đường chuyển --den (sáng, tắt, sáng, mờ, sáng), nên không đụng tới hiệu ứng hiện ra của từng phần tử.
+ * Mỗi lần chỉ hai nhịp trong hơn nửa giây, dưới ngưỡng ba nhịp một giây của chuẩn tiếp cận. Màn cảm ứng: xem src/lights.js.
+ */
+:root {
+  --den: var(--ease);
+  --glow: 0 0 0 4px rgb(255 201 77 / 38%), 0 10px 30px -6px rgb(255 178 40 / 90%);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --den: linear(0, 1 12%, 0.1 27%, 1 43%, 0.3 57%, 1 76%);
+  }
+}
+
+@media (hover: hover) {
+  :is(a, button, summary):hover:not(:disabled) {
+    transition:
+      color 0.62s var(--den), background-color 0.62s var(--den), border-color 0.62s var(--den), box-shadow 0.62s var(--den),
+      outline-color 0.62s var(--den), text-decoration-color 0.62s var(--den),
+      background-size 0.4s var(--ease), background-position 0.75s var(--ease), padding 0.3s var(--ease),
+      translate 0.35s var(--spring), scale 0.3s var(--spring), rotate 0.4s var(--spring), transform 0.25s var(--ease), opacity 0.25s;
+  }
+
+  /* ---------- Nút đặc: xanh biển số thành vàng bóng đèn ---------- */
+  :is(.button:not(.button-outline, .button-danger, .is-added), .add-drink:not(.is-added), .cart-button, .dish-plus, .pick-count .pick-add, .page-dock .dock-next):hover:not(:disabled) {
+    border-color: transparent;
+    background-color: var(--bulb);
+    box-shadow: var(--glow);
+    color: var(--night);
+  }
+
+  .cart-button:hover b {
+    background: var(--night);
+    color: #fff;
+  }
+
+  /* Nút vốn đã vàng thì sáng lên thành trắng ấm. */
+  .picks-list li[data-chosen] .add-drink:not(.is-added):hover {
+    background-color: #fff8e4;
+  }
+
+  .button-danger:hover:not(:disabled) {
+    background-color: #d8382f;
+    box-shadow: 0 0 0 4px rgb(216 56 47 / 24%), 0 10px 26px -8px rgb(179 38 30 / 80%);
+  }
+
+  /* ---------- Nút viền, nút biểu tượng, thẻ chọn: bật nền xanh, quầng vàng ---------- */
+  :is(.button-outline, .icon-button, .page-dock button:not(.dock-next), .card-turn, .gallery-turn button):hover:not(:disabled) {
+    border-color: transparent;
+    background-color: var(--plate);
+    box-shadow: var(--glow);
+    color: #fff;
+  }
+
+  :is(.topic-tabs a, .family-tabs button, .menu-bar nav a, .segmented button, .auth-tabs button, .ordering-switch button, .revenue-report-tabs button):not([aria-current], [aria-pressed="true"], [aria-selected="true"], .active, .is-active, :disabled):hover {
+    background-color: #fff3d2;
+    box-shadow: 0 0 0 2px var(--bulb), 0 10px 22px -10px rgb(255 178 40 / 80%);
+    color: var(--ink);
+  }
+
+  /* ---------- Thanh trang và liên kết chữ ---------- */
+  .site-links a:not([aria-current="page"]):hover {
+    background-color: #fff3d2;
+    color: var(--plate-dark);
+  }
+
+  :is(.text-link, .content-back, .crumbs a, .prose a, .menu-links a):hover {
+    color: var(--rose);
+  }
+
+  :is(p, dd, small, address, figcaption, .prose li, .home-visit-card) a:not(.button):hover {
+    color: var(--rose);
+  }
+
+  :is(.home-shelf, .home-steps, .site-foot, .policy-dark, .is-night, .menu-head, .ad-slot, .work-side) a:not(.button, .brand, .cubby-pick):hover {
+    color: var(--bulb);
+  }
+
+  .account-toggle:hover {
+    background-color: var(--blossom);
+    box-shadow: var(--glow);
+  }
+
+  /* ---------- Thẻ: viền đèn chạy quanh, thẻ đứng yên ---------- */
+  :is(.drink, .tile, .story-card, .mini-drink, .story-teaser, .corners figure, .dish:not(.is-soldout), .pick-card, .product-turn a, .faq details, .tray-photos button, .picks-list li:not([data-chosen]), .cubby-pick) {
+    outline: 3px solid rgb(255 201 77 / 0%);
+    outline-offset: 0;
+  }
+
+  :is(.drink, .tile, .story-card, .mini-drink, .story-teaser, .corners figure, .dish:not(.is-soldout), .pick-card, .product-turn a, .faq details, .tray-photos button, .picks-list li:not([data-chosen]), .cubby-pick):hover {
+    outline-color: var(--bulb);
+    transition:
+      outline-color 0.62s var(--den), box-shadow 0.62s var(--den), background-color 0.62s var(--den), color 0.3s,
+      translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.3s var(--spring), transform 0.3s var(--ease);
+  }
+
+  :is(.drink, .tile, .story-card, .story-teaser, .corners figure, .pick-card, .product-turn a):hover {
+    box-shadow: 0 18px 44px -14px rgb(255 170 30 / 62%), var(--shadow-1);
+  }
+
+  .picks-list li:not([data-chosen]):hover {
+    background-color: #fff8e4;
+  }
+
+  .cubby-pick:hover {
+    background-color: var(--bulb);
+    color: var(--night);
+  }
+
+  /* Đèn trong ô kệ cũng chớp trước khi sáng. */
+  .cubby:hover::before {
+    transition: opacity 0.62s var(--den);
+  }
+
+  .cubby:hover::after {
+    background: #fffdf4;
+    box-shadow: 0 0 26px 9px rgb(255 201 77 / 95%);
+    transition: box-shadow 0.62s var(--den), background 0.62s var(--den);
+  }
+}

@@ -6,7 +6,7 @@ const TOP = 14;
 const TALL = 118; // chiều cao phần chứa nước trong ly, theo đơn vị của khung vẽ
 
 /** Ly vẽ theo đúng tỉ lệ: mỗi nguyên liệu lỏng hay đặc là một tầng, cao theo số ml; đá là những viên nổi. */
-function MeasuredGlass({ rows }) {
+export function MeasuredGlass({ rows }) {
   const layers = rows.filter(({ key, ml }) => key !== "da" && ml >= 3);
   const ice = rows.find(({ key }) => key === "da");
   const total = layers.reduce((sum, { ml }) => sum + ml, 0);
