@@ -339,5 +339,8 @@
   "ke-tra-3": [0.53, 0.42],
   "ke-sua-chua-1": [0.42, 0.6],
   "ke-sua-chua-2": [0.58, 0.36],
-  "ke-sua-chua-3": [0.45, 0.55]
+  "ke-sua-chua-3": [0.45, 0.55],
+  "giua-cach-lam-tra-dao-cam-sa": [0.45, 0.39],
+  "them-cach-lam-tra-dao-cam-sa": [0.39, 0.55],
+  "bia-cach-lam-tra-dao-cam-sa": [0.53, 0.34]
 }

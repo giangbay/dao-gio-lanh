@@ -1,0 +1,1 @@
+import{r,f as n}from"./index-CcKXPF4S.js";function c(){const[s,o]=r.useState({menu:[],loading:!0,error:""}),e=r.useCallback(()=>n("/menu").then(t=>o({menu:t,loading:!1,error:""})).catch(t=>o(a=>({...a,loading:!1,error:t.message}))),[]);return r.useEffect(()=>(e(),window.addEventListener("focus",e),()=>window.removeEventListener("focus",e)),[e]),{...s,reload:e}}export{c as u};

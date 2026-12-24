@@ -18,6 +18,7 @@ Mỗi bài giữ một từ khoá chính riêng để các bài không tranh nha
 | /blog/cach-lam-ca-phe-muoi-tai-nha | cách làm cà phê muối | cách pha cà phê muối tại nhà, cách làm kem muối, công thức cà phê muối, kem muối bằng whipping cream |
 | /blog/bac-xiu-la-gi | bạc xỉu là gì | nguồn gốc bạc xỉu, bạc xỉu khác cà phê sữa, bạc tẩy xỉu, bạc xỉu hà nội |
 | /blog/cach-lam-cold-brew-tai-nha | cách làm cold brew | cách làm cold brew tại nhà, tỉ lệ cold brew, cold brew ủ bao lâu, cold brew để được bao lâu |
+| /blog/cach-lam-tra-dao-cam-sa | cách làm trà đào cam sả | cách pha trà đào cam sả tại nhà, công thức trà đào cam sả, trà đào cam sả bao nhiêu đường, bảo quản đào ngâm đã mở |
 
 ### Bài công dụng theo món (41 bài, 23/12/2026)
 
@@ -78,7 +79,6 @@ Mỗi món có ít nhất 2 bài, hiện ở cột "Đọc về món này" trên
 | Hẹn nhóm, sinh nhật nhỏ ở tầng 2 | quán cafe đống đa đi nhóm | cafe họp nhóm tây sơn | Không trùng ý với bài không gian: tập trung vào gọi món cho nhóm |
 | Đồ uống không cà phê, ít caffeine | đồ uống không caffeine hà nội | trà hoa cúc, nước ép | Phải khác góc bài trà |
 | Coldbrew khác cà phê pha phin thế nào | coldbrew là gì | coldbrew hà nội | |
-| Cách làm trà đào cam sả tại nhà | cách làm trà đào cam sả | cách pha trà đào cam sả tại nhà, công thức trà đào cam sả, bảo quản đào ngâm đã mở | Đã viết, nháp ở seo/nhap/cach-lam-tra-dao-cam-sa.md (24/12 tối); chờ đủ 2 ảnh minh hoạ rồi đăng |
 
 Thông tin trang đứng đầu (21/12/2026): tìm "quán cafe Tây Sơn", "cafe ngồi học Ngã Tư Sở", "cafe Đống Đa" chủ yếu ra bài danh sách của toplist.vn, greensm.com, vinwonders.com, vietcetera.com và trang quán trên foody.vn. Khoảng trống: trang của chính một quán, có giá thật và mô tả món rõ ràng.
 
@@ -110,6 +110,7 @@ Thông tin trang đứng đầu (21/12/2026): tìm "quán cafe Tây Sơn", "cafe
 
 | Ngày | Bài | Từ khoá chính |
 |---|---|---|
+| 2026-12-25 | cach-lam-tra-dao-cam-sa (lượt chạy thêm đêm 25/12: đăng bản nháp 24/12, 3 ảnh Burst do phiên làm website thêm; GBP 2026-12-25-dem, chỉ Google) | cách làm trà đào cam sả |
 | 2026-12-25 | (lượt 0:50, không đăng bài: vẫn bị chặn tải ảnh từ kho ảnh; nháp trà đào cam sả còn chờ; GBP 2026-12-25-sang qua Buffer, cả Facebook và Google) | — |
 | 2026-12-24 | cach-lam-tra-dao-cam-sa (lượt tối, CHƯA đăng: máy chạy không tải được ảnh từ kho ảnh, lưu nháp ở seo/nhap; GBP 2026-12-24-toi) | cách làm trà đào cam sả |
 | 2026-12-24 | cach-lam-cold-brew-tai-nha (lượt trưa, đăng ngay; + link từ bài cold brew 25k; GBP 2026-12-24-trua) | cách làm cold brew |
