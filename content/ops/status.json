@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T01:05:00+07:00",
+  "updated": "2026-12-25T01:15:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -27,7 +27,7 @@
           "status": "ok"
         },
         {
-          "text": "Bài 4 · 5 · 6 (T2, T4, T6) · 23/12: cà phê muối là gì, bạc xỉu là gì · 24/12: cách làm cà phê muối, cách làm cold brew",
+          "text": "Bài 4 · 5 · 6 (T2, T4, T6) · 23/12: cà phê muối là gì, bạc xỉu là gì · 24/12: cách làm cà phê muối, cách làm cold brew · 25/12: cách làm trà đào cam sả",
           "status": "ok"
         },
         {
@@ -85,8 +85,8 @@
       "name": "Nội dung SEO",
       "desc": "blog + bài Google Business Profile",
       "schedule": "Mỗi ngày 7:37 · 11:37 · 17:37",
-      "lastRun": "2026-12-25T01:05:00+07:00",
-      "lastResult": "Lượt 25/12 (chạy lúc 0:50): chưa đăng bài blog mới vì máy chạy vẫn bị chặn tải ảnh từ các kho ảnh; bài trà đào cam sả vẫn nằm ở bản nháp. Bài cà phê buổi sáng đã đăng lên Facebook và Google Business Profile qua Buffer."
+      "lastRun": "2026-12-25T01:15:00+07:00",
+      "lastResult": "Lượt chạy thêm đêm 25/12: đã đăng bài \"Cách làm trà đào cam sả tại nhà\" (đủ 3 ảnh Burst) và 1 bài Google Business Profile qua Buffer dẫn tới bài này. Facebook để lượt sáng."
     },
     {
       "icon": "🛠️",
@@ -172,6 +172,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-25T01:15:00+07:00",
+      "who": "Đội nội dung SEO",
+      "text": "Lượt chạy thêm đêm 25/12: đăng bài hướng dẫn \"Cách làm trà đào cam sả tại nhà\" từ bản nháp 24/12, với 3 ảnh Burst do phiên làm website thêm (đã xem bằng mắt, sửa lời tả một ảnh cho đúng). Bài đã mở được trên cafe448.com/blog/cach-lam-tra-dao-cam-sa với đủ 3 ảnh. Google Business Profile: 1 bài qua Buffer, ảnh tầng 2, nút Tìm hiểu thêm dẫn tới bài, trạng thái đã gửi. Không đăng Facebook. Chưa chạy được bộ bài kiểm tra vì máy chạy không tải được MySQL thử; đã tự kiểm ảnh, link ảnh không trùng và câu trích.",
+      "commit": ""
+    },
     {
       "at": "2026-12-25T01:05:00+07:00",
       "who": "Đội nội dung SEO",
@@ -284,12 +290,6 @@
       "at": "2026-12-21T21:51:00+07:00",
       "who": "Claude",
       "text": "Đăng thêm 10 bài blog (nước ép, sinh tố, cold brew, trà gừng – hoa cúc, đồ uống buổi tối, món từ 30k, sữa chua – hướng dương, uống gì theo giờ, gọi món cho nhóm, địa chỉ quán). Blog có 14 bài",
-      "commit": ""
-    },
-    {
-      "at": "2026-12-21T21:42:00+07:00",
-      "who": "Claude",
-      "text": "Nối Google Business Profile vào Supermetrics. 28 ngày qua: 182 lượt xem hồ sơ, 17 lượt hỏi đường, 4 lượt vào website",
       "commit": ""
     }
   ]
