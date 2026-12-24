@@ -4,7 +4,8 @@ import { stockPhotoOf } from "../stockPhotos.js";
 import { TopicChip } from "./StoryTile.jsx";
 import { focusStyle } from "../photoFocus.js";
 
-const localSrcSet = (cover) => {
+/** Các cỡ của ảnh bìa có sẵn trên web, để trình duyệt chọn cỡ vừa khung. */
+export const localSrcSet = (cover) => {
   const [, base] = /^(\/photos\/.+)-\d+\.webp$/.exec(cover) ?? [];
   if (!base) return undefined;
   const widths = stockPhotoOf(cover)?.widths ?? [480, 800];

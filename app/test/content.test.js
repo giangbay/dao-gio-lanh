@@ -43,6 +43,6 @@ test("món nào cũng có ảnh minh hoạ riêng; ảnh nào cũng lưu trên m
 });
 
 test("các liên kết #menu, #khong-gian, #ghe-quan của trang cũ vẫn có chỗ đến ở trang chủ", () => {
-  const home = readFileSync(join(appRoot, "src/sections/HomePage.jsx"), "utf8");
+  const home = ["HomePage.jsx", "house/SecondFloor.jsx", "house/Balcony.jsx"].map((file) => readFileSync(join(appRoot, "src/sections", file), "utf8")).join("");
   for (const id of ["menu", "khong-gian", "ghe-quan"]) assert.match(home, new RegExp(`id="${id}"`));
 });

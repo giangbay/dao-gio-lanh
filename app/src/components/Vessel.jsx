@@ -113,3 +113,16 @@ export function Doll() {
     </svg>
   );
 }
+
+/** Con lật đật nhỏ, chỉ có thân và mặt, dùng làm dấu chỉ chỗ. */
+export function DollMark() {
+  return (
+    <svg className="doll-mark" viewBox="30 22 140 208" width="30" height="44" aria-hidden="true" focusable="false">
+      <circle className="doll-red" cx="100" cy="162" r="64" />
+      <circle className="doll-white" cx="100" cy="74" r="49" />
+      <circle className="doll-skin" cx="100" cy="78" r="35" />
+      <path className="doll-hair" d="M66 72Q70 44 100 44Q130 44 134 72Q120 58 104 60Q98 52 92 60Q78 58 66 72Z" />
+      <circle className="doll-ink" cx="87" cy="81" r="6" /><circle className="doll-ink" cx="113" cy="81" r="6" />
+    </svg>
+  );
+}

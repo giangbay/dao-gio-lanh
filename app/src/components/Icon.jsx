@@ -1,5 +1,7 @@
 const PATHS = {
   home: <><path d="m3 10.5 9-7 9 7" /><path d="M5 9v11h14V9M9.5 20v-6h5v6" /></>,
+  stairs: <path d="M3.5 20h4.5v-4.5h4.5V11H17V6.5h3.5" />,
+  door: <><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3.5 21h17" /><path d="M14.5 12v1.5" /></>,
   cup: <><path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z" /><path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2m4-2v2" /></>,
   shop: <><path d="M4 8h16l-1 12H5L4 8Z" /><path d="M9 8a3 3 0 0 1 6 0" /></>,
   bag: <><path d="M5 8h14l1 12H4L5 8Z" /><path d="M9 10V7a3 3 0 0 1 6 0v3" /></>,

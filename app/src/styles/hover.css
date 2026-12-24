@@ -87,22 +87,22 @@
   }
 
   /* ---------- Liên kết chữ ---------- */
-  :is(p, dd, small, address, figcaption, .detail, .prose li, .photo-credits li, .admin-seo-check, .admin-section-heading, .home-visit-card, .menu-review-login-note) a:not(.button),
+  :is(p, dd, small, address, figcaption, .detail, .prose li, .photo-credits li, .admin-seo-check, .admin-section-heading, .menu-review-login-note) a:not(.button),
   .prose a,
   .text-link,
   .content-back,
-  .ticket li span a,
+  .sidewalk-board li span a,
   .work li > a:not([class]),
   .work li > div > a:not([class]) {
     background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 2px no-repeat;
     transition: background-size 0.4s var(--ease), color 0.2s, text-decoration-color 0.2s;
   }
 
-  :is(p, dd, small, address, figcaption, .detail, .prose li, .photo-credits li, .admin-seo-check, .admin-section-heading, .home-visit-card, .menu-review-login-note) a:not(.button):hover,
+  :is(p, dd, small, address, figcaption, .detail, .prose li, .photo-credits li, .admin-seo-check, .admin-section-heading, .menu-review-login-note) a:not(.button):hover,
   .prose a:hover,
   .text-link:hover,
   .content-back:hover,
-  .ticket li span a:hover,
+  .sidewalk-board li span a:hover,
   .work li > a:not([class]):hover,
   .work li > div > a:not([class]):hover {
     background-size: 100% 2px;
@@ -110,7 +110,7 @@
     text-decoration-color: transparent;
   }
 
-  :is(.is-night, .policy-dark, .site-foot, .menu-head, .home-steps, .ad-slot, .mag-hero.is-quan) :is(a:not(.button), .text-link):hover {
+  :is(.is-night, .policy-dark, .site-foot, .menu-head, .second-floor, .balcony-copy, .ad-slot, .mag-hero.is-quan) :is(a:not(.button), .text-link):hover {
     color: var(--bulb);
   }
 

@@ -29,7 +29,7 @@ export default function DrinkShelf({ groups, total }) {
   return (
     <div className="shelf-wall">
       <header className="block-head shelf-head">
-        <h2 id="home-groups">Hôm nay uống gì?</h2>
+        <h2 id="home-groups" tabIndex={-1}>Hôm nay uống gì?</h2>
         <p suppressHydrationWarning>{dayLabel()}. Mỗi ngày kệ đổi ảnh và đổi món gợi ý.</p>
       </header>
       <ul className="cubbies">

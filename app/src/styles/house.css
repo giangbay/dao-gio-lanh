@@ -1,0 +1,1218 @@
+/* ---------- Trang chủ là căn nhà 448: vỉa hè, tầng 1, cầu thang, tầng 2, ban công (src/sections/house) ---------- */
+
+/* Trời ở vỉa hè và ban công theo buổi trong ngày ở Hà Nội. --lit: đèn sáng tới đâu, 0 là tắt, 1 là đêm. */
+.house {
+  --sky-1: #a5cdf6;
+  --sky-2: #eef6ff;
+  --on-sky: var(--ink);
+  --row: #c2d0e5;
+  --row-2: #d3deee;
+  --wall: #f4e9d5;
+  --wall-shade: #e2d2b6;
+  --ground: #cfc6b8;
+  --ground-2: #bdb3a3;
+  --lit: 0.18;
+  --wood: #b98350;
+  --wood-dark: #5b3a26;
+
+  position: relative;
+}
+
+.house[data-time="morning"] {
+  --sky-1: #bcdcfb;
+  --sky-2: #ffe9d2;
+}
+
+.house[data-time="evening"] {
+  --sky-1: #9db9ee;
+  --sky-2: #ffcfa6;
+  --row: #b3b2cd;
+  --row-2: #c9c1d4;
+  --wall: #f2dcc0;
+  --wall-shade: #dcc09c;
+  --lit: 0.7;
+}
+
+.house[data-time="night"] {
+  --sky-1: #081431;
+  --sky-2: #2b4d90;
+  --on-sky: #fff;
+  --row: #152752;
+  --row-2: #1d3365;
+  --wall: #7d7a90;
+  --wall-shade: #64627c;
+  --ground: #2e3656;
+  --ground-2: #252c49;
+  --lit: 1;
+}
+
+/* Liên kết tới một phòng thì phòng đó nằm sát dưới đầu trang, không lộ phòng trước. */
+.house section {
+  scroll-margin-top: 1px;
+}
+
+/* ---------- Vỉa hè ---------- */
+.street {
+  --go: 0;
+  --open: var(--go);
+
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(620px, calc(100dvh - var(--app-chrome-height)), 900px);
+  background: linear-gradient(var(--sky-1), var(--sky-2) 86%);
+  color: var(--on-sky);
+  isolation: isolate;
+}
+
+.street[data-phase] {
+  z-index: 30;
+}
+
+.street:is([data-phase="opening"], [data-phase="through"]) {
+  --open: 1;
+}
+
+/* Mặt vỉa hè lát gạch. */
+.street::after {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 96px;
+  border-top: 5px solid var(--ground-2);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 62px, var(--ground-2) 62px 64px) 0 0 / 100% 32px,
+    repeating-linear-gradient(90deg, transparent 0 30px, var(--ground-2) 30px 32px, transparent 32px 64px) 0 32px / 100% 32px,
+    repeating-linear-gradient(transparent 0 30px, var(--ground-2) 30px 32px),
+    var(--ground);
+  background-repeat: repeat-x, repeat-x, repeat, repeat;
+  content: "";
+}
+
+/* Nhà bên cạnh kéo cửa cuốn. */
+.street-row {
+  position: absolute;
+  z-index: -2;
+  right: 0;
+  bottom: 96px;
+  left: 0;
+  height: 40%;
+  background:
+    linear-gradient(var(--row), var(--row)) 0 100% / 27% 100% no-repeat,
+    linear-gradient(var(--row-2), var(--row-2)) 27% 100% / 22% 78% no-repeat,
+    linear-gradient(var(--row-2), var(--row-2)) 100% 100% / 24% 88% no-repeat;
+  mask: repeating-linear-gradient(#000 0 11px, rgb(0 0 0 / 82%) 11px 13px);
+}
+
+.street > .container {
+  display: grid;
+  min-height: inherit;
+  column-gap: 40px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
+}
+
+.street-copy {
+  align-self: center;
+  padding: 44px 0 26px;
+}
+
+.street h1 {
+  font-size: clamp(2.5rem, 4.1vw, 3.9rem);
+  font-weight: 760;
+  letter-spacing: -0.038em;
+  line-height: 1.18;
+}
+
+.street-copy > p:first-of-type {
+  max-width: 44ch;
+  margin: 18px 0 24px;
+  font-size: 18.5px;
+}
+
+.street-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 20px 0 0;
+  gap: 6px 22px;
+  font-weight: 600;
+}
+
+.street-where a {
+  display: inline-flex;
+  align-items: center;
+  color: inherit;
+  gap: 7px;
+}
+
+.street-where .icon {
+  width: 19px;
+  height: 19px;
+}
+
+.street-where .open-now {
+  color: inherit;
+  font-size: 16px;
+}
+
+/* Bảng phấn đứng ngoài vỉa hè, chân gỗ. */
+.sidewalk-board {
+  position: relative;
+  width: 330px;
+  align-self: end;
+  padding: 14px 16px 10px;
+  margin: 0 0 40px 10px;
+  border: 9px solid #a8713f;
+  border-radius: 8px;
+  background: #1c2b29;
+  box-shadow: 0 16px 20px -14px rgb(6 16 40 / 70%);
+  color: #fff;
+}
+
+.sidewalk-board::before,
+.sidewalk-board::after {
+  position: absolute;
+  bottom: -30px;
+  width: 11px;
+  height: 24px;
+  background: #8a5a30;
+  content: "";
+}
+
+.sidewalk-board::before { left: 4px; transform: skewX(12deg); }
+.sidewalk-board::after { right: 4px; transform: skewX(-12deg); }
+
+.sidewalk-board p {
+  margin: 0 0 4px;
+  color: var(--bulb);
+  font: 720 19px/1.25 var(--display);
+}
+
+.sidewalk-board ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.sidewalk-board li {
+  display: flex;
+  align-items: center;
+  padding: 7px 0;
+  gap: 11px;
+}
+
+.sidewalk-board li + li {
+  border-top: 1.5px dashed rgb(255 255 255 / 24%);
+}
+
+.sidewalk-board img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.sidewalk-board li > span {
+  display: grid;
+  flex: 1;
+  line-height: 1.3;
+}
+
+.sidewalk-board li a {
+  color: #fff;
+  font-weight: 650;
+}
+
+.sidewalk-board li b {
+  color: #c9d6d3;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+.sidewalk-board .add-drink:not(.button) {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+}
+
+.sidewalk-board .add-drink:not(.is-added) {
+  background: var(--bulb);
+  color: var(--night);
+}
+
+/* ---------- Mặt tiền ---------- */
+.facade {
+  position: relative;
+  width: min(48vw, 600px, calc((100dvh - var(--app-chrome-height) - 92px) * 0.947));
+  min-width: 440px;
+  align-self: end;
+  margin-bottom: 26px;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  transform-origin: 50% 74%;
+}
+
+.facade > svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: auto;
+}
+
+.facade > .facade-lights {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  pointer-events: none;
+}
+
+.facade text {
+  font-family: var(--plate-font);
+  font-weight: 800;
+}
+
+.facade .wall { fill: var(--wall); }
+.facade .wall-shade { fill: var(--wall-shade); }
+.facade .slab { fill: var(--wall-shade); }
+.facade .tank { fill: #dfe6ef; stroke: #aab7ca; stroke-width: 3; }
+.facade .room { fill: #a9644f; }
+.facade .room-brick { fill: none; stroke: rgb(255 224 205 / 28%); stroke-width: 2; }
+.facade .trunk { fill: none; stroke: #4f2f22; stroke-linecap: round; stroke-width: 8; }
+.facade .blossoms { fill: #f6b3c4; }
+.facade .blossoms circle:nth-child(3n) { fill: #fcd3dc; }
+.facade .window-frame { fill: rgb(255 224 150 / calc(var(--lit) * 26%)); stroke: #f7f3ea; stroke-width: 7; }
+.facade .iron { fill: none; stroke: #232a3b; stroke-width: 4; }
+.facade .signboard > rect { fill: #7a4d2e; stroke: #4c2d19; stroke-width: 6; }
+.facade .planks { fill: none; stroke: rgb(58 32 16 / 62%); stroke-width: 2.4; }
+.facade .sign-cafe { fill: #fff; font-size: 118px; letter-spacing: -2px; }
+.facade .sign-number { fill: #fff; font-size: 62px; }
+.facade .sign-street { fill: #fff; font-size: 26px; }
+.facade .signboard text { filter: drop-shadow(0 0 calc(var(--lit) * 9px) rgb(214 228 255 / 95%)); }
+.facade .sign-cup { fill: #fff; }
+.facade .sign-cup-line { fill: none; stroke: #fff; stroke-linecap: round; stroke-width: 4.5; }
+.facade .canopy { fill: #f0b93a; }
+.facade .house-number rect { fill: var(--plate); }
+.facade .house-number .line { fill: none; stroke: #fff; stroke-width: 2.5; }
+.facade .house-number text { fill: #fff; font-size: 27px; text-anchor: middle; }
+.facade .house-number .small { font-size: 12px; letter-spacing: 0.02em; }
+.facade .poster rect { fill: #f6b92f; }
+.facade .poster text { fill: #17553a; font-size: 18px; text-anchor: middle; }
+.facade .poster .is-red { fill: #b3202b; font-size: 21px; }
+.facade .poster-glass { fill: #e2543f; }
+.facade .poster-straw { fill: none; stroke: #17553a; stroke-width: 3.4; }
+.facade .door-back { fill: #cfd8e6; }
+.facade .wire { fill: none; stroke: #39404f; stroke-width: 2.4; }
+.facade .bulb { fill: #ffd979; }
+.facade .halo { fill: #ffc94d; opacity: calc(var(--lit) * 0.5); }
+.facade .step { fill: #f1efe8; }
+.facade .step-tiles { fill: none; stroke: #4c74b4; stroke-width: 3; }
+.facade .step-wood { fill: #8a5a34; }
+.facade .plant { fill: #3f7d4d; }
+.facade .plant .pot { fill: #d8dfe9; }
+
+.bulbs g {
+  animation: bulb-start 0.7s calc(300ms + var(--i) * 70ms) backwards;
+}
+
+@keyframes bulb-start {
+  0%, 38%, 58% { opacity: 0.15; }
+  24%, 48%, 100% { opacity: 1; }
+}
+
+/* Ô cửa: ảnh tầng 1 thật, phía trước là hai cánh kính trượt. */
+.door {
+  position: absolute;
+  top: 56.84%;
+  left: 26.39%;
+  overflow: hidden;
+  width: 47.22%;
+  height: 34.47%;
+  padding: 0;
+  border: 0;
+  background: #26303f;
+  cursor: pointer;
+}
+
+.door > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+  scale: calc(1.02 + var(--open) * 0.1);
+}
+
+.glass-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  border: 5px solid #dfe6ef;
+  background: linear-gradient(112deg, rgb(255 255 255 / 34%) 0 18%, rgb(214 230 250 / 16%) 18% 46%, rgb(255 255 255 / 26%) 46% 58%, rgb(214 230 250 / 14%) 58%);
+}
+
+.glass-panel::after {
+  position: absolute;
+  top: 46%;
+  right: 6px;
+  width: 5px;
+  height: 22%;
+  border-radius: 3px;
+  background: #f4f7fb;
+  box-shadow: 0 1px 3px rgb(14 29 60 / 50%);
+  content: "";
+}
+
+.glass-panel.is-left {
+  left: 0;
+  transform: translateX(calc(var(--open) * -86%));
+}
+
+.glass-panel.is-right {
+  right: 0;
+  transform: translateX(calc(var(--open) * 86%));
+}
+
+.glass-panel.is-right::after {
+  right: auto;
+  left: 6px;
+}
+
+.glass-panel em {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  padding: 7px 10px 8px;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 4px 10px -3px rgb(14 29 60 / 50%);
+  color: var(--ink);
+  font: 700 13px/1.25 var(--sans);
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.glass-panel em .icon {
+  width: 17px;
+  height: 17px;
+  color: #c07a00;
+}
+
+.glass-panel em small {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 560;
+}
+
+.street:is([data-phase="opening"], [data-phase="through"]) .glass-panel {
+  transition: transform 0.52s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+@media (hover: hover) {
+  .street:not([data-phase]) .door:hover {
+    --open: max(var(--go), 0.28);
+
+    box-shadow: 0 0 0 4px var(--bulb), 0 0 40px 10px rgb(255 201 77 / 60%);
+  }
+
+  .door .glass-panel {
+    transition: transform 0.35s var(--ease);
+  }
+}
+
+/* Bấm vào cửa: đi xuyên qua cửa vào tầng 1. */
+.street[data-phase="through"] .facade {
+  transform: scale(5.4);
+  transition: transform 0.58s cubic-bezier(0.6, 0, 0.9, 0.5);
+}
+
+.street-cover {
+  position: fixed;
+  z-index: 5;
+  top: var(--app-chrome-height);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--plate);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.street[data-phase="through"] .street-cover {
+  opacity: 1;
+  transition: opacity 0.26s 0.28s ease-in;
+}
+
+.street[data-phase="inside"] .street-cover {
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+}
+
+/* ---------- Tầng 1: mặt quầy trắng đứng trên sàn gỗ ---------- */
+.home-shelf {
+  border-top: 14px solid var(--wood);
+}
+
+.home-shelf h2:focus {
+  outline: 0;
+}
+
+.home-counter {
+  position: relative;
+  padding: clamp(30px, 3.6vw, 52px) 0 36px;
+  background: linear-gradient(var(--plate), #173f86);
+  color: #fff;
+  isolation: isolate;
+}
+
+.home-counter::after {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 92px;
+  border-top: 7px solid #8a6034;
+  background: repeating-linear-gradient(90deg, #cda06a 0 148px, #bb8d57 148px 150px, #d3a873 150px 290px, #bb8d57 290px 292px);
+  content: "";
+}
+
+.home-counter .block-head :is(h2, p) {
+  color: #fff;
+}
+
+.home-counter .block-head {
+  margin-bottom: 40px;
+}
+
+.counter-top {
+  position: relative;
+  padding: 24px 24px 30px;
+  background: repeating-linear-gradient(#f5f8fd 0 46px, #dbe4f1 46px 49px);
+  box-shadow: 0 26px 26px -20px rgb(40 24 8 / 75%);
+  color: var(--ink);
+}
+
+/* Mặt đá trắng chìa ra ngoài thân quầy. */
+.counter-top::before {
+  position: absolute;
+  top: -20px;
+  right: -14px;
+  left: -14px;
+  height: 20px;
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(#fff, #e3eaf4);
+  box-shadow: 0 9px 12px -6px rgb(14 29 60 / 40%);
+  content: "";
+}
+
+/* ---------- Cầu thang gỗ: ba bậc là ba bước đặt món ---------- */
+.stairs {
+  overflow: hidden;
+  padding-top: clamp(44px, 5vw, 70px);
+  background: repeating-linear-gradient(90deg, #3d2a22 0 34px, #2f201a 34px 36px, #45302670 36px 74px, #2f201a 74px 76px), #3d2a22;
+  color: #fff;
+}
+
+.stairs > .container {
+  display: grid;
+  min-height: 390px;
+  align-content: end;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stairs h2 {
+  max-width: 12ch;
+  color: #fff;
+  font-size: clamp(1.9rem, 3.1vw, 2.75rem);
+  grid-area: 1 / 1;
+}
+
+.stairs .button {
+  justify-self: start;
+  align-self: start;
+  margin-top: calc(2 * clamp(1.9rem, 3.1vw, 2.75rem) * 1.2 + 18px);
+  background: #fff;
+  color: var(--plate-dark);
+  grid-area: 1 / 1;
+}
+
+.stairs ol {
+  display: grid;
+  align-items: end;
+  padding: 0;
+  margin: 0;
+  grid-area: 1 / 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  pointer-events: none;
+}
+
+.stairs li {
+  position: relative;
+  display: grid;
+  min-height: calc(150px + var(--step) * 104px);
+  align-content: start;
+  padding: 30px 24px 22px 26px;
+  background: linear-gradient(90deg, #e4d8c8, #f6efe5 26px);
+  color: var(--ink);
+}
+
+/* Mặt bậc gỗ nhô ra trước. */
+.stairs li::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: -12px;
+  height: 16px;
+  border-radius: 4px 0 0 4px;
+  background: linear-gradient(#d29a62, var(--wood) 60%, #8f5f35);
+  content: "";
+}
+
+.stairs li b {
+  color: var(--plate);
+  font: 800 30px/1 var(--plate-font);
+}
+
+.stairs li strong {
+  margin: 7px 0 3px;
+  font: 680 20px/1.3 var(--display);
+}
+
+.stairs li span {
+  color: var(--muted);
+}
+
+/* ---------- Tầng 2: tường gạch, sàn gỗ đỏ ---------- */
+.second-floor {
+  position: relative;
+  padding: clamp(48px, 5.6vw, 80px) 0 116px;
+  border-top: 18px solid var(--wood-dark);
+  background:
+    linear-gradient(rgb(46 17 10 / 62%), rgb(46 17 10 / 44%)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='64'%3E%3Crect width='128' height='64' fill='%23d9b5a2'/%3E%3Cg fill='%23a85f4a'%3E%3Crect x='1.5' y='1.5' width='61' height='29' rx='2'/%3E%3Crect x='65.5' y='1.5' width='61' height='29' rx='2' fill='%23b56d57'/%3E%3Crect x='-30.5' y='33.5' width='61' height='29' rx='2' fill='%23b16752'/%3E%3Crect x='33.5' y='33.5' width='61' height='29' rx='2' fill='%239d5643'/%3E%3Crect x='97.5' y='33.5' width='61' height='29' rx='2' fill='%23b16752'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 104px 52px;
+  color: #fff;
+  isolation: isolate;
+}
+
+.second-floor::after {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 74px;
+  border-top: 8px solid #4d2313;
+  background: repeating-linear-gradient(90deg, #8d4426 0 168px, #72331a 168px 170px, #9a4d2c 170px 330px, #72331a 330px 332px);
+  content: "";
+}
+
+.second-floor > .container {
+  display: grid;
+  align-items: start;
+  gap: clamp(30px, 4.4vw, 62px);
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+}
+
+.second-floor h2 {
+  margin-bottom: 24px;
+  color: #fff;
+  font-size: clamp(1.9rem, 3.1vw, 2.75rem);
+  text-shadow: 0 2px 14px rgb(40 12 6 / 70%);
+}
+
+.room-photo {
+  position: relative;
+  border: 13px solid #4a2a1a;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 5px #f3e6d2, 0 26px 40px -18px #1b0803;
+}
+
+.room-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.room-photo button {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: var(--plate);
+  box-shadow: 0 0 0 0 rgb(255 255 255 / 60%), 0 5px 12px rgb(10 10 20 / 55%);
+  cursor: pointer;
+  translate: -50% -50%;
+  transition: background 0.25s, scale 0.3s var(--spring);
+}
+
+/* Vùng chạm rộng hơn chấm tròn. */
+.room-photo button::after {
+  position: absolute;
+  content: "";
+  inset: -10px;
+}
+
+.room-photo button[aria-pressed="true"] {
+  background: var(--bulb);
+  scale: 1.2;
+}
+
+.seat-note {
+  display: grid;
+  min-height: 74px;
+  margin: 16px 0 14px;
+  color: #ffeadd;
+  line-height: 1.5;
+}
+
+.seat-note strong {
+  color: #fff;
+  font: 700 20px/1.35 var(--display);
+  animation: photo-in 0.3s ease;
+}
+
+.room-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  gap: 12px 22px;
+}
+
+.second-floor .text-link {
+  color: #fff;
+  text-decoration-color: rgb(255 255 255 / 55%);
+}
+
+.second-wall ul {
+  display: grid;
+  padding: 0;
+  margin: 34px 0 30px;
+  gap: 44px 26px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+}
+
+.second-wall li:first-child {
+  grid-column: 1 / -1;
+}
+
+/* Khung ảnh treo đinh: hơi lệch, rê chuột thì được chỉnh cho ngay. */
+.wall-frame {
+  position: relative;
+  padding: 11px 11px 15px;
+  border: 9px solid #3a2015;
+  border-radius: 3px;
+  background: #fffaf1;
+  box-shadow: 0 22px 30px -14px #1b0803;
+  color: var(--ink);
+  rotate: var(--lean, -1deg);
+  transition: rotate 0.5s var(--spring), box-shadow 0.35s;
+}
+
+.second-wall li:nth-child(2) { --lean: 1.6deg; }
+.second-wall li:nth-child(3) { --lean: -1.8deg; }
+
+.wall-frame::before {
+  position: absolute;
+  top: -39px;
+  left: 50%;
+  width: 96px;
+  height: 32px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 32'%3E%3Cpath d='M2 32L48 6L94 32' fill='none' stroke='%23f1dcc8' stroke-width='1.8'/%3E%3Ccircle cx='48' cy='5' r='4' fill='%23ffc94d'/%3E%3C/svg%3E") center / contain no-repeat;
+  content: "";
+  translate: -50% 0;
+}
+
+.wall-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 12px;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.second-wall li:first-child img {
+  aspect-ratio: 2 / 1;
+}
+
+.wall-frame h3 {
+  margin: 8px 0 0;
+  font: 680 17px/1.32 var(--display);
+  text-wrap: pretty;
+}
+
+.second-wall li:first-child h3 {
+  font-size: 22px;
+}
+
+.wall-frame h3 a::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+}
+
+@media (hover: hover) {
+  .wall-frame:hover {
+    rotate: 0deg;
+  }
+
+  .room-photo button:hover {
+    background: var(--bulb);
+    box-shadow: 0 0 0 7px rgb(255 201 77 / 55%), 0 5px 12px rgb(10 10 20 / 55%);
+  }
+}
+
+/* ---------- Ban công nhìn xuống phố ---------- */
+.balcony {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(54px, 6vw, 92px) 0 176px;
+  border-top: 18px solid var(--wall-shade);
+  background: linear-gradient(var(--sky-1), var(--sky-2) 88%);
+  isolation: isolate;
+}
+
+.rooftops {
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 320px;
+}
+
+.rooftops .roof { fill: var(--row); }
+.rooftops .is-far { fill: var(--row-2); }
+.rooftops .pane { fill: color-mix(in srgb, var(--row) 70%, #0a1734); opacity: 0.5; }
+.rooftops .is-lit { fill: color-mix(in srgb, #ffd268 calc(var(--lit) * 100%), var(--row)); opacity: 1; }
+
+.balcony > .container {
+  display: grid;
+  align-items: center;
+  gap: clamp(28px, 4.4vw, 60px);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+}
+
+/* Địa chỉ ghi trên biển số nhà men xanh, viền trắng chạy bên trong. */
+.balcony-copy {
+  padding: clamp(28px, 3.4vw, 46px);
+  border-radius: 24px;
+  background: radial-gradient(110% 90% at 20% 0%, #3f77d4, transparent 62%), var(--plate);
+  box-shadow: inset 0 0 0 7px var(--plate), inset 0 0 0 11px #fff, 0 30px 50px -22px rgb(6 16 44 / 75%);
+  color: #fff;
+}
+
+.balcony-copy h2 {
+  color: #fff;
+  font-size: clamp(1.8rem, 2.9vw, 2.55rem);
+  line-height: 1.2;
+}
+
+.balcony-copy dl {
+  display: grid;
+  margin: 22px 0 26px;
+  gap: 8px;
+}
+
+.balcony-copy dl > div {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+}
+
+.balcony-copy dt {
+  color: #cfdff9;
+}
+
+.balcony-copy dd {
+  margin: 0;
+  font-weight: 640;
+}
+
+.balcony-copy dd a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.balcony-copy .button:not(.button-outline) {
+  background-color: var(--bulb);
+  color: var(--night);
+}
+
+.balcony figure {
+  overflow: hidden;
+  margin: 0;
+  border: 10px solid #fff;
+  border-radius: 6px;
+  box-shadow: 0 30px 50px -22px rgb(6 16 44 / 75%);
+  rotate: 1.6deg;
+}
+
+.balcony figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Lan can sắt đen trước mặt. */
+.balcony-rail {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 112px;
+  border-top: 11px solid #1b2233;
+  background:
+    linear-gradient(#1b2233, #1b2233) 0 100% / 100% 16px no-repeat,
+    repeating-linear-gradient(90deg, #1b2233 0 5px, transparent 5px 34px);
+}
+
+/* ---------- Thanh tầng ở mép trái. Lề hẹp thì chỉ có ký hiệu, tên hiện khi rê chuột; lề rộng thì ghi đủ tên ---------- */
+.floor-rail {
+  display: none;
+}
+
+@media (min-width: 1300px) {
+  .floor-rail {
+    --gap: 52px;
+    --plate-width: 34px;
+
+    position: fixed;
+    z-index: 12;
+    top: calc(50% + var(--app-chrome-height) / 2);
+    left: max(7px, calc((100vw - 1200px) / 4 - 22px));
+    display: block;
+    translate: 0 -50%;
+  }
+
+  .floor-rail ol {
+    position: relative;
+    display: grid;
+    padding: 0;
+    margin: 0;
+    grid-auto-rows: var(--gap);
+    list-style: none;
+  }
+
+  /* Dây nối các tầng. */
+  .floor-rail ol::before {
+    position: absolute;
+    z-index: -1;
+    top: 16px;
+    bottom: calc(var(--gap) - 16px);
+    left: calc(var(--plate-width) / 2 - 2.5px);
+    width: 5px;
+    border-radius: 3px;
+    background: #fff;
+    box-shadow: 0 0 0 1.5px rgb(14 29 60 / 22%);
+    content: "";
+  }
+
+  .floor-rail button {
+    position: relative;
+    display: grid;
+    width: var(--plate-width);
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: #fff;
+    box-shadow: 0 0 0 1.5px rgb(14 29 60 / 16%), 0 6px 14px -6px rgb(14 29 60 / 50%);
+    color: var(--ink);
+    cursor: pointer;
+    font: 700 14px/1 var(--sans);
+    place-items: center;
+    transition: background 0.3s, color 0.3s, box-shadow 0.3s;
+  }
+
+  .floor-rail i {
+    font-style: normal;
+  }
+
+  .floor-rail .icon {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+
+  .floor-rail button[aria-current] {
+    background: var(--plate);
+    box-shadow: inset 0 0 0 2px var(--plate), inset 0 0 0 4px #fff, 0 8px 18px -6px rgb(14 29 60 / 70%);
+    color: #fff;
+  }
+
+  .floor-rail button:not([aria-current]):hover {
+    background: var(--bulb);
+    box-shadow: var(--glow);
+  }
+
+  /* Con lật đật đi dọc theo thang khi khách cuộn trang. */
+  .doll-mark {
+    position: absolute;
+    top: 3px;
+    left: calc(var(--plate-width) / 2 - 9px);
+    width: 18px;
+    height: 27px;
+    filter: drop-shadow(0 3px 4px rgb(14 29 60 / 45%));
+    pointer-events: none;
+    transform: translateY(calc(var(--walk, 0) * var(--gap))) rotate(calc(sin(var(--walk, 0) * 9rad) * 9deg));
+    transform-origin: 50% 100%;
+  }
+}
+
+@media (min-width: 1300px) and (max-width: 1439px) {
+  /* Lật đật đứng ngay trên ô của tầng đang xem, nên ô đó không cần ký hiệu. */
+  .floor-rail [aria-current] i {
+    opacity: 0;
+  }
+
+  .floor-rail span {
+    position: absolute;
+    left: calc(100% + 9px);
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: var(--night);
+    color: #fff;
+    font-size: 13.5px;
+    opacity: 0;
+    pointer-events: none;
+    translate: -6px 0;
+    transition: opacity 0.2s, translate 0.3s var(--spring);
+    white-space: nowrap;
+  }
+
+  .floor-rail button:is(:hover, :focus-visible) span {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (min-width: 1440px) {
+  .floor-rail {
+    --gap: 56px;
+    --plate-width: 70px;
+
+    left: max(8px, calc((100vw - 1200px) / 2 - 122px));
+  }
+
+  .floor-rail i {
+    display: none;
+  }
+
+  .floor-rail button {
+    font: 660 12.5px/1 var(--sans);
+  }
+
+  .doll-mark {
+    top: -4px;
+    left: 73px;
+    width: 25px;
+    height: 38px;
+  }
+}
+
+/* Màn hình laptop thấp: thu gọn để bảng đứng và chân cửa vẫn nằm trong màn hình đầu. */
+@media (min-width: 821px) and (max-height: 820px) {
+  .street h1 {
+    font-size: min(4.1vw, 6.5vh);
+  }
+
+  .street-copy {
+    padding: 22px 0 14px;
+  }
+
+  .street-copy > p:first-of-type {
+    margin: 10px 0 16px;
+    font-size: 17px;
+  }
+
+  .street-where {
+    margin-top: 13px;
+  }
+
+  .sidewalk-board {
+    padding: 9px 14px 6px;
+    margin-bottom: 34px;
+  }
+
+  .sidewalk-board li {
+    padding: 5px 0;
+  }
+
+  .sidewalk-board img {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* ---------- Máy tính bảng ---------- */
+@media (max-width: 1080px) {
+  .facade {
+    min-width: 0;
+  }
+
+  .sidewalk-board {
+    width: 290px;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 820px) {
+  .street {
+    min-height: 0;
+  }
+
+  .street > .container {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .street-copy {
+    padding: 30px 0 22px;
+  }
+
+  .street-copy > p:first-of-type {
+    margin: 12px 0 20px;
+    font-size: 17.5px;
+  }
+
+  /* Bồn nước trên mái chạm vào dòng địa chỉ khi chữ nằm ngay phía trên. */
+  .facade .tank {
+    display: none;
+  }
+
+  .facade {
+    width: min(100%, 470px);
+    margin: 0 auto;
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  /* Bảng đứng trước hiên, che bớt chân tường. */
+  .sidewalk-board {
+    width: min(100%, 400px);
+    justify-self: center;
+    margin: 14px 0 44px;
+    grid-row: 3;
+  }
+
+  .street::after {
+    height: 330px;
+  }
+
+  .street-row {
+    bottom: 330px;
+    height: 34%;
+  }
+
+  .second-floor > .container,
+  .balcony > .container {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .second-floor {
+    padding-bottom: 108px;
+  }
+
+  .balcony {
+    padding-bottom: 150px;
+  }
+
+  .balcony-rail {
+    height: 92px;
+  }
+}
+
+@media (max-width: 640px) {
+  .street h1 {
+    font-size: clamp(2.1rem, 9.6vw, 2.6rem);
+  }
+
+  .home-counter .block-head {
+    margin-bottom: 34px;
+  }
+
+  .counter-top {
+    padding: 10px 18px 20px;
+    margin-inline: -18px;
+  }
+
+  .counter-top::before {
+    right: 0;
+    left: 0;
+    border-radius: 0;
+  }
+
+  .stairs > .container {
+    width: 100%;
+    min-height: 0;
+    padding-inline: 0;
+    row-gap: 18px;
+  }
+
+  .stairs :is(h2, .button) {
+    max-width: none;
+    margin: 0 18px;
+    grid-area: auto;
+  }
+
+  .stairs ol {
+    margin-top: 8px;
+    grid-area: auto;
+  }
+
+  .stairs li {
+    min-height: calc(172px + var(--step) * 58px);
+    padding: 26px 8px 16px 12px;
+    background: linear-gradient(90deg, #e4d8c8, #f6efe5 14px);
+  }
+
+  .stairs li::before {
+    left: -6px;
+    height: 12px;
+  }
+
+  .stairs li b {
+    font-size: 24px;
+  }
+
+  .stairs li strong {
+    margin: 5px 0;
+    font-size: 15.5px;
+  }
+
+  .stairs li span {
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+
+  .second-wall ul {
+    gap: 42px 14px;
+  }
+
+  .wall-frame {
+    padding: 7px 7px 10px;
+    border-width: 7px;
+  }
+
+  .wall-frame h3 {
+    font-size: 15px;
+  }
+
+  .second-wall li:first-child h3 {
+    font-size: 19px;
+  }
+
+  .balcony-copy dl > div {
+    grid-template-columns: 78px 1fr;
+  }
+}

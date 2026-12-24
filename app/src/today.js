@@ -13,3 +13,12 @@ export function dayLabel(now = Date.now()) {
 
 /** Phần tử của hôm nay; ngày mai là phần tử kế, hết danh sách thì quay lại đầu. */
 export const todaysPick = (list, now) => list[dayNumber(now) % list.length];
+
+/** Buổi trong ngày ở Hà Nội, để trời ngoài phố và ngoài ban công đổi theo giờ thật. */
+export function partOfDay(now = Date.now()) {
+  const hour = new Date(now + HANOI).getUTCHours();
+  if (hour >= 5 && hour < 10) return "morning";
+  if (hour >= 10 && hour < 16) return "noon";
+  if (hour >= 16 && hour < 18) return "evening";
+  return "night";
+}

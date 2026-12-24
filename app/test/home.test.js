@@ -1,9 +1,9 @@
-// Trang chủ: kệ "Hôm nay uống gì?" đổi theo ngày, khay "Chọn nhanh vài món" có đủ thẻ con.
+// Trang chủ là căn nhà 448: vỉa hè, tầng 1, cầu thang, tầng 2, ban công. Kệ "Hôm nay uống gì?" đổi theo ngày, khay "Chọn nhanh vài món" có đủ thẻ con.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { SHELF_PHOTOS } from "../src/shelfPhotos.js";
 import { STOCK_PHOTOS } from "../src/stockPhotos.js";
-import { dayLabel, dayNumber, todaysPick } from "../src/today.js";
+import { dayLabel, dayNumber, partOfDay, todaysPick } from "../src/today.js";
 import { startApp } from "./helpers.js";
 
 let app;
@@ -24,6 +24,27 @@ test("ngày mới bắt đầu lúc 0 giờ ở Hà Nội; mỗi ngày một mó
   assert.equal(seen[3], seen[0]);
 });
 
+test("trời đổi theo giờ Hà Nội: sáng, trưa, chiều, tối", () => {
+  const at = (clock) => partOfDay(Date.parse(`2026-12-24T${clock}:00+07:00`));
+  assert.deepEqual(["04:59", "05:00", "09:59", "10:00", "15:59", "16:00", "17:59", "18:00", "23:30"].map(at), ["night", "morning", "morning", "noon", "noon", "evening", "evening", "night", "night"]);
+  assert.match(html, /class="house" data-time="(morning|noon|evening|night)"/);
+});
+
+test("đi qua năm phòng đúng thứ tự; bảng ngoài vỉa hè có ba món; ba bài viết đóng khung ở tầng 2; ban công có địa chỉ", () => {
+  assert.deepEqual([...html.matchAll(/data-floor="([^"]+)"/g)].map(([, floor]) => floor), ["Vỉa hè", "Tầng 1", "Cầu thang", "Tầng 2", "Ban công"]);
+  const part = (from, to) => html.slice(html.indexOf(from), html.indexOf(to));
+  const street = part('id="trang-chu"', 'class="first-floor"');
+  assert.match(street, /<h1>Cafe 448/);
+  assert.equal(part('class="sidewalk-board"', 'class="facade"').match(/<li>/g).length, 3);
+  assert.ok(street.includes('href="/menu"'), "không mở cửa vẫn vào thẳng menu được");
+  const upstairs = part('id="khong-gian"', 'id="ghe-quan"');
+  assert.equal(upstairs.match(/class="wall-frame"/g).length, 3);
+  assert.equal(upstairs.match(/href="\/blog\/[\w-]+"/g).length, 3);
+  assert.equal(upstairs.match(/aria-pressed="/g).length, 4);
+  const balcony = part('id="ghe-quan"', 'class="floor-rail"');
+  for (const text of ["448 Tây Sơn", "tel:", "Mở Google Maps", 'href="/gop-y"']) assert.ok(balcony.includes(text), text);
+});
+
 test("kệ có năm nhóm món và con lật đật, mỗi ô có món gợi ý; ảnh trên kệ có thật và không lặp", () => {
   const shelf = html.slice(html.indexOf('class="cubbies"'), html.indexOf('id="chon-nhanh"'));
   assert.equal(shelf.match(/class="cubby is-/g).length, 6);
@@ -36,7 +57,7 @@ test("kệ có năm nhóm món và con lật đật, mỗi ô có món gợi ý;
 });
 
 test("chọn nhanh: mười món trong bảng, khay của món đầu có bốn ảnh và các thẻ con", () => {
-  const picks = html.slice(html.indexOf('id="chon-nhanh"'), html.indexOf('id="khong-gian"'));
+  const picks = html.slice(html.indexOf('id="chon-nhanh"'), html.indexOf('id="dat-truoc"'));
   assert.equal(picks.match(/data-item="/g).length, 10);
   const tray = picks.slice(picks.indexOf('class="tray"'));
   assert.equal(tray.slice(tray.indexOf('class="tray-photos"')).split("</section>")[0].match(/<img/g).length, 4);
