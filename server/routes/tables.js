@@ -6,10 +6,10 @@ import { findTable, listTables, renewTable, saveTables } from "../services/table
 export function createTablesRouter() {
   const router = express.Router();
 
-  // Địa chỉ ngắn trong mã QR. Mã lạ vẫn vào được menu, trang menu sẽ tự nói mã không còn dùng.
+  // Địa chỉ ngắn trong mã QR. Mã lạ vẫn xem được thực đơn, trang sẽ tự nói mã không còn dùng.
   router.get("/ban/:code", (request, response) => {
     response.setHeader("Cache-Control", "no-store");
-    response.redirect(302, `/menu?ban=${encodeURIComponent(request.params.code)}`);
+    response.redirect(302, `/tai-ban?ban=${encodeURIComponent(request.params.code)}`);
   });
   router.get("/api/tables/:code", asyncRoute(async (request, response) => {
     response.setHeader("Cache-Control", "no-store");

@@ -31,12 +31,12 @@ test("quản trị viên tạo bàn; đổi danh sách thì mã đã in của b�
   assert.equal((await app.api("/api/admin/tables")).status, 401);
 });
 
-test("quét mã thì tới menu đúng bàn; mã lạ vẫn xem được menu", async () => {
+test("quét mã thì mở tờ thực đơn đúng bàn; mã lạ vẫn xem được thực đơn", async () => {
   const [table] = (await app.api("/api/admin/tables", { cookie: admin })).data;
   const scanned = await app.api(`/ban/${table.code}`, { raw: true });
-  assert.deepEqual([scanned.status, scanned.headers.get("location")], [302, `/menu?ban=${table.code}`]);
+  assert.deepEqual([scanned.status, scanned.headers.get("location")], [302, `/tai-ban?ban=${table.code}`]);
   assert.deepEqual((await app.api(`/api/tables/${table.code}`)).data, { name: "1" });
-  assert.equal((await app.api("/ban/khong-co", { raw: true })).headers.get("location"), "/menu?ban=khong-co");
+  assert.equal((await app.api("/ban/khong-co", { raw: true })).headers.get("location"), "/tai-ban?ban=khong-co");
   assert.equal((await app.api("/api/tables/khong-co")).status, 404);
 });
 

@@ -155,7 +155,7 @@
   .work > :not(.work-body),
   .work-body > :not(.app-main),
   .shift-notifications,
-  .tables > :not(.table-cards),
+  .tables > :not(.table-cards, .tents),
   .table-card-actions {
     display: none !important;
   }

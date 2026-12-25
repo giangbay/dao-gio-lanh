@@ -44,6 +44,7 @@ Khung: màn hình gọi món và hoá đơn có khung riêng; đăng nhập, h�
 | Trang | Địa chỉ | Tệp | Dẫn tới | CSS riêng |
 |---|---|---|---|---|
 | Đặt món | `/dat-mon` | `src/pages/station/OrderStation.jsx` | Đăng nhập | `station.css`, `counter.css`, `item-sheet.css`, `receipt.css` |
+| Thực đơn tại bàn (mở từ mã QR trên bàn) | `/tai-ban` | `src/pages/table/TableMenuPage.jsx` | Menu | `table-menu.css` |
 | Hoá đơn | `/hoa-don/mã-đơn` | `src/pages/station/ReceiptPage.jsx` | Menu | `receipt.css` |
 | Đăng nhập | `/login` | `src/pages/auth/LoginPage.jsx` | Trang chủ | `site.css` |
 | Hồ sơ của tôi | `/ho-so` | `src/pages/auth/ProfilePage.jsx` | Menu, Tổng quan, Quản lý đơn, Sản phẩm, Lịch ca và bảng công | `site.css`, `profile.css` |
@@ -69,7 +70,7 @@ Khung: `WorkShell`.
 | Quản lý đơn | `/admin/orders` | `src/pages/admin/OrderManagementSection.jsx` | Tạo đơn tại quầy | `work.css`, `counter.css` |
 | Sản phẩm | `/admin/menu` | `src/pages/admin/AdminMenuSection.jsx` | Một món | `work.css`, `dish.css` |
 | Doanh thu | `/admin/revenue` | `src/pages/admin/AdminRevenuePage.jsx` | — | `work.css` |
-| Bàn và mã QR | `/admin/tables` | `src/pages/admin/AdminTablesPage.jsx` | — | `work.css`, `tables.css` |
+| Bàn và mã QR | `/admin/tables` | `src/pages/admin/AdminTablesPage.jsx` | — | `work.css`, `tables.css`, `table-menu.css` |
 | Bài viết: mục tiêu, lịch, đọc bài | `/admin/posts` (`/admin/plan` và `/admin/reviews` cũ tự chuyển sang đây) | `src/pages/admin/content/AdminPostsPage.jsx` | Viết bài mới | `plan.css`, `article.css` |
 | Góp ý của khách | `/admin/feedback` | `src/pages/admin/content/AdminFeedbackPage.jsx` | — | `work.css` |
 | Thêm nhân viên | `/admin/staff` | `src/pages/admin/AdminStaffPage.jsx` | Tài khoản | `work.css` |

@@ -1,7 +1,9 @@
 import "../../styles/tables.css";
+import "../../styles/table-menu.css";
 import { useEffect, useState } from "react";
-import { fetchApi } from "../../api.js";
-import { SITE_URL } from "../../data/cafe.js";
+import { fetchApi, useApiResource } from "../../api.js";
+import { SITE_URL, TOPPING_NOTE } from "../../data/cafe.js";
+import { BEVERAGE_CATEGORIES } from "../../menuCategories.js";
 import Icon from "../../components/common/Icon.jsx";
 import QrCode from "../../components/order/QrCode.jsx";
 import { tableLabel, tableTitle } from "../../utils/tableLabel.js";
@@ -47,7 +49,52 @@ function TableCard({ table, isSaving, onRemove, onRenew }) {
   );
 }
 
+/** Chia các nhóm món vào ba cột sao cho cột nào cũng dài gần bằng nhau. */
+function inColumns(groups) {
+  const columns = [1, 2, 3].map(() => ({ rows: 0, groups: [] }));
+  for (const group of groups) {
+    const shortest = columns.reduce((least, column) => (column.rows < least.rows ? column : least));
+    shortest.groups.push(group);
+    shortest.rows += group.items.length + 2;
+  }
+  return columns.map((column) => column.groups);
+}
+
+/** Thẻ gập để bàn: một tờ A4 gập đôi, mặt trước là mã QR, mặt sau là cả thực đơn theo giá đang bán. */
+function TableTent({ table, groups }) {
+  return (
+    <li className="tent">
+      <div className="tent-face tent-back">
+        <div className="tent-list">
+          {inColumns(groups).map((column) => (
+            <div key={column[0]?.slug ?? "trong"}>
+              {column.map(({ slug, label, items }) => (
+                <section key={slug}>
+                  <h3>{label}</h3>
+                  {items.map((item) => <p key={item.id}><span>{item.name}</span><b>{item.price / 1000}k</b></p>)}
+                </section>
+              ))}
+            </div>
+          ))}
+        </div>
+        <p className="tent-note">{TOPPING_NOTE}. Trả tiền ở quầy.</p>
+      </div>
+      <div className="tent-face tent-front">
+        <QrCode text={`${SITE_URL}/ban/${table.code}`} label={`Mã QR mở thực đơn cho ${tableLabel(table.name)}`} />
+        <div>
+          <p className="tent-brand">Cafe 448</p>
+          <h2>{tableTitle(table.name)}</h2>
+          <strong>Quét để xem thực đơn và gọi món</strong>
+          <span>Mở máy ảnh, đưa vào mã. Quán mang ra bàn, bạn trả tiền ở quầy.</span>
+        </div>
+      </div>
+    </li>
+  );
+}
+
 export default function AdminTablesPage() {
+  const { data: menu } = useApiResource("/menu");
+  const [isTent, setIsTent] = useState(false);
   const [tables, setTables] = useState(null);
   const [name, setName] = useState("");
   const [error, setError] = useState("");
@@ -72,6 +119,9 @@ export default function AdminTablesPage() {
   }
   const save = (names) => run(() => fetchApi("/admin/tables", { method: "PUT", body: JSON.stringify({ names }) }));
   const names = tables?.map((table) => table.name) ?? [];
+  const groups = BEVERAGE_CATEGORIES
+    .map((category) => ({ ...category, items: menu.filter((item) => item.category === category.value) }))
+    .filter((group) => group.items.length > 0);
 
   async function add(event) {
     event.preventDefault();
@@ -92,7 +142,7 @@ export default function AdminTablesPage() {
           <h1>Bàn và mã QR</h1>
           <p>In mã, dán lên bàn. Khách quét là gọi món được, không cần nhập số điện thoại hay số bàn.</p>
         </div>
-        {names.length > 0 && <button className="button" type="button" onClick={() => window.print()}><Icon name="print" />In {names.length} mã</button>}
+        {names.length > 0 && <button className="button" type="button" onClick={() => window.print()}><Icon name="print" />In {names.length} {isTent ? "thẻ gập" : "mã"}</button>}
       </header>
       {error && <p className="form-message form-message-error" role="alert">{error}</p>}
       {!tables && !error && <div className="skeleton-rows" aria-hidden="true"><i /><i /></div>}
@@ -106,11 +156,19 @@ export default function AdminTablesPage() {
             </label>
             <button className="button button-outline" type="submit" disabled={isSaving || names.length >= MAX_TABLES}><Icon name="plus" />Thêm bàn</button>
           </form>
-          <ul className="table-cards">
-            {tables.map((table) => (
-              <TableCard key={table.name} table={table} isSaving={isSaving} onRemove={() => remove(table)} onRenew={() => renew(table)} />
-            ))}
-          </ul>
+          <div className="segmented" role="group" aria-label="Kiểu in">
+            <button type="button" aria-pressed={!isTent} onClick={() => setIsTent(false)}>Mã nhỏ, 6 bàn một tờ</button>
+            <button type="button" aria-pressed={isTent} onClick={() => setIsTent(true)}>Thẻ gập kèm thực đơn</button>
+          </div>
+          {isTent ? (
+            <ul className="tents">{tables.map((table) => <TableTent key={table.name} table={table} groups={groups} />)}</ul>
+          ) : (
+            <ul className="table-cards">
+              {tables.map((table) => (
+                <TableCard key={table.name} table={table} isSaving={isSaving} onRemove={() => remove(table)} onRenew={() => renew(table)} />
+              ))}
+            </ul>
+          )}
         </>
       )}
     </section>

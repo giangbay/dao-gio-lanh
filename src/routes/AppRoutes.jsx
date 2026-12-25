@@ -23,6 +23,7 @@ const ChatPage = lazy(() => import("../pages/ChatPage.jsx"));
 const CounterPage = lazy(() => import("../pages/counter/CounterPage.jsx"));
 const OrderStation = lazy(() => import("../pages/station/OrderStation.jsx"));
 const ProfilePage = lazy(() => import("../pages/auth/ProfilePage.jsx"));
+const TableMenuPage = lazy(() => import("../pages/table/TableMenuPage.jsx"));
 const ReceiptPage = lazy(() => import("../pages/station/ReceiptPage.jsx"));
 const OrdersPage = lazy(() => import("../pages/OrdersPage.jsx"));
 const StaffPayrollPage = lazy(() => import("../pages/staff/StaffPayrollPage.jsx"));
@@ -98,6 +99,7 @@ export default function AppRoutes() {
           <Route path="accounts" element={<AdminAccountsPage />} />
         </Route>
         <Route path="/dat-mon" element={<OrderStation />} />
+        <Route path="/tai-ban" element={<TableMenuPage />} />
         <Route path="/hoa-don/:clientKey" element={<ReceiptPage />} />
         <Route path="/orders" element={<OrdersPage />} />
         <Route path="/orders/new" element={<CounterPage />} />

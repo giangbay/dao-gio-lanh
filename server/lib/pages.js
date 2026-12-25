@@ -8,9 +8,9 @@ import { asyncRoute } from "./http.js";
 import { APP_ROOT, ASSETS_DIR } from "./paths.js";
 
 const CACHE_MS = 30_000;
-const PRIVATE_PAGES = /^\/(?:admin|login|reset-password|ho-so|chat|shifts|orders|payroll|dat-mon|hoa-don)(?:\/|$)/;
+const PRIVATE_PAGES = /^\/(?:admin|login|reset-password|ho-so|chat|shifts|orders|payroll|dat-mon|hoa-don|tai-ban)(?:\/|$)/;
 // Thêm vào màn hình chính như một ứng dụng: máy tính bảng ở quán mở màn hình gọi món, nhân viên mở khu quản lý.
-const manifestOf = (path) => (path.startsWith("/hoa-don") ? null : path === "/dat-mon" ? "/goi-mon.webmanifest" : "/quan-ly.webmanifest");
+const manifestOf = (path) => (/^\/(hoa-don|tai-ban)/.test(path) ? null : path === "/dat-mon" ? "/goi-mon.webmanifest" : "/quan-ly.webmanifest");
 // Dữ liệu từng trang cần, theo đường dẫn API mà trang đó gọi.
 const PAGE_DATA = {
   "/": ["/menu", "/blog"],
