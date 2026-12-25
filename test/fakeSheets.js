@@ -1,9 +1,7 @@
 // Google Sheets giả cho bài kiểm thử: một bảng trong bộ nhớ, trả lời giống phần API mà website dùng.
-import { generateKeyPairSync } from "node:crypto";
-import { writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { join } from "node:path";
 
+export const ROBOT = "lich-noi-dung@thu.iam.gserviceaccount.com";
 export const SHEET_ID = "file-gia-cho-bai-kiem-thu-448";
 export const HEADER = ["", "Mã bài", "Ngày dự kiến", "Nhóm chủ đề", "Tiêu đề bài viết", "Từ khóa SEO chính", "Trạng thái", "Tóm tắt / Nội dung nháp", "Gợi ý ảnh / Prompt tạo ảnh", "Link bài viết / Nguồn"];
 const DAY = 86_400_000;
@@ -13,14 +11,20 @@ export const line = (code, date, title, status, more = {}) =>
 
 export async function startFakeSheets(rows) {
   const grid = [[], ["", "LỊCH NỘI DUNG"], ["", "Quản lý kế hoạch"], [...HEADER], ...rows];
-  const fake = { grid, calls: [], fail: null };
+  const fake = { grid, calls: [], fail: null, robot: true };
   const server = createServer((request, response) => {
     let body = "";
     request.on("data", (chunk) => { body += chunk; });
     request.on("end", () => {
       const url = new URL(request.url, "http://localhost");
       const send = (status, value) => { response.writeHead(status, { "Content-Type": "application/json" }); response.end(JSON.stringify(value)); };
-      if (url.pathname === "/token") return send(200, { access_token: "the-ra-vao", expires_in: 3600 });
+      // Máy chủ Google Cloud: địa chỉ robot, quyền của nó và thẻ ra vào.
+      if (url.pathname.startsWith("/metadata/")) {
+        if (request.headers["metadata-flavor"] !== "Google") return send(403, {});
+        const answers = { scopes: fake.robot ? "https://www.googleapis.com/auth/spreadsheets\n" : "https://www.googleapis.com/auth/logging.write\n", email: ROBOT, token: JSON.stringify({ access_token: "the-ra-vao", expires_in: 3600 }) };
+        response.writeHead(200);
+        return response.end(answers[url.pathname.split("/").at(-1)]);
+      }
       fake.calls.push(`${request.method} ${decodeURIComponent(url.pathname)}`);
       if (request.headers.authorization !== "Bearer the-ra-vao") return send(401, {});
       if (fake.fail) return send(fake.fail, { error: { message: "lỗi giả" } });
@@ -46,10 +50,4 @@ export async function startFakeSheets(rows) {
   fake.row = (code) => grid.find((cells) => cells[1] === code);
   fake.stop = () => new Promise((done) => { server.closeAllConnections(); server.close(done); });
   return fake;
-}
-
-/** Đặt khoá giả vào thư mục dữ liệu, như deploy/noi-google-sheets.sh làm trên máy chủ. */
-export function writeFakeKey(dataDir, spreadsheetId = SHEET_ID) {
-  const { privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048, privateKeyEncoding: { type: "pkcs8", format: "pem" }, publicKeyEncoding: { type: "spki", format: "pem" } });
-  writeFileSync(join(dataDir, "google-sheets.json"), JSON.stringify({ client_email: "lich-noi-dung@thu.iam.gserviceaccount.com", private_key: privateKey, spreadsheet_id: spreadsheetId }));
 }

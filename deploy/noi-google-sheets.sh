@@ -1,13 +1,12 @@
 #!/bin/bash
-# Cho website đọc và ghi file Google Sheets "Lịch nội dung". Chạy một lần trong Cloud Shell:
-#   bash deploy/noi-google-sheets.sh           # máy chủ đã có khoá thì chỉ in lại địa chỉ robot
-#   MOI=1 bash deploy/noi-google-sheets.sh     # tạo khoá mới thay khoá cũ
-# Robot không có quyền gì trong Google Cloud. Nó chỉ mở được những file được chia sẻ cho địa chỉ của nó.
-# Khoá đi thẳng từ Google lên máy chủ, không in ra màn hình, không vào repo.
+# Cho website đọc và ghi file Google Sheets "Lịch nội dung". Chạy trong Cloud Shell:
+#   bash deploy/noi-google-sheets.sh
+# Tạo một địa chỉ robot rồi gắn vào máy chủ. Không tạo khoá: máy chủ tự xin thẻ ra vào ngắn hạn từ Google.
+# Robot không có quyền gì trong Google Cloud, chỉ mở được những file được chia sẻ cho địa chỉ của nó.
+# Google chỉ cho đổi robot khi máy tắt, nên website nghỉ khoảng 3 phút. Đã gắn rồi thì chạy lại không tắt máy nữa.
 set -euo pipefail
-umask 077
 NAME="${NAME:-dao-gio-lanh}" ROBOT=cafe448-lich-noi-dung
-KEY=/var/lib/dao-gio-lanh/google-sheets.json
+SCOPE=https://www.googleapis.com/auth/spreadsheets
 
 zone_in() { gcloud --quiet --project "$1" compute instances list --filter="name=$NAME" --format='value(zone.basename())' 2>/dev/null </dev/null | head -n 1; }
 PROJECT="${PROJECT:-$(gcloud config get-value project 2>/dev/null || true)}"
@@ -23,32 +22,55 @@ fi
 [ -n "$ZONE" ] || { echo "Không thấy máy chủ $NAME. Kiểm tra đã đăng nhập đúng tài khoản Google chưa."; exit 1; }
 echo "Project: $PROJECT, máy chủ: $NAME, vùng: $ZONE"
 G="gcloud --project $PROJECT --quiet"
-on_server() { $G compute ssh "$NAME" --zone "$ZONE" --command "$1"; }
+EMAIL="$ROBOT@$PROJECT.iam.gserviceaccount.com"
+server() { $G compute instances describe "$NAME" --zone "$ZONE" --format="value($1)"; }
 
-echo "1/3 Bật Google Sheets cho dự án"
+echo "1/4 Bật Google Sheets cho dự án"
 $G services enable sheets.googleapis.com iam.googleapis.com
+echo "2/4 Địa chỉ robot"
+$G iam service-accounts describe "$EMAIL" >/dev/null 2>&1 || {
+  $G iam service-accounts create "$ROBOT" --display-name "Cafe 448: lich noi dung"
+  # Google cần vài giây để nơi nào cũng thấy tài khoản mới.
+  for _ in $(seq 1 15); do $G iam service-accounts describe "$EMAIL" >/dev/null 2>&1 && break; sleep 2; done
+}
 
-EMAIL="$(on_server "sudo sed -n 's/.*\"client_email\": *\"\\([^\"]*\\)\".*/\\1/p' $KEY 2>/dev/null || true" </dev/null | tr -d '\r' | tail -n 1)"
-if [ -n "$EMAIL" ] && [ "${MOI:-}" != 1 ]; then
-  echo "2/3 Máy chủ đã có khoá, giữ nguyên"
+if [ "$(server 'serviceAccounts[0].email')" = "$EMAIL" ] && [[ "$(server 'serviceAccounts[0].scopes')" == *"$SCOPE"* ]]; then
+  echo "3/4 Máy chủ đã có robot, không cần khởi động lại"
 else
-  EMAIL="$ROBOT@$PROJECT.iam.gserviceaccount.com"
-  echo "2/3 Tạo địa chỉ robot"
-  $G iam service-accounts describe "$EMAIL" >/dev/null 2>&1 || {
-    $G iam service-accounts create "$ROBOT" --display-name "Cafe 448: lich noi dung"
-    # Google cần vài giây để nơi nào cũng thấy tài khoản mới.
-    for _ in $(seq 1 15); do $G iam service-accounts describe "$EMAIL" >/dev/null 2>&1 && break; sleep 2; done
+  echo "3/4 Chuẩn bị: sao lưu dữ liệu và giữ cố định địa chỉ IP"
+  IP="$(server 'networkInterfaces[0].accessConfigs[0].natIP')"
+  [ -n "$IP" ] || { echo "Không đọc được địa chỉ IP của máy chủ. Chưa thay đổi gì."; exit 1; }
+  # Địa chỉ IP tạm thời sẽ đổi khi tắt máy, làm tên miền trỏ sai chỗ. Giữ lại trước đã.
+  if [ -z "$($G compute addresses list --filter="address=$IP" --format='value(name)')" ]; then
+    $G compute addresses create "$NAME-ip-$(date +%Y%m%d%H%M)" --addresses "$IP" --region "${ZONE%-*}" \
+      --network-tier "$(server 'networkInterfaces[0].accessConfigs[0].networkTier')" || { echo "Chưa giữ được địa chỉ IP nên dừng ở đây. Website không bị ảnh hưởng."; exit 1; }
+  fi
+  $G compute ssh "$NAME" --zone "$ZONE" --command 'sudo cafe448-backup truoc-noi-sheets 3' </dev/null || { echo "Chưa sao lưu được nên dừng ở đây. Website không bị ảnh hưởng."; exit 1; }
+
+  echo
+  echo "4/4 Khởi động lại máy chủ. Website sẽ nghỉ khoảng 3 phút."
+  if [ -t 0 ]; then read -r -p "Bấm Enter để làm ngay, hoặc Ctrl+C để dừng và chạy lại lúc vắng khách: "; fi
+  # Dù bước nào hỏng hay bị ngắt giữa chừng, máy chủ luôn được bật lại.
+  STOPPED=1
+  turn_on() { if [ -n "$STOPPED" ]; then STOPPED=""; echo "Đang bật lại máy chủ..."; $G compute instances start "$NAME" --zone "$ZONE"; fi; }
+  trap turn_on EXIT
+  trap 'exit 130' INT TERM HUP
+  $G compute instances stop "$NAME" --zone "$ZONE"
+  $G compute instances set-service-account "$NAME" --zone "$ZONE" --service-account "$EMAIL" --scopes "$SCOPE" || {
+    turn_on; echo "Chưa gắn được robot. Website đã được bật lại như cũ. Chụp màn hình này gửi lại cho tôi."; exit 1
   }
-  FILE="$(mktemp)"; trap 'rm -f "$FILE"' EXIT
-  $G iam service-accounts keys create "$FILE" --iam-account "$EMAIL" >/dev/null 2>&1 || {
-    echo "Google không cho tạo khoá. Chụp màn hình này gửi lại cho tôi:"; $G iam service-accounts keys create "$FILE" --iam-account "$EMAIL" || exit 1
-  }
-  echo "3/3 Đặt khoá lên máy chủ"
-  on_server "sudo sh -c 'umask 077; cat > $KEY.moi && chown game:game $KEY.moi && mv $KEY.moi $KEY'" < "$FILE"
+  turn_on
+
+  DOMAIN="$($G compute instances describe "$NAME" --zone "$ZONE" --flatten='metadata.items[]' --format='value(metadata.items.key,metadata.items.value)' 2>/dev/null | awk '$1 == "domain" {print $2}')"
+  URL="http://$IP"; [ -n "$DOMAIN" ] && URL="https://$DOMAIN"
+  echo "Đang chờ website trả lời: $URL"
+  UP=""
+  for _ in $(seq 1 60); do if curl -fs -m 8 -o /dev/null "$URL/healthz"; then UP=1; break; fi; sleep 5; done
+  if [ -n "$UP" ]; then echo "✅ Website đã chạy lại."; else echo "⏳ Website chưa trả lời sau 5 phút. Chụp màn hình này gửi lại cho tôi."; fi
 fi
 
 echo
-echo "✅ Xong. Địa chỉ robot của website:"
+echo "✅ Địa chỉ robot của website:"
 echo
 echo "   $EMAIL"
 echo

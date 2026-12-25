@@ -1,76 +1,67 @@
-// Đọc và ghi file Google Sheets bằng tài khoản dịch vụ (một "địa chỉ robot" của Google Cloud).
-// Khoá nằm ở DATA_DIR/google-sheets.json, do deploy/noi-google-sheets.sh đặt lên máy chủ; không bao giờ nằm trong repo.
-import { createSign } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { DATA_DIR } from "../lib/paths.js";
-
+// Đọc và ghi file Google Sheets bằng địa chỉ robot gắn vào máy chủ (deploy/noi-google-sheets.sh).
+// Không có khoá nào: máy chủ Google Cloud tự cấp thẻ ra vào ngắn hạn cho robot, chỉ dùng được với Google Sheets.
 const SCOPE = "https://www.googleapis.com/auth/spreadsheets";
-const fake = process.env.NODE_ENV === "test" ? process.env.TEST_GOOGLE_URL : "";
-const TOKEN_URL = fake ? `${fake}/token` : "https://oauth2.googleapis.com/token";
+const isTest = process.env.NODE_ENV === "test";
+const fake = isTest ? process.env.TEST_GOOGLE_URL : "";
+const METADATA_URL = fake ? `${fake}/metadata` : "http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default";
 const API_URL = `${fake || "https://sheets.googleapis.com"}/v4/spreadsheets`;
 const TIMEOUT_MS = 12_000;
 
 export class SheetError extends Error {}
 
-/** Đọc lại mỗi lần dùng, nên đặt khoá mới lên máy chủ là có hiệu lực ngay, không cần khởi động lại. */
-export function readKey() {
-  try {
-    const key = JSON.parse(readFileSync(resolve(DATA_DIR, "google-sheets.json"), "utf8"));
-    return key.client_email && key.private_key ? key : null;
-  } catch {
-    return null;
-  }
+async function askServer(path) {
+  const response = await fetch(`${METADATA_URL}/${path}`, { headers: { "Metadata-Flavor": "Google" }, signal: AbortSignal.timeout(3000) });
+  if (!response.ok) throw new Error(`Máy chủ trả lời ${response.status}`);
+  return response.text();
 }
 
-let token = { value: "", email: "", expires: 0 };
-async function accessToken(key) {
-  if (token.email === key.client_email && token.expires > Date.now() + 60_000) return token.value;
-  const issued = Math.floor(Date.now() / 1000);
-  const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
-  const unsigned = `${encode({ alg: "RS256", typ: "JWT" })}.${encode({
-    iss: key.client_email, scope: SCOPE, aud: "https://oauth2.googleapis.com/token", iat: issued, exp: issued + 3600,
-  })}`;
-  const signature = createSign("RSA-SHA256").update(unsigned).sign(key.private_key, "base64url");
-  const response = await fetch(TOKEN_URL, {
-    method: "POST",
-    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: `${unsigned}.${signature}` }),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
-  const answer = await response.json().catch(() => ({}));
-  if (!response.ok || !answer.access_token) throw new SheetError("Google không nhận khoá của website. Bạn chạy lại lệnh nối Google Sheets.");
-  token = { value: answer.access_token, email: key.client_email, expires: Date.now() + (answer.expires_in ?? 3600) * 1000 };
+let robotEmail = "";
+/** Địa chỉ robot của máy chủ, hoặc "" khi chưa gắn. Đổi robot phải khởi động lại máy, nên tìm thấy rồi thì nhớ luôn. */
+export async function findRobot() {
+  if (robotEmail || (isTest && !fake)) return robotEmail;
+  try {
+    if ((await askServer("scopes")).split(/\s+/).includes(SCOPE)) robotEmail = (await askServer("email")).trim();
+  } catch {
+    // Không chạy trên Google Cloud: coi như chưa nối.
+  }
+  return robotEmail;
+}
+
+let token = { value: "", expires: 0 };
+async function accessToken() {
+  if (token.expires > Date.now() + 60_000) return token.value;
+  const answer = JSON.parse(await askServer("token"));
+  token = { value: answer.access_token, expires: Date.now() + (answer.expires_in ?? 3600) * 1000 };
   return token.value;
 }
 
-function explain(status, answer, key) {
+function explain(status, answer, email) {
   const reason = JSON.stringify(answer?.error?.details ?? "") + (answer?.error?.message ?? "");
   if (/SERVICE_DISABLED|has not been used/.test(reason)) return "Google Sheets chưa được bật cho dự án. Bạn chạy lại lệnh nối Google Sheets.";
-  if (status === 403) return `Website chưa được mở file. Bạn chia sẻ file cho ${key.client_email} với quyền Người chỉnh sửa.`;
+  if (status === 403) return `Website chưa được mở file. Bạn chia sẻ file cho ${email} với quyền Người chỉnh sửa.`;
   if (status === 404) return "Không thấy file. Bạn kiểm tra lại đường dẫn file Google Sheets.";
   if (status === 429) return "Google đang giới hạn số lần đọc. Web sẽ tự thử lại sau một phút.";
   return "Google Sheets đang không phản hồi. Web sẽ tự thử lại.";
 }
 
 async function call(path, body) {
-  const key = readKey();
-  if (!key) throw new SheetError("Website chưa có quyền dùng Google Sheets.");
+  const email = await findRobot();
+  if (!email) throw new SheetError("Website chưa có quyền dùng Google Sheets.");
   let response;
   try {
     response = await fetch(`${API_URL}/${path}`, {
       method: body ? "POST" : "GET",
-      headers: { Authorization: `Bearer ${await accessToken(key)}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${await accessToken()}`, "Content-Type": "application/json" },
       body: body && JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-  } catch (error) {
-    if (error instanceof SheetError) throw error;
+  } catch {
     throw new SheetError("Không gọi được Google Sheets. Web sẽ tự thử lại.");
   }
   const answer = await response.json().catch(() => ({}));
   if (response.ok) return answer;
   if (response.status === 401) token.expires = 0;
-  throw new SheetError(explain(response.status, answer, key));
+  throw new SheetError(explain(response.status, answer, email));
 }
 
 const quoted = (tab) => `'${tab.replaceAll("'", "''")}'`;

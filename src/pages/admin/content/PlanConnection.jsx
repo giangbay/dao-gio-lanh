@@ -48,7 +48,7 @@ export default function PlanConnection({ connection, board, onWrite, post }) {
         <div className="plan-setup">
           {!connection.email ? (
             <>
-              <p><b>Bước 1.</b> Mở <a href="https://shell.cloud.google.com" target="_blank" rel="noopener">Google Cloud Shell</a>, dán lệnh này rồi chờ khoảng 2 phút.</p>
+              <p><b>Bước 1.</b> Mở <a href="https://shell.cloud.google.com" target="_blank" rel="noopener">Google Cloud Shell</a>, dán lệnh này rồi làm theo lời nhắc. Website tạm nghỉ khoảng 3 phút để khởi động lại.</p>
               <code>{COMMAND}</code>
               <Copy text={COMMAND} label="Chép lệnh" />
             </>

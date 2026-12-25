@@ -4,7 +4,7 @@
 import { now, shiftVietnamDate, vietnamDate, vietnamMinutes } from "../lib/clock.js";
 import { userError } from "../lib/http.js";
 import { getSetting, setSetting } from "../services/settings.js";
-import { copyRowStyle, readKey, readTab, SheetError, writeCells } from "../services/sheets.js";
+import { copyRowStyle, findRobot, readTab, SheetError, writeCells } from "../services/sheets.js";
 import { repoPosts } from "./repoPosts.js";
 import { getItem, listItems, putItem } from "./store.js";
 import { isDate, text } from "./text.js";
@@ -104,7 +104,7 @@ async function markPublished() {
 
 // ---------- Nối với file ----------
 const state = { syncedAt: 0, error: "", problems: [] };
-const sheetId = async () => (await getSetting("plan-sheet", {})).id || readKey()?.spreadsheet_id || "";
+const sheetId = async () => (await getSetting("plan-sheet", {})).id || process.env.PLAN_SHEET_ID || "";
 
 function locate(values) {
   const header = values.findIndex((cells, index) => index < 12 && cells.some((cell) => plain(cell) === COLUMNS.code));
@@ -119,7 +119,7 @@ function locate(values) {
 
 async function synchronise() {
   const id = await sheetId();
-  if (!id || !readKey()) return;
+  if (!id || !(await findRobot())) return;
   const values = await readTab(id, TAB);
   const { header, at } = locate(values);
   const problems = [];
@@ -160,6 +160,8 @@ async function synchronise() {
       const weChanged = start ? mine !== (start[field] ?? "") : Boolean(mine && !theirs[field]);
       const theyChanged = base ? theirs[field] !== (base[field] ?? "") : !weChanged;
       merged[field] = theyChanged || !weChanged ? theirs[field] : mine;
+      // Lần nối đầu: ô link giữ cả link bài mới của web lẫn link nguồn đang có trong file.
+      if (field === "link" && !base && weChanged && theirs.link) merged.link = theirs.link.includes(mine) ? theirs.link : `${mine}\n${theirs.link}`;
       if (merged[field] !== theirs[field]) cells.push({ row, column: at[field], value: merged[field], isDate: field === "date" });
     }
     settled.push([code, merged, ours]);
@@ -224,14 +226,14 @@ export async function syncPlan() {
 
 // ---------- Trang quản trị ----------
 export async function planConnection() {
-  const key = readKey();
+  const email = await findRobot();
   const id = await sheetId();
   return {
-    connected: Boolean(key && id && !state.error && state.syncedAt),
-    email: key?.client_email ?? "",
+    connected: Boolean(email && id && !state.error && state.syncedAt),
+    email,
     url: id ? `https://docs.google.com/spreadsheets/d/${id}/edit` : "",
     syncedAt: state.syncedAt,
-    error: key && id ? state.error : "",
+    error: email && id ? state.error : "",
     problems: state.problems,
   };
 }

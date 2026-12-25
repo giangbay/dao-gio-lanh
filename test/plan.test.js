@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
-import { line, serial, SHEET_ID, startFakeSheets, writeFakeKey } from "./fakeSheets.js";
+import { line, serial, SHEET_ID, startFakeSheets } from "./fakeSheets.js";
 import { startApp } from "./helpers.js";
 
 const folder = mkdtempSync(join(tmpdir(), "lich-"));
@@ -20,7 +20,7 @@ let fake;
 let cookie;
 const dataDir = mkdtempSync(join(tmpdir(), "cafe448-lich-"));
 // 6:59:52 sáng 26/12 ở Hà Nội: đủ để xem cả trước và sau giờ đăng.
-const env = (now) => ({ BLOG_DIR: folder, SOCIAL_DIR: folder, TEST_GOOGLE_URL: fake.url, TEST_NOW: now, PLAN_POLL_MS: "300", TEST_PUSH_OUTBOX: "push.jsonl", PLAN_APPROVAL: "1" });
+const env = (now) => ({ BLOG_DIR: folder, SOCIAL_DIR: folder, TEST_GOOGLE_URL: fake.url, TEST_NOW: now, PLAN_POLL_MS: "300", TEST_PUSH_OUTBOX: "push.jsonl", PLAN_APPROVAL: "1", PLAN_SHEET_ID: SHEET_ID });
 const admin = (path = "", options = {}) => app.api(`/api/admin/cms/plan${path}`, { cookie, ...options });
 const post = (path, body) => admin(path, { method: "POST", body });
 const patch = (code, body) => admin(`/${code}`, { method: "PATCH", body });
@@ -38,7 +38,6 @@ before(async () => {
     line("C448-010", "2026-12-26", "Nước ép mùa đông", "Chờ duyệt"),
     line("", "2027-01-03", "Dòng mới chưa có mã", ""),
   ]);
-  writeFakeKey(dataDir);
   app = await startApp({ env: env("2026-12-25T23:59:52Z"), dataDir });
   cookie = await app.admin();
 });
@@ -146,10 +145,10 @@ test("file đổi tên cột hay bị xoá trắng thì web giữ lịch cũ và
   assert.equal((await post("/sync", {})).data.connection.connected, true);
 });
 
-test("chỉ quản trị viên mở được, và không lộ khoá", async () => {
+test("chỉ quản trị viên mở được, và không lộ thẻ ra vào", async () => {
   assert.equal((await app.api("/api/admin/cms/plan")).status, 401);
   const text = await (await app.api("/api/admin/cms/plan", { cookie, raw: true })).text();
-  assert.doesNotMatch(text, /PRIVATE KEY|private_key/);
+  assert.doesNotMatch(text, /the-ra-vao|token/);
   assert.equal((await post("/sheet", { url: "https://example.com" })).status, 400);
   const { data } = await post("/sheet", { url: `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit#gid=0` });
   assert.match(data.connection.url, new RegExp(SHEET_ID));
@@ -157,9 +156,10 @@ test("chỉ quản trị viên mở được, và không lộ khoá", async () =
 
 test("duyệt và đổi ngày trước khi nối Google thì lần nối đầu tiên không bị file đè mất", async () => {
   const sheet = await startFakeSheets([
-    line("C448-009", "2026-12-26", "Tên trong file", "Chờ duyệt", { group: "Mùa đông" }),
+    line("C448-009", "2026-12-26", "Tên trong file", "Chờ duyệt", { group: "Mùa đông", link: "https://nguon.example/cu" }),
     line("C448-011", "2026-12-27", "Bài ngày mai", "Chờ duyệt"),
   ]);
+  sheet.robot = false;
   const other = await startApp({ env: { ...env("2026-12-26T05:00:00Z"), TEST_GOOGLE_URL: sheet.url, PLAN_POLL_MS: "600000" } });
   try {
     const own = await other.admin();
@@ -167,12 +167,13 @@ test("duyệt và đổi ngày trước khi nối Google thì lần nối đầu
     await call("/sync", {});
     assert.deepEqual((await call("/approve", { codes: ["C448-009"] })).data.approved, ["C448-009"]);
     await call("/move", { code: "C448-011", date: "2027-01-09" });
-    writeFakeKey(other.dataDir);
+    sheet.robot = true;
     const { data } = await call("/sync", {});
     assert.equal(data.connection.connected, true);
     assert.equal((await other.api("/api/blog/tra-gung")).status, 200, "bài đã lên thì không bị gỡ");
     assert.deepEqual([sheet.row("C448-009")[6], sheet.row("C448-009")[4], sheet.row("C448-009")[3]], ["Đã đăng", "Tên trong file", "Mùa đông"]);
     assert.equal(sheet.row("C448-011")[2], serial("2027-01-09"));
+    assert.equal(sheet.row("C448-009")[9], "https://cafe448.com/blog/tra-gung\nhttps://nguon.example/cu", "giữ link nguồn đang có trong file");
   } finally {
     await other.stop();
     await sheet.stop();
@@ -185,7 +186,7 @@ test("không cần duyệt (mặc định): bài có bản nháp tự lên lúc 
     line("C448-010", "2026-12-26", "Nước ép", "Đang viết nháp"),
     line("C448-001", "2026-12-26", "Chưa có bản nháp", "Chờ duyệt"),
   ]);
-  const other = await startApp({ env: { ...env("2026-12-26T11:00:00Z"), TEST_GOOGLE_URL: sheet.url, PLAN_APPROVAL: "" }, dataDir: (() => { const folderOf = mkdtempSync(join(tmpdir(), "cafe448-tudang-")); writeFakeKey(folderOf); return folderOf; })() });
+  const other = await startApp({ env: { ...env("2026-12-26T11:00:00Z"), TEST_GOOGLE_URL: sheet.url, PLAN_APPROVAL: "" } });
   try {
     const own = await other.admin();
     const status = async (slug) => (await other.api(`/api/blog/${slug}`)).status;

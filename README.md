@@ -139,7 +139,7 @@ Chạy một lần trong Cloud Shell, bằng tài khoản Google đang giữ má
 cd "$(mktemp -d)" && git clone -q --depth 1 https://github.com/giangbay/dao-gio-lanh.git . && bash deploy/noi-google-sheets.sh
 ```
 
-Lệnh tạo một địa chỉ robot chỉ dùng cho việc này, đặt khoá của nó lên máy chủ (không vào repo) rồi in địa chỉ đó. Chia sẻ file Google Sheets cho địa chỉ này với quyền Người chỉnh sửa, sau đó dán đường dẫn file ở trang quản trị, mục Lịch nội dung. Muốn ngắt: bỏ chia sẻ file.
+Lệnh tạo một địa chỉ robot chỉ dùng cho việc này, gắn nó vào máy chủ rồi in địa chỉ đó. Không có khoá nào được tạo ra. Máy chủ phải khởi động lại một lần (website nghỉ khoảng 3 phút); trước đó lệnh sao lưu dữ liệu và giữ cố định địa chỉ IP. Chia sẻ file Google Sheets cho địa chỉ này với quyền Người chỉnh sửa, sau đó dán đường dẫn file ở trang quản trị, mục Lịch nội dung. Muốn ngắt: bỏ chia sẻ file.
 
 - Chạy đúng **một** tiến trình Node: giới hạn đăng nhập và Socket.IO nằm trong bộ nhớ.
 
