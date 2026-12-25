@@ -20,8 +20,8 @@
   --danger: #b3261e;
   --danger-soft: #fdecea;
 
-  --display: "Be Vietnam Pro", Arial, sans-serif;
-  --sans: "Be Vietnam Pro", Arial, sans-serif;
+  --display: "Be Vietnam Pro", "Be Vietnam Pro Fallback", Arial, sans-serif;
+  --sans: "Be Vietnam Pro", "Be Vietnam Pro Fallback", Arial, sans-serif;
   --plate-font: "Bricolage Grotesque Variable", "Arial Narrow", Arial, sans-serif;
 
   --r-control: 12px;

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T01:15:00+07:00",
+  "updated": "2026-12-25T11:01:36+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -93,8 +93,8 @@
       "name": "Web",
       "desc": "vá lỗi, tốc độ, SEO kỹ thuật",
       "schedule": "10:41 và 16:41 mỗi ngày",
-      "lastRun": "2026-12-24T17:07:00+07:00",
-      "lastResult": "Biển \"Đang mở cửa\" trên cửa trang chủ không còn bị cắt trên điện thoại, chữ nhỏ trên trang chủ lên 13px; test 190/190"
+      "lastRun": "2026-12-25T11:01:36+07:00",
+      "lastResult": "Chữ thay thế co giãn khớp Be Vietnam Pro: trang /menu hết bị đẩy khi phông tải xong (CLS 0,24 → 0); test 224/224"
     },
     {
       "icon": "⏰",
@@ -106,11 +106,11 @@
     }
   ],
   "lighthouse": {
-    "performance": 87,
+    "performance": 69,
     "accessibility": 100,
     "bestPractices": 100,
     "seo": 100,
-    "at": "2026-12-24"
+    "at": "2026-12-25"
   },
   "connections": [
     {
@@ -172,6 +172,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-25T11:01:36+07:00",
+      "who": "Đội web",
+      "text": "Kiểm tra: test 224/224, npm audit 0 lỗ hổng, đặt món thử và chuyển trạng thái đơn ở /admin/orders đều chạy, không có lỗi JS ở 11 trang × 2 cỡ màn hình. Lighthouse điện thoại đo trên máy thử chậm hơn mọi khi: /menu 52–59 vì CLS 0,24 do chữ xuống dòng khác khi phông Be Vietnam Pro tải xong. Đã thêm phông thay thế (Arial co giãn theo số đo của Be Vietnam Pro) vào --display và --sans: CLS /menu về 0, điểm /menu lên 67–72, trang chủ 69. MySQL thử chạy bằng gói mysql-server vì máy không tải được ảnh Docker.",
+      "commit": ""
+    },
     {
       "at": "2026-12-25T01:15:00+07:00",
       "who": "Đội nội dung SEO",
@@ -284,12 +290,6 @@
       "at": "2026-12-21T22:15:00+07:00",
       "who": "Claude",
       "text": "Đăng bài đầu tiên lên Google Business Profile (7 món trà). Từ nay đội nội dung tự đăng lên các nền tảng đã nối",
-      "commit": ""
-    },
-    {
-      "at": "2026-12-21T21:51:00+07:00",
-      "who": "Claude",
-      "text": "Đăng thêm 10 bài blog (nước ép, sinh tố, cold brew, trà gừng – hoa cúc, đồ uống buổi tối, món từ 30k, sữa chua – hướng dương, uống gì theo giờ, gọi món cho nhóm, địa chỉ quán). Blog có 14 bài",
       "commit": ""
     }
   ]
