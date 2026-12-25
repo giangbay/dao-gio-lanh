@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T13:30:00+07:00",
+  "updated": "2026-12-25T16:59:23+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -93,8 +93,8 @@
       "name": "Web",
       "desc": "vá lỗi, tốc độ, SEO kỹ thuật",
       "schedule": "10:41 và 16:41 mỗi ngày",
-      "lastRun": "2026-12-25T11:01:36+07:00",
-      "lastResult": "Chữ thay thế co giãn khớp Be Vietnam Pro: trang /menu hết bị đẩy khi phông tải xong (CLS 0,24 → 0); test 224/224"
+      "lastRun": "2026-12-25T16:59:23+07:00",
+      "lastResult": "Logo Cafe 448 đọc đúng tên cho trình đọc màn hình (khớp nhãn với chữ hiển thị); test 231/231"
     },
     {
       "icon": "⏰",
@@ -106,7 +106,7 @@
     }
   ],
   "lighthouse": {
-    "performance": 69,
+    "performance": 67,
     "accessibility": 100,
     "bestPractices": 100,
     "seo": 100,
@@ -172,6 +172,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-25T16:59:23+07:00",
+      "who": "Đội web",
+      "text": "Kiểm tra: test 231/231, npm audit 0 lỗ hổng, không có lỗi JS ở 10 trang × 2 cỡ màn hình, không tràn ngang; đặt món thử, đơn tự hiện ở /admin và /admin/orders, chuyển sang Đang làm được; /admin/menu, /admin/posts, /orders, /shifts, /payroll mở bình thường. Máy chạy lượt này không tải được MySQL bằng Docker nên dùng MySQL 8.0 cài thẳng. Lighthouse điện thoại trên máy thử: trang chủ 67/100/100/100, /menu 65–67 (máy thử chậm, giống lượt 11:01; đo trên máy thử thời gian thật chỉ 0,4 giây). Đã sửa: logo Cafe 448 ở đầu trang, chân trang và khu làm việc có nhãn đọc \"Cafe 448 - Trang chủ\" nhưng chữ hiển thị liền nhau thành \"Cafe448\", Lighthouse báo nhãn không khớp chữ (WCAG 2.5.3); thêm khoảng trắng giữa hai chữ, giao diện không đổi.",
+      "commit": ""
+    },
     {
       "at": "2026-12-25T13:30:00+07:00",
       "who": "Đội nội dung SEO",
@@ -284,12 +290,6 @@
       "at": "2026-12-22T01:53:00+07:00",
       "who": "Claude",
       "text": "Thêm 5 ảnh thật của quán: mục Không gian trên trang chủ, ảnh bìa 2 bài blog, dữ liệu cho Google; đội dùng ảnh này cho bài Facebook",
-      "commit": ""
-    },
-    {
-      "at": "2026-12-21T22:41:00+07:00",
-      "who": "Claude",
-      "text": "Thêm link Facebook của quán vào website (mục Ghé quán, chân trang và dữ liệu cho Google)",
       "commit": ""
     }
   ]

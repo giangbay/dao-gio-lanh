@@ -15,7 +15,7 @@ const WORK_HOME = { admin: { to: "/admin", label: "Trang quản trị" }, staff:
 export function Brand() {
   return (
     <Link className="brand" to="/" aria-label="Cafe 448 - Trang chủ">
-      <span>Cafe</span>
+      <span>Cafe</span>{" "}
       <span className="plate">448</span>
     </Link>
   );

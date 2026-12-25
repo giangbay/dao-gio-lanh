@@ -11,7 +11,7 @@ export default function SiteFooter() {
       <div className="container">
         <div className="site-foot-top">
           <div className="site-foot-brand">
-            <Link className="brand" to="/" aria-label="Cafe 448 - Trang chủ"><span>Cafe</span><span className="plate">448</span></Link>
+            <Link className="brand" to="/" aria-label="Cafe 448 - Trang chủ"><span>Cafe</span>{" "}<span className="plate">448</span></Link>
             <p>Đồ uống pha tại quầy, ở số 448 phố Tây Sơn.</p>
             <nav className="site-foot-groups" aria-label="Các nhóm món">
               {BEVERAGE_CATEGORIES.map(({ value, label, path }) => <Link key={value} to={path}>{label}</Link>)}

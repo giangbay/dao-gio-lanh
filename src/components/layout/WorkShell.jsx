@@ -82,7 +82,7 @@ export default function WorkShell() {
       {isReady && (
         <aside className="work-side">
           <Link className="brand" to={isAdmin ? "/admin" : "/orders"} aria-label="Cafe 448 - Trang làm việc">
-            <span>Cafe</span><span className="plate">448</span>
+            <span>Cafe</span>{" "}<span className="plate">448</span>
           </Link>
           <nav aria-label="Khu làm việc">
             {groups.map((group) => (
