@@ -5,7 +5,7 @@ date: 2026-12-21
 cover: /photos/mat-tien-448-tay-son.jpg
 tag: Quán
 keywords: cafe 448 tây sơn, cafe 448 ở đâu, địa chỉ cafe 448, cafe 448 hà nội, quán cafe 448 tây sơn đống đa
-trich: Quán là căn nhà hai tầng, mỗi tầng hợp một kiểu ngồi.
+trich: Khách ngồi ở tầng 1 và tầng 2, mỗi tầng hợp một kiểu ngồi.
 ---
 Cafe 448 nằm ở số 448 phố Tây Sơn, quận Đống Đa, Hà Nội. Quán mở cửa từ 7:00 đến 22:00 mỗi ngày, hotline 0348 211 711.
 
@@ -25,6 +25,12 @@ Trên điện thoại, bạn mở Google Maps và tìm "Cafe 448 Tây Sơn". H�
 
 Nếu không tìm thấy cửa, cứ gọi hotline 0348 211 711.
 
+## Để xe, wifi và ổ cắm
+
+- **Xe máy:** quán có chỗ để xe thoải mái.
+- **Ô tô:** được dừng chờ đỗ. Bạn cần đỗ lâu thì gọi hotline hỏi trước.
+- **Wifi và ổ cắm:** quán có wifi và nhiều ổ cắm điện.
+
 ## Quán bán gì?
 
 Cafe 448 có 5 nhóm món:
@@ -39,7 +45,7 @@ Bảng giá đầy đủ ở bài [menu và bảng giá Cafe 448](/blog/menu-ban
 
 ## Bên trong quán
 
-Quán là căn nhà hai tầng, mỗi tầng hợp một kiểu ngồi. Xem mô tả từng tầng ở bài [không gian Cafe 448](/blog/khong-gian-cafe-448-tay-son). Nếu bạn chưa biết nên ghé lúc nào, xem [nên uống gì theo từng giờ](/blog/cafe-tay-son-uong-gi-theo-gio).
+Khách ngồi ở tầng 1 và tầng 2, mỗi tầng hợp một kiểu ngồi. Xem mô tả từng tầng ở bài [không gian Cafe 448](/blog/khong-gian-cafe-448-tay-son). Nếu bạn chưa biết nên ghé lúc nào, xem [nên uống gì theo từng giờ](/blog/cafe-tay-son-uong-gi-theo-gio).
 
 ## Ngày lễ
 

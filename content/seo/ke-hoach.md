@@ -75,7 +75,7 @@ Mỗi món có ít nhất 2 bài, hiện ở cột "Đọc về món này" trên
 |---|---|---|---|
 | Nước ép trái cây ở Tây Sơn | nước ép tây sơn | nước ép đống đa, nước ép lựu, nước ép ổi, nước dừa | 12 món, 20k–40k |
 | Sinh tố đồng giá 40k | sinh tố đống đa | sinh tố bơ hà nội, sinh tố việt quất, chanh tuyết | |
-| Quán cafe ngồi học, làm việc ở Tây Sơn | quán cafe ngồi học tây sơn | cafe làm việc đống đa, cafe gần ngã tư sở | Cần Giang xác nhận wifi, ổ cắm, giờ mở cửa trước khi viết |
+| Quán cafe ngồi học, làm việc ở Tây Sơn | quán cafe ngồi học tây sơn | cafe làm việc đống đa, cafe gần ngã tư sở | Đã đủ thông tin: có wifi, nhiều ổ cắm (Giang trả lời 25/12/2026) |
 | Đường tới quán từ Ngã Tư Sở, Thái Hà, Chùa Bộc | cafe gần ngã tư sở | cafe gần thái hà | Cần kiểm chứng vị trí số 448 bằng nguồn uy tín hoặc từ Giang |
 | Hẹn nhóm, sinh nhật nhỏ ở tầng 2 | quán cafe đống đa đi nhóm | cafe họp nhóm tây sơn | Không trùng ý với bài không gian: tập trung vào gọi món cho nhóm |
 | Đồ uống không cà phê, ít caffeine | đồ uống không caffeine hà nội | trà hoa cúc, nước ép | Phải khác góc bài trà |
