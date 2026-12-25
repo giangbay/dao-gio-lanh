@@ -26,7 +26,7 @@ export function useCountUp(value) {
   return shown;
 }
 
-function useWidth() {
+export function useWidth() {
   const ref = useRef(null);
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
@@ -38,7 +38,7 @@ function useWidth() {
 }
 
 /** Vạch chia tròn số: 0, 50k, 100k… */
-function niceScale(max) {
+export function niceScale(max) {
   if (max <= 0) return [0];
   const rough = Math.max(1, max / 3);
   const power = 10 ** Math.floor(Math.log10(rough));

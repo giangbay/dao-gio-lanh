@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import AdminPage from "../pages/admin/AdminPage.jsx";
 import LoginPage from "../pages/auth/LoginPage.jsx";
 import { ResetPasswordPage } from "../components/auth/ResetPassword.jsx";
@@ -39,13 +39,17 @@ const AdminStaffPage = lazy(() => import("../pages/admin/AdminStaffPage.jsx"));
 const OrderManagementSection = lazy(() => import("../pages/admin/OrderManagementSection.jsx"));
 const AdminPostsPage = lazy(() => import("../pages/admin/content/AdminPostsPage.jsx"));
 const AdminPostEditorPage = lazy(() => import("../pages/admin/content/AdminPostEditorPage.jsx"));
-const AdminPlanPage = lazy(() => import("../pages/admin/content/AdminPlanPage.jsx"));
-const AdminReviewsPage = lazy(() => import("../pages/admin/content/AdminReviewsPage.jsx"));
-const AdminReviewPage = lazy(() => import("../pages/admin/content/AdminReviewPage.jsx"));
 const AdminFeedbackPage = lazy(() => import("../pages/admin/content/AdminFeedbackPage.jsx"));
 const AdminMetricsPage = lazy(() => import("../pages/admin/content/AdminMetricsPage.jsx"));
 const AdminOpsPage = lazy(() => import("../pages/admin/content/AdminOpsPage.jsx"));
 const AdminObjectPage = lazy(() => import("../pages/admin/AdminObjectPage.jsx"));
+
+/** Lịch nội dung và trang duyệt bài cũ đã gộp vào Bài viết; đường dẫn trong thông báo cũ vẫn mở đúng bài. */
+function ToPosts() {
+  const { slug } = useParams();
+  const { search } = useLocation();
+  return <Navigate to={`/admin/posts${slug ? `?bai=${encodeURIComponent(slug)}` : search}`} replace />;
+}
 
 export default function AppRoutes() {
   return (
@@ -75,9 +79,9 @@ export default function AppRoutes() {
           <Route index element={<AdminDashboardPage />} />
           <Route path="posts" element={<AdminPostsPage />} />
           <Route path="posts/:id" element={<AdminPostEditorPage />} />
-          <Route path="plan" element={<AdminPlanPage />} />
-          <Route path="reviews" element={<AdminReviewsPage />} />
-          <Route path="reviews/:slug" element={<AdminReviewPage />} />
+          <Route path="plan" element={<ToPosts />} />
+          <Route path="reviews" element={<ToPosts />} />
+          <Route path="reviews/:slug" element={<ToPosts />} />
           <Route path="feedback" element={<AdminFeedbackPage />} />
           <Route path="metrics" element={<AdminMetricsPage />} />
           <Route path="ops" element={<AdminOpsPage />} />

@@ -4,12 +4,13 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import express from "express";
 import { requireAdmin, requireAuth } from "../auth.js";
-import { adminPosts, contentOverview, postCards, postDetail, saveMetric, savePost } from "../content/posts.js";
-import { addPlan, approvePlan, connectSheet, movePlan, planBoard, setApproval, syncPlan, updatePlan } from "../content/plan.js";
+import { adminPosts, articleLibrary, contentOverview, postCards, postDetail, readArticle, saveMetric, savePost } from "../content/posts.js";
+import { addPlan, approvePlan, connectSheet, movePlan, planBoard, setApproval, setGoal, syncPlan, updatePlan } from "../content/plan.js";
 import { decide, describeDraft, reviewFeed, reviewList } from "../content/reviews.js";
 import { listItems, removeItem } from "../content/store.js";
 import { feedbackImage, feedbackStatus, listFeedback, markFeedbackRead, submitFeedback } from "../services/feedback.js";
 import { asyncRoute, rateLimit, userError } from "../lib/http.js";
+import { blogViews } from "../services/blogViews.js";
 import { listMedia, receiveMedia } from "../services/media.js";
 import { opsStatus } from "../services/ops.js";
 import { CONTENT_DIR } from "../lib/paths.js";
@@ -85,12 +86,22 @@ function createAdminRouter() {
     await board(response);
   }));
   router.post("/plan/approval", asyncRoute(async (request, response) => { await setApproval(request.body?.on); await board(response); }));
+  router.post("/plan/goal", asyncRoute(async (request, response) => { await setGoal(request.body); await board(response); }));
   router.post("/plan/sync", asyncRoute(async (_request, response) => { await syncPlan(); await board(response); }));
   router.post("/plan/sheet", asyncRoute(async (request, response) => { await connectSheet(request.body?.url); await board(response); }));
   router.patch("/plan/:code", asyncRoute(async (request, response) => {
     await updatePlan(request.params.code, request.body);
     await board(response);
   }));
+
+  router.get("/library", asyncRoute(async (_request, response) => {
+    response.json({ articles: articleLibrary(), views: await blogViews(30) });
+  }));
+  router.get("/library/read", (request, response) => {
+    const article = readArticle({ slug: String(request.query.slug ?? ""), id: String(request.query.id ?? "") });
+    if (!article) throw userError(404, "Không tìm thấy bài này. Có thể đội vừa đổi tên bài.");
+    response.json(article);
+  });
 
   router.get("/posts", (_request, response) => response.json(adminPosts()));
   router.post("/posts", asyncRoute(async (request, response) => {

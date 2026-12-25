@@ -70,9 +70,7 @@ Khung: `WorkShell`.
 | Sản phẩm | `/admin/menu` | `src/pages/admin/AdminMenuSection.jsx` | Một món | `work.css`, `dish.css` |
 | Doanh thu | `/admin/revenue` | `src/pages/admin/AdminRevenuePage.jsx` | — | `work.css` |
 | Bàn và mã QR | `/admin/tables` | `src/pages/admin/AdminTablesPage.jsx` | — | `work.css`, `tables.css` |
-| Bài viết | `/admin/posts` | `src/pages/admin/content/AdminPostsPage.jsx` | Duyệt bài | `work.css` |
-| Lịch nội dung | `/admin/plan` | `src/pages/admin/content/AdminPlanPage.jsx` | — | `plan.css` |
-| Danh sách bản nháp | `/admin/reviews` | `src/pages/admin/content/AdminReviewsPage.jsx` | — | `work.css` |
+| Bài viết: mục tiêu, lịch, đọc bài | `/admin/posts` (`/admin/plan` và `/admin/reviews` cũ tự chuyển sang đây) | `src/pages/admin/content/AdminPostsPage.jsx` | Viết bài mới | `plan.css`, `article.css` |
 | Góp ý của khách | `/admin/feedback` | `src/pages/admin/content/AdminFeedbackPage.jsx` | — | `work.css` |
 | Thêm nhân viên | `/admin/staff` | `src/pages/admin/AdminStaffPage.jsx` | Tài khoản | `work.css` |
 | Tài khoản | `/admin/accounts` | `src/pages/admin/AdminAccountsPage.jsx` | Thêm nhân viên | `work.css`, `insight.css` |

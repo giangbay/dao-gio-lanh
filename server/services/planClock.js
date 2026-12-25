@@ -21,7 +21,7 @@ async function remind() {
   );
   if (affectedRows !== 1) return;
   const reached = await pushToAdmins({
-    title: "Bài ngày mai chưa duyệt", body: waiting.title, url: `/admin/plan?bai=${waiting.code}`, tag: "lich-noi-dung",
+    title: "Bài ngày mai chưa duyệt", body: waiting.title, url: `/admin/posts?bai=${waiting.code}`, tag: "lich-noi-dung",
   });
   if (reached === 0) await setSetting(MARK, ""); // chưa máy nào bật thông báo: lát nữa thử lại
 }

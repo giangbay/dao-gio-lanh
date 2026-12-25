@@ -1,66 +1,20 @@
 import { useMemo } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useApiResource } from "../api.js";
-import { arrange, shopPhoto, shopPhotosOf, splitArticle } from "../utils/article.js";
-import { isNutrition, topicOf, topicPath } from "../data/blogTopics.js";
+import { shopPhotosOf, splitArticle } from "../utils/article.js";
+import { topicOf, topicPath } from "../data/blogTopics.js";
 import { SITE_URL } from "../data/cafe.js";
 import AdSlot from "../components/blog/AdSlot.jsx";
-import ArticleHero, { PhotoCaption } from "../components/blog/ArticleHero.jsx";
-import { ArticleToc, ArticleTocFold, ArticleTocMenu } from "../components/blog/ArticleToc.jsx";
+import ArticleBody from "../components/blog/ArticleBody.jsx";
+import ArticleHero from "../components/blog/ArticleHero.jsx";
+import { ArticleToc, ArticleTocMenu } from "../components/blog/ArticleToc.jsx";
 import MiniDrink from "../components/menu/MiniDrink.jsx";
-import { Photo } from "../components/common/Photo.jsx";
 import ResourceStatus from "../components/common/ResourceStatus.jsx";
 import SeoMetadata from "../components/layout/SeoMetadata.jsx";
-import { StockPhoto } from "../components/common/StockPhoto.jsx";
 import { LeadStory, StoryRow } from "../components/blog/StoryTile.jsx";
 import { slugifyMenuName } from "../menuSlug.js";
 import { postMeta } from "../utils/seo.js";
 import NotFoundPage from "./NotFoundPage.jsx";
-
-/** Nội dung bài là HTML đã được máy chủ lọc. */
-const Prose = ({ html, className = "" }) => <div className={`prose ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
-
-function ArticleBody({ post, article, body }) {
-  const plan = useMemo(() => arrange(post, article), [post, article]);
-  const sources = article.sections.filter((section) => section.isSources);
-  const isBenefit = isNutrition(post);
-
-  return (
-    <div className="reader-text">
-      {body.length > 2 && <ArticleTocFold sections={body} />}
-      {article.lead && <Prose className="is-lead" html={article.lead} />}
-      {body.map((section, index) => {
-        const photo = shopPhoto(plan.beside[index]);
-        const isCare = isBenefit && section.isCare;
-        return [
-          plan.wideAt === index && (
-            <figure className="mag-wide" key="anh">
-              <StockPhoto name={plan.wide.key} sizes="(max-width: 1000px) 100vw, 760px" />
-              <PhotoCaption photo={plan.wide} />
-            </figure>
-          ),
-          <section className={`mag-part${photo ? " is-spread" : ""}${isCare ? " is-care" : ""}`} aria-labelledby={section.id} key={section.id}>
-            {plan.smallAt === index && plan.small && (
-              <figure className="mag-float">
-                <StockPhoto name={plan.small.key} sizes="(max-width: 640px) 100vw, 300px" />
-                <PhotoCaption photo={plan.small} />
-              </figure>
-            )}
-            {photo && <figure><Photo photo={photo} sizes="(max-width: 700px) 100vw, 380px" width={800} /></figure>}
-            <Prose html={section.html} />
-          </section>,
-          plan.quoteAt === index && <blockquote className="mag-quote" key="trich">{post.quote}</blockquote>,
-        ];
-      })}
-      {(sources.length > 0 || isBenefit) && (
-        <footer className="mag-sources">
-          {sources.map((section) => <Prose html={section.html} key={section.id} />)}
-          {isBenefit && <p>Bài tổng hợp từ các nguồn ghi trong bài, để tham khảo khi chọn món, không thay lời khuyên của bác sĩ.</p>}
-        </footer>
-      )}
-    </div>
-  );
-}
 
 /** Màn hình rộng: mục lục bên trái, bài nằm trong khung cuộn ở giữa, món và chỗ quảng cáo bên phải, vừa một màn hình. */
 function Reader({ post, menu, related }) {

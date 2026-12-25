@@ -130,7 +130,50 @@ test("yêu cầu sửa ở trang duyệt bài: file về Đang viết nháp; duy
   assert.equal(fake.row("C448-011")[6], "Đã duyệt");
   assert.equal(await live("ngay-mai"), false);
   const reviews = (await app.api("/api/admin/cms/reviews", { cookie })).data;
-  assert.deepEqual(reviews.find(({ slug }) => slug === "tra-gung").social, { photo: "/photos/quan-tang-1.jpg", google: "Bài Google\n\nDòng hai", facebook: "Bài Facebook" });
+  assert.deepEqual(reviews.find(({ slug }) => slug === "tra-gung").social, { photo: "/photos/quan-tang-1.jpg", google: "Bài Google\n\nDòng hai", facebook: "Bài Facebook", sent: { google: null, facebook: null } });
+});
+
+test("tiến độ Google và Facebook đọc từ nhật ký cuối tệp; dòng ghi chưa đăng thì không tính", async () => {
+  const file = join(folder, "C448-009.md");
+  const text = readFileSync(file, "utf8");
+  const channels = async () => { const { google, facebook } = (await item("C448-009")).draft; return [google, facebook]; };
+  assert.deepEqual(await channels(), [{ sent: false, time: "" }, { sent: false, time: "" }]);
+  writeFileSync(file, `${text}\n---\nĐã đăng 26/12/2026:\n- Google Business Profile (Cafe 448): Buffer, đăng ngay lúc 7:41 giờ Việt Nam. Trạng thái: đã gửi, không lỗi.\n- Facebook (trang Cafe 448): chưa đăng, chờ cấp quyền.\n`);
+  assert.deepEqual(await channels(), [{ sent: true, time: "7:41" }, { sent: false, time: "" }]);
+  const { data } = await app.api("/api/admin/cms/library/read?slug=tra-gung", { cookie });
+  assert.equal(data.social.facebook, "Bài Facebook", "nhật ký không lẫn vào bài đăng");
+  writeFileSync(file, text);
+  assert.equal((await item("C448-011")).draft.google, null, "bài chưa soạn cho Google");
+});
+
+test("mục tiêu của kỳ: có sẵn 4 tuần mỗi ngày một bài, đổi được và nhớ lại, số vô lý bị từ chối", async () => {
+  assert.deepEqual((await admin()).data.goal, { start: "2026-12-25", weeks: 4, perWeek: 7, stock: 14 });
+  const goal = { start: "2027-01-22", weeks: 2, perWeek: 5, stock: 7 };
+  assert.deepEqual((await post("/goal", goal)).data.goal, goal);
+  assert.deepEqual((await admin()).data.goal, goal);
+  for (const wrong of [{ start: "hôm nay" }, { weeks: 0 }, { weeks: 9 }, { perWeek: 2.5 }, { stock: "" }]) {
+    assert.equal((await post("/goal", { ...goal, ...wrong })).status, 400, JSON.stringify(wrong));
+  }
+  assert.deepEqual((await admin()).data.goal, goal, "nhập sai thì mục tiêu cũ còn nguyên");
+});
+
+test("đọc bài trước khi đăng: đủ nội dung và ảnh bìa, chỉ quản trị viên xem được", async () => {
+  const read = (query, options = { cookie }) => app.api(`/api/admin/cms/library/read?${query}`, options);
+  assert.equal(await live("ngay-mai"), false);
+  const { data } = await read("slug=ngay-mai");
+  assert.match(data.html, /Nội dung/);
+  assert.match(data.cover, /^\/(minh-hoa|photos)\//);
+  assert.deepEqual([data.kind, data.live, data.date], ["plan", false, "2026-12-27"]);
+  assert.equal((await read("slug=khong-co-bai-nay")).status, 404);
+  assert.equal((await read("slug=ngay-mai", {})).status, 401);
+
+  const own = (await app.api("/api/admin/cms/posts", { method: "POST", cookie, body: { title: "Bài chủ quán viết", platform: "web", status: "draft", format: "html", body: "<p>Chào bạn</p><script>x</script>" } })).data;
+  const { articles, views } = (await app.api("/api/admin/cms/library", { cookie })).data;
+  assert.equal(typeof views, "object");
+  assert.ok(articles.some(({ id, live: isLive }) => id === own.id && !isLive), "có bài chủ quán tự viết");
+  assert.ok(!articles.some(({ slug }) => slug === "ngay-mai"), "bài trong lịch đã có ở danh sách kế hoạch");
+  assert.equal((await read(`id=${own.id}`)).data.html.includes("script"), false);
+  assert.equal((await app.api("/api/admin/cms/library")).status, 401);
 });
 
 test("file đổi tên cột hay bị xoá trắng thì web giữ lịch cũ và nói rõ lý do", async () => {

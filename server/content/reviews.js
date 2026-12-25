@@ -41,31 +41,42 @@ export function reviewState(post, today = vietnamDate()) {
   return { state: needsFix ? "changes" : "pending", live: false, publishOn: post.date, deadline, review };
 }
 
+/** Mọi điều cần biết về một bài của đội: nội dung, ảnh, bài mạng xã hội, trao đổi, trạng thái. */
+function reviewEntry(post, today = vietnamDate()) {
+  const { review, ...state } = reviewState(post, today);
+  const { draft, ...details } = post;
+  return {
+    ...details,
+    ...state,
+    approval: !post.plan || needsApproval(),
+    social: socialOf(post.plan),
+    comments: review?.comments ?? [],
+    approvedOn: review?.decision === "approved" ? review.approvedOn : "",
+  };
+}
+
 export function reviewList() {
   const today = vietnamDate();
-  return repoPosts().map((post) => {
-    const { review, ...state } = reviewState(post, today);
-    const { draft, ...details } = post;
-    return {
-      ...details,
-      ...state,
-      approval: !post.plan || needsApproval(),
-      social: socialOf(post.plan),
-      photos: ["bia", "giua", "them"].map((part) => `${part}-${post.slug}`).filter((key) => STOCK_PHOTOS[key])
-        .map((key) => ({ src: stockSrc(key, 800), alt: STOCK_PHOTOS[key].alt })),
-      comments: review?.comments ?? [],
-      approvedOn: review?.decision === "approved" ? review.approvedOn : "",
-    };
-  });
+  return repoPosts().map((post) => reviewEntry(post, today));
+}
+
+export function reviewOne(slug) {
+  const post = repoPosts().find((entry) => entry.slug === slug);
+  return post ? reviewEntry(post) : null;
 }
 
 /** Vài dòng về bản nháp để hiện trên thẻ của Lịch nội dung. */
 export function describeDraft(post) {
   if (!post) return null;
   const { state, review } = reviewState(post);
-  const { slug, title, minutes } = post;
+  const { slug, title, minutes, rev } = post;
   const cover = post.cover || (STOCK_PHOTOS[`bia-${slug}`] ? stockSrc(`bia-${slug}`, 480) : "");
-  return { slug, title, minutes, cover, state, comments: review?.comments?.length ?? 0, hasSocial: Boolean(socialOf(post.plan)) };
+  const social = socialOf(post.plan);
+  const channel = (name) => (social?.[name] ? { sent: social.sent[name] !== null, time: social.sent[name] || "" } : null);
+  return {
+    slug, title, minutes, rev, cover, state, comments: review?.comments?.length ?? 0,
+    google: channel("google"), facebook: channel("facebook"),
+  };
 }
 
 export async function decide(body, user) {
@@ -88,7 +99,7 @@ export async function decide(body, user) {
   if (post.plan && planRow(post.plan) && action !== "comment") {
     await updatePlan(post.plan, { status: action === "approve" ? APPROVED : WRITING });
   }
-  return { value: reviewList().find((entry) => entry.slug === slug) };
+  return { value: reviewOne(slug) };
 }
 
 /** Bản cho đội nội dung đọc bằng khoá riêng. Giữ nguyên định dạng của máy chủ cũ. */

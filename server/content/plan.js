@@ -48,7 +48,7 @@ export const isReleased = (date) => {
   const today = vietnamDate();
   return Boolean(date) && (date < today || (date === today && vietnamMinutes() >= RELEASE_MINUTE));
 };
-/** Giang chọn ngày 25/12/2026: bài có bản nháp tự lên đúng ngày, không cần duyệt. Bật lại bước duyệt bằng công tắc ở /admin/plan. */
+/** Giang chọn ngày 25/12/2026: bài có bản nháp tự lên đúng ngày, không cần duyệt. Bật lại bước duyệt bằng công tắc ở /admin/posts. */
 export const needsApproval = () => getItem("option", "plan")?.approval ?? process.env.PLAN_APPROVAL === "1";
 /** Bài của kế hoạch chỉ hiện trên web khi ở trạng thái "Đã duyệt" và tới giờ đăng. "Đang viết nháp" là đang giữ lại. */
 export const isPlanLive = (row) => Boolean(row) && (row.status === PUBLISHED || (row.status === APPROVED && isReleased(row.date)));
@@ -244,7 +244,7 @@ export async function planBoard({ describe }) {
   const items = rows()
     .map(({ base, first, hidden, id, updated, ...row }) => ({ ...row, live: isPlanLive(row), draft: describe(draftOf(row.code)) }))
     .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999") || a.code.localeCompare(b.code));
-  return { now: now(), approval: needsApproval(), connection: await planConnection(), statuses: PLAN_STATUSES, today: vietnamDate(), items };
+  return { now: now(), approval: needsApproval(), goal: planGoal(), connection: await planConnection(), statuses: PLAN_STATUSES, today: vietnamDate(), items };
 }
 
 function findRow(code) {
@@ -297,6 +297,28 @@ export async function approvePlan(codes, undo = false) {
   for (const row of ready) await save(row.code, { status: undo ? WAITING : APPROVED });
   if (ready.length > 0) await syncPlan();
   return ready.map((row) => row.code);
+}
+
+/** Mục tiêu của kỳ kế hoạch. Mặc định theo điều Giang chốt ngày 25/12/2026: mỗi ngày một bài, viết trước 14 ngày. */
+const GOAL = { start: "2026-12-25", weeks: 4, perWeek: 7, stock: 14 };
+export const planGoal = () => {
+  const { start, weeks, perWeek, stock } = { ...GOAL, ...getItem("option", "goal") };
+  return { start, weeks, perWeek, stock };
+};
+export async function setGoal(body) {
+  const start = String(body?.start ?? "");
+  if (!isDate(start)) throw userError(400, "Bạn chọn ngày bắt đầu nhé.");
+  const read = (field, least, most, name) => {
+    const value = Number(body?.[field]);
+    if (!Number.isInteger(value) || value < least || value > most) throw userError(400, `${name} nằm trong khoảng ${least} đến ${most}.`);
+    return value;
+  };
+  await putItem("option", "goal", {
+    start,
+    weeks: read("weeks", 1, 8, "Số tuần"),
+    perWeek: read("perWeek", 1, 21, "Số bài mỗi tuần"),
+    stock: read("stock", 3, 30, "Số ngày viết trước"),
+  });
 }
 
 /** Bật hay tắt bước duyệt. Bài đã duyệt trước đó giữ nguyên. */

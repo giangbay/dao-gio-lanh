@@ -3,7 +3,7 @@ import { vietnamDate, now } from "../lib/clock.js";
 import { assignCovers } from "./covers.js";
 import { cleanHtml, isLocalMedia, markdownToHtml, textOf } from "./html.js";
 import { repoPosts } from "./repoPosts.js";
-import { reviewList, reviewState } from "./reviews.js";
+import { reviewList, reviewOne, reviewState } from "./reviews.js";
 import { getItem, listItems, putItem } from "./store.js";
 import { integer, isDate, newId, oneOf, slugify, text } from "./text.js";
 
@@ -165,6 +165,47 @@ export function postDetail(slug) {
     },
     related: related.map(toCard),
   };
+}
+
+/** Mọi bài ngoài Lịch nội dung: bài cũ của đội và bài chủ quán tự soạn. Không kèm nội dung để tải nhanh. */
+export function articleLibrary() {
+  const today = vietnamDate();
+  const team = repoPosts().filter((post) => !post.plan);
+  const covers = assignCovers([...publicPosts(), ...team.filter((post) => !reviewState(post, today).live)]);
+  return [
+    ...team.map((post) => {
+      const { live, publishOn } = reviewState(post, today);
+      return { key: post.slug, kind: "team", slug: post.slug, title: post.title, date: publishOn, tag: post.tag, cover: covers.get(post.slug)?.cover ?? "", live };
+    }),
+    ...listItems("post").map((post) => {
+      const status = shownAs(post, today);
+      return {
+        key: `tu-viet-${post.id}`, kind: "own", id: post.id, slug: post.slug, title: post.title, platform: post.platform, status,
+        date: post.publishAt || vietnamDate(post.updated), tag: TOPIC_LABELS[post.topic] || "", cover: post.mediaUrl || "",
+        live: post.platform === "web" && status === "published",
+      };
+    }),
+  ].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+}
+
+/** Một bài đủ nội dung và ảnh, dàn được y như trang khách xem, kể cả khi chưa đăng. */
+export function readArticle({ slug, id }) {
+  const today = vietnamDate();
+  if (id) {
+    const post = listItems("post").find((entry) => entry.id === id);
+    if (!post) return null;
+    const html = post.format === "html" ? cleanHtml(post.body) : markdownToHtml(post.body);
+    const date = post.publishAt || vietnamDate(post.updated);
+    return {
+      kind: "own", id, slug: post.slug, title: post.title, description: post.seoDesc || "", date, updated: "", keywords: post.keywords || "",
+      tag: TOPIC_LABELS[post.topic] || "", minutes: Math.max(1, Math.round(textOf(html).split(" ").length / 200)), html,
+      cover: post.mediaUrl || "", coverAlt: post.title, live: post.platform === "web" && shownAs(post, today) === "published",
+    };
+  }
+  const post = reviewOne(slug);
+  if (!post) return null;
+  const others = publicPosts().filter((entry) => entry.slug !== slug);
+  return { ...post, kind: post.plan ? "plan" : "team", date: post.publishOn, ...assignCovers([...others, { ...post, date: post.publishOn }]).get(slug) };
 }
 
 /** Việc cần làm với bài viết, cho trang tổng quan. */

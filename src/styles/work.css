@@ -1689,10 +1689,6 @@
   text-align: center;
 }
 
-.work .content-empty + .content-list:empty {
-  display: none;
-}
-
 .work .content-group h3 {
   margin: 26px 0 12px;
   font: 700 20px/1.3 var(--display);
@@ -1949,7 +1945,7 @@
   display: block;
 }
 
-.work :is(.content-panel, .admin-analytics-chart, .admin-analytics-pages, .revenue-report-card, .order-revenue-transactions, .user-table-wrap, .admin-health-card, .content-stats article, .admin-analytics-totals article, .revenue-report-summary article, .staff-create-card, .content-list) {
+.work :is(.content-panel, .admin-analytics-chart, .admin-analytics-pages, .revenue-report-card, .order-revenue-transactions, .user-table-wrap, .admin-health-card, .content-stats article, .admin-analytics-totals article, .revenue-report-summary article, .staff-create-card) {
   border: 0;
   border-radius: 22px;
   background: var(--paper);
@@ -1999,27 +1995,6 @@
   background: var(--plate);
   animation: grow-x 0.7s var(--ease) backwards;
   transform-origin: left;
-}
-
-.work .content-list {
-  overflow: hidden;
-  padding: 8px;
-}
-
-.work .content-list li {
-  border: 0;
-}
-
-.work .content-list a {
-  border: 0;
-  border-radius: 16px;
-  background: none;
-  box-shadow: none;
-  transition: background 0.2s;
-}
-
-.work .content-list a:hover {
-  background: var(--mist);
 }
 
 .work .revenue-report-toolbar {
@@ -2111,7 +2086,7 @@
   box-shadow: var(--shadow-1);
 }
 
-.work :is(.admin-seo-overview, .admin-seo-checks > *, .post-form-side > *, .post-form-main > .post-editor, .post-editor, .review-body, .review-side > *) {
+.work :is(.admin-seo-overview, .admin-seo-checks > *, .post-form-side > *, .post-form-main > .post-editor, .post-editor) {
   border: 0;
   border-radius: 20px;
   background: var(--paper);
