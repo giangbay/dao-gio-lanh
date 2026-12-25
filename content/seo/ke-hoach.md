@@ -19,6 +19,7 @@ Mỗi bài giữ một từ khoá chính riêng để các bài không tranh nha
 | /blog/bac-xiu-la-gi | bạc xỉu là gì | nguồn gốc bạc xỉu, bạc xỉu khác cà phê sữa, bạc tẩy xỉu, bạc xỉu hà nội |
 | /blog/cach-lam-cold-brew-tai-nha | cách làm cold brew | cách làm cold brew tại nhà, tỉ lệ cold brew, cold brew ủ bao lâu, cold brew để được bao lâu |
 | /blog/cach-lam-tra-dao-cam-sa | cách làm trà đào cam sả | cách pha trà đào cam sả tại nhà, công thức trà đào cam sả, trà đào cam sả bao nhiêu đường, bảo quản đào ngâm đã mở |
+| /blog/ngoi-mot-minh-o-quay-bar-cafe-448 (C448-001) | cafe ngồi một mình tây sơn | quán cafe đi một mình đống đa, cafe quầy bar tây sơn, đi cafe một mình uống gì |
 
 ### Bài công dụng theo món (41 bài, 23/12/2026)
 
@@ -110,6 +111,7 @@ Thông tin trang đứng đầu (21/12/2026): tìm "quán cafe Tây Sơn", "cafe
 
 | Ngày | Bài | Từ khoá chính |
 |---|---|---|
+| 2026-12-25 | ngoi-mot-minh-o-quay-bar-cafe-448 (C448-001, lượt 7:37, lượt đầu theo Lịch nội dung, không cần duyệt; GBP C448-001). Kho nháp đủ tới 8/1: C448-002 đến 006, 009 đến 017 | cafe ngồi một mình tây sơn |
 | 2026-12-25 | cach-lam-tra-dao-cam-sa (lượt chạy thêm đêm 25/12: đăng bản nháp 24/12, 3 ảnh Burst do phiên làm website thêm; GBP 2026-12-25-dem, chỉ Google) | cách làm trà đào cam sả |
 | 2026-12-25 | (lượt 0:50, không đăng bài: vẫn bị chặn tải ảnh từ kho ảnh; nháp trà đào cam sả còn chờ; GBP 2026-12-25-sang qua Buffer, cả Facebook và Google) | — |
 | 2026-12-24 | cach-lam-tra-dao-cam-sa (lượt tối, CHƯA đăng: máy chạy không tải được ảnh từ kho ảnh, lưu nháp ở seo/nhap; GBP 2026-12-24-toi) | cách làm trà đào cam sả |
