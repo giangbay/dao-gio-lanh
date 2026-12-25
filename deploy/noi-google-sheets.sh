@@ -52,7 +52,19 @@ else
   if [ -t 0 ]; then read -r -p "Bấm Enter để làm ngay, hoặc Ctrl+C để dừng và chạy lại lúc vắng khách: "; fi
   # Dù bước nào hỏng hay bị ngắt giữa chừng, máy chủ luôn được bật lại.
   STOPPED=1
-  turn_on() { if [ -n "$STOPPED" ]; then STOPPED=""; echo "Đang bật lại máy chủ..."; $G compute instances start "$NAME" --zone "$ZONE"; fi; }
+  turn_on() {
+    [ -n "$STOPPED" ] || return 0
+    STOPPED=""
+    # Vùng máy của Google có lúc hết chỗ tạm thời, nên thử lại vài lần.
+    for _ in $(seq 1 15); do
+      echo "Đang bật lại máy chủ..."
+      if $G compute instances start "$NAME" --zone "$ZONE"; then return 0; fi
+      sleep 20
+    done
+    echo "❌ Chưa bật lại được máy chủ. Bạn chạy lệnh này, chưa được thì vài phút sau chạy lại:"
+    echo "   gcloud --project $PROJECT compute instances start $NAME --zone $ZONE"
+    return 1
+  }
   trap turn_on EXIT
   trap 'exit 130' INT TERM HUP
   $G compute instances stop "$NAME" --zone "$ZONE"

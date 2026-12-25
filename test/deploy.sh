@@ -205,6 +205,7 @@ case "$*" in
   *"addresses list"*) if [ -f "$S/ip-co-dinh" ]; then echo dao-gio-lanh-ip; fi;;
   *"addresses create"*) touch "$S/ip-co-dinh";;
   *"cafe448-backup"*) [ ! -f "$S/hong-sao-luu" ] || exit 1;;
+  *"instances start"*) if [ -f "$S/het-cho" ]; then rm "$S/het-cho"; exit 1; fi;;
   *"set-service-account"*) [ ! -f "$S/hong-gan" ] || exit 1; echo cafe448-lich-noi-dung@quan-cafe.iam.gserviceaccount.com > "$S/robot";;
 esac
 exit 0
@@ -218,6 +219,7 @@ rm "$S/hong-gan" "$S/ip-co-dinh"; link; ok "chạy xong và in địa chỉ robo
 ok "giữ IP, sao lưu, rồi mới tắt máy; gắn xong thì bật lại" is "$(order)" "addresses create,cafe448-backup,instances stop,set-service-account,instances start,"
 ok "robot chỉ có quyền Google Sheets" has "$S/gcloud.log" "--scopes https://www.googleapis.com/auth/spreadsheets"
 ok "không tạo khoá nào" hasnt "$S/gcloud.log" "keys create"
+rm "$S/robot"; touch "$S/het-cho"; link; ok "Google tạm hết chỗ thì tự bật lại lần nữa" test $? -eq 0 -a "$(grep -c 'instances start' "$S/gcloud.log")" = 2
 link; ok "chạy lại: không tắt máy nữa, vẫn in địa chỉ" is "$(order) $(grep -c 'cafe448-lich-noi-dung@quan-cafe' "$T/noi.log")" " 1"
 
 for f in deploy/*.sh; do ok "$f đúng cú pháp" bash -n "$f"; done
