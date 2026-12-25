@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T11:01:36+07:00",
+  "updated": "2026-12-25T13:30:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -84,9 +84,9 @@
       "icon": "📝",
       "name": "Nội dung SEO",
       "desc": "blog + bài Google Business Profile",
-      "schedule": "Mỗi ngày 7:37 · 11:37 · 17:37",
-      "lastRun": "2026-12-25T01:15:00+07:00",
-      "lastResult": "Lượt chạy thêm đêm 25/12: đã đăng bài \"Cách làm trà đào cam sả tại nhà\" (đủ 3 ảnh Burst) và 1 bài Google Business Profile qua Buffer dẫn tới bài này. Facebook để lượt sáng."
+      "schedule": "Mỗi ngày 7:37",
+      "lastRun": "2026-12-25T13:30:00+07:00",
+      "lastResult": "Đã đăng bài C448-001 \"Ngồi làm việc một mình ở quầy bar chữ U Cafe 448 có gì hay?\" cùng 1 bài Google và 1 bài Facebook qua Buffer. Kho nháp đủ tới 8/1."
     },
     {
       "icon": "🛠️",
@@ -172,6 +172,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-25T13:30:00+07:00",
+      "who": "Đội nội dung SEO",
+      "text": "Lượt 25/12 (7:37, lượt đầu theo Lịch nội dung, không cần duyệt): đăng bài C448-001 về ngồi một mình ở quầy bar, 3 ảnh (ảnh thật tầng 1, Burst, freestocks), lên web lúc 7:41. Google 12:24 và Facebook 13:29 qua Buffer, ảnh thật quầy bar, trễ vì lệnh đăng bị chờ lâu trên máy chạy. 14 bài nháp từ 26/12 đến 8/1 đã sẵn, chưa hiện công khai. Kiểm tra 49/49.",
+      "commit": "7d60b56"
+    },
     {
       "at": "2026-12-25T11:01:36+07:00",
       "who": "Đội web",
@@ -284,12 +290,6 @@
       "at": "2026-12-21T22:41:00+07:00",
       "who": "Claude",
       "text": "Thêm link Facebook của quán vào website (mục Ghé quán, chân trang và dữ liệu cho Google)",
-      "commit": ""
-    },
-    {
-      "at": "2026-12-21T22:15:00+07:00",
-      "who": "Claude",
-      "text": "Đăng bài đầu tiên lên Google Business Profile (7 món trà). Từ nay đội nội dung tự đăng lên các nền tảng đã nối",
       "commit": ""
     }
   ]
