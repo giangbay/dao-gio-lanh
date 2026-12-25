@@ -50,7 +50,7 @@ function PlanDay({ date, today, items, dragging, onDrop, onAdd, children }) {
       onDragLeave={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setIsOver(false); }}
       onDrop={(event) => { event.preventDefault(); setIsOver(false); if (accepts) onDrop(event.dataTransfer.getData("text/plain"), date); }}
     >
-      <p><span>{date === today ? "Hôm nay" : dayName(date)}</span> <b>{shortDay(date)}</b></p>
+      <p><span>{date === today ? <><i className="plan-long">Hôm nay</i><i className="plan-short" aria-hidden="true">Nay</i></> : dayName(date)}</span> <b>{shortDay(date)}</b></p>
       {children}
       {items.length === 0 && (date >= today
         ? <button type="button" className="plan-add" onClick={() => onAdd(date)} aria-label={`Thêm bài cho ngày ${shortDay(date)}`}>+ Thêm bài</button>

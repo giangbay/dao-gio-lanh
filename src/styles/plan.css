@@ -340,6 +340,19 @@
   font-weight: 680;
 }
 
+.plan-day i {
+  font-style: normal;
+}
+
+/* Cột hẹp chỉ đủ chỗ cho chữ "Nay"; trình đọc màn hình vẫn đọc "Hôm nay". */
+.plan-long {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
 .plan-day.is-over {
   background: var(--plate-soft);
   outline: 2px dashed var(--plate);
@@ -393,7 +406,7 @@
 
 .plan-status {
   margin-top: auto;
-  padding: 3px 7px;
+  padding: 3px 6px;
   border-radius: 9px;
   background: var(--tone-soft);
   color: var(--tone);
@@ -601,6 +614,17 @@
 }
 
 @container lich (max-width: 520px) {
+  .plan-long {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .plan-short {
+    display: none;
+  }
+
   .plan-grid,
   .plan-held ul {
     grid-template-columns: minmax(0, 1fr);
@@ -653,6 +677,25 @@
   .plan-add,
   .plan-none {
     min-height: 48px;
+  }
+}
+
+@media (max-width: 1440px) {
+  .plan-body {
+    grid-template-columns: minmax(0, 1fr) 288px;
+    gap: 12px;
+  }
+
+  .plan-grid {
+    gap: 14px 8px;
+  }
+
+  .plan-card {
+    padding-inline: 9px;
+  }
+
+  .plan-status {
+    font-size: 13.5px;
   }
 }
 
