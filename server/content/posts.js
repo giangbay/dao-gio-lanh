@@ -154,14 +154,16 @@ export function postDetail(slug) {
     (isShop(post) && isShop(entry) ? 2 : 0) +
     (entry.tag && entry.tag === post.tag ? 1 : 0);
   const related = [...others].sort((a, b) => closeness(b) - closeness(a)).slice(0, 5);
+  const card = toCard(post);
   return {
     post: {
-      ...toCard(post),
+      ...card,
       html: post.html,
       quote: post.quote ?? "",
       keywords: post.keywords,
       seoTitle: post.seoTitle ?? "",
-      ...(post.cover ? { shareImage: post.cover } : {}),
+      // Chia sẻ lên Facebook, Zalo hay Google hiện đúng ảnh bìa khách thấy ở đầu bài.
+      ...(card.cover ? { shareImage: card.cover } : {}),
     },
     related: related.map(toCard),
   };
