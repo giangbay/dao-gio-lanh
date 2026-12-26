@@ -34,7 +34,7 @@ Nguyên văn: "có wifi, nhiều ổ cắm điện, để xe thoải mái, đư�
 
 - Được viết: quán có wifi, có nhiều ổ cắm điện, chỗ để xe thoải mái, ô tô được dừng chờ đỗ.
 - Chưa được viết vì Giang chưa kể: tên mạng, mật khẩu, tốc độ wifi, ổ cắm ở vị trí nào, gửi xe có mất phí không, có chỗ đỗ ô tô lâu hay không.
-- Đã dùng ở: ngoi-mot-minh-o-quay-bar-cafe-448, cafe-448-tay-son-o-dau.
+- Đã dùng ở: ngoi-mot-minh-o-quay-bar-cafe-448, cafe-448-tay-son-o-dau, hop-nhom-tang-2-cafe-448 (nháp cho 9/1).
 
 ### Tết Dương lịch 2027 (Giang trả lời ngày 25/12/2026)
 

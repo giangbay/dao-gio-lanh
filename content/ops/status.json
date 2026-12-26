@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T16:59:23+07:00",
+  "updated": "2026-12-26T07:50:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -85,8 +85,8 @@
       "name": "Nội dung SEO",
       "desc": "blog + bài Google Business Profile",
       "schedule": "Mỗi ngày 7:37",
-      "lastRun": "2026-12-25T13:30:00+07:00",
-      "lastResult": "Đã đăng bài C448-001 \"Ngồi làm việc một mình ở quầy bar chữ U Cafe 448 có gì hay?\" cùng 1 bài Google và 1 bài Facebook qua Buffer. Kho nháp đủ tới 8/1."
+      "lastRun": "2026-12-26T07:50:00+07:00",
+      "lastResult": "Bài C448-009 về uống nước ép mùa đông tự lên web lúc 7:00, đã đăng 1 bài Google và 1 bài Facebook lúc 7:38. Kho nháp đủ tới 9/1."
     },
     {
       "icon": "🛠️",
@@ -172,6 +172,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-26T07:50:00+07:00",
+      "who": "Đội nội dung SEO",
+      "text": "Lượt 26/12 (7:37): bài C448-009 \"Mùa đông có nên uống nước ép trái cây?\" tự lên web lúc 7:00, đủ 3 ảnh. Google và Facebook đăng 7:38 qua Buffer, ảnh thật tầng 2. Viết nháp C448-007 về họp nhóm ở tầng 2 cho 9/1. Kho nháp đủ tới 9/1.",
+      "commit": ""
+    },
     {
       "at": "2026-12-25T16:59:23+07:00",
       "who": "Đội web",
@@ -284,12 +290,6 @@
       "at": "2026-12-22T02:24:00+07:00",
       "who": "Claude",
       "text": "Đăng bài Facebook đầu tiên (4 ảnh thật của quán). Từ nay đội tự đăng Facebook kèm ảnh",
-      "commit": ""
-    },
-    {
-      "at": "2026-12-22T01:53:00+07:00",
-      "who": "Claude",
-      "text": "Thêm 5 ảnh thật của quán: mục Không gian trên trang chủ, ảnh bìa 2 bài blog, dữ liệu cho Google; đội dùng ảnh này cho bài Facebook",
       "commit": ""
     }
   ]
