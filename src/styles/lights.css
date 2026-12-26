@@ -57,7 +57,7 @@
 
   /* Nút vốn đã vàng thì sáng thêm một bậc, giữ chữ tối. */
   :is(.picks-list li[data-chosen], .sidewalk-board) .add-drink:not(.is-added):hover,
-  :is(.balcony-copy, .ticket-rail, .pane-info, .hatch) .button:not(.button-outline, .is-added):hover:not(:disabled) {
+  :is(.street-go, .balcony-copy, .ticket-rail, .pane-info, .hatch) .button:not(.button-outline, .is-added):hover:not(:disabled) {
     background-color: #ffdd8c;
     color: var(--night);
   }

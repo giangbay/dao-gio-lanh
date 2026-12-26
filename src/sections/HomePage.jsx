@@ -46,13 +46,14 @@ export default function HomePage() {
   const { data: posts } = useApiResource("/blog");
   const time = useTimeOfDay();
   const drinks = items.filter((item) => !isShopCategory(item.category));
+  const prices = drinks.filter((item) => item.status === "active").map((item) => Number(item.price));
   const groups = BEVERAGE_CATEGORIES
     .map((category) => ({ ...category, items: drinks.filter((item) => item.category === category.value) }))
     .filter((group) => group.items.length > 0);
 
   return (
     <div className="house" data-time={time} suppressHydrationWarning>
-      <Street drinks={boardDrinks(drinks)} />
+      <Street drinks={boardDrinks(drinks)} fromPrice={prices.length > 0 ? Math.min(...prices) : 0} />
       <div className="first-floor" data-floor="Tầng 1">
         <section className="home-shelf" id="menu" aria-label="Các nhóm món">
           <div className="container">

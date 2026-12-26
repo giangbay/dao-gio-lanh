@@ -157,6 +157,99 @@
   font-size: 16px;
 }
 
+/* Điện thoại có màn hình đầu riêng: ảnh phòng thật, nút chỉ đường, bốn điều tiện khi ghé. */
+@media (min-width: 641px) {
+  .street .on-phone {
+    display: none;
+  }
+}
+
+.street-photo {
+  position: relative;
+  z-index: -1;
+}
+
+.street-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(#000 64%, transparent);
+}
+
+.street-photo .open-now {
+  position: absolute;
+  top: 16px;
+  left: var(--gutter);
+  padding: 8px 14px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(14 29 60 / 28%);
+  color: var(--ink);
+}
+
+.street-go .button:not(.button-outline) {
+  min-height: 58px;
+  flex-basis: 100%;
+  border-radius: 16px;
+  background: var(--bulb);
+  box-shadow: 0 10px 22px -12px rgb(14 29 60 / 60%);
+  color: var(--night);
+  font-size: 18.5px;
+}
+
+.street-go {
+  gap: 10px;
+}
+
+.street-go .button-outline {
+  padding: 0 8px;
+  white-space: nowrap;
+}
+
+/* Điện thoại hẹp: hai nút phụ vẫn đứng chung một hàng. */
+@media (max-width: 374px) {
+  .street-go .button-outline {
+    font-size: 15px;
+    gap: 6px;
+  }
+}
+
+.street-go .is-clear {
+  border-color: color-mix(in srgb, currentcolor 55%, transparent);
+  background: transparent;
+  box-shadow: none;
+  color: var(--on-sky);
+}
+
+.street-comforts {
+  display: grid;
+  padding: 16px 0 0;
+  border-top: 1px solid color-mix(in srgb, currentcolor 20%, transparent);
+  margin: 20px 0 0;
+  gap: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+}
+
+.street-comforts li {
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.street-comforts .icon {
+  display: block;
+  width: 23px;
+  height: 23px;
+  margin: 0 auto 6px;
+}
+
+.house[data-time="night"] .street-comforts .icon {
+  color: var(--bulb);
+}
+
 /* Bảng phấn đứng ngoài vỉa hè, chân gỗ. */
 .sidewalk-board {
   position: relative;
@@ -1133,8 +1226,23 @@
 }
 
 @media (max-width: 640px) {
+  .street .on-wide {
+    display: none;
+  }
+
   .street h1 {
-    font-size: clamp(2.1rem, 9.6vw, 2.6rem);
+    font-size: clamp(1.5rem, 7.3vw, 2.3rem);
+  }
+
+  /* Tên quán nằm sát mép dưới tấm ảnh đang mờ dần. */
+  .street-copy {
+    padding: 0 0 26px;
+    margin-top: -8px;
+  }
+
+  .street-copy > .street-lead {
+    margin: 9px 0 17px;
+    font-size: 17px;
   }
 
   /* Biển "Đang mở cửa" rộng hơn cánh cửa trên điện thoại: cho xuống dòng để không bị cắt. */
