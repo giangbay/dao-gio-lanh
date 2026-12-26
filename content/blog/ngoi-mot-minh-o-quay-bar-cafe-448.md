@@ -4,7 +4,7 @@ description: Tìm chỗ cafe ngồi một mình ở Tây Sơn? Quầy bar tầng
 date: 2026-12-25
 ma: C448-001
 status: review
-rev: 1
+rev: 2
 cover: /photos/quan-tang-1.jpg
 tag: Không gian
 keywords: cafe ngồi một mình tây sơn, quán cafe đi một mình đống đa, cafe quầy bar tây sơn, đi cafe một mình uống gì
@@ -28,13 +28,17 @@ Ai thích xem pha chế sẽ thấy vui ở chỗ này. Hạt được xay, trá
 |---|---|---|
 | Đọc vài chục trang sách | Hợp | Hợp |
 | Viết việc cần làm trong ngày ra sổ | Rất hợp | Hợp |
-| Trả lời tin nhắn, xem lại tài liệu trên điện thoại | Hợp | Hợp |
+| Trả lời tin nhắn, xem lại tài liệu | Hợp | Hợp |
 | Chờ người, chờ giờ hẹn | Rất hợp | Được |
 | Trải nhiều giấy tờ ra bàn | Không hợp | Hợp hơn, có bàn dài |
 | Ngồi cả buổi | Mỏi lưng | Hợp hơn, có sofa |
 | Gọi điện bàn chuyện riêng | Không hợp | Tuỳ lúc đông hay vắng |
 
 Ghế quầy không có chỗ dựa thoải mái như sofa. Ngồi chừng một tiếng thì ổn, lâu hơn bạn nên đổi chỗ. Quầy cũng là nơi khách tới gọi món và lấy đồ, nên sẽ có tiếng máy xay, tiếng nói chuyện. Cần yên tĩnh tuyệt đối thì đây không phải góc của bạn.
+
+## Có wifi và ổ cắm không?
+
+Có. Quán có wifi và nhiều ổ cắm điện, nên bạn mang laptop hay điện thoại sắp hết pin tới đều được. Cần ngồi gần ổ cắm thì hỏi ở quầy trước khi chọn chỗ. Đi xe máy thì để xe thoải mái, còn ô tô được dừng chờ đỗ.
 
 ## Một tiếng ở quầy, dùng sao cho gọn?
 

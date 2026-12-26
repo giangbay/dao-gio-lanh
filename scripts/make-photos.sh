@@ -19,6 +19,7 @@ tang-1 quan-tang-1.jpg 1120x1400+80+180
 quay-pha-che quay-pha-che.jpg 1200x1200+0+340
 may-xay quay-pha-che.jpg 640x800+480+640
 tang-2 tang-2-sofa-ban-cong.jpg 1200x1340+0+220
+tang-2-ngang tang-2-sofa-ban-cong.jpg 1200x772+0+480
 hoa-dao tang-2-sofa-ban-cong.jpg 700x860+300+330
 sofa tang-2-sofa-ban-cong.jpg 760x700+60+760
 lat-dat quay-bar-goc-nghieng.jpg 560x480+529+660

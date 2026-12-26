@@ -138,3 +138,14 @@ test("nguồn hàng chỉ ghi điều chủ quán đã kể", async () => {
   assert.match(await page("/menu/nuoc-ep"), /chợ đầu mối của thành phố/);
   assert.doesNotMatch(await page("/menu/tra"), /Quán lấy hàng ở đâu/);
 });
+
+test("chia sẻ bài lên mạng xã hội hiện đúng ảnh bìa của bài, không phải ảnh chung của quán", async () => {
+  for (const [slug, post] of posts) {
+    assert.ok(post.cover, `${slug} cần ảnh bìa`);
+    const html = await page(`/blog/${slug}`);
+    const cover = `https://cafe448.com${post.cover}`;
+    assert.match(html, new RegExp(`<meta property="og:image" content="${cover.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"`), slug);
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].flatMap(([, json]) => JSON.parse(json));
+    assert.equal(blocks.find((entry) => entry["@type"] === "BlogPosting")?.image, cover, slug);
+  }
+});

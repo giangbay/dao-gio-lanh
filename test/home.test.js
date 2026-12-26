@@ -4,6 +4,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { dayLabel, dayNumber, partOfDay, todaysPick } from "../src/utils/today.js";
+import { isShopCategory } from "../src/menuCategories.js";
+import { formatPrice } from "../src/utils/format.js";
 import { appRoot, startApp } from "./helpers.js";
 
 let app;
@@ -45,6 +47,22 @@ test("đi qua năm phòng đúng thứ tự; bảng ngoài vỉa hè có ba món
   assert.equal(upstairs.match(/aria-pressed="/g).length, 4);
   const balcony = part('id="ghe-quan"', 'class="floor-rail"');
   for (const text of ["448 Tây Sơn", "tel:", "Mở Google Maps", 'href="/gop-y"']) assert.ok(balcony.includes(text), text);
+});
+
+test("màn hình đầu trên điện thoại: ảnh phòng thật, nút to nhất chỉ đường tới quán, giá thấp nhất lấy từ menu, bốn điều Giang đã kể", async () => {
+  const street = html.slice(html.indexOf('id="trang-chu"'), html.indexOf('class="first-floor"'));
+  assert.match(street, /<picture><source media="\(min-width: 641px\)"[^>]*\/><img[^>]*tang-2-ngang-[^>]*loading="eager"/i);
+  const go = street.slice(street.indexOf('class="street-go'), street.indexOf('class="street-comforts'));
+  assert.match(go, /^[^<]*<a class="button" href="https:\/\/maps\.google\.com\/\?cid=\d+"/, "nút đầu tiên là chỉ đường");
+  for (const link of ['href="/menu"', 'href="tel:']) assert.ok(go.includes(link), link);
+  const { data } = await app.api("/api/menu");
+  const items = data.filter((item) => item.status === "active" && !isShopCategory(item.category));
+  const cheapest = Math.min(...items.map((item) => Number(item.price)));
+  assert.ok(street.includes(`Đồ uống từ ${formatPrice(cheapest)}.`), `giá thấp nhất ${cheapest}`);
+  const told = readFileSync(join(appRoot, "content/seo/chuyen-quan.md"), "utf8");
+  assert.ok(told.includes("có wifi, nhiều ổ cắm điện, để xe thoải mái, được dừng chờ đỗ ô tô"));
+  assert.equal(street.slice(street.indexOf('class="street-comforts')).split("</ul>")[0].match(/<li>/g).length, 4);
+  assert.equal(street.match(/<h1>/g).length, 1);
 });
 
 test("kệ có năm nhóm món và con lật đật, mỗi ô có món gợi ý; ly vẽ tay đựng đúng màu nước của món đó", () => {
