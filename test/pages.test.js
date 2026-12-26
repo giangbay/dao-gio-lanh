@@ -120,6 +120,10 @@ test("sitemap, RSS, robots giữ tên miền thật; chưa có hàng thì không
   assert.match(rss.headers.get("content-type"), /rss\+xml/);
   assert.equal(pick(rss.html, /<item>/g).length || rss.html.match(/<item>/g).length, Math.min(30, slugs.length)); // RSS chỉ lấy 30 bài mới nhất
   assert.match((await get("/robots.txt")).html, /Sitemap: https:\/\/cafe448\.com\/sitemap\.xml/);
+  // Trình duyệt, trình đọc RSS và máy tìm kiếm vẫn tự hỏi /favicon.ico dù trang đã khai báo favicon.svg.
+  const ico = await app.api("/favicon.ico", { raw: true });
+  assert.equal(ico.status, 200);
+  assert.match(ico.headers.get("content-type"), /icon/);
 });
 
 test("bài chờ duyệt không lộ ra ở đâu cả: trang bài, trang blog, sitemap, RSS", async () => {
