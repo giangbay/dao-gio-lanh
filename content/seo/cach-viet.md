@@ -2,7 +2,7 @@
 
 Yêu cầu của Giang ngày 27/12/2026, nguyên văn: "đội nội dung tiếp tục công việc đăng bài. Đa dạng nội dung và cách viết hơn cho toi".
 
-File làm việc của đội nội dung, không lên web. **Đọc trước khi viết bất cứ bài nào.** Các quy tắc về sự thật, sức khoẻ, nguồn và ảnh giữ nguyên như cũ; file này chỉ nói về hình thức và chủ đề.
+File làm việc của đội nội dung, không lên web. **Đọc trước khi viết bất cứ bài nào.** Các quy tắc về sự thật, sức khoẻ, nguồn và ảnh giữ nguyên như cũ; file này chỉ nói về hình thức và chủ đề. Chỗ nào lời dặn cũ khác file này về hình thức (độ dài, cách mở bài, cách ghi địa chỉ) thì theo file này, vì đây là yêu cầu sau của Giang.
 
 ## Vì sao phải đổi
 
