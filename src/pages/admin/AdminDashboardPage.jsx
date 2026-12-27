@@ -169,8 +169,9 @@ function TopItems({ items, name }) {
 }
 
 function Todo({ data }) {
-  const { content, shifts, soldOut } = data;
+  const { content, shifts, soldOut, sheetError } = data;
   const tasks = [
+    { count: sheetError ? 1 : 0, label: "kết nối đang lỗi", note: `Số quán chưa vào file Google Sheets: ${sheetError}`, to: "/admin/ops#so-quan", icon: "clock" },
     { count: content.pending, label: "bài chờ bạn duyệt", note: content.nextDeadline && `Hạn gần nhất ${formatDate(content.nextDeadline, { day: "numeric", month: "numeric" })}`, to: "/admin/posts", icon: "review" },
     { count: content.unreadFeedback, label: "góp ý chưa đọc", to: "/admin/feedback", icon: "feedback" },
     { count: shifts.unconfirmed, label: "ca chờ xác nhận công", note: "Xác nhận xong mới được tính lương", to: "/shifts#bang-cong", icon: "payroll" },

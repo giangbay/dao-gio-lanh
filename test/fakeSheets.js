@@ -9,9 +9,11 @@ export const serial = (date) => Date.parse(`${date}T00:00:00Z`) / DAY + 25_569;
 export const line = (code, date, title, status, more = {}) =>
   ["", code, date ? serial(date) : "", more.group ?? "Đồ uống", title, more.keyword ?? "", status, more.summary ?? "", more.image ?? "", more.link ?? ""];
 
-export async function startFakeSheets(rows) {
-  const grid = [[], ["", "LỊCH NỘI DUNG"], ["", "Quản lý kế hoạch"], [...HEADER], ...rows];
-  const fake = { grid, calls: [], fail: null, robot: true };
+/** tabs: { "Tên tab": [[ô, ô], …] } cho file có nhiều tab. Bỏ trống thì là file lịch một tab, tab nào hỏi cũng trả bảng đó. */
+export async function startFakeSheets(rows, tabs) {
+  const grid = tabs ? [] : [[], ["", "LỊCH NỘI DUNG"], ["", "Quản lý kế hoạch"], [...HEADER], ...rows];
+  const fake = { grid, tabs, calls: [], fail: null, robot: true };
+  const tabOf = (range) => (tabs ? tabs[/^'(.+)'!/.exec(range)?.[1]] : grid);
   const server = createServer((request, response) => {
     let body = "";
     request.on("data", (chunk) => { body += chunk; });
@@ -28,11 +30,18 @@ export async function startFakeSheets(rows) {
       fake.calls.push(`${request.method} ${decodeURIComponent(url.pathname)}`);
       if (request.headers.authorization !== "Bearer the-ra-vao") return send(401, {});
       if (fake.fail) return send(fake.fail, { error: { message: "lỗi giả" } });
-      if (request.method === "GET" && url.pathname.includes("/values/")) return send(200, { values: grid });
+      const missing = (range) => send(400, { error: { code: 400, message: `Unable to parse range: ${range}`, status: "INVALID_ARGUMENT" } });
+      if (request.method === "GET" && url.pathname.includes("/values/")) {
+        const range = decodeURIComponent(url.pathname.split("/values/")[1]);
+        return tabOf(range) ? send(200, { values: tabOf(range) }) : missing(range);
+      }
       if (request.method === "GET") return send(200, { sheets: [{ properties: { sheetId: 0, title: "Lịch nội dung" } }] });
       const input = JSON.parse(body);
       if (url.pathname.endsWith("/values:batchUpdate")) {
+        const lost = input.data.find(({ range }) => !tabOf(range)); // Google từ chối cả lượt khi có một ô sai
+        if (lost) return missing(lost.range);
         for (const { range, values } of input.data) {
+          const grid = tabOf(range);
           const [, letter, number] = /!([A-Z])(\d+)$/.exec(range);
           const row = Number(number) - 1;
           while (grid.length <= row) grid.push([]);

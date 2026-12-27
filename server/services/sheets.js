@@ -9,6 +9,12 @@ const TIMEOUT_MS = 12_000;
 
 export class SheetError extends Error {}
 
+/** Mã file trong đường dẫn Google Sheets (hoặc chính mã đó), "" khi không đọc được. */
+export function sheetIdOf(url) {
+  const text = String(url ?? "").trim();
+  return /\/d\/([\w-]{20,})/.exec(text)?.[1] ?? (/^[\w-]{20,}$/.test(text) ? text : "");
+}
+
 async function askServer(path) {
   const response = await fetch(`${METADATA_URL}/${path}`, { headers: { "Metadata-Flavor": "Google" }, signal: AbortSignal.timeout(3000) });
   if (!response.ok) throw new Error(`Máy chủ trả lời ${response.status}`);
@@ -40,6 +46,9 @@ function explain(status, answer, email) {
   if (/SERVICE_DISABLED|has not been used/.test(reason)) return "Google Sheets chưa được bật cho dự án. Bạn chạy lại lệnh nối Google Sheets.";
   if (status === 403) return `Website chưa được mở file. Bạn chia sẻ file cho ${email} với quyền Người chỉnh sửa.`;
   if (status === 404) return "Không thấy file. Bạn kiểm tra lại đường dẫn file Google Sheets.";
+  const missingTab = status === 400 && /Unable to parse range: '?([^'!"]+)/.exec(reason)?.[1];
+  if (missingTab) return `Không thấy tab "${missingTab}" trong file. Bạn kiểm tra lại có dán đúng file không.`;
+  if (status === 400 && /exceeds grid limits/.test(reason)) return "File đã hết dòng. Bạn thêm dòng ở cuối tab rồi web ghi tiếp.";
   if (status === 429) return "Google đang giới hạn số lần đọc. Web sẽ tự thử lại sau một phút.";
   return "Google Sheets đang không phản hồi. Web sẽ tự thử lại.";
 }

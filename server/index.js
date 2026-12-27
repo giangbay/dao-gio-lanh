@@ -36,9 +36,11 @@ import { createAccountsRouter } from "./routes/accounts.js";
 import { trackVisitor, visitorReport } from "./services/visitors.js";
 import { createPushRouter } from "./routes/push.js";
 import { createProfileRouter } from "./routes/profile.js";
+import { createShopSheetRouter } from "./routes/shopSheet.js";
 import { createTablesRouter } from "./routes/tables.js";
 import { pushToAdmins, pushToUser, pushToWorkers } from "./services/push.js";
 import { startPlanClock } from "./services/planClock.js";
+import { startShopSheetClock } from "./services/shopSheet.js";
 import { startOrderReminders } from "./services/reminders.js";
 import { findTable } from "./services/tables.js";
 import { tableLabel } from "../src/utils/tableLabel.js";
@@ -184,6 +186,7 @@ app.use(createAccountsRouter({ onRoleChange: (...change) => moveSockets(...chang
 app.use(createCounterRouter({ announceOrder }));
 app.use(createPushRouter());
 app.use(createTablesRouter());
+app.use(createShopSheetRouter());
 app.use(createProfileRouter());
 
 const loginLimiter = rateLimit({
@@ -2674,6 +2677,7 @@ app.use((error, _request, response, _next) => {
 
 const stopReminders = startOrderReminders({ announceOrder });
 const stopPlanClock = startPlanClock();
+const stopShopSheetClock = startShopSheetClock();
 const host = process.env.HOST?.trim() || undefined;
 const server = httpServer.listen({ port, host }, () => {
   console.log(`Cafe 448 đang chạy tại http://localhost:${port}`);
@@ -2682,6 +2686,7 @@ const server = httpServer.listen({ port, host }, () => {
 function shutdown() {
   stopReminders();
   stopPlanClock();
+  stopShopSheetClock();
   io.close(() => {
     server.close(async () => {
       await closeDatabase();

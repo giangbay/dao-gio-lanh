@@ -1,6 +1,6 @@
 // Số liệu cho trang tổng quan của quản trị viên. Mọi mốc ngày, giờ đều theo giờ Việt Nam.
 import express from "express";
-import { CLOSES, OPENS, TOPPING_NAME } from "../../src/data/cafe.js";
+import { CLOSES, OPENS } from "../../src/data/cafe.js";
 import { displayImage } from "../../src/data/stockPhotos.js";
 import { requireAdmin, requireAuth } from "../auth.js";
 import { vietnamDate, vietnamDateTime } from "../lib/clock.js";
@@ -8,6 +8,8 @@ import { contentOverview } from "../content/posts.js";
 import { many, one } from "../database.js";
 import { listFeedback } from "../services/feedback.js";
 import { asyncRoute, userError } from "../lib/http.js";
+import { LOCAL, sumOrders, topItems } from "../services/shopNumbers.js";
+import { shopSheetError } from "../services/shopSheet.js";
 import { countVisitors } from "../services/visitors.js";
 
 /** Ca chờ quản trị viên xác nhận công: nhân viên đã khai giờ, đã bấm ra, hoặc quên bấm ra ở ngày trước. */
@@ -15,7 +17,6 @@ export const UNCONFIRMED_SHIFTS = `staff_shifts.is_completed = 0 AND (staff_shif
   OR (staff_shifts.check_in_at IS NOT NULL AND (staff_shifts.check_out_at IS NOT NULL OR staff_shifts.shift_date < ?)))`;
 
 const RHYTHM_DAYS = 28;
-const LOCAL = "DATE_ADD(orders.created_at, INTERVAL 7 HOUR)";
 const DAY = 86_400_000;
 
 const addDays = (date, days) => new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY).toISOString().slice(0, 10);
@@ -35,19 +36,6 @@ function readPeriod(range, today) {
     return { from, previousFrom, previousTo: addDays(previousFrom, sameDay - 1) };
   }
   throw userError(400, "Khoảng thời gian không hợp lệ.");
-}
-
-async function sumOrders(from, until) {
-  const row = await one(
-    `SELECT COALESCE(SUM(IF(status = 'completed', total, 0)), 0) AS revenue,
-       COUNT(IF(status = 'completed', 1, NULL)) AS orders,
-       COUNT(IF(status = 'cancelled', 1, NULL)) AS cancelled
-     FROM orders WHERE ${LOCAL} >= ? AND ${LOCAL} <= ?`,
-    [from, until],
-  );
-  const revenue = Number(row.revenue);
-  const orders = Number(row.orders);
-  return { revenue, orders, average: orders ? Math.round(revenue / orders) : 0, cancelled: Number(row.cancelled) };
 }
 
 async function sumViews(from, to) {
@@ -98,23 +86,13 @@ export function createDashboardRouter() {
     const period = readPeriod(range, today);
     const { from, previousFrom, previousTo } = period;
 
-    const [current, previous, views, previousViews, series, topItems, fulfillment, rhythm, shifts, waiting, soldOut, channels, unconfirmed, visitors] = await Promise.all([
+    const [current, previous, views, previousViews, series, best, fulfillment, rhythm, shifts, waiting, soldOut, channels, unconfirmed, visitors] = await Promise.all([
       sumOrders(from, `${today} 23:59:59`),
       sumOrders(previousFrom, `${previousTo} ${clock}:59`),
       sumViews(from, today),
       sumViews(previousFrom, previousTo),
       readSeries(range, period, today),
-      many(
-        `SELECT order_items.item_name AS name, SUM(order_items.quantity) AS quantity,
-           SUM(order_items.quantity * order_items.unit_price) AS total,
-           MAX(menu_items.image) AS image
-         FROM order_items
-         JOIN orders ON orders.id = order_items.order_id
-         LEFT JOIN menu_items ON menu_items.name = order_items.item_name
-         WHERE orders.status = 'completed' AND ${LOCAL} >= ? AND order_items.item_name <> ?
-         GROUP BY order_items.item_name ORDER BY quantity DESC, total DESC LIMIT 6`,
-        [from, TOPPING_NAME],
-      ),
+      topItems(from, 6),
       many(`SELECT fulfillment, COUNT(*) AS orderCount FROM orders WHERE status = 'completed' AND ${LOCAL} >= ? GROUP BY fulfillment`, [from]),
       many(
         `SELECT WEEKDAY(${LOCAL}) + 1 AS weekday, HOUR(${LOCAL}) AS hour, COUNT(*) AS orderCount
@@ -151,12 +129,7 @@ export function createDashboardRouter() {
       previous: { ...previous, views: range === "today" ? null : previousViews },
       visitors,
       series,
-      topItems: topItems.map((row) => ({
-        name: row.name,
-        quantity: Number(row.quantity),
-        total: Number(row.total),
-        image: row.image ? displayImage(row.image, 480) : null,
-      })),
+      topItems: best.map((item) => ({ ...item, image: item.image ? displayImage(item.image, 480) : null })),
       fulfillment: { takeaway: ways.takeaway ?? 0, dineIn: ways.dine_in ?? 0 },
       channels: { counter: places.counter ?? 0, web: places.web ?? 0 },
       rhythm: { days: RHYTHM_DAYS, cells: rhythm.map((row) => [Number(row.weekday), Number(row.hour), Number(row.orderCount)]) },
@@ -168,6 +141,7 @@ export function createDashboardRouter() {
         waiting: Number(waiting.total),
         unconfirmed: Number(unconfirmed.total),
       },
+      sheetError: shopSheetError(),
       soldOut: soldOut.map((row) => ({ id: Number(row.id), name: row.name })),
       content: {
         published: content.published,

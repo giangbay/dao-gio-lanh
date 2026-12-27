@@ -141,6 +141,15 @@ cd "$(mktemp -d)" && git clone -q --depth 1 https://github.com/giangbay/dao-gio-
 
 Lệnh tạo một địa chỉ robot chỉ dùng cho việc này, gắn nó vào máy chủ rồi in địa chỉ đó. Không có khoá nào được tạo ra. Máy chủ phải khởi động lại một lần (website nghỉ khoảng 3 phút); trước đó lệnh sao lưu dữ liệu và giữ cố định địa chỉ IP. Chia sẻ file Google Sheets cho địa chỉ này với quyền Người chỉnh sửa, sau đó dán đường dẫn file ở trang quản trị, mục Lịch nội dung. Muốn ngắt: bỏ chia sẻ file.
 
+### File "Số quán" cho app Văn phòng 448
+
+Mỗi 5 phút, web ghi số tổng của quán vào một file Google Sheets riêng (`server/services/shopSheet.js`). Dùng chung địa chỉ robot ở trên. Dán đường dẫn file ở trang quản trị, mục Lịch trình, kết nối; mã file chỉ nằm trong bảng `settings`, không ghi vào repo.
+
+- Tab `Số ngày`, cột A tới G: Ngày, Đơn, Doanh thu, Trung bình một đơn, Đơn huỷ, Khách vào web, Cập nhật lúc. Dòng 2 là 21/12/2026, mỗi ngày sau xuống một dòng. Mỗi lượt ghi đè 7 ngày gần nhất và điền bù ngày còn trống.
+- Tab `Món bán chạy`, cột A tới D: Hạng, Món, Số phần, Cập nhật lúc. Dòng 2 tới 6 là 5 món của 30 ngày gần nhất.
+- Số lấy từ `server/services/shopNumbers.js`, cùng chỗ với trang Tổng quan. Không ghi tên, số điện thoại, ghi chú hay mã đơn.
+- Cột hay dòng bị xê dịch thì web dừng ghi và báo lỗi ở trang quản trị, không đè lên chỗ khác. Google Sheets hỏng không ảnh hưởng việc nhận đơn.
+
 - Chạy đúng **một** tiến trình Node: giới hạn đăng nhập và Socket.IO nằm trong bộ nhớ.
 
 Trên máy chủ (`gcloud compute ssh dao-gio-lanh`):

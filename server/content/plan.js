@@ -4,7 +4,7 @@
 import { now, shiftVietnamDate, vietnamDate, vietnamMinutes } from "../lib/clock.js";
 import { userError } from "../lib/http.js";
 import { getSetting, setSetting } from "../services/settings.js";
-import { copyRowStyle, findRobot, readTab, SheetError, writeCells } from "../services/sheets.js";
+import { copyRowStyle, findRobot, readTab, SheetError, sheetIdOf, writeCells } from "../services/sheets.js";
 import { repoPosts } from "./repoPosts.js";
 import { getItem, listItems, putItem } from "./store.js";
 import { isDate, text } from "./text.js";
@@ -328,7 +328,7 @@ export async function setApproval(on) {
 }
 
 export async function connectSheet(url) {
-  const id = /\/d\/([\w-]{20,})/.exec(String(url))?.[1] ?? (/^[\w-]{20,}$/.test(String(url).trim()) ? String(url).trim() : "");
+  const id = sheetIdOf(url);
   if (!id) throw userError(400, "Đường dẫn chưa đúng. Bạn mở file Google Sheets rồi chép địa chỉ trên thanh trình duyệt.");
   await setSetting("plan-sheet", { id });
   await syncPlan();

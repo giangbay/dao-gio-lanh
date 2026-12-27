@@ -763,3 +763,159 @@
     padding-inline: 10px;
   }
 }
+
+/* Ô nối file Số quán ở trang Lịch trình, kết nối */
+.shop-sheet .content-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.shop-sheet .content-panel p {
+  margin: 0;
+}
+
+.shop-sheet-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  font-size: 17px;
+  gap: 2px 12px;
+}
+
+.shop-sheet-state b {
+  color: var(--muted);
+  font-weight: 660;
+}
+
+.shop-sheet-state b::before {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 8px;
+  background: currentColor;
+  content: "";
+  vertical-align: 1px;
+}
+
+.shop-sheet-state .is-on {
+  color: var(--leaf);
+}
+
+.shop-sheet-state .is-off {
+  color: var(--danger);
+}
+
+.shop-sheet-state span {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.shop-sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.shop-sheet-form {
+  display: grid;
+  max-width: 640px;
+  gap: 14px;
+}
+
+.shop-sheet summary {
+  width: max-content;
+  min-height: 32px;
+  color: var(--plate);
+  cursor: pointer;
+  font-weight: 640;
+}
+
+.shop-sheet-form details p {
+  margin: 4px 0 10px;
+}
+
+.shop-sheet code {
+  display: block;
+  padding: 11px 14px;
+  border-radius: var(--r-control);
+  margin-bottom: 10px;
+  background: var(--mist);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.shop-sheet-numbers {
+  display: grid;
+  align-items: start;
+  margin-top: 10px;
+  gap: 22px 34px;
+  grid-template-columns: minmax(0, 1fr) 270px;
+}
+
+.shop-sheet-numbers table {
+  width: 100%;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-sheet-numbers caption,
+.shop-sheet-numbers h4 {
+  margin: 0;
+  color: var(--ink);
+  font: 640 16px/1.4 var(--sans);
+  text-align: left;
+}
+
+.work .shop-sheet .shop-sheet-numbers tr > * {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: right;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.work .shop-sheet .shop-sheet-numbers tr > :first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.work .shop-sheet .shop-sheet-numbers tr > :last-child {
+  padding-right: 0;
+}
+
+.shop-sheet-numbers ol {
+  display: grid;
+  padding: 0;
+  margin: 8px 0 0;
+  counter-reset: hang;
+  gap: 2px;
+  list-style: none;
+}
+
+.shop-sheet-numbers li {
+  display: flex;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  counter-increment: hang;
+  gap: 10px;
+}
+
+.shop-sheet-numbers li::before {
+  width: 16px;
+  color: var(--muted);
+  content: counter(hang);
+}
+
+.shop-sheet-numbers li span {
+  flex: 1;
+}
+
+@media (max-width: 1000px) {
+  .shop-sheet-numbers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

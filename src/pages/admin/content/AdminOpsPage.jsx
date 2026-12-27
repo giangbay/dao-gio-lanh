@@ -2,6 +2,7 @@ import { useApiResource } from "../../../api.js";
 import ResourceStatus from "../../../components/common/ResourceStatus.jsx";
 import { formatDateTime } from "../../../utils/format.js";
 import { Heading, Pill } from "./parts.jsx";
+import ShopSheet from "./ShopSheet.jsx";
 
 const STATUSES = {
   ok: ["Xong", ""], run: ["Đang chạy", "is-info"], doing: ["Đang làm", "is-info"], next: ["Sắp tới", "is-muted"],
@@ -42,6 +43,8 @@ export default function AdminOpsPage() {
           <small>đang hoạt động</small>
         </article>
       </div>
+
+      <ShopSheet />
 
       {plan.length > 0 && (
         <section className="content-group">

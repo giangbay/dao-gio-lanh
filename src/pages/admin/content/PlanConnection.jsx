@@ -3,13 +3,13 @@ import { useEffect, useState } from "react";
 
 const COMMAND = 'cd "$(mktemp -d)" && git clone -q --depth 1 https://github.com/giangbay/dao-gio-lanh.git . && bash deploy/noi-google-sheets.sh';
 
-function ago(seconds) {
+export function ago(seconds) {
   if (seconds < 60) return `cập nhật ${Math.max(1, Math.round(seconds))} giây trước`;
   const minutes = Math.round(seconds / 60);
   return minutes < 90 ? `cập nhật ${minutes} phút trước` : `cập nhật ${Math.round(minutes / 60)} giờ trước`;
 }
 
-function Copy({ text, label }) {
+export function Copy({ text, label }) {
   const [isDone, setIsDone] = useState(false);
   return (
     <button type="button" className="button button-outline" onClick={() => navigator.clipboard.writeText(text).then(() => setIsDone(true), () => {})}>
