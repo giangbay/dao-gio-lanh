@@ -4,85 +4,60 @@ description: Tìm cafe giá rẻ ở Tây Sơn? Có 50k ở Cafe 448 thì gọi 
 date: 2027-01-06
 ma: C448-006
 status: review
-rev: 1
+rev: 2
 tag: Menu
 keywords: cafe giá rẻ tây sơn, đi cafe 50k gọi gì, cafe 50k hai người, combo cafe dưới 50k đống đa
 trich: Tờ 50k đủ cho một người uống và nhâm nhi, hoặc cho hai người mỗi người một ly.
 ---
-Cầm 50k tới Cafe 448, bạn gọi được một ly nước kèm một phần hướng dương, hoặc hai ly cho hai người. Tờ 50k đủ cho một người uống và nhâm nhi, hoặc cho hai người mỗi người một ly. Không món nào trên menu vượt quá 40k, nên một mình thì chắc chắn không thiếu tiền.
+Đặt một tờ 50k lên quầy. Tìm cafe giá rẻ ở Tây Sơn mà cầm đúng tờ này thì có tám cách gọi, xếp từ cách còn thừa nhiều nhất tới cách vừa khít không dư một nghìn. Tờ 50k đủ cho một người uống và nhâm nhi, hoặc cho hai người mỗi người một ly.
 
-Bạn tìm cafe giá rẻ ở Tây Sơn thì đây là cách cộng nhanh nhất, chứ không phải combo giảm giá. Quán tính đúng giá từng món, bài này cộng sẵn giúp bạn.
+Đây không phải combo giảm giá. Quán tính đúng giá từng món, bài này chỉ cộng sẵn giúp bạn.
 
-## Đi một mình, có đồ nhâm nhi
+## Hết 40k, còn 10k
 
-Hướng dương 20k là món đi kèm rẻ nhất, nên còn lại 30k cho ly nước.
+Hai nước chanh, mỗi ly 20k. Hai người cùng có nước uống, và vẫn thừa tiền gửi lại trong ví. Đây là cách rẻ nhất cho hai người trên cả menu.
 
-| Cách gọi | Tổng | Còn lại |
-|---|---|---|
-| Cà phê đen 22k + hướng dương 20k | 42k | 8k |
-| Trà gừng 25k + hướng dương 20k | 45k | 5k |
-| Coldbrew 25k + hướng dương 20k | 45k | 5k |
-| Bạc xỉu 30k + hướng dương 20k | 50k | 0k |
+## Hết 42k, còn 8k
 
-Bạn ngồi đọc sách hay chờ người thì trà gừng với hướng dương là cặp hợp ngày lạnh. Cần tỉnh thì cà phê đen, rẻ nhất trong bảng.
+Có hai cách ra đúng con số này.
 
-## Đi hai người, mỗi người một ly
+**Đi một mình:** cà phê đen 22k và hướng dương 20k. Một ly đậm, một phần để cắn, hợp khi ngồi chờ ai đó.
 
-| Cách gọi | Tổng | Còn lại |
-|---|---|---|
-| Hai nước chanh 20k | 40k | 10k |
-| Cà phê đen 22k + nước chanh 20k | 42k | 8k |
-| Cà phê đen 22k + cà phê nâu 25k | 47k | 3k |
-| Hai ly bất kỳ trong nhóm 25k | 50k | 0k |
+**Đi hai người:** cà phê đen 22k và nước chanh 20k. Một người cần tỉnh, một người cần mát.
 
-Nhóm 25k khá đông: cà phê nâu, coldbrew, trà chanh, trà dâu, trà gừng, trà hoa cúc. Hai người chọn chéo nhau là có sáu món để ghép.
+## Hết 45k, còn 5k
 
-## Một mình, muốn một ly "xịn" hơn
+Lại hai cách, đều cho một người: trà gừng 25k hoặc coldbrew 25k, cộng hướng dương 20k. Trời rét thì trà gừng. Cần tỉnh mà không thích đắng thì coldbrew. 5k còn lại vừa đủ một phần topping, nếu bạn muốn tiêu cho hết.
 
-Dồn hết vào một ly thì bạn có thể gọi món 35k hay 40k, thêm một phần topping 5k mà vẫn không quá 50k:
+## Hết 47k, còn 3k
 
-- **Cà phê muối 35k + topping 5k = 40k**
-- **Trà Thái đỏ 35k + topping 5k = 40k**
-- **Sinh tố bơ 40k + topping 5k = 45k**
-- **Trà đào cam sả 40k,** còn dư 10k
+Cà phê đen 22k và cà phê nâu 25k. Hai người cùng uống cà phê, một người có sữa, một người không. Ngồi so xem ai chịu đắng giỏi hơn.
 
-Sinh tố đặc nên khá no, hợp lúc xế chiều chưa tới bữa.
+## Hết đúng 50k
 
-## Cách nào đáng tiền nhất?
+**Một mình:** bạc xỉu 30k và hướng dương 20k.
 
-Tuỳ bạn tính "đáng" theo kiểu gì.
+**Hai người:** hai ly bất kỳ trong nhóm 25k. Nhóm này có sáu món là cà phê nâu, coldbrew, trà chanh, trà dâu, trà gừng, trà hoa cúc. Mỗi người góp đúng 25k, khỏi trả lại nhau tiền lẻ.
 
-**Tính theo thời gian ngồi:** một ly trà với hướng dương. Trà uống chậm được, hướng dương thì cắn mãi không hết.
+Hết tờ tiền, hết bài toán.
 
-**Tính theo độ no:** sinh tố hoặc sữa chua 35k. Nước chanh với cà phê đen không giúp bạn đỡ đói.
+## Hoặc dồn cả vào một ly
 
-**Tính theo số người:** hai ly 25k. Mỗi người góp đúng 25k, khỏi trả lại nhau tiền lẻ.
+Không món nào trên menu vượt quá 40k, nên một mình thì tờ 50k gọi được mọi thứ, kể cả thêm topping 5k. Cà phê muối hay trà Thái đỏ thêm topping là 40k. Sinh tố bơ thêm topping là 45k, đặc và khá no, hợp lúc xế chiều chưa tới bữa.
 
-**Tính theo độ tỉnh:** cà phê đen 22k, không cần thêm gì.
+## Bốn cái bẫy
 
-## Những cách gọi dễ lố 50k
+Mấy cặp này nghe thì rẻ, cộng vào mới giật mình:
 
-Vài cặp nghe thì rẻ mà cộng lại vượt một chút:
+- Bạc xỉu và cà phê đen: 52k. Thiếu đúng 2k.
+- Cà phê muối và hướng dương: 55k.
+- Sữa chua và trà chanh: 60k.
+- Hai nước ép cam: 70k.
 
-- Bạc xỉu 30k + cà phê đen 22k = 52k
-- Cà phê muối 35k + hướng dương 20k = 55k
-- Sữa chua 35k + trà chanh 25k = 60k
-- Hai ly nước ép cam 35k = 70k
+Lỡ thích một trong bốn thì đổi một món xuống nhóm 25k. Giỏ hàng trên [menu web](/menu) cộng tiền sẵn, xem tổng trước rồi hẵng đi. Giá có thể đổi theo menu tại quán.
 
-Chỉ mang đúng 50k thì bạn đổi một món xuống nhóm 25k, hoặc bỏ topping. Giá có thể thay đổi theo menu tại quán, nên trước khi đi liếc qua [menu trên web](/menu) cho chắc.
+## Nhặt được thêm tờ 20k
 
-## Mẹo nhỏ để không vượt ngân sách
+Lên 70k, hai người gọi được hai ly 25k và một phần hướng dương, đủ để ngồi lại một buổi thay vì ghé nhanh. Ngược lại, ví còn mỏng hơn 50k thì có [11 món từ 30k trở xuống](/blog/do-uong-tu-30k-tro-xuong-dong-da). Đi bốn người thì [bài gọi món cho nhóm](/blog/goi-mon-cho-nhom-4-nguoi-tay-son) đã tính từ 112k tới 155k cả bàn.
 
-1. **Chọn món trước khi tới.** Giỏ hàng trên web cộng tiền sẵn, bạn thấy tổng ngay.
-2. **Hỏi giá topping trước.** Mỗi phần 5k, hai phần đã là 10k.
-3. **Gọi một phần hướng dương cho cả bàn.** Hai người ăn chung vẫn đủ vui.
-
-Muốn xem riêng các món rẻ, bạn mở bài [11 món từ 30k trở xuống](/blog/do-uong-tu-30k-tro-xuong-dong-da). Đi bốn người thì [cách gọi món cho nhóm](/blog/goi-mon-cho-nhom-4-nguoi-tay-son) đã tính từ 112k tới 155k cả bàn, chia ra cũng chưa tới 40k mỗi người.
-
-## Có thêm 20k thì sao?
-
-Lên 70k, hai người đã gọi thoải mái hơn: hai ly 25k thêm một phần hướng dương, hoặc hai món 35k như nước ép ổi và nước ép lê. Nói cách khác, mức 50k hợp để ghé nhanh, còn mức 70k hợp để ngồi lại một buổi.
-
-## Tới quán
-
-Cafe 448 ở số 448 Tây Sơn, quận Đống Đa, Hà Nội. Quán mở 7:00 – 22:00 mỗi ngày. Bạn cứ nói thẳng "em có 50k" ở quầy, chẳng có gì phải ngại. Hotline: 0348 211 711.
+Ra tới quầy cứ nói thẳng "em có 50k", chẳng có gì phải ngại. Quầy ở tầng 1, số 448 Tây Sơn, Đống Đa, Hà Nội, có người từ 7:00 – 22:00. Hỏi giá qua điện thoại cũng được: 0348 211 711.

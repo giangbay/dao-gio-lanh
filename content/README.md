@@ -4,11 +4,13 @@
 |---|---|
 | `blog/*.md` | Bài viết. Bài có `ma` lên web theo ngày trong Lịch nội dung |
 | `gbp/` | Bài đăng Google Business Profile và Facebook |
-| `seo/ke-hoach.md`, `seo/chuyen-quan.md` | Kế hoạch từ khoá; chuyện chủ quán đã kể |
+| `seo/ke-hoach.md`, `seo/chuyen-quan.md`, `seo/cach-viet.md` | Kế hoạch từ khoá; chuyện chủ quán đã kể; cách viết cho đa dạng |
 | `cafe-data.json` | Thông tin quán và menu gốc. Trường trống thì website tự ẩn. Chỉ điền khi Giang cung cấp |
 | `ops/status.json` | Lịch trình và báo cáo của các đội, hiện ở `/admin/ops`. Không ghi link đăng nhập hay bí mật, vì repo công khai |
 
 ## Viết bài blog
+
+**Trước khi viết, đọc [`seo/cach-viet.md`](seo/cach-viet.md)**: Giang yêu cầu ngày 27/12/2026 là nội dung và cách viết phải đa dạng hơn. File đó có luật xoay vòng khuôn bài, kiểu mở, kiểu kết, các dạng bài Google, Facebook và kho chủ đề mới.
 
 Mỗi bài là một file `blog/<slug>.md`. Slug chỉ gồm chữ thường không dấu, số và dấu gạch ngang.
 

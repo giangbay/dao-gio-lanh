@@ -1,80 +1,70 @@
 ---
 title: Họp nhóm cuối tuần ở tầng 2 Cafe 448: nên chọn bàn dài hay sofa?
-description: Tìm cafe họp nhóm ở Đống Đa? Bàn dài hợp khi cần ghi chép, mở laptop, sofa hợp khi trò chuyện. Cách chọn chỗ, chia tiền nước cho nhóm 3 đến 8 người.
+description: Tìm cafe họp nhóm ở Đống Đa? Biên bản họp mẫu để chép: chọn bàn dài hay sofa ở tầng 2, chia tiền nước cho nhóm 3 đến 8 người, ai mang gì.
 date: 2027-01-09
 ma: C448-007
 status: review
-rev: 1
+rev: 2
 tag: Không gian
 keywords: cafe họp nhóm đống đa, quán cafe họp nhóm tây sơn, cafe làm bài tập nhóm đống đa, cafe có bàn dài hà nội
 trich: Có việc phải viết ra thì ngồi bàn dài, chỉ cần nói chuyện thì ngồi sofa.
 ---
-Có việc phải viết ra thì ngồi bàn dài, chỉ cần nói chuyện thì ngồi sofa. Đó là cách chọn nhanh nhất khi nhóm bạn hẹn nhau ở tầng 2 Cafe 448, số 448 Tây Sơn.
+Có việc phải viết ra thì ngồi bàn dài, chỉ cần nói chuyện thì ngồi sofa. Đó là phần kết luận, đọc xong có thể đóng máy.
 
-Nếu bạn đang tìm một chỗ cafe họp nhóm ở Đống Đa, phần dưới giúp bạn chọn chỗ trước khi tới, chia việc cho đỡ lan man và chia tiền nước cho đều.
+Phần còn lại là một biên bản mẫu cho nhóm bạn, soạn sẵn cho buổi cafe họp nhóm ở Đống Đa cuối tuần này. Chép về, thay chữ trong ngoặc, gửi vào nhóm chat là dùng được.
 
-## Bàn dài và sofa khác nhau ra sao?
+## Mục 1. Thời gian, địa điểm
 
-| Nhóm bạn cần | Bàn dài | Sofa |
-|---|---|---|
-| Mở laptop, trải giấy tờ | Hợp | Bất tiện, phải cúi |
-| Ghi biên bản, vẽ sơ đồ | Hợp | Khó viết |
-| Nghĩ ý tưởng, nói chuyện thoải mái | Được | Rất hợp |
-| Tập thuyết trình trước nhóm | Hợp, mọi người nhìn cùng một phía | Tuỳ chỗ đứng |
-| Ngồi lâu trên hai tiếng | Nên đứng dậy vài lần | Êm lưng hơn |
-| Vừa họp vừa chơi | Được | Hợp |
+**Thời gian:** (thứ Bảy, 8:30 – 10:30). Quán mở từ 7:00. Sáng thường dễ tập trung hơn vì ai cũng còn tỉnh. Hẹn chiều thì phải ghi luôn giờ kết thúc, không thì buổi họp trôi thành buổi tán gẫu.
 
-Nhiều nhóm làm cả hai: nửa đầu ngồi bàn dài cho xong phần chính, nửa sau chuyển sang sofa nếu còn chỗ. Đổi chỗ thì nhớ báo quầy nếu bạn còn món chưa nhận.
+**Địa điểm:** tầng 2, Cafe 448, số 448 Tây Sơn.
 
-## Quán có gì cho một buổi làm việc nhóm?
+**Người tới trước mười phút để giữ chỗ:** (tên). Web chưa có chức năng giữ chỗ. Nhóm từ năm người trở lên nên gọi 0348 211 711 hỏi còn bàn dài không.
 
-- **Wifi và nhiều ổ cắm điện.** Nhóm có nhiều laptop thì mang theo một ổ nối dài cho chắc, vì chưa biết chỗ trống hôm đó gần ổ cắm tới đâu.
-- **Chỗ để xe thoải mái.** Ô tô được dừng chờ đỗ.
-- **Hai tầng cho khách.** Tầng 1 là quầy bar và bàn cao, tầng 2 có bàn dài, sofa và ban công.
+## Mục 2. Chọn bàn: đánh dấu một ô
 
-Quán không có phòng họp riêng. Tầng 2 là không gian chung, nên cuộc họp cần kín đáo hoặc phải mở loa to thì chỗ này không hợp. Xem trước từng góc ở bài [không gian Cafe 448](/blog/khong-gian-cafe-448-tay-son).
+☐ **Bàn dài.** Nhóm mở laptop, trải giấy, vẽ sơ đồ, tập thuyết trình. Ngồi trên hai tiếng thì nhớ đứng dậy vài lần.
 
-## Cuối tuần nên hẹn mấy giờ?
+☐ **Sofa.** Nhóm nghĩ ý tưởng, tổng kết, gặp mặt. Êm lưng, nhưng gõ máy thì phải cúi.
 
-Quán mở từ 7:00. Hẹn buổi sáng, khoảng 8:00 đến 10:00, thường dễ tập trung hơn vì ai cũng còn tỉnh. Buổi chiều thì nên chốt sẵn giờ kết thúc, không thì buổi họp dễ trôi thành buổi tán gẫu.
+☐ **Cả hai.** Nửa đầu bàn dài cho xong việc chính, nửa sau chuyển sang sofa nếu còn chỗ. Đổi chỗ khi còn món chưa nhận thì báo quầy một câu.
 
-Nhóm từ năm người trở lên, bạn gọi hotline hỏi trước xem tầng 2 còn bàn dài không. Web chưa có chức năng giữ chỗ. Cử một người tới sớm mười phút để chọn chỗ, rồi nhắn cả nhóm là đang ngồi ở đâu.
+## Mục 3. Thiết bị
 
-## Chia tiền nước thế nào cho đều?
+Quán có wifi và nhiều ổ cắm điện. Nhóm nhiều laptop thì ghi thêm dòng này: **(tên) mang ổ nối dài.** Chưa biết chỗ trống hôm đó gần ổ cắm tới đâu nên có sẵn vẫn hơn.
 
-Đồ uống ở quán có giá từ 20k đến 40k. Dưới đây là ba cách gọi đã cộng sẵn:
+Đi xe máy thì để xe thoải mái. Ô tô được dừng chờ đỗ.
 
-| Nhóm | Gọi gì | Tổng | Mỗi người |
-|---|---|---|---|
-| 3 người | Cà phê đen 22k, cà phê nâu 25k, trà chanh 25k | 72k | 24k |
-| 5 người | 5 ly trong nhóm 25k, 2 phần hướng dương 20k | 165k | 33k |
-| 8 người | 3 cà phê đen 22k, 3 trà chanh 25k, 2 nước ép cam 35k, 2 phần hướng dương 20k | 251k | khoảng 32k |
+Quán không có phòng họp riêng. Tầng 2 là không gian chung, nên việc cần kín đáo hoặc phải mở loa to thì đổi địa điểm.
 
-Nhóm 25k gồm cà phê nâu, coldbrew, trà chanh, trà dâu, trà gừng và trà hoa cúc. Có hai kiểu chia tiền ít cãi nhau nhất:
+## Mục 4. Kinh phí
 
-1. **Ai uống gì trả nấy,** riêng đồ nhâm nhi chia đều. Hợp khi trong nhóm có người gọi món 40k, người gọi món 20k.
-2. **Góp một mức chung,** ví dụ mỗi người 35k, một người đứng ra gọi và trả lại phần dư. Nhanh, hợp với nhóm gặp nhau mỗi tuần.
+Đồ uống từ 20k đến 40k. Ba phương án cộng sẵn:
 
-Đi đúng bốn người thì bài [gọi món cho nhóm 4 người](/blog/goi-mon-cho-nhom-4-nguoi-tay-son) có thêm vài thực đơn mẫu.
+- **Nhóm 3 người, 72k:** cà phê đen 22k, cà phê nâu 25k, trà chanh 25k. Mỗi người 24k.
+- **Nhóm 5 người, 165k:** năm ly 25k và hai phần hướng dương 20k. Mỗi người 33k.
+- **Nhóm 8 người, 251k:** ba cà phê đen, ba trà chanh, hai nước ép cam 35k, hai phần hướng dương. Mỗi người khoảng 32k.
 
-## Để buổi họp không kéo dài vô ích
+**Cách chia:** (ai uống gì trả nấy, đồ nhâm nhi chia đều) hoặc (góp mỗi người 35k, một người đứng ra gọi). Chọn một cách rồi ghi vào đây, đỡ phải bàn lại lúc đứng ở quầy.
 
-**Trước khi tới:** gửi cho cả nhóm đúng ba dòng, gồm mục tiêu buổi họp, việc mỗi người cần chuẩn bị và giờ kết thúc.
+Nhóm đúng bốn người đã có [thực đơn mẫu riêng](/blog/goi-mon-cho-nhom-4-nguoi-tay-son).
 
-**Mười phút đầu:** gọi món, chào hỏi, cắm sạc. Đừng bắt đầu khi còn người đang ở quầy gọi món.
+## Mục 5. Diễn biến
 
-**Phần giữa:** mỗi lúc chỉ bàn một việc, có người ghi lại. Ngồi bàn dài thì người ghi nên ngồi giữa để nghe được cả hai đầu.
+**Mười phút đầu.** Gọi món, chào hỏi, cắm sạc. Chưa bàn gì khi còn người ở quầy.
 
-**Mười phút cuối:** đọc lại ai làm gì, hạn ngày nào. Chụp ảnh tờ ghi chép rồi gửi vào nhóm ngay tại chỗ.
+**Phần giữa.** Mỗi lúc một việc. Thư ký: (tên), ngồi giữa bàn để nghe được cả hai đầu.
 
-Họp buổi tối mà trong nhóm có người khó ngủ, bạn xem qua [những món ít caffeine](/blog/do-uong-it-caffeine-buoi-toi) trước khi gọi giúp cả bàn.
+**Mười phút cuối.** Đọc lại ai làm gì, hạn ngày nào. Chụp ảnh tờ ghi chép, gửi vào nhóm ngay tại chỗ.
 
-## Giữ chỗ dễ chịu cho mọi người
+## Mục 6. Nội quy tự đặt
 
-Tầng 2 còn khách khác, nên nói vừa đủ nghe, đeo tai nghe khi xem video, và tránh trải đồ ra ghế trống khi quán đang đông. Ngồi lâu qua bữa thì gọi thêm một lượt nước, vừa đỡ khát vừa có cớ đứng dậy đi lại.
+Nói vừa đủ nghe, vì quanh đó còn khách khác. Xem video thì đeo tai nghe. Không trải đồ ra ghế trống khi quán đông. Ngồi qua bữa thì gọi thêm một lượt nước, vừa đỡ khát vừa có cớ đứng dậy.
 
-## Chốt lại
+Họp buổi tối mà trong nhóm có người khó ngủ, thư ký xem trước [các món ít caffeine](/blog/do-uong-it-caffeine-buoi-toi).
 
-Nhóm làm bài tập, lên kế hoạch, tập thuyết trình: bàn dài. Nhóm gặp mặt, nghĩ ý tưởng, tổng kết nhẹ nhàng: sofa. Chưa chắc thì cứ lên tầng 2 xem rồi chọn.
+## Mục 7. Kết luận
 
-Cafe 448 ở 448 Tây Sơn, Đống Đa, Hà Nội, mở 7:00 – 22:00 mỗi ngày. Hỏi chỗ cho nhóm đông: 0348 211 711.
+(Để trống. Phần này nhóm bạn tự viết.)
+
+*Biên bản lập tại Cafe 448, số 448 Tây Sơn, Đống Đa, Hà Nội, trong khoảng 7:00 – 22:00. Ai chưa biết tầng 2 trông thế nào thì xem [ảnh không gian quán](/blog/khong-gian-cafe-448-tay-son) trước khi ký.*

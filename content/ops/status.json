@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T17:01:13+07:00",
+  "updated": "2026-12-27T16:05:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -85,8 +85,8 @@
       "name": "Nội dung SEO",
       "desc": "blog + bài Google Business Profile",
       "schedule": "Mỗi ngày 7:37",
-      "lastRun": "2026-12-26T07:50:00+07:00",
-      "lastResult": "Bài C448-009 về uống nước ép mùa đông tự lên web lúc 7:00, đã đăng 1 bài Google và 1 bài Facebook lúc 7:38. Kho nháp đủ tới 9/1."
+      "lastRun": "2026-12-27T07:41:00+07:00",
+      "lastResult": "Bài C448-002 đặt món trên web tự lên lúc 7:00, đã đăng 1 bài Google và 1 bài Facebook lúc 7:38. Chiều 27/12 viết lại 6 bài và 13 cặp bài mạng xã hội cho đa dạng. Kho nháp đủ tới 9/1."
     },
     {
       "icon": "🛠️",
@@ -172,6 +172,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-27T16:05:00+07:00",
+      "who": "Nội dung SEO",
+      "text": "Theo yêu cầu của Giang: viết lại 6 bài blog chờ đăng thành sáu hình thức khác nhau (trắc nghiệm, theo đồng hồ, lá thư, trận đấu, thang giá, biên bản mẫu), viết lại 13 cặp bài Google và Facebook từ 28/12 tới 9/1, thêm quy định xoay vòng cách viết và kho 14 chủ đề mới từ 11/1.",
+      "commit": ""
+    },
     {
       "at": "2026-12-26T17:01:13+07:00",
       "who": "Đội web",
@@ -284,12 +290,6 @@
       "at": "2026-12-22T10:51:00+07:00",
       "who": "Đội web",
       "text": "Ảnh Tầng 1, Quầy pha chế, Tầng 2 trên trang chủ có thêm bản WebP 480/800/1200px, trình duyệt tự chọn cỡ vừa; tổng dung lượng trang chủ (Lighthouse điện thoại) giảm từ 829 KB xuống 367 KB",
-      "commit": ""
-    },
-    {
-      "at": "2026-12-22T03:49:00+07:00",
-      "who": "Claude",
-      "text": "Mail góp ý chạy thật: góp ý từ /gop-y tự gửi tới toidencafe@gmail.com",
       "commit": ""
     }
   ]

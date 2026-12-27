@@ -1,63 +1,75 @@
 ---
 title: Nước ép mix hay nguyên vị: buổi trưa ở Đống Đa chọn gì?
-description: Buổi trưa ở Đống Đa nên gọi nước ép mix 40k hay ép một loại quả 30k đến 35k? So vị, giá, độ dễ đoán và gợi ý theo bữa trưa bạn vừa ăn.
+description: Trắc nghiệm 5 câu để biết buổi trưa ở Đống Đa nên gọi nước ép mix 40k hay ép một loại quả 30k đến 35k, kèm cách chọn quả theo bữa bạn vừa ăn.
 date: 2026-12-29
 ma: C448-003
 status: review
-rev: 1
+rev: 2
 tag: Bài đọc
 keywords: nước ép trái cây đống đa, nước ép mix hay nguyên vị, nước ép buổi trưa, uống nước ép sau bữa trưa
 trich: Biết mình thèm vị gì thì gọi nguyên vị, còn đang lưỡng lự thì gọi mix.
 ---
-Chọn thật nhanh cho buổi trưa thì thế này. Biết mình thèm vị gì thì gọi nguyên vị, còn đang lưỡng lự thì gọi mix. Ở Cafe 448, nước ép trái cây một loại quả có giá 30k đến 35k, ly mix 40k. Chênh nhau không nhiều, nên cái cần cân nhắc là vị chứ không phải tiền.
+Năm câu hỏi, chưa tới một phút, làm xong là biết trưa nay nên gọi nước ép mix hay ép một loại quả. Bạn nào đang đứng ở quầy và không kịp làm bài thì đây là đáp án rút gọn. Biết mình thèm vị gì thì gọi nguyên vị, còn đang lưỡng lự thì gọi mix.
 
-## Hai kiểu ly khác nhau ở điểm nào?
+Còn lại, mời lấy bút. Đếm xem mình có mấy chữ A, mấy chữ B.
 
-| | Nguyên vị | Mix |
-|---|---|---|
-| Vị | Rõ một loại quả, uống ngụm đầu là nhận ra | Nhiều tầng, chua ngọt đỡ gắt |
-| Dễ đoán trước | Cao | Thấp hơn, tuỳ quả trong ngày |
-| Người có dị ứng | Dễ tránh | Phải hỏi kỹ thành phần |
-| Giá ở Cafe 448 | Dưa hấu 30k, các loại khác 35k | 40k |
+## Câu 1. Nhìn thực đơn, mắt bạn dừng ở đâu trước?
 
-Người thích sự chắc chắn thường hợp với cột bên trái. Người hay gọi một món tới chán thì cột bên phải có cái để đổi. Ly mix hôm đó gồm quả gì, bạn hỏi ở quầy trước khi gọi.
+**A.** Đúng một loại quả, gần như ngay lập tức.
 
-## Chọn theo bữa trưa vừa ăn
+**B.** Lướt hết một vòng, rồi quay lại lướt vòng nữa.
 
-Cách này thực tế hơn là chọn theo tên quả.
+## Câu 2. Trưa nay bạn vừa ăn gì?
 
-**Vừa ăn món nhiều dầu mỡ** như cơm rang, bún chả, đồ chiên. Bạn sẽ thèm vị chua: cam, bưởi, chanh leo hoặc dứa. Vị chua làm miệng thấy sạch hơn. Đó là cảm giác ở miệng, còn dạ dày vẫn làm việc như thường.
+**A.** Cơm rang, bún chả, đồ chiên. Đang thèm một vị thật rõ cho sạch miệng.
 
-**Vừa ăn món mặn, nhiều nước chấm.** Dưa hấu 30k hoặc lê 35k nhiều nước và dịu. Bạn uống kèm một cốc nước lọc nữa thì càng tốt.
+**B.** Bữa bình thường, uống gì cũng được.
 
-**Ăn trưa qua loa, vẫn còn đói.** Nước ép không giúp no lâu, vì phần xơ của quả đã bị lọc bỏ gần hết. Lúc này sinh tố hợp hơn, bài [uống sinh tố thay bữa phụ được không](/blog/sinh-to-thay-bua-phu-duoc-khong) xếp sáu món theo độ no.
+## Câu 3. Bạn có dị ứng loại quả nào, hay đang uống thuốc đều đặn không?
 
-**Ăn no, chỉ muốn thứ gì ngọt miệng.** Táo 35k ngọt dịu. Hoặc gọi một ly mix rồi chia đôi với người ngồi cùng.
+**A.** Có. Dừng bút ở đây và gọi nguyên vị, vì một loại quả thì dễ biết mình đang uống gì. Nếu vẫn muốn ly mix, hãy hỏi quầy trong ly có những quả nào, nhất là bưởi. Lý do nằm ở bài [nước ép mix có tốt không](/blog/nuoc-ep-mix-cong-dung).
 
-## Nước ép có làm bạn tỉnh táo không?
+**B.** Không. Làm tiếp.
 
-Không theo kiểu cà phê. Nước ép trái cây không có caffeine, chất làm ta bớt buồn ngủ. Ly nước mát, vị chua và mấy phút đứng dậy đi lại có thể khiến bạn thấy khoan khoái, nhưng cơn buồn ngủ sau bữa trưa vẫn sẽ quay lại nếu đêm qua bạn thiếu ngủ.
+## Câu 4. Gọi trúng một ly không như mình tưởng, bạn thấy sao?
 
-Cần tỉnh hẳn để họp lúc 14 giờ, bạn cân nhắc một ly cà phê uống trước 14 giờ, hoặc chợp mắt một lát. Ngược lại, nếu sáng nay bạn đã uống cà phê rồi, nước ép là cách có một ly ngon mà không cộng thêm caffeine.
+**A.** Hơi tiếc. Lần sau quay về món cũ.
 
-## Một ly là đủ
+**B.** Cũng hay. Coi như biết thêm một vị.
 
-Buổi trưa dễ gọi ly to rồi uống như uống nước. Nước ép vẫn có đường, kể cả khi không cho thêm gì. NHS khuyên giữ tổng nước ép và sinh tố ở mức [150 ml một ngày, uống cùng bữa ăn](https://www.nhs.uk/live-well/eat-well/5-a-day/5-a-day-what-counts/). Uống ngay sau bữa trưa là đúng tinh thần đó rồi. Phần còn lại bạn chủ động được:
+## Câu 5. Chênh nhau 5k tới 10k, bạn có để ý không?
 
-- Dặn không thêm đường, nhất là với táo, lê, dưa hấu vốn đã ngọt.
-- Khát thì uống nước lọc trước, rồi mới tới nước ép.
-- Người tiểu đường nên hỏi bác sĩ, và chọn ly một loại quả để dễ ước lượng.
+**A.** Có. Tầm 30k đến 35k là vừa.
 
-Ai đang uống thuốc đều đặn thì hỏi xem ly mix có bưởi không. Lý do có trong bài [nước ép mix có tốt không](/blog/nuoc-ep-mix-cong-dung).
+**B.** Không. 40k cho một ly nhiều vị cũng được.
 
-## Ba lượt gọi mẫu cho buổi trưa
+## Nhiều chữ A hơn: bạn là người nguyên vị
 
-1. **Đi một mình, gọn:** nước ép cam 35k.
-2. **Đi hai người, mỗi người một gu:** nước ép ổi 35k và nước ép dưa hấu 30k, hết 65k. Uống thử của nhau, coi như tự làm ly mix.
-3. **Ba người cùng phòng:** một mix 40k, một dứa 35k, một nước chanh 20k, hết 95k.
+Giờ chỉ còn chọn quả, và cách nhanh nhất là chọn theo cái miệng:
 
-Muốn xem đủ 12 món cùng giá, bạn mở bài [nước ép trái cây ở Tây Sơn](/blog/nuoc-ep-trai-cay-tay-son).
+- Muốn chua để át món béo: cam, bưởi, chanh leo hoặc dứa, 35k.
+- Muốn dịu, nhiều nước: dưa hấu 30k, lê 35k.
+- Muốn ngọt nhẹ: táo 35k.
+- Muốn rẻ nhất nhóm: nước chanh 20k.
 
-## Ghé uống trưa ở 448 Tây Sơn
+Vị chua làm miệng thấy sạch hơn thôi, còn dạ dày vẫn làm việc như thường.
 
-Quán nằm trên phố Tây Sơn, quận Đống Đa, Hà Nội, mở suốt từ 7:00 – 22:00 nên bạn ghé giữa trưa vẫn được. Sợ hết giờ nghỉ thì chọn món trước ở [trang nước ép](/menu/nuoc-ep), ghi giờ mình tới, trả tiền tại quầy. Hỏi trái cây trong ngày: 0348 211 711.
+## Nhiều chữ B hơn: gọi ly mix 40k
+
+Bạn đổi lấy sự bất ngờ. Ly mix chua ngọt đan nhau nên đỡ gắt, nhưng khó đoán, vì mỗi hôm quán có quả khác nhau. Hỏi quầy một câu "hôm nay trong ly có gì" là đủ. Muốn bớt ngọt thì dặn không thêm đường ngay lúc gọi.
+
+## Ba với hai, sát nút quá
+
+Rủ thêm một người. Một nước ép ổi 35k, một nước ép dưa hấu 30k, hết 65k, uống thử của nhau. Thế là có một ly mix tự làm mà không ai phải chọn.
+
+## Câu phụ, không tính điểm: bạn còn đói không?
+
+Nếu còn, bỏ hết kết quả ở trên. Nước ép không giúp no lâu, vì phần xơ của quả đã bị lọc bỏ gần hết. Bạn cần sinh tố hơn, và [bài xếp sáu món sinh tố theo độ no](/blog/sinh-to-thay-bua-phu-duoc-khong) sẽ chọn giúp.
+
+Nếu bạn định dùng nước ép để chống buồn ngủ buổi chiều thì cũng nên biết trước: trong đó không có caffeine. Ly nước mát và vài phút đi lại làm bạn thấy khoan khoái, còn cơn buồn ngủ do thiếu giấc vẫn quay lại.
+
+## Một ly là vừa
+
+Dù ra kết quả nào thì cũng một ly thôi. Nước ép vẫn có đường, kể cả khi không cho thêm gì. NHS khuyên giữ tổng nước ép và sinh tố ở mức [150 ml một ngày, uống cùng bữa ăn](https://www.nhs.uk/live-well/eat-well/5-a-day/5-a-day-what-counts/). Người tiểu đường nên hỏi bác sĩ trước, và chọn ly một loại quả cho dễ ước lượng.
+
+Nộp bài ở quầy bar tầng 1, 448 Tây Sơn, Đống Đa, Hà Nội, bất cứ lúc nào từ 7:00 – 22:00. Giờ nghỉ trưa ngắn thì chọn món sẵn ở [trang nước ép](/menu/nuoc-ep), hoặc gọi 0348 211 711 hỏi hôm nay có quả gì.

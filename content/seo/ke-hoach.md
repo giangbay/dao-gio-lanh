@@ -107,12 +107,14 @@ Thông tin trang đứng đầu (21/12/2026): tìm "quán cafe Tây Sơn", "cafe
 - Không phóng đại: không "ngon nhất", "đông khách nhất", "ai cũng mê".
 - Giờ mở cửa chỉ lấy từ cafe-data.json. Không tự đặt ra wifi, chỗ đậu xe, khuyến mãi, đánh giá, số khách, tên nhân viên.
 - Kiến thức chung về đồ uống viết với chữ "thường". Cách quán pha cụ thể thì mời khách hỏi ở quầy hoặc gọi hotline.
-- Kết bài luôn có địa chỉ 448 Tây Sơn, Đống Đa, Hà Nội và hotline 0348 211 711.
+- Bài nào cũng có địa chỉ 448 Tây Sơn, Đống Đa, Hà Nội, giờ mở cửa và hotline 0348 211 711, nhưng cách viết và chỗ đặt mỗi bài một khác.
+- Hình thức bài, kiểu mở, kiểu kết và kho chủ đề từ 11/1: xem `cach-viet.md`.
 
 ## (c) Nhật ký (giữ khoảng 30 dòng gần nhất)
 
 | Ngày | Bài | Từ khoá chính |
 |---|---|---|
+| 2026-12-27 | dat-mon-truoc-tren-web-cafe-448 (C448-002, tự lên 7:00; GBP C448-002, cả Google và Facebook lúc 7:38). Viết lại 6 bài nháp và 13 cặp bài mạng xã hội 28/12 – 9/1 cho đa dạng, theo yêu cầu của Giang; thêm cach-viet.md | đặt cafe online tây sơn |
 | 2026-12-26 | mua-dong-co-nen-uong-nuoc-ep (C448-009, tự lên 7:00; GBP C448-009, cả Google và Facebook lúc 7:38). Viết nháp hop-nhom-tang-2-cafe-448 (C448-007) cho 9/1 | mùa đông có nên uống nước ép |
 | 2026-12-25 | ngoi-mot-minh-o-quay-bar-cafe-448 (C448-001, lượt 7:37, lượt đầu theo Lịch nội dung, không cần duyệt; GBP C448-001). Kho nháp đủ tới 8/1: C448-002 đến 006, 009 đến 017 | cafe ngồi một mình tây sơn |
 | 2026-12-25 | cach-lam-tra-dao-cam-sa (lượt chạy thêm đêm 25/12: đăng bản nháp 24/12, 3 ảnh Burst do phiên làm website thêm; GBP 2026-12-25-dem, chỉ Google) | cách làm trà đào cam sả |

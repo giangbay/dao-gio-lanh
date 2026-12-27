@@ -1,73 +1,64 @@
 ---
 title: Trà Thái xanh hay trà Thái đỏ: vị nào hợp gu bạn hơn?
-description: Trà Thái ở Tây Sơn có hai màu, cùng giá 35k. Thích đậm và chát nhẹ thì gọi đỏ, thích thơm thanh thì gọi xanh. Cách thử, chỉnh ngọt và topping.
+description: Trà Thái xanh đấu trà Thái đỏ qua năm hiệp: mùi, độ đậm, độ dễ uống, đi cùng hướng dương và caffeine. Cùng giá 35k ở Tây Sơn, bạn làm trọng tài.
 date: 2027-01-03
 ma: C448-005
 status: review
-rev: 1
+rev: 2
 tag: Bài đọc
 keywords: trà thái tây sơn, trà thái xanh hay đỏ ngon hơn, trà thái xanh và đỏ khác nhau, trà thái đống đa
 mon: tra-thai-xanh, tra-thai-do
 trich: Quen uống trà sữa đậm vị thì bắt đầu từ ly đỏ, còn ngại chát thì bắt đầu từ ly xanh.
 ---
-Quen uống trà sữa đậm vị thì bắt đầu từ ly đỏ, còn ngại chát thì bắt đầu từ ly xanh. Hai món trà Thái ở Cafe 448, trên phố Tây Sơn, cùng giá 35k, nên chọn sai cũng không thiệt, lần sau đổi màu là xong.
+Bên trái, trà Thái xanh. Bên phải, trà Thái đỏ. Cùng giá 35k, cùng ở menu trà của Cafe 448 trên phố Tây Sơn. Hôm nay hai ly đấu năm hiệp, còn bạn làm trọng tài.
 
-Bài này chỉ bàn chuyện vị và cách gọi. Bạn cần biết về catechin, caffeine hay đường thì có hai bài riêng cho [trà Thái xanh](/blog/tra-thai-xanh-cong-dung) và [trà Thái đỏ](/blog/tra-thai-do-cong-dung).
+Ai không có thời gian xem hết trận thì đây là tỉ số đoán trước. Quen uống trà sữa đậm vị thì bắt đầu từ ly đỏ, còn ngại chát thì bắt đầu từ ly xanh.
 
-## Ba câu hỏi để ra ly của bạn
+## Hiệp 1: Mùi
 
-**1. Bạn thích trà đen hay trà xanh?**
-Trà Thái đỏ thường pha từ trà đen, trà Thái xanh thường pha từ trà xanh. Người hay uống hồng trà sữa sẽ thấy ly đỏ quen miệng. Người hay uống trà lài, matcha dễ hợp ly xanh hơn.
+Ngửi trước khi uống, vì mùi là chỗ hai ly khác nhau rõ nhất. Ly xanh thường pha từ trà xanh, thơm nổi lên ngay. Ly đỏ thường pha từ trà đen, mùi trầm hơn, phải ghé sát mới thấy.
 
-**2. Bạn có ngại vị chát không?**
-Ly đỏ thường để lại chút chát ở cuối lưỡi, giúp vị ngọt béo đỡ ngấy. Ly xanh êm hơn, mùi thơm nổi trước, vị trà tới sau.
+**Xanh 1 – 0 Đỏ.**
 
-**3. Hôm nay bạn cần tỉnh tới đâu?**
-Cả hai đều có caffeine vì đều pha từ lá trà, trong đó trà đen thường nhiều hơn trà xanh. Uống sau bữa trưa thì chọn màu nào cũng được. Cuối buổi chiều mà hay mất ngủ thì đổi hẳn sang trà hoa cúc.
+## Hiệp 2: Độ đậm
 
-## Đặt hai ly cạnh nhau
+Ngụm đầu của ly đỏ có vị trà rõ, rồi mới tới ngọt và béo. Ly xanh thì ngọt và béo tới trước, vị trà đi sau. Người hay uống hồng trà sữa sẽ gật đầu ở hiệp này.
 
-| | Trà Thái xanh | Trà Thái đỏ |
-|---|---|---|
-| Màu thường thấy | Xanh ngọc nhạt | Cam đỏ |
-| Ngụm đầu | Thơm, ngọt, béo | Đậm trà, ngọt, béo |
-| Hậu vị | Thanh, ít chát | Chát nhẹ |
-| Hợp với người | Thích thơm, thích nhẹ | Thích đậm, mê trà sữa |
-| Đi cùng hướng dương | Hợp | Hợp hơn, vì vị trà đậm |
-| Giá | 35k | 35k |
+**Xanh 1 – 1 Đỏ.**
 
-Bảng này tả vị chung của hai loại trà Thái đang phổ biến ở Việt Nam. Ly ở quán đậm nhạt ra sao, bạn hỏi quầy hoặc tốt nhất là nếm thử.
+## Hiệp 3: Người mới uống lần đầu
 
-## Thử thế nào cho công bằng?
+Ly đỏ thường để lại chút chát ở cuối lưỡi. Người quen thì thích, vì nó làm vị ngọt đỡ ngấy. Người mới thì có khi nhăn mặt. Ly xanh êm hơn, dễ uống hết.
 
-Đi hai người là dễ nhất: mỗi người một màu, hết 70k. Vài mẹo để thấy rõ khác nhau:
+**Xanh 2 – 1 Đỏ.**
 
-1. **Uống ngụm đầu khi đá chưa tan.** Đá tan rồi thì hai ly đều nhạt đi và giống nhau hơn.
-2. **Nhấp ly xanh trước, ly đỏ sau.** Vị đậm uống trước sẽ át mất vị nhẹ.
-3. **Uống một ngụm nước lọc ở giữa** cho sạch vị béo.
-4. **Ngửi trước khi uống.** Mùi thơm là chỗ hai ly khác nhau rõ nhất.
+## Hiệp 4: Ngồi cùng một phần hướng dương
 
-Đi một mình thì gọi một ly hôm nay, ly kia để lần sau. Nhớ ghi lại mình đã dặn ngọt bao nhiêu, không thì so sánh sẽ lệch.
+Hạt hướng dương bùi và béo, cần một ly có vị đủ mạnh để đi cùng. Ly đỏ làm việc này tốt hơn. Hai món hết 55k.
 
-## Chỉnh ngọt và thêm topping
+**Xanh 2 – 2 Đỏ.**
 
-Trà Thái thường ngọt và béo sẵn. Lần đầu uống, bạn nên dặn **ít ngọt** ngay khi gọi, vì ly đã pha xong thì khó bớt. Dặn ít đá thì ly đậm hơn và ngọt rõ hơn, nên hai thứ này hay đi cùng nhau: ít đá thì ít ngọt.
+## Hiệp 5: Buổi chiều muộn
 
-Topping cộng 5k mỗi phần, ly trà Thái thêm một topping là 40k. Ly đã béo mà thêm topping thì khá no, coi như bữa phụ. Quán hôm đó có loại topping nào, bạn hỏi tại quầy.
+Cả hai đều có caffeine vì đều pha từ lá trà, và trà đen thường nhiều hơn trà xanh. Uống sau bữa trưa thì ly nào cũng được. Sau 15 giờ mà bạn hay mất ngủ thì trọng tài nên dừng trận, đổi sang trà hoa cúc 25k.
 
-Bạn không uống được sữa bò thì hỏi trước về loại sữa hay kem béo trong ly. Trà Thái thường có phẩm màu trong bột trà, ai muốn tránh cũng nên hỏi luôn.
+**Hiệp này không ai được điểm. Hoà 2 – 2.**
 
-## Khi nào nên gọi món khác trong menu trà?
+## Đá luân lưu: bạn quyết
 
-- **Trời nóng, cần giải khát:** trà chanh hoặc trà dâu 25k nhẹ hơn hẳn.
-- **Muốn có trái cây trong ly:** trà đào cam sả 40k.
-- **Buổi tối:** trà gừng, trà hoa cúc 25k.
-- **Thèm sữa nhưng thích cà phê:** bạc xỉu 30k.
+Tỉ số trên tả vị chung của hai loại trà Thái phổ biến ở Việt Nam. Ly ở quán đậm nhạt ra sao thì phải nếm. Muốn chấm cho công bằng:
 
-Cả bảy món trà được xếp chung một bảng trong bài [menu trà Cafe 448](/blog/tra-dao-cam-sa-tra-thai-tay-son).
+1. Đi hai người, mỗi người một màu, hết 70k.
+2. Nhấp ly xanh trước, ly đỏ sau. Vị đậm đi trước sẽ át vị nhẹ.
+3. Ở giữa uống một ngụm nước lọc.
+4. Chấm lúc đá chưa tan. Đá tan rồi thì hai ly nhạt như nhau.
 
-## Vậy chốt màu nào?
+Đi một mình thì hôm nay một ly, hôm khác một ly. Nhớ lần trước mình dặn ngọt bao nhiêu, không thì so sánh sẽ lệch.
 
-Nếu vẫn chưa quyết, đây là câu trả lời ngắn nhất: **đỏ cho người uống trà sữa quen, xanh cho người mới thử trà Thái**. Uống xong bạn sẽ có ý kiến riêng, và ý kiến đó đúng hơn mọi bảng so sánh.
+## Luật bên lề sân
 
-Ghé 448 Tây Sơn, Đống Đa, Hà Nội bất cứ lúc nào trong khoảng 7:00 – 22:00, cả dịp nghỉ Tết Dương lịch. Muốn hỏi topping trước khi đi, gọi 0348 211 711.
+Lần đầu nên dặn **ít ngọt** ngay khi gọi, vì ly pha xong rồi thì khó bớt. Dặn ít đá thì ly đậm và ngọt rõ hơn, nên hai câu dặn này hay đi cùng nhau. Topping cộng 5k mỗi phần, thành 40k một ly, khá no. Người không uống được sữa bò, hoặc muốn tránh phẩm màu thường có trong bột trà Thái, thì hỏi quầy trước khi gọi.
+
+Muốn đọc phần nghiêm túc về catechin, caffeine và đường, mỗi đội có hồ sơ riêng: [trà Thái xanh](/blog/tra-thai-xanh-cong-dung) và [trà Thái đỏ](/blog/tra-thai-do-cong-dung). Còn thấy cả hai đều không phải gu mình, [bảy món trong menu trà](/blog/tra-dao-cam-sa-tra-thai-tay-son) vẫn còn năm đội nữa.
+
+Sân nhà ở 448 Tây Sơn, Đống Đa, Hà Nội, mở cửa 7:00 – 22:00 mỗi ngày. Hỏi topping hôm nay: 0348 211 711.
