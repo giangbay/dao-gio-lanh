@@ -1,4 +1,5 @@
 import "../../styles/work.css";
+import "../../styles/work-skin.css";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { fetchApi } from "../../api.js";

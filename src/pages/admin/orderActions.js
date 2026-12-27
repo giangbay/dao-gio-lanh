@@ -29,7 +29,7 @@ export function moneyState(order) {
   return { tone: "due", text: `Chưa thu ${formatPrice(due)}` };
 }
 
-export const isOpenOrder = ({ status }) => ["awaiting_payment", "pending", "preparing", "ready", "served"].includes(status);
+export { isOpenOrder } from "./orderStates.js";
 
 /**
  * Bước tiếp theo của đơn. Khách đặt trên web cần được báo món đã xong; đơn tạo tại quầy thì khách đứng ngay đó

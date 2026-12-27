@@ -7,6 +7,8 @@ import { useSite } from "../../context/SiteContext.jsx";
 import { useStaffOrders } from "../../context/StaffOrdersContext.jsx";
 import { formatDate, formatPrice } from "../../utils/format.js";
 import { OrderRhythm, ColumnsChart, Sparkline, useCountUp } from "./dashboard/charts.jsx";
+import { staffLook } from "./dashboard/places.js";
+import ShopFloor from "./dashboard/ShopFloor.jsx";
 import { getNextStep, getOrderPlace, isOpenOrder, moneyState, useOrderActions } from "./orderActions.js";
 
 const RANGES = {
@@ -202,7 +204,7 @@ function Todo({ data }) {
         <ul className="shift-list">
           {shifts.today.map((shift) => (
             <li key={shift.id}>
-              <span className="avatar" aria-hidden="true">{shift.name.trim().slice(0, 1).toUpperCase()}</span>
+              <img className="face" src={`/quan-ly/nhan-vien-${staffLook(shift.name)}-mat.webp`} width="56" height="56" alt="" />
               <span><strong>{shift.name}</strong><small>{shift.start} đến {shift.end}</small></span>
               <em className={shift.working ? "is-good" : shift.approved ? "" : "is-warning"}>
                 {shift.done ? "Đã xong ca" : shift.working ? "Đang làm" : shift.approved ? "Đã duyệt" : "Chờ duyệt"}
@@ -251,6 +253,7 @@ export default function AdminDashboardPage() {
   return (
     <div className="dash">
       <header className="dash-head">
+        <img className="face dash-owner" src="/quan-ly/chu-quan-mat.webp" width="56" height="56" alt="" />
         <div>
           <h1>{greeting(data?.now)}, {user.name}</h1>
           <p>{formatDate(data?.to ?? new Date().toISOString(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
@@ -296,12 +299,17 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="dash-main">
+            <ShopFloor shifts={data.shifts.today} now={data.now} />
+            <LiveOrders />
+          </div>
+
+          <div className="dash-main">
             <section className="panel" aria-labelledby="bieu-do-doanh-thu">
               <header><h2 id="bieu-do-doanh-thu">Doanh thu theo {data.range === "today" ? "giờ" : "ngày"}</h2><Link to="/admin/revenue">Xem bảng số</Link></header>
               <ColumnsChart series={data.series} labels={labels} currentName={words.name} previousName={words.before} />
               <p className="panel-note">Tính các đơn đã giao, gồm đơn khách đặt trên web và đơn tạo tại quầy.</p>
             </section>
-            <LiveOrders />
+            <Todo data={data} />
           </div>
 
           <div className="dash-row">
@@ -310,7 +318,6 @@ export default function AdminDashboardPage() {
               <header><h2 id="nhip-don">Giờ đông khách</h2><span>{data.rhythm.days} ngày qua</span></header>
               <OrderRhythm {...data.rhythm} />
             </section>
-            <Todo data={data} />
           </div>
         </div>
       )}
