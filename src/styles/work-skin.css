@@ -1,0 +1,196 @@
+/*
+ * Vẻ ngoài kiểu trò chơi quản lý cho cả khu làm việc: nút có đế, bấm thì lún xuống; số chính nằm trên bảng tối, con số quan trọng
+ * nhất màu vàng bóng đèn; trang đang mở sáng vàng ở cột bên. Chỉ đổi bề mặt, bố cục nằm ở work.css. Bỏ dòng nạp tệp này trong
+ * WorkShell.jsx là về kiểu cũ.
+ */
+.work {
+  --gold-edge: #d6951a;
+}
+
+/* ---------- Nút có đế ---------- */
+.work :is(.button, .shortcuts a) {
+  --edge: var(--plate-dark);
+  --rest: 0 4px 0 var(--edge), 0 12px 18px -10px rgb(14 29 60 / 45%);
+  --glow: 0 4px 0 var(--edge), 0 0 0 3px rgb(29 79 163 / 24%);
+
+  box-shadow: var(--rest);
+}
+
+.work .button-small {
+  --rest: 0 3px 0 var(--edge);
+}
+
+.work :is(.button-outline, .shortcuts a) {
+  --edge: #c3d1e8;
+}
+
+.work :is(.button, .shortcuts a):active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--edge);
+  scale: none;
+  translate: 0 3px;
+}
+
+.work .button:disabled {
+  box-shadow: 0 3px 0 #c8d2e2;
+}
+
+.work .shortcuts .is-main {
+  --edge: var(--gold-edge);
+  --glow: 0 4px 0 var(--edge), 0 0 0 3px rgb(255 201 77 / 45%);
+
+  background: var(--bulb);
+  color: var(--night);
+}
+
+.work .shortcuts a:hover {
+  background: var(--plate-soft);
+  box-shadow: var(--glow);
+  color: var(--plate-dark);
+}
+
+.work .shortcuts .is-main:hover {
+  background: #ffdd8c;
+  color: var(--night);
+}
+
+/* ---------- Cột điều hướng ---------- */
+.work-side a[aria-current] {
+  --hover-ink: var(--night);
+
+  background: var(--bulb);
+  box-shadow: 0 3px 0 var(--gold-edge);
+  color: var(--night);
+}
+
+.work-side a:not([aria-current]) b {
+  background: var(--rose);
+  color: #fff;
+}
+
+.work-side a[aria-current] b {
+  background: var(--night);
+  color: #fff;
+}
+
+/* ---------- Thẻ ---------- */
+.work :is(.panel, .ordering-switch) {
+  box-shadow: 0 0 0 1px #dfe7f3, 0 4px 0 #d3ddec;
+}
+
+.work .face {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 auto;
+  border-radius: 14px;
+  background: linear-gradient(#cfe0fa, #b7cef2);
+}
+
+.work .dash-owner {
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: linear-gradient(#ffe5a6, #ffc94d);
+  box-shadow: 0 4px 0 var(--gold-edge);
+}
+
+.dash-owner + div {
+  flex: 1;
+}
+
+/* ---------- Bảng số ---------- */
+.work .kpis {
+  overflow: hidden;
+  border-radius: 22px;
+  background: #29406f;
+  box-shadow: 0 5px 0 #081229, 0 22px 34px -22px rgb(14 29 60 / 75%);
+  gap: 1px;
+}
+
+.work .kpi {
+  --hover-ink: var(--bulb);
+
+  border-radius: 0;
+  background: var(--night);
+  box-shadow: none;
+  color: #fff;
+}
+
+.work .kpi.is-hero {
+  background: radial-gradient(120% 130% at 0% 0%, #1f4384, transparent 62%), var(--night);
+}
+
+.work .kpi :is(h2, .kpi-change, .kpi-note) {
+  color: #b9cbe8;
+}
+
+.work .kpi.is-hero > strong {
+  color: var(--bulb);
+}
+
+/* Đường doanh thu nằm dưới dòng so sánh, không vẽ đè lên chữ. */
+@media (max-width: 1240px) {
+  .work .kpi.is-hero {
+    min-height: 190px;
+  }
+}
+
+.work .kpi .ways p {
+  color: #e6eefb;
+}
+
+.work .kpi .ways i.is-takeaway,
+.work .kpi .ways b.is-takeaway::before {
+  background: #7db0ff;
+}
+
+.work .kpi .ways i.is-dine-in,
+.work .kpi .ways b.is-dine-in::before {
+  background: #ff9db4;
+}
+
+@media (min-width: 1001px) {
+  .work .dash-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Màu của từng bước đơn khớp với nhãn trong khung "Quán lúc này". */
+.work .live-orders li.is-ready {
+  background: var(--leaf-soft);
+}
+
+.work .live-orders li.is-served {
+  background: var(--blossom-soft);
+}
+
+/* ---------- Việc cần làm ---------- */
+.work .todo li + li {
+  margin-top: 6px;
+}
+
+.work .todo li a {
+  background: var(--mist);
+}
+
+.work .todo a > .icon:first-child {
+  background: var(--bulb);
+  box-shadow: 0 2px 0 var(--gold-edge);
+  color: var(--night);
+}
+
+@media (hover: hover) {
+  .work .todo li a:hover {
+    background: var(--plate-soft);
+  }
+}
+
+@media (max-width: 640px) {
+  .work .dash-owner {
+    width: 56px;
+    height: 56px;
+  }
+
+  .dash-owner + div {
+    flex: 1 1 60%;
+  }
+}

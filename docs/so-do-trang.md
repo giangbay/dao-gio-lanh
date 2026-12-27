@@ -51,7 +51,7 @@ Khung: màn hình gọi món và hoá đơn có khung riêng; đăng nhập, h�
 
 ## Nhân viên
 
-Khung: `WorkShell`.
+Khung: `WorkShell`, thêm `work-skin.css` cho mọi trang.
 
 | Trang | Địa chỉ | Tệp | Dẫn tới | CSS riêng |
 |---|---|---|---|---|
@@ -62,11 +62,11 @@ Khung: `WorkShell`.
 
 ## Quản trị
 
-Khung: `WorkShell`.
+Khung: `WorkShell`, thêm `work-skin.css` cho mọi trang.
 
 | Trang | Địa chỉ | Tệp | Dẫn tới | CSS riêng |
 |---|---|---|---|---|
-| Tổng quan | `/admin` | `src/pages/admin/AdminDashboardPage.jsx` | Tạo đơn tại quầy, Sản phẩm, Lịch ca và bảng công, Doanh thu, Quản lý đơn, Lượt truy cập | `work.css` |
+| Tổng quan | `/admin` | `src/pages/admin/AdminDashboardPage.jsx` | Tạo đơn tại quầy, Sản phẩm, Lịch ca và bảng công, Doanh thu, Quản lý đơn, Lượt truy cập | `work.css`, `shop-floor.css` |
 | Quản lý đơn | `/admin/orders` | `src/pages/admin/OrderManagementSection.jsx` | Tạo đơn tại quầy | `work.css`, `counter.css` |
 | Sản phẩm | `/admin/menu` | `src/pages/admin/AdminMenuSection.jsx` | Một món | `work.css`, `dish.css` |
 | Doanh thu | `/admin/revenue` | `src/pages/admin/AdminRevenuePage.jsx` | — | `work.css` |
