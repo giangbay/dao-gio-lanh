@@ -8,6 +8,7 @@ import { adminPosts, articleLibrary, contentOverview, postCards, postDetail, rea
 import { addPlan, approvePlan, connectSheet, movePlan, planBoard, setApproval, setGoal, syncPlan, updatePlan } from "../content/plan.js";
 import { decide, describeDraft, reviewFeed, reviewList } from "../content/reviews.js";
 import { listItems, removeItem } from "../content/store.js";
+import { addSample, chooseForm, receiveNumbers, removeSample, trendBoard } from "../content/trends.js";
 import { feedbackImage, feedbackStatus, listFeedback, markFeedbackRead, submitFeedback } from "../services/feedback.js";
 import { asyncRoute, rateLimit, userError } from "../lib/http.js";
 import { blogViews } from "../services/blogViews.js";
@@ -94,6 +95,11 @@ function createAdminRouter() {
     await board(response);
   }));
 
+  router.get("/trends", (_request, response) => response.json(trendBoard()));
+  router.put("/trends/form", asyncRoute(async (request, response) => { await chooseForm(request.body); response.json(trendBoard()); }));
+  router.post("/trends/samples", asyncRoute(async (request, response) => { await addSample(request.body); response.json(trendBoard()); }));
+  router.delete("/trends/samples/:id", asyncRoute(async (request, response) => { await removeSample(request.params.id); response.json(trendBoard()); }));
+
   router.get("/library", asyncRoute(async (_request, response) => {
     response.json({ articles: articleLibrary(), views: await blogViews(30) });
   }));
@@ -151,6 +157,8 @@ export function createContentRouter() {
 
   router.get(["/doi-noi-dung/duyet.json", "/api/review/feed"], noStore, reviewFeedLimiter, requireReviewToken,
     (_request, response) => response.json(reviewFeed()));
+  router.post("/doi-noi-dung/so-lieu", noStore, reviewFeedLimiter, requireReviewToken, express.json({ limit: "200kb" }),
+    asyncRoute(async (request, response) => response.json(await receiveNumbers(request.body))));
 
   router.post("/api/feedback", feedbackLimiter, express.json({ limit: "9mb" }), asyncRoute(async (request, response) => {
     const { errors } = await submitFeedback(request.body);

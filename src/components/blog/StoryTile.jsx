@@ -3,6 +3,7 @@ import { shopPhoto } from "../../utils/article.js";
 import { topicOf } from "../../data/blogTopics.js";
 import { photoSrcSet } from "../../photos.js";
 import { stockPhotoOf, stockSrc } from "../../data/stockPhotos.js";
+import { formatDate } from "../../utils/format.js";
 import { focusStyle } from "../../utils/photoFocus.js";
 
 const srcSetOf = (cover) => {
@@ -28,6 +29,8 @@ function Cover({ post, sizes, eager }) {
 
 const Minutes = ({ post }) => (post.minutes ? <span>{post.minutes} phút đọc</span> : null);
 
+const PostDate = ({ post }) => <time dateTime={post.date}>{formatDate(post.date)}</time>;
+
 /** Bài nổi bật: ảnh phủ cả ô, chữ nằm trên ảnh. */
 export function LeadStory({ post, headingLevel: Heading = "h2", eager = false }) {
   return (
@@ -37,7 +40,7 @@ export function LeadStory({ post, headingLevel: Heading = "h2", eager = false })
         <TopicChip post={post} />
         <Heading><Link to={`/blog/${post.slug}`}>{post.title}</Link></Heading>
         <p>{post.description}</p>
-        <small><Minutes post={post} /></small>
+        <small><PostDate post={post} /><Minutes post={post} /></small>
       </div>
     </article>
   );
@@ -51,7 +54,7 @@ export function StoryRow({ post, headingLevel: Heading = "h3", eager = false, is
       <div className="tile-copy">
         <Heading><Link to={`/blog/${post.slug}`}>{post.title}</Link></Heading>
         {isWide && <p>{post.description}</p>}
-        <small><TopicChip post={post} /><Minutes post={post} /></small>
+        <small><TopicChip post={post} /><PostDate post={post} /><Minutes post={post} /></small>
       </div>
     </article>
   );
@@ -65,7 +68,7 @@ export function ShelfStory({ post, headingLevel: Heading = "h3" }) {
       <div className="tile-copy">
         <TopicChip post={post} />
         <Heading><Link to={`/blog/${post.slug}`}>{post.title}</Link></Heading>
-        <small><Minutes post={post} /></small>
+        <small><PostDate post={post} /><Minutes post={post} /></small>
       </div>
     </article>
   );

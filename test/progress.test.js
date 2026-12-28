@@ -50,3 +50,9 @@ test("trước kỳ, hết kỳ, và mục tiêu ít hơn một bài mỗi ngày
   const slow = planProgress({ items, goal: { ...goal, perWeek: 3 }, today: "2026-12-26", now: at("2026-12-26T12:00:00") });
   assert.deepEqual([slow.due, verdictOf(slow, "2026-12-26").text], [0, "Sớm 1 bài"]);
 });
+
+test("ba bài mỗi ngày: tới giờ nào mới cần đủ bài của giờ đó", () => {
+  const three = { ...goal, start: "2026-12-30", perWeek: 21 };
+  const due = (time) => planProgress({ items: [], goal: three, today: "2026-12-31", now: at(`2026-12-31T${time}`) }).due;
+  assert.deepEqual(["07:30:00", "08:30:00", "12:30:00", "18:30:00"].map(due), [3, 4, 5, 6]);
+});

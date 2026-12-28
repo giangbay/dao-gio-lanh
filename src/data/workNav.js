@@ -14,6 +14,7 @@ export const ADMIN_NAV = [
     title: "Nội dung",
     links: [
       { to: "/admin/posts", label: "Bài viết", icon: "posts", badge: "reviews" },
+      { to: "/admin/trends", label: "Bài được ưa chuộng", icon: "like" },
       { to: "/admin/feedback", label: "Góp ý của khách", icon: "feedback", badge: "feedback" },
       { to: "/chat", label: "Cộng đồng", icon: "chat" },
     ],

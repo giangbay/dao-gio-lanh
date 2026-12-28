@@ -4,11 +4,12 @@
 // Riêng bài có mã trong Lịch nội dung (plan.js): ngày đăng và trạng thái theo lịch hay theo file Google Sheets.
 import { STOCK_PHOTOS, stockSrc } from "../../src/data/stockPhotos.js";
 import { now, vietnamDate } from "../lib/clock.js";
-import { APPROVED, isPlanLive, needsApproval, planRow, updatePlan, WAITING, WRITING } from "./plan.js";
+import { APPROVED, isPlanLive, needsApproval, planRow, releaseTime, SLOTS, updatePlan, WAITING, WRITING } from "./plan.js";
 import { repoPosts } from "./repoPosts.js";
 import { socialOf } from "./social.js";
 import { getItem, putItem } from "./store.js";
 import { oneOf, text } from "./text.js";
+import { teamFormula } from "./trends.js";
 
 const DAY = 86_400_000;
 const addDays = (date, days) => new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY).toISOString().slice(0, 10);
@@ -21,7 +22,7 @@ export function reviewState(post, today = vietnamDate()) {
     const live = isPlanLive(row);
     const state = live ? "published" : row?.status === APPROVED ? "scheduled" : needsFix ? "changes" : row?.status === WAITING ? "pending" : "writing";
     // Ngày đăng và tiêu đề theo lịch, để chủ quán sửa ở lịch hay ở file là bài đổi theo.
-    return { state, live, title: row?.title || post.title, publishOn: row?.date || post.date, deadline: "", review };
+    return { state, live, title: row?.title || post.title, publishOn: row?.date || post.date, time: row ? releaseTime(row) : SLOTS[0], deadline: "", review };
   }
   if (!post.status) {
     const live = post.date <= today;
@@ -108,13 +109,15 @@ export function reviewFeed() {
     today: vietnamDate(),
     approval: needsApproval(),
     rule: (needsApproval()
-      ? "Bài có ma (Lịch nội dung) chỉ lên web lúc 7:00 của ngày trong lịch, sau khi chủ quán duyệt. "
-      : "Bài có ma (Lịch nội dung) tự lên web lúc 7:00 của ngày trong lịch, không cần duyệt; dòng ghi Đang viết nháp hoặc Ý tưởng thì được giữ lại. ") +
+      ? "Bài có ma (Lịch nội dung) chỉ lên web vào ngày trong lịch, sau khi chủ quán duyệt. "
+      : "Bài có ma (Lịch nội dung) tự lên web vào ngày trong lịch, không cần duyệt; dòng ghi Đang viết nháp hoặc Ý tưởng thì được giữ lại. ") +
+      `Mỗi ngày tối đa ba bài, xếp theo mã, lên lần lượt lúc ${SLOTS.join(", ")}. ` +
       "Bài không có ma: đã duyệt, status: scheduled, và ngày đăng cách ngày duyệt ít nhất 7 ngày.",
+    congThuc: teamFormula(),
     posts: reviewList()
       .filter((post) => post.status || post.comments.length > 0)
-      .map(({ slug, plan, title, date, tag, status, rev, state, live, publishOn, deadline, comments, approvedOn }) => ({
-        slug, ...(plan && { ma: plan }), title, date, tag, status, rev, state, live, publishOn, deadline,
+      .map(({ slug, plan, title, date, tag, status, rev, state, live, publishOn, time, deadline, comments, approvedOn }) => ({
+        slug, ...(plan && { ma: plan }), title, date, tag, status, rev, state, live, publishOn, ...(time && { gioLen: time }), deadline,
         comments: comments.map((comment) => ({
           at: new Date(comment.at + 7 * 3_600_000).toISOString().slice(0, 16).replace("T", " "),
           rev: comment.rev,

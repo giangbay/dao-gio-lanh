@@ -11,7 +11,7 @@ const folder = mkdtempSync(join(tmpdir(), "lich-"));
 const writePost = (slug, meta) => writeFileSync(join(folder, `${slug}.md`),
   `---\n${Object.entries({ title: `Bài ${slug}`, description: `Mô tả ${slug}`, date: "2026-12-26", status: "review", tag: "Đồ uống", ...meta }).map(([key, value]) => `${key}: ${value}`).join("\n")}\n---\nNội dung.\n`);
 writePost("tra-gung", { ma: "C448-009", date: "2026-12-26" });
-writePost("nuoc-ep", { ma: "C448-010", date: "2026-12-26" });
+writePost("nuoc-ep", { ma: "C448-010", date: "2026-12-25" });
 writePost("ngay-mai", { ma: "C448-011", date: "2026-12-27" });
 writeFileSync(join(folder, "C448-009.md"), "---\nma: C448-009\nanh: /photos/quan-tang-1.jpg\n---\n## Google\nBài Google\n\nDòng hai\n\n## Facebook\nBài Facebook\n");
 
@@ -35,7 +35,7 @@ before(async () => {
   fake = await startFakeSheets([
     line("C448-001", "2026-12-25", "Ngồi quầy bar", "Chờ duyệt", { summary: "Tóm tắt cũ", link: "https://cafe448.com/menu" }),
     line("C448-009", "2026-12-26", "Trà gừng mật ong", "Đã duyệt", { link: "https://nguon.example/cu" }),
-    line("C448-010", "2026-12-26", "Nước ép mùa đông", "Chờ duyệt"),
+    line("C448-010", "2026-12-25", "Nước ép mùa đông", "Chờ duyệt"),
     line("", "2027-01-03", "Dòng mới chưa có mã", ""),
   ]);
   app = await startApp({ env: env("2026-12-25T23:59:52Z"), dataDir });
@@ -103,7 +103,11 @@ test("chữ bắt đầu bằng dấu = được ghi nguyên văn, ngày sai b�
   assert.equal((await patch("C448-999", { title: "x" })).status, 404);
 });
 
-test("kéo sang ngày đã có bài thì hai bài đổi chỗ; bài đã đăng thì đứng yên", async () => {
+test("kéo sang ngày đã có bài: mỗi ngày ba bài thì ở chung, đủ bài theo mục tiêu thì đổi chỗ; bài đã đăng thì đứng yên", async () => {
+  await post("/move", { code: "C448-001", date: "2026-12-27" });
+  assert.deepEqual([(await item("C448-001")).date, (await item("C448-011")).date], ["2026-12-27", "2026-12-27"]);
+  await post("/move", { code: "C448-001", date: "2026-12-25" });
+  await post("/goal", { start: "2026-12-25", weeks: 4, perWeek: 7, stock: 14 });
   await post("/move", { code: "C448-001", date: "2026-12-27" });
   assert.equal((await item("C448-001")).date, "2026-12-27");
   assert.equal((await item("C448-011")).date, "2026-12-25");
@@ -146,8 +150,7 @@ test("tiến độ Google và Facebook đọc từ nhật ký cuối tệp; dòn
   assert.equal((await item("C448-011")).draft.google, null, "bài chưa soạn cho Google");
 });
 
-test("mục tiêu của kỳ: có sẵn 4 tuần mỗi ngày một bài, đổi được và nhớ lại, số vô lý bị từ chối", async () => {
-  assert.deepEqual((await admin()).data.goal, { start: "2026-12-25", weeks: 4, perWeek: 7, stock: 14 });
+test("mục tiêu của kỳ: đổi được và nhớ lại, số vô lý bị từ chối", async () => {
   const goal = { start: "2027-01-22", weeks: 2, perWeek: 5, stock: 7 };
   assert.deepEqual((await post("/goal", goal)).data.goal, goal);
   assert.deepEqual((await admin()).data.goal, goal);
@@ -270,7 +273,7 @@ test("18:00 nhắc một lần nếu bài ngày mai chưa duyệt; chưa nối G
     assert.ok(saved.status < 300, `đăng ký nhận thông báo: ${saved.status}`);
     const board = (await other.api("/api/admin/cms/plan", { cookie: own })).data;
     assert.equal(board.connection.connected, false);
-    assert.deepEqual(board.items.map(({ code, status }) => [code, status]), [["C448-009", "Chờ duyệt"], ["C448-010", "Chờ duyệt"], ["C448-011", "Chờ duyệt"]]);
+    assert.deepEqual(board.items.map(({ code, status }) => [code, status]), [["C448-010", "Chờ duyệt"], ["C448-009", "Chờ duyệt"], ["C448-011", "Chờ duyệt"]]);
     let sent = [];
     await until(() => { try { sent = readFileSync(join(other.dataDir, "push.jsonl"), "utf8").trim().split("\n").map((entry) => JSON.parse(entry)); } catch { sent = []; } return sent.length > 0; }, "chưa nhắc");
     await new Promise((done) => setTimeout(done, 900));
@@ -279,5 +282,30 @@ test("18:00 nhắc một lần nếu bài ngày mai chưa duyệt; chưa nối G
     assert.match(reminders[0], /Bài ngày mai chưa duyệt.*C448-011/);
   } finally {
     await other.stop();
+  }
+});
+
+test("ba bài một ngày lên lần lượt 7:00, 11:00, 17:00 theo mã; mặc định cần 21 bài mỗi tuần", async () => {
+  const posts = mkdtempSync(join(tmpdir(), "ba-bai-"));
+  const names = ["sang", "trua", "chieu"];
+  names.forEach((slug, index) => writeFileSync(join(posts, `${slug}.md`), `---\ntitle: Bài ${slug}\ndescription: Mô tả\ndate: 2026-12-30\nstatus: review\ntag: Đồ uống\nma: C448-10${index}\n---\nNội dung.\n`));
+  const at = async (time) => {
+    const shop = await startApp({ env: { BLOG_DIR: posts, SOCIAL_DIR: posts, TEST_NOW: `2026-12-30T${time}:00+07:00`, PLAN_POLL_MS: "3600000" } });
+    try {
+      const signed = await shop.admin();
+      const { data } = await shop.api("/api/admin/cms/plan", { cookie: signed });
+      const blog = (await shop.api("/api/blog")).data.map(({ slug }) => slug);
+      return { goal: data.goal, times: data.items.map(({ time: hour }) => hour), blog };
+    } finally {
+      await shop.stop();
+    }
+  };
+  try {
+    const [morning, noon, evening] = await Promise.all(["10:59", "11:00", "17:00"].map(at));
+    assert.deepEqual(morning.times, ["07:00", "11:00", "17:00"]);
+    assert.deepEqual([morning.blog, noon.blog, evening.blog], [["sang"], ["trua", "sang"], ["chieu", "trua", "sang"]], "bài mới lên nhất đứng đầu");
+    assert.equal(morning.goal.perWeek, 21);
+  } finally {
+    rmSync(posts, { recursive: true, force: true });
   }
 });

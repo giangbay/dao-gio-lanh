@@ -1,0 +1,45 @@
+{
+  "capNhat": "2026-12-29",
+  "nguon": {
+    "highlands": { "ten": "Fanpage Insight, phân tích Highlands Coffee", "link": "https://review.fanpageinsight.com/tieu-dung-suc-khoe/highlands-coffee-minigame-retro-ai-tuong-tac" },
+    "boduo": { "ten": "Fanpage Insight, phân tích Boduo Việt Nam", "link": "https://review.fanpageinsight.com/tieu-dung-suc-khoe/boduo-viet-nam-video-cong-thuc-pha-che-bat-trend" },
+    "galaxy": { "ten": "Fanpage Insight, phân tích Galaxy Cinema", "link": "https://review.fanpageinsight.com/truyen-thong-giai-tri/galaxy-cinema-meme-day-thuyen-dien-vien-gen-z" },
+    "dinhdang": { "ten": "Fanpage Insight, định dạng bài đăng của 119 fanpage", "link": "https://review.fanpageinsight.com/playbook/dinh-dang-bai-dang-facebook-hieu-qua-reels-video-album" },
+    "quytac": { "ten": "Fanpage Insight, 7 quy tắc từ 8.644 bài của 83 fanpage", "link": "https://review.fanpageinsight.com/playbook/7-quy-tac-viet-bai-fanpage" },
+    "cauhoi": { "ten": "Fanpage Insight, câu hỏi trong bài đăng", "link": "https://review.fanpageinsight.com/chien-luoc-noi-dung/cau-hoi-trong-caption" },
+    "gio": { "ten": "Fanpage Insight, giờ đăng bài của 119 fanpage", "link": "https://review.fanpageinsight.com/playbook/gio-dang-bai-facebook-tot-nhat" },
+    "emplifi": { "ten": "Emplifi, ngành cà phê và trà quý 3/2026", "link": "https://emplifi.io/resources/q3-2026-coffee-tea-worldwide-benchmarks/" }
+  },
+  "dang": [
+    { "ma": "do-vui", "ten": "Câu đố", "muc": 4, "cach": "Đuổi hình bắt chữ, đoán món, tìm điểm khác. Đáp án để bài hôm sau.", "thiTruong": 0.88, "binhLuan": 1.95, "nguon": "cauhoi", "ghi": "Bình luận gần gấp đôi, tổng tương tác thấp hơn một chút. Số này của trò chơi có quà." },
+    { "ma": "binh-chon", "ten": "Bình chọn", "muc": 3, "cach": "Hai lựa chọn, trả lời bằng một chữ. Hỏi điều người đọc từng trải qua.", "thiTruong": 0.94, "binhLuan": 1.19, "nguon": "quytac", "ghi": "Một câu hỏi thật làm người ta lên tiếng, câu hỏi cho có thì không." },
+    { "ma": "meme", "ten": "Meme", "muc": 4, "cach": "Tình huống ai cũng từng gặp, cô Lật đóng vai chính. Đọc hai giây là hiểu.", "nguon": "galaxy", "ghi": "Meme ai cũng hiểu thì bùng, meme chỉ người trong cuộc hiểu thì gần như không ai để ý." },
+    { "ma": "diem-danh", "ten": "Một câu ngắn", "muc": 2, "cach": "Điểm danh, rủ rê, một câu nói vui. Dưới 20 chữ.", "thiTruong": 1.06, "nguon": "dinhdang", "ghi": "Riêng Highlands: bài chữ ngắn được 386 tương tác, bài ảnh 138,5." },
+    { "ma": "hoat-hoa", "ten": "Hoạt hoạ, video ngắn", "muc": 2, "cach": "Phim vẽ 5 đến 10 giây, ba giây đầu có chuyện xảy ra.", "thiTruong": 1.24, "binhLuan": 0.64, "nguon": "dinhdang", "ghi": "Nhiều người thích và chia sẻ, ít người bình luận." },
+    { "ma": "bo-hinh", "ten": "Bộ nhiều hình", "muc": 2, "cach": "4 đến 6 hình kể một chuyện, hình đầu đứng một mình vẫn hiểu.", "thiTruong": 1.25, "binhLuan": 0.9, "nguon": "dinhdang", "ghi": "Ổn định nhất: hơn ảnh đơn ở 67 trong 100 fanpage." },
+    { "ma": "cong-thuc", "ten": "Công thức, mẹo", "muc": 1, "cach": "Ba bước làm được ở nhà, ghi luôn định lượng, không bắt bình luận để nhận.", "nguon": "boduo", "ghi": "Boduo: video công thức chiếm 1.488 trong 1.716 tương tác của cả trang." },
+    { "ma": "chuyen-quan", "ten": "Chuyện thật của quán", "muc": 2, "cach": "Ảnh thật, một chi tiết thật, kể qua một người hay một đồ vật.", "nguon": "quytac", "ghi": "Kể qua một con người hơn hẳn kể tính năng: 6.308 so với 618 tương tác ở cùng một trang." },
+    { "ma": "mon-gia", "ten": "Món và giá", "muc": 1, "cach": "Một món, một giá, một lý do gọi hôm nay.", "thiTruong": 1, "nguon": "dinhdang", "ghi": "Bài ảnh đơn, lấy làm mốc so sánh. Cần có nhưng đừng đăng liền nhau." }
+  ],
+  "bangChung": [
+    { "ten": "Bộ nhiều hình", "lan": 1.25, "nguon": "dinhdang" },
+    { "ten": "Video, hoạt hoạ", "lan": 1.24, "nguon": "dinhdang" },
+    { "ten": "Đăng Chủ nhật", "lan": 1.09, "nguon": "gio" },
+    { "ten": "Bài chỉ có chữ, Reels", "lan": 1.06, "nguon": "dinhdang" },
+    { "ten": "Đăng 9 giờ hay 18 giờ", "lan": 1, "nguon": "gio" },
+    { "ten": "Có câu hỏi", "lan": 0.94, "nguon": "quytac" },
+    { "ten": "Trò chơi có quà", "lan": 0.88, "nguon": "cauhoi" },
+    { "ten": "Dán link trong bài", "lan": 0.87, "nguon": "quytac" },
+    { "ten": "Không viết chữ nào", "lan": 0.3, "nguon": "quytac" }
+  ],
+  "mau": [
+    { "trang": "Highlands Coffee", "dang": "meme", "chu": "HALLOWEEN 1999 - LÊN ĐỒ RETRO, RINH QUÀ CỰC CHẤT!", "so": "5.713 tương tác", "tuongTac": 5713, "viSao": "Rủ người ta hoá thân thành thời cũ, ai cũng có ảnh cũ để góp.", "apDung": "Rủ khách kể món đồ cũ còn giữ. Kệ lật đật của quán là cái cớ sẵn có.", "nguon": "highlands" },
+    { "trang": "Highlands Coffee", "dang": "diem-danh", "chu": "Highlands Takashimaya\nTuyệt vời!\nUống nào ✨☕️", "so": "3.685 tương tác, 3.599 là cảm xúc", "tuongTac": 3685, "viSao": "Ba dòng, đọc xong trong một giây, không đòi hỏi gì.", "apDung": "Mỗi tuần hai bài chỉ một câu, kèm hình cô Lật.", "nguon": "highlands" },
+    { "trang": "Highlands Coffee", "dang": "do-vui", "chu": "Một chất Phin, một vé về 1999", "so": "1.898 tương tác, 575 bình luận", "tuongTac": 1898, "viSao": "Người chơi tự làm ra tấm ảnh của mình, nên muốn khoe.", "apDung": "Câu đố mà người trả lời được khoe mình tinh mắt.", "nguon": "highlands" },
+    { "trang": "Highlands Coffee", "dang": "diem-danh", "chu": "☝️ĐIỂM DANH:\nAi đi làm hôm nay xứng đáng được sếp bao Trà Sen Vàng size L", "so": "Dạng chữ ngắn: 386 tương tác một bài", "tuongTac": 386, "viSao": "Nói hộ nỗi lòng người đi làm, dễ gắn tên sếp và đồng nghiệp.", "apDung": "Điểm danh theo tình huống sáng thứ Hai, trưa buồn ngủ, chiều mưa.", "nguon": "highlands" },
+    { "trang": "Boduo Việt Nam", "dang": "cong-thuc", "chu": "Đón đầu trend nhãn với công thức Ô Long Gạo Rang Long Nhãn ngon điên đảo.", "so": "Cao nhất 287 tương tác, 45 bình luận, trang 21,8 nghìn người theo dõi", "tuongTac": 287, "viSao": "Quay thẳng cách pha, đúng nguyên liệu đang được nhắc tới.", "apDung": "Hoạt hoạ ba bước pha trà gừng. Ghi luôn định lượng trong bài.", "nguon": "boduo" },
+    { "trang": "Galaxy Cinema", "dang": "meme", "chu": "Tình huống này quen quá 🐧", "so": "1.180 cảm xúc, 7 bình luận", "tuongTac": 1187, "viSao": "Video ngắn, tình huống ai cũng gặp, chữ chỉ một câu.", "apDung": "Hoạt hoạ cô Lật bị Thứ Hai rơi trúng đầu.", "nguon": "galaxy" },
+    { "trang": "Galaxy Cinema", "dang": "meme", "chu": "Ta nói ha, 4 ngày thay 4 bình nhớt với 2 cái lọc gió 🤡", "so": "Gần như không có bình luận hay chia sẻ", "tuongTac": 0, "viSao": "Phải xem phim mới hiểu câu đùa. Người lướt qua không hiểu thì bỏ qua.", "apDung": "Trước khi đăng meme, đọc cho người chưa từng tới quán. Họ phải cười được.", "nguon": "galaxy", "nenTranh": true },
+    { "trang": "Coolmate", "dang": "do-vui", "chu": "Trò chơi truy lùng nối theo một bộ phim đang nóng", "so": "4.066 tương tác, 1.512 bình luận", "tuongTac": 4066, "viSao": "Bám đúng chuyện cả mạng đang nói, luật chơi một câu.", "apDung": "Câu đố theo chuyện trong tuần: rét, tan tầm, cuối năm.", "nguon": "cauhoi" }
+  ]
+}

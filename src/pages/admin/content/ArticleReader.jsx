@@ -126,7 +126,7 @@ function Entry({ entry, board, busy, actions, tab, onTab, onClose, isWide }) {
       : !item.draft ? "Đội chưa gửi bản nháp"
         : isHeld ? "Đang giữ lại, chưa lên web dù tới ngày"
           : board.approval && item.status === "Chờ duyệt" ? "Duyệt xong mới lên web"
-            : `Tự lên web 7:00 ${dayLabel(item.date)}`
+            : `Tự lên web ${item.time} ${dayLabel(item.date)}`
     : `${entry.live ? "Lên web" : "Ngày"} ${dayLabel(entry.date)}${kind === "own" ? `, ${PLATFORMS[entry.platform]}` : ""}`;
 
   async function decide(action, text) {

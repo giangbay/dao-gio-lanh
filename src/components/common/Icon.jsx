@@ -21,6 +21,7 @@ const PATHS = {
   health: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
   feedback: <><path d="M12 20s-7.5-4.3-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.7-7.5 10-7.5 10Z" /></>,
+  like: <path d="M7 11v9H4v-9zM7 11l4-8c1.8 0 2.6 1.2 2.3 3l-.6 3H19a2 2 0 0 1 2 2.3l-1.2 7a2 2 0 0 1-2 1.7H7" />,
   posts: <><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13 7 4 4" /></>,
   review: <><path d="M5 3h14v18H5z" /><path d="m8.5 12 2.5 2.5 4.5-5" /></>,
   clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.2 2" /></>,

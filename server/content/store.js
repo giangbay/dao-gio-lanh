@@ -2,7 +2,7 @@
 import { execute, many } from "../database.js";
 import { now } from "../lib/clock.js";
 
-export const KINDS = ["post", "metric", "review", "plan", "option"];
+export const KINDS = ["post", "metric", "review", "plan", "option", "sample", "social"];
 const items = Object.fromEntries(KINDS.map((kind) => [kind, new Map()]));
 
 export async function loadStore() {

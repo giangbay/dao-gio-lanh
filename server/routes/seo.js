@@ -65,7 +65,7 @@ export function createSeoRouter({ getMenu }) {
   router.get("/blog/rss.xml", (_request, response) => {
     const items = postCards().slice(0, 30).map((post) => {
       const link = escapeHtml(`${SITE_URL}/blog/${post.slug}`);
-      const published = new Date(`${post.date}T08:00:00+07:00`).toUTCString();
+      const published = new Date(`${post.date}T${post.time ?? "08:00"}:00+07:00`).toUTCString();
       return `<item><title>${escapeHtml(post.title)}</title><link>${link}</link><guid>${link}</guid><pubDate>${published}</pubDate><description>${escapeHtml(post.description)}</description></item>`;
     });
     response.setHeader("Cache-Control", "no-cache");

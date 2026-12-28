@@ -13,7 +13,8 @@ export const PLAN_STATUSES = ["Ý tưởng", "Đang viết nháp", "Chờ duyệ
 const [IDEA, WRITING, WAITING, APPROVED, PUBLISHED] = PLAN_STATUSES;
 export { APPROVED, PUBLISHED, WAITING, WRITING };
 const TAB = "Lịch nội dung";
-const RELEASE_MINUTE = 7 * 60; // bài đã duyệt lên web lúc 7:00 của ngày đăng
+/** Giờ lên web của bài thứ nhất, thứ hai, thứ ba trong một ngày. Từ bài thứ tư thì lên cùng giờ bài chiều. */
+export const SLOTS = ["07:00", "11:00", "17:00"];
 const SITE = "https://cafe448.com";
 export const PLAN_CODE = /^C448-\d{3,5}$/;
 
@@ -44,14 +45,21 @@ export const planRow = (code) => {
 };
 const rows = () => listItems("plan").filter((row) => !row.hidden);
 const draftOf = (code) => repoPosts().find((post) => post.plan === code) ?? null;
-export const isReleased = (date) => {
+/** Bài trong cùng một ngày xếp theo mã. Dòng mới là ý tưởng, chưa có bản nháp thì không giữ chỗ. */
+export function releaseTime(row) {
+  const place = rows().filter((other) => other.date === row.date && other.code < row.code && (other.status === PUBLISHED || draftOf(other.code))).length;
+  return SLOTS[Math.min(place, SLOTS.length - 1)];
+}
+function isReleased(row) {
   const today = vietnamDate();
-  return Boolean(date) && (date < today || (date === today && vietnamMinutes() >= RELEASE_MINUTE));
-};
+  if (!row.date || row.date !== today) return Boolean(row.date) && row.date < today;
+  const [hour, minute] = releaseTime(row).split(":").map(Number);
+  return vietnamMinutes() >= hour * 60 + minute;
+}
 /** Giang chọn ngày 25/12/2026: bài có bản nháp tự lên đúng ngày, không cần duyệt. Bật lại bước duyệt bằng công tắc ở /admin/posts. */
 export const needsApproval = () => getItem("option", "plan")?.approval ?? process.env.PLAN_APPROVAL === "1";
 /** Bài của kế hoạch chỉ hiện trên web khi ở trạng thái "Đã duyệt" và tới giờ đăng. "Đang viết nháp" là đang giữ lại. */
-export const isPlanLive = (row) => Boolean(row) && (row.status === PUBLISHED || (row.status === APPROVED && isReleased(row.date)));
+export const isPlanLive = (row) => Boolean(row) && (row.status === PUBLISHED || (row.status === APPROVED && isReleased(row)));
 
 const nextCode = (taken) => {
   const highest = Math.max(0, ...taken.map((code) => Number(/(\d+)$/.exec(code)?.[1] ?? 0)));
@@ -91,7 +99,7 @@ async function approveAll() {
 async function markPublished() {
   let count = 0;
   for (const row of rows()) {
-    if (row.status !== APPROVED || !isReleased(row.date)) continue;
+    if (row.status !== APPROVED || !isReleased(row)) continue;
     const draft = draftOf(row.code);
     if (!draft) continue;
     const url = `${SITE}/blog/${draft.slug}`;
@@ -242,7 +250,7 @@ export async function planBoard({ describe }) {
   // Google chậm thì trả lịch đang có, lượt tải sau sẽ mới.
   if (now() - state.syncedAt > 10_000) await Promise.race([syncPlan(), new Promise((done) => { setTimeout(done, 3000).unref(); })]);
   const items = rows()
-    .map(({ base, first, hidden, id, updated, ...row }) => ({ ...row, live: isPlanLive(row), draft: describe(draftOf(row.code)) }))
+    .map(({ base, first, hidden, id, updated, ...row }) => ({ ...row, time: row.date ? releaseTime(row) : "", live: isPlanLive(row), draft: describe(draftOf(row.code)) }))
     .sort((a, b) => (a.date || "9999").localeCompare(b.date || "9999") || a.code.localeCompare(b.code));
   return { now: now(), approval: needsApproval(), goal: planGoal(), connection: await planConnection(), statuses: PLAN_STATUSES, today: vietnamDate(), items };
 }
@@ -278,13 +286,14 @@ export async function addPlan(body) {
   return code;
 }
 
-/** Kéo bài sang ngày khác. Ngày đó đã có bài chưa đăng thì hai bài đổi chỗ cho nhau. */
+/** Kéo bài sang ngày khác. Ngày đó đã đủ bài theo mục tiêu thì đổi chỗ với bài chưa đăng xếp cuối ngày đó. */
 export async function movePlan(code, date) {
   const row = findRow(code);
   if (!isDate(date)) throw userError(400, "Ngày đăng chưa đúng.");
   if (row.status === PUBLISHED) throw userError(409, "Bài đã đăng thì không đổi ngày được.");
-  const other = rows().find((entry) => entry.date === date && entry.code !== code && entry.status !== PUBLISHED);
-  if (other && row.date) await save(other.code, { date: row.date });
+  const there = rows().filter((entry) => entry.date === date && entry.code !== code).sort((a, b) => a.code.localeCompare(b.code));
+  const other = there.filter((entry) => entry.status !== PUBLISHED).at(-1);
+  if (other && row.date && there.length >= Math.ceil(planGoal().perWeek / 7)) await save(other.code, { date: row.date });
   await save(code, { date });
   await syncPlan();
 }
@@ -299,8 +308,8 @@ export async function approvePlan(codes, undo = false) {
   return ready.map((row) => row.code);
 }
 
-/** Mục tiêu của kỳ kế hoạch. Mặc định theo điều Giang chốt ngày 25/12/2026: mỗi ngày một bài, viết trước 14 ngày. */
-const GOAL = { start: "2026-12-25", weeks: 4, perWeek: 7, stock: 14 };
+/** Mục tiêu của kỳ kế hoạch. Mặc định theo điều Giang chốt ngày 29/12/2026: mỗi ngày ba bài, viết trước 5 ngày. */
+const GOAL = { start: "2026-12-30", weeks: 4, perWeek: 21, stock: 5 };
 export const planGoal = () => {
   const { start, weeks, perWeek, stock } = { ...GOAL, ...getItem("option", "goal") };
   return { start, weeks, perWeek, stock };

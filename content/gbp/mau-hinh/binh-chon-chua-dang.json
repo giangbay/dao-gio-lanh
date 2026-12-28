@@ -1,0 +1,53 @@
+{
+ "ngay": "2026-12-30",
+ "buoi": "trua",
+ "kenh": "google",
+ "dang": "binh-chon",
+ "hinh": [
+  {
+   "kho": "ngang",
+   "khung": "binhChon",
+   "cau": "Ăn trưa xong, uống gì?",
+   "a": {
+    "ten": "Chua",
+    "ly": "Nước cam 35k, chanh leo 35k",
+    "nen": "menNhat",
+    "canh": [
+     {
+      "ai": "ly",
+      "y": -20,
+      "mieng": "ha",
+      "tay": "gio",
+      "lop": [
+       [
+        "#ff8a2b",
+        0.8
+       ],
+       [
+        "#ffd08a",
+        0.2
+       ]
+      ],
+      "ongHut": "#e0332e",
+      "da": true,
+      "trai": "cam"
+     }
+    ]
+   },
+   "b": {
+    "ten": "Đắng",
+    "ly": "Cà phê đen 22k, cà phê muối 35k",
+    "nen": "vang",
+    "canh": [
+     {
+      "ai": "ly",
+      "s": 1.05,
+      "mat": "luom",
+      "mieng": "ngang",
+      "tay": "chong"
+     }
+    ]
+   }
+  }
+ ]
+}

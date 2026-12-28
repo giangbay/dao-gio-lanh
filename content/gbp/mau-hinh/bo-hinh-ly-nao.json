@@ -1,0 +1,159 @@
+{
+ "ngay": "2026-12-30",
+ "buoi": "chieu",
+ "kenh": "facebook",
+ "dang": "bo-hinh",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "nen": "menDam",
+   "mau": "#ffffff",
+   "chu": "Nếu là một ly nước, bạn là ly nào?",
+   "phu": "Quẹt xem bốn ly, chọn một ly giống mình nhất.",
+   "co": 118,
+   "bien": "sang",
+   "canh": [
+    {
+     "ai": "ly",
+     "x": -330,
+     "y": 20,
+     "s": 0.78,
+     "mat": "lim",
+     "tay": ""
+    },
+    {
+     "ai": "ly",
+     "x": -110,
+     "y": 20,
+     "s": 0.78,
+     "mat": "mo",
+     "mieng": "ha",
+     "tay": "",
+     "lop": [
+      [
+       "#ff8a2b",
+       0.8
+      ],
+      [
+       "#ffd08a",
+       0.2
+      ]
+     ],
+     "ongHut": "#e0332e",
+     "da": true,
+     "trai": "cam"
+    },
+    {
+     "ai": "coc",
+     "x": 150,
+     "y": 46,
+     "s": 0.78,
+     "mat": "nham",
+     "mau": "#e0332e",
+     "tay": ""
+    },
+    {
+     "ai": "phin",
+     "x": 400,
+     "y": 8,
+     "s": 0.62,
+     "mat": "luom",
+     "mieng": "ngang",
+     "giot": false
+    }
+   ]
+  },
+  {
+   "khung": "motCau",
+   "nen": "nau",
+   "mau": "#fff6e2",
+   "chu": "Ngồi im. Nhưng biết hết.",
+   "phu": "Cà phê đen, 22k",
+   "co": 124,
+   "bien": "sang",
+   "canh": [
+    {
+     "ai": "ly",
+     "s": 1.24,
+     "y": -44,
+     "lop": [
+      [
+       "#6b3f22",
+       0.94
+      ],
+      [
+       "#8a5a35",
+       0.06
+      ]
+     ],
+     "mat": "luom",
+     "mieng": "ngang",
+     "tay": "chong"
+    }
+   ]
+  },
+  {
+   "khung": "motCau",
+   "nen": "menNhat",
+   "chu": "Ngoài mặn, trong ngọt.",
+   "phu": "Cà phê muối, 35k",
+   "co": 132,
+   "canh": [
+    {
+     "ai": "ly",
+     "s": 1.24,
+     "y": -44,
+     "mat": "lim"
+    }
+   ]
+  },
+  {
+   "khung": "motCau",
+   "nen": "#ffe0b8",
+   "chu": "Ai rủ gì cũng đi.",
+   "phu": "Nước cam, 35k",
+   "co": 150,
+   "canh": [
+    {
+     "ai": "ly",
+     "s": 1.2,
+     "y": -36,
+     "mat": "sao",
+     "mieng": "ha",
+     "tay": "gio",
+     "lop": [
+      [
+       "#ff8a2b",
+       0.8
+      ],
+      [
+       "#ffd08a",
+       0.2
+      ]
+     ],
+     "ongHut": "#e0332e",
+     "da": true,
+     "trai": "cam"
+    }
+   ]
+  },
+  {
+   "khung": "motCau",
+   "nen": "do",
+   "mau": "#fff6e2",
+   "chu": "Ai buồn cũng tìm tới kể.",
+   "phu": "Trà gừng, 25k",
+   "co": 124,
+   "bien": "sang",
+   "canh": [
+    {
+     "ai": "coc",
+     "s": 1.24,
+     "y": -12,
+     "mat": "nham",
+     "mau": "#ffc94d"
+    }
+   ]
+  }
+ ]
+}

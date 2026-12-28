@@ -1,0 +1,35 @@
+{
+ "ngay": "2026-12-31",
+ "buoi": "sang",
+ "kenh": "facebook",
+ "dang": "diem-danh",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "nen": "#ffd8d4",
+   "chu": "Điểm danh: sáng nay ai tắt báo thức quá *3 lần*?",
+   "phu": "Báo số lần ở bình luận. Từ 5 lần trở lên, cô Lật xin nhận làm đồng đội.",
+   "co": 112,
+   "canh": [
+    {
+     "ai": "baoThuc",
+     "x": -230,
+     "y": 6,
+     "s": 1.02,
+     "mat": "luom",
+     "mieng": "ngang",
+     "gio": "6:45"
+    },
+    {
+     "ai": "coLat",
+     "x": 250,
+     "y": 22,
+     "s": 0.9,
+     "mat": "nham",
+     "mieng": "o",
+     "nghieng": 14
+    }
+   ]
+  }
+ ]
+}

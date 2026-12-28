@@ -1,0 +1,82 @@
+/* Trang Bài được ưa chuộng. */
+.trend-page { display: grid; gap: 30px; }
+.trend-page .content-group { display: grid; min-width: 0; margin: 0; gap: 14px; }
+.trend-page :is(.trend-why, .trend-note, .trend-bars, .trend-samples) a { color: var(--plate); text-decoration: underline; text-decoration-color: #a9c0e8; text-underline-offset: 3px; }
+.trend-page :is(h3, .admin-section-heading) { margin: 0; }
+.trend-page p { margin: 0; }
+.form-sticker { display: block; width: 100%; height: auto; overflow: visible; }
+.trend-note { color: var(--muted); font-size: 15px; }
+.trend-lead { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+
+.trend-week-scroll { position: relative; padding: 16px; border-radius: 24px; background: var(--paper); box-shadow: var(--shadow-1); overflow-x: auto; }
+.work .trend-week-scroll .trend-week.trend-week { width: 100%; min-width: 820px; border-spacing: 6px; border-collapse: separate; table-layout: fixed; }
+.work .trend-week-scroll .trend-week.trend-week tr > * { padding: 10px 6px 12px; border: 0; background: none; text-align: center; vertical-align: top; }
+.work .trend-week-scroll .trend-week.trend-week tbody tr:hover { background: none; }
+.work .trend-week-scroll .trend-week.trend-week tr > :first-child { width: 62px; padding-inline: 0; color: var(--ink); font-weight: 640; text-align: left; vertical-align: middle; }
+.work .trend-week-scroll .trend-week.trend-week thead th { padding-block: 4px 2px; color: var(--ink); font-size: 15px; font-weight: 660; }
+.trend-week thead small { display: block; color: var(--muted); font-weight: 500; }
+.work .trend-week-scroll .trend-week.trend-week tbody td { border-radius: 16px; background: var(--mist); }
+.work .trend-week-scroll .trend-week.trend-week tbody td.is-today { background: var(--bulb); }
+.work .trend-week-scroll .trend-week.trend-week thead .is-today { color: var(--plate-dark); }
+.trend-week .form-sticker { width: 62px; margin: 0 auto 6px; }
+.trend-week td b { display: block; font-size: 14px; font-weight: 640; line-height: 1.25; }
+.trend-week td small { color: var(--ink); font-size: 13px; }
+.trend-week .is-past .form-sticker { opacity: 0.45; }
+
+.trend-forms { display: grid; padding: 0; margin: 0; gap: 12px; list-style: none; }
+.trend-forms li { display: grid; align-items: center; padding: 16px 20px; border-radius: 22px; background: var(--paper); box-shadow: var(--shadow-1); gap: 8px 20px; grid-template-columns: 104px minmax(0, 1fr) auto; }
+.trend-forms .is-off .form-sticker { filter: grayscale(1); opacity: 0.4; }
+.trend-form-copy { display: grid; gap: 4px; max-width: 74ch; }
+.trend-forms h4 { margin: 0; font: 700 19px/1.3 var(--sans); }
+.trend-forms h4 small { margin-left: 8px; color: var(--plate); font-size: 15px; font-weight: 640; }
+.trend-why, .trend-own { color: var(--muted); font-size: 15px; }
+
+.trend-bars { display: grid; padding: 0; margin: 14px 0; gap: 4px; list-style: none; }
+.trend-bars li { display: grid; align-items: center; min-height: 34px; gap: 14px; grid-template-columns: 200px minmax(0, 1fr) 84px; }
+.trend-bar { position: relative; height: 18px; background: linear-gradient(var(--ink), var(--ink)) 50% 0 / 2px 100% no-repeat; }
+.trend-bar i { position: absolute; top: 2px; bottom: 2px; left: calc(50% + 1px); border-radius: 0 5px 5px 0; background: var(--plate); }
+.trend-bar i.is-less { right: calc(50% + 1px); left: auto; border-radius: 5px 0 0 5px; background: #98a6bd; }
+.trend-bars b { font-variant-numeric: tabular-nums; font-weight: 640; }
+
+.trend-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.trend-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+.trend-filter button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 13px; background: #dfe7f4; color: var(--ink); cursor: pointer; font: 600 15px/1 var(--sans); }
+.trend-filter button[aria-pressed="true"] { background: var(--plate); color: #fff; }
+.trend-samples { columns: 3 300px; column-gap: 16px; padding: 0; margin: 0; list-style: none; }
+.trend-samples li { display: grid; padding: 18px 20px; border-radius: 22px; margin-bottom: 16px; background: var(--paper); box-shadow: var(--shadow-1); break-inside: avoid; gap: 10px; }
+.trend-samples header, .trend-samples footer { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.trend-samples small { color: var(--muted); font-size: 14px; }
+.trend-samples blockquote { margin: 0; font: 700 21px/1.28 var(--sans); overflow-wrap: anywhere; white-space: pre-line; }
+.trend-samples .trend-count { color: var(--plate); font-weight: 660; }
+.trend-samples .is-warning { background: var(--danger-soft); }
+.trend-samples .is-warning :is(small, .trend-count) { color: var(--danger); }
+.trend-add { display: grid; gap: 14px 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.trend-add .plan-save { grid-column: 1 / -1; }
+
+.trend-own-posts { display: grid; padding: 0; margin: 14px 0 0; list-style: none; }
+.trend-own-posts li { display: grid; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); gap: 4px 18px; grid-template-columns: 96px minmax(0, 1fr) 130px 190px 210px; }
+.trend-own-posts p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trend-own-posts small, .trend-when { color: var(--muted); font-size: 15px; }
+.trend-seen { position: relative; padding: 4px 10px; border-radius: 8px; background: var(--mist); isolation: isolate; overflow: hidden; }
+.trend-seen i { position: absolute; z-index: -1; inset: 0 auto 0 0; background: #bcd2f5; }
+
+@media (max-width: 1240px) {
+  .trend-forms li { grid-template-columns: 88px minmax(0, 1fr); }
+  .trend-forms .segmented { grid-column: 2; justify-self: start; }
+  .trend-own-posts li { grid-template-columns: 96px minmax(0, 1fr) 190px; }
+  .trend-own-posts li > small { grid-row: 2; }
+  .trend-own-posts li > small:last-child { grid-column: 3; }
+}
+
+@media (max-width: 640px) {
+  .trend-forms li { padding: 16px; grid-template-columns: 64px minmax(0, 1fr); }
+  .trend-forms .form-sticker { align-self: start; }
+  .trend-forms .segmented { display: grid; grid-column: 1 / -1; justify-self: stretch; grid-template-columns: repeat(4, 1fr); }
+  .trend-forms .segmented button { padding: 0; font-size: 14px; }
+  .trend-bars li { grid-template-columns: minmax(0, 1fr) 84px; }
+  .trend-bar { grid-row: 2; grid-column: 1 / -1; }
+  .trend-add { grid-template-columns: minmax(0, 1fr); }
+  .trend-own-posts li { grid-template-columns: minmax(0, 1fr) auto; }
+  .trend-own-posts p { grid-column: 1 / -1; grid-row: 1; }
+  .trend-own-posts li > small { grid-row: auto; grid-column: auto; }
+}

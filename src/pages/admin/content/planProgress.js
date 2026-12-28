@@ -1,8 +1,8 @@
 // Tính tiến độ của kỳ kế hoạch từ lịch thật: mỗi ngày có bài gì, tới hôm nay cần bao nhiêu bài, còn thiếu ngày nào.
 import { daysBetween, shiftDay } from "./planDays.js";
 
-/** Bài lên web lúc 7:00, đội đăng Google và Facebook ngay sau đó: qua 8 giờ mới tính bài của ngày hôm nay. */
-const COUNT_TODAY_FROM = 8;
+/** Bài lên web lúc 7:00, 11:00, 17:00, đội đăng Google và Facebook ngay sau đó: qua một giờ mới tính là phải có. */
+const COUNT_FROM = [8, 12, 18];
 const hourInVietnam = (now) => new Date(now + 7 * 3_600_000).getUTCHours();
 
 /** Năm nấc của chiếc ly. Bài có bản nháp mà đang bị giữ lại vẫn tính là đang viết. */
@@ -25,8 +25,11 @@ export function planProgress({ items, goal, today, now }) {
   const written = staged.filter((item) => isWritten(item) && item.date >= today);
   const countSent = (name) => inside.filter((item) => item.draft?.[name]?.sent).length;
 
-  const passed = Math.min(days, Math.max(0, daysBetween(start, today) + (hourInVietnam(now) >= COUNT_TODAY_FROM ? 1 : 0)));
-  const due = Math.floor((passed * perWeek) / 7);
+  const parts = Math.min(COUNT_FROM.length, Math.ceil(perWeek / 7));
+  const partsToday = COUNT_FROM.slice(0, parts).filter((hour) => hourInVietnam(now) >= hour).length;
+  const elapsed = Math.min(days, Math.max(0, daysBetween(start, today) + partsToday / parts));
+  const passed = Math.floor(elapsed);
+  const due = Math.floor((elapsed * perWeek) / 7 + 1e-9);
 
   // Điểm 0 là trước ngày đầu tiên, điểm n là hết ngày thứ n.
   const upTo = (list, day) => list.filter(({ date }) => date <= day).length;

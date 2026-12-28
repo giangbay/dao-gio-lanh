@@ -122,15 +122,15 @@ export function publicPosts() {
   const today = vietnamDate();
   return [
     ...repoPosts().flatMap((post) => {
-      const { live, publishOn, title } = reviewState(post, today);
-      return live ? [post.plan ? { ...post, date: publishOn, title } : post] : [];
+      const { live, publishOn, title, time } = reviewState(post, today);
+      return live ? [post.plan ? { ...post, date: publishOn, title, time } : post] : [];
     }),
     ...listItems("post").map((post) => publicCmsPost(post, today)).filter(Boolean),
-  ].sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+  ].sort((a, b) => b.date.localeCompare(a.date) || (b.time ?? "").localeCompare(a.time ?? "") || a.slug.localeCompare(b.slug));
 }
 
-const cardOf = (covers) => ({ slug, title, description, date, updated, tag, minutes, items }) => ({
-  slug, title, description, date, updated, tag, minutes, ...(items?.length && { items }),
+const cardOf = (covers) => ({ slug, title, description, date, time, updated, tag, minutes, items }) => ({
+  slug, title, description, date, ...(time && { time }), updated, tag, minutes, ...(items?.length && { items }),
   ...covers.get(slug),
 });
 

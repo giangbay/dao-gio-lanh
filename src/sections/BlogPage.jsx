@@ -12,16 +12,6 @@ import { glideToElement, isCalm } from "../hooks/scroll.js";
 const [READING, NUTRITION, COMMUNITY] = TOPICS;
 const ofTopic = (posts, { slug }) => posts.filter((post) => topicOf(post).slug === slug);
 
-/** Mấy bài mới nhất, ưu tiên bài khác loại đồ uống và khác danh mục để màn hình đầu không na ná nhau. */
-function pickVaried(posts, count) {
-  const seen = new Set();
-  const varied = posts.filter((post) => {
-    const kind = familyOf(post) ?? topicOf(post).slug;
-    return !seen.has(kind) && seen.add(kind);
-  });
-  return [...varied, ...posts.filter((post) => !varied.includes(post))].slice(0, count);
-}
-
 const BESIDE_LEAD = 6; // cạnh thẻ lớn xếp được ba hàng, mỗi hàng hai bài
 
 /** Bài cuối dãn ra cho kín hàng, để lưới không có ô trống. Trả về số cột bài cuối chiếm trên lưới ba cột. */
@@ -89,7 +79,7 @@ function Community({ posts }) {
 }
 
 function Stories({ posts }) {
-  const latest = pickVaried(posts, 5);
+  const latest = posts.slice(0, 5); // máy chủ đã xếp bài mới nhất lên đầu
   const rest = posts.filter((post) => !latest.includes(post));
   const [reading, nutrition, community] = [READING, NUTRITION, COMMUNITY].map((topic) => ofTopic(rest, topic));
   const families = familiesOf(nutrition);

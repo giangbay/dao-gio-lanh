@@ -1,0 +1,42 @@
+{
+ "ngay": "2026-12-30",
+ "buoi": "trua",
+ "kenh": "facebook",
+ "dang": "do-vui",
+ "hinh": [
+  {
+   "khung": "doVui",
+   "tua": "Đuổi hình, bắt chữ",
+   "dan": "Hai hình ghép lại thành tên một món trong menu 448. Món gì?",
+   "nen": "vang",
+   "dapAn": "bạc xỉu",
+   "the": [
+    {
+     "canh": [
+      {
+       "ai": "thoiBac",
+       "s": 1.05,
+       "y": 20,
+       "x": -8
+      }
+     ],
+     "nen": "menNhat"
+    },
+    {
+     "canh": [
+      {
+       "ai": "coLat",
+       "x": -225,
+       "y": 60,
+       "s": 0.74,
+       "nghieng": 84,
+       "mat": "x",
+       "mieng": "luoi"
+      }
+     ],
+     "nen": "#ffd8d4"
+    }
+   ]
+  }
+ ]
+}

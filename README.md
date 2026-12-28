@@ -142,6 +142,12 @@ cd "$(mktemp -d)" && git clone -q --depth 1 https://github.com/giangbay/dao-gio-
 
 Lệnh tạo một địa chỉ robot chỉ dùng cho việc này, gắn nó vào máy chủ rồi in địa chỉ đó. Không có khoá nào được tạo ra. Máy chủ phải khởi động lại một lần (website nghỉ khoảng 3 phút); trước đó lệnh sao lưu dữ liệu và giữ cố định địa chỉ IP. Chia sẻ file Google Sheets cho địa chỉ này với quyền Người chỉnh sửa, sau đó dán đường dẫn file ở trang quản trị, mục Lịch nội dung. Muốn ngắt: bỏ chia sẻ file.
 
+### Ba bài mỗi ngày và trang Bài được ưa chuộng
+
+- Bài trong Lịch nội dung lên web 7:00, 11:00, 17:00, xếp theo mã trong cùng ngày (`SLOTS` trong `server/content/plan.js`).
+- `/admin/trends` gộp bằng chứng thị trường (`content/seo/bai-duoc-ua-chuong.json`), số liệu đội gửi về (`POST /doi-noi-dung/so-lieu`, khoá riêng của đội) và lựa chọn của chủ quán, rồi chia 21 bài mỗi tuần theo dạng (`server/content/trendMath.js`). Đội đọc kết quả ở phần `congThuc` của `duyet.json`.
+- Hình vẽ cho mạng xã hội: nhân vật ở `src/social-art/`, khung và phim ở `scripts/social-art/`, dựng bằng `scripts/make-social-art.mjs`. Cách dùng: `content/seo/bai-mang-xa-hoi.md`.
+
 ### File "Số quán" cho app Văn phòng 448
 
 Mỗi 5 phút, web ghi số tổng của quán vào một file Google Sheets riêng (`server/services/shopSheet.js`). Dùng chung địa chỉ robot ở trên. Dán đường dẫn file ở trang quản trị, mục Lịch trình, kết nối; mã file chỉ nằm trong bảng `settings`, không ghi vào repo.

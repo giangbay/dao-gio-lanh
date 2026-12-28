@@ -1,0 +1,1 @@
+const e=["CN","T2","T3","T4","T5","T6","T7"],s=t=>new Date(`${t}T00:00:00Z`),n=t=>e[s(t).getUTCDay()],o=t=>`${s(t).getUTCDate()}/${s(t).getUTCMonth()+1}`,T=(t,a)=>new Date(s(t).getTime()+a*864e5).toISOString().slice(0,10),c=(t,a)=>Math.round((s(a)-s(t))/864e5),y=t=>`${n(t)} ${o(t)}`;export{T as a,n as b,c,y as d,o as s};

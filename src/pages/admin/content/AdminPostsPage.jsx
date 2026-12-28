@@ -81,7 +81,7 @@ export default function AdminPostsPage() {
 
   const saved = connection.connected ? "Đã lưu vào web và file Google Sheets." : "Đã lưu trên web. File sẽ được ghi khi nối lại.";
   const move = (code, date) => write(() => sendPlan("/move", { code, date }), (next) => {
-    const swapped = items.find((item) => item.date === date && item.code !== code && item.status !== "Đã đăng");
+    const swapped = items.find((item) => item.date === date && item.code !== code && next.items.some((entry) => entry.code === item.code && entry.date !== date));
     const moved = next.items.find((item) => item.code === code);
     return `Đã chuyển "${moved?.title}" sang ${shortDay(date)}${swapped ? `, đổi chỗ với "${swapped.title}"` : ""}.`;
   });

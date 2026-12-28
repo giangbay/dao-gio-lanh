@@ -1,0 +1,26 @@
+{
+ "ngay": "2026-12-30",
+ "buoi": "sang",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "kho": "ngang",
+   "khung": "motCau",
+   "nen": "vang",
+   "chu": "Trà gừng 25k, trà hoa cúc 25k. Rét mấy cũng có ly ấm.",
+   "phu": "Mở cửa 7:00 đến 22:00 mỗi ngày.",
+   "canh": [
+    {
+     "ai": "coc",
+     "x": 10,
+     "y": 20,
+     "s": 1.4,
+     "mat": "nham",
+     "mau": "#1d4fa3"
+    }
+   ],
+   "hop": "-330 -420 700 800"
+  }
+ ]
+}

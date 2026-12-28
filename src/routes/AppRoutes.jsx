@@ -43,6 +43,7 @@ const AdminPostEditorPage = lazy(() => import("../pages/admin/content/AdminPostE
 const AdminFeedbackPage = lazy(() => import("../pages/admin/content/AdminFeedbackPage.jsx"));
 const AdminMetricsPage = lazy(() => import("../pages/admin/content/AdminMetricsPage.jsx"));
 const AdminOpsPage = lazy(() => import("../pages/admin/content/AdminOpsPage.jsx"));
+const AdminTrendsPage = lazy(() => import("../pages/admin/content/AdminTrendsPage.jsx"));
 const AdminObjectPage = lazy(() => import("../pages/admin/AdminObjectPage.jsx"));
 
 /** Lịch nội dung và trang duyệt bài cũ đã gộp vào Bài viết; đường dẫn trong thông báo cũ vẫn mở đúng bài. */
@@ -79,6 +80,7 @@ export default function AppRoutes() {
         <Route path="/admin" element={<AdminPage />}>
           <Route index element={<AdminDashboardPage />} />
           <Route path="posts" element={<AdminPostsPage />} />
+          <Route path="trends" element={<AdminTrendsPage />} />
           <Route path="posts/:id" element={<AdminPostEditorPage />} />
           <Route path="plan" element={<ToPosts />} />
           <Route path="reviews" element={<ToPosts />} />
