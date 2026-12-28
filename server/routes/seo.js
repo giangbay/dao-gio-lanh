@@ -4,11 +4,15 @@ import { SITE_NAME, SITE_URL } from "../../src/data/cafe.js";
 import { getMenuItemPath } from "../../src/menuSlug.js";
 import { BEVERAGE_CATEGORIES, isShopCategory } from "../../src/menuCategories.js";
 import { INDEXABLE_PAGES } from "../../src/utils/seo.js";
-import { hasStory } from "../../src/data/productGuides.js";
+import { hasStory, productGuide } from "../../src/data/productGuides.js";
 import { GROUP_DRAWINGS } from "../../src/data/stockPhotos.js";
 import { postCards } from "../content/posts.js";
 import { asyncRoute } from "../lib/http.js";
 import { escapeHtml } from "../services/mailer.js";
+
+// Ngày trang nhóm món và chữ của từng món (productGuides.json) đổi nhiều lần gần nhất. Google dựa vào ngày này để biết
+// trang đã khác lần đọc trước mà quay lại. Chỉ đổi khi nội dung thật sự đổi, đừng để tự nhảy theo ngày hôm nay.
+const MENU_PAGES_UPDATED = "2026-12-23";
 
 /** Các địa chỉ mời Google lập chỉ mục. Món chưa có phần giới thiệu và cửa hàng chưa có hàng thì chưa. */
 export function sitemapEntries(items) {
@@ -19,8 +23,11 @@ export function sitemapEntries(items) {
       path,
       lastmod: path === "/blog" ? posts[0]?.date : undefined,
     })),
-    ...BEVERAGE_CATEGORIES.filter(({ value }) => items.some((item) => item.category === value)).map(({ path }) => ({ path })),
-    ...items.filter(hasStory).map((item) => ({ path: getMenuItemPath(item) })),
+    ...BEVERAGE_CATEGORIES.filter(({ value }) => items.some((item) => item.category === value)).map(({ path }) => ({ path, lastmod: MENU_PAGES_UPDATED })),
+    ...items.filter(hasStory).map((item) => ({
+      path: getMenuItemPath(item),
+      lastmod: productGuide(item) ? MENU_PAGES_UPDATED : undefined,
+    })),
     ...posts.map((post) => ({ path: `/blog/${post.slug}`, lastmod: post.updated || post.date })),
   ];
 }

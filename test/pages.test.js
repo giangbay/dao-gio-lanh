@@ -126,6 +126,18 @@ test("sitemap, RSS, robots giữ tên miền thật; chưa có hàng thì không
   assert.match(ico.headers.get("content-type"), /icon/);
 });
 
+test("mọi địa chỉ trong sitemap đều mở được, cho lập chỉ mục và là địa chỉ chính", async () => {
+  const urls = pick((await get("/sitemap.xml")).html, /<loc>([^<]+)<\/loc>/g);
+  assert.ok(urls.length > 40, String(urls.length));
+  for (const url of urls) {
+    const { status, headers, html } = await get(new URL(url).pathname);
+    assert.equal(status, 200, url);
+    assert.doesNotMatch(headers.get("x-robots-tag") ?? "", /noindex/, url);
+    assert.doesNotMatch(html, /name="robots" content="noindex/, url);
+    assert.deepEqual(pick(html, /<link rel="canonical" href="([^"]+)"/g), [url]);
+  }
+});
+
 test("bài chờ duyệt không lộ ra ở đâu cả: trang bài, trang blog, sitemap, RSS", async () => {
   const places = [];
   for (const path of ["/blog", "/sitemap.xml", "/blog/rss.xml", "/", "/api/blog"]) places.push((await get(path)).html);
