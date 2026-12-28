@@ -4,11 +4,11 @@ import { fetchApi } from "../../api.js";
 import "../../styles/insight.css";
 import Icon from "../../components/common/Icon.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { DEPARTMENTS, GRANTABLE_ROLES, ROLES } from "../../data/departments.js";
+import { GRANTABLE_ROLES, ROLES } from "../../data/departments.js";
 import { formatDate, formatDateTime } from "../../utils/format.js";
 import { toneOf } from "../staff/WeekBoard.jsx";
 
-const FILTERS = { all: "Tất cả", customer: "Khách hàng", staff: "Nhân viên", admin: "Quản trị viên" };
+const FILTERS = { all: "Tất cả", customer: "Khách hàng", staff: "Nhân viên" };
 
 function AccountRow({ account, isMe, isSaving, error, onChange }) {
   const isAdmin = account.role === "admin";
@@ -30,15 +30,6 @@ function AccountRow({ account, isMe, isSaving, error, onChange }) {
           </div>
         )}
       </div>
-      <label className="account-team">
-        <span className="visually-hidden">Phòng ban của {account.name}</span>
-        {account.role === "customer" ? <span className="account-none">Không thuộc phòng ban</span> : (
-          <select value={account.department ?? ""} disabled={isSaving} onChange={(event) => onChange(account, { department: event.target.value })}>
-            <option value="">Chưa xếp phòng ban</option>
-            {Object.entries(DEPARTMENTS).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
-          </select>
-        )}
-      </label>
       <small className="account-since">Tạo {formatDate(account.createdAt)}</small>
       {error && <p className="form-message form-message-error" role="alert">{error}</p>}
     </li>
@@ -72,7 +63,7 @@ export default function AdminAccountsPage() {
     const query = search.trim().toLocaleLowerCase("vi");
     return users.filter((account) =>
       (role === "all" || account.role === role) &&
-      (!query || `${account.name} ${account.email} ${DEPARTMENTS[account.department] ?? ""}`.toLocaleLowerCase("vi").includes(query)));
+      (!query || `${account.name} ${account.email}`.toLocaleLowerCase("vi").includes(query)));
   }, [role, search, users]);
 
   async function change(account, body) {
@@ -100,7 +91,7 @@ export default function AdminAccountsPage() {
       <header className="page-head">
         <div>
           <h1>Tài khoản</h1>
-          <p>Cấp vai trò Nhân viên hay Khách hàng, có tác dụng ngay. Phòng ban là nhãn để sắp xếp nhân sự.</p>
+          <p>Cấp vai trò Nhân viên hay Khách hàng, có tác dụng ngay.</p>
         </div>
         <div className="page-head-actions"><Link className="button" to="/admin/staff"><Icon name="plus" />Thêm nhân viên</Link></div>
       </header>
@@ -111,7 +102,7 @@ export default function AdminAccountsPage() {
         </div>
         <label className="obj-search">
           <Icon name="search" /><span className="visually-hidden">Tìm tài khoản</span>
-          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Tên, email, phòng ban" />
+          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Tên, email" />
         </label>
       </div>
 

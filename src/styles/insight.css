@@ -44,7 +44,7 @@
   padding: 12px 0;
   gap: 8px 18px;
   border-bottom: 1px solid #e8eef7;
-  grid-template-columns: 44px minmax(170px, 1.3fr) 252px 210px 120px;
+  grid-template-columns: 44px minmax(170px, 1fr) 252px 130px;
   transition: opacity 0.2s;
 }
 
@@ -118,12 +118,6 @@
   color: var(--bulb);
 }
 
-.account-team select {
-  width: 100%;
-  min-height: 44px;
-}
-
-.account-none,
 .account-since {
   color: var(--muted);
   font-size: 14.5px;
@@ -158,21 +152,22 @@
 
 @media (max-width: 1240px) {
   .account-row {
-    grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: 44px minmax(0, 1fr);
   }
 
   .account-role,
-  .account-who {
-    grid-column: 2 / -1;
+  .account-who,
+  .account-since {
+    grid-column: 2;
+  }
+
+  .account-since {
+    text-align: left;
   }
 
   .account-row > .avatar {
     align-self: start;
     grid-row: 1;
-  }
-
-  .account-team {
-    grid-column: 2;
   }
 }
 
@@ -183,8 +178,7 @@
 
   .account-who { grid-column: 2; }
   .account-role { grid-column: 3; }
-  .account-since { grid-column: 2; grid-row: 2; text-align: left; }
-  .account-team { grid-column: 3; }
+  .account-since { grid-column: 2; grid-row: 2; }
 }
 
 /* ---------- Lượt khách ---------- */

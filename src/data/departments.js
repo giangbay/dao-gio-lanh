@@ -8,7 +8,7 @@ export const ROLES = {
 /** Vai trò mà quản trị viên cấp được ngay trên web. Quyền quản trị viên thì không cấp ở đây, để tránh bấm nhầm. */
 export const GRANTABLE_ROLES = ["customer", "staff"];
 
-/** Phòng ban mới chỉ là nhãn để sắp xếp nhân sự, chưa đổi quyền xem hay sửa. */
+/** Phòng ban chỉ là nhãn, không đổi quyền. Trang Tài khoản đang tạm ẩn phần này; dữ liệu và máy chủ vẫn giữ để mở lại khi cần. */
 export const DEPARTMENTS = {
   "pha-che": "Pha chế",
   "phuc-vu": "Phục vụ",

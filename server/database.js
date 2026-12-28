@@ -353,6 +353,21 @@ export async function initializeDatabase() {
     `);
   }
 
+  // Ca không có giờ bấm mà quản trị viên xác nhận đã đi làm: tính đủ thời lượng của ca, giờ vào giờ ra vẫn để trống.
+  if (!staffShiftColumnNames.has("is_full_shift")) {
+    await database.query(
+      "ALTER TABLE staff_shifts ADD COLUMN is_full_shift BOOLEAN NOT NULL DEFAULT FALSE AFTER is_completed",
+    );
+  }
+
+  // Từ 28/12/2026 giờ làm sau giờ kết thúc ca là tăng ca. Ca đã xác nhận trước đó coi như đã chốt lương, nên giữ cách tính cũ.
+  if (!staffShiftColumnNames.has("uses_old_overtime")) {
+    await database.query(
+      "ALTER TABLE staff_shifts ADD COLUMN uses_old_overtime BOOLEAN NOT NULL DEFAULT FALSE AFTER is_full_shift",
+    );
+    await database.query("UPDATE staff_shifts SET uses_old_overtime = TRUE WHERE is_completed = TRUE");
+  }
+
   const [orderColumns] = await database.query("SHOW COLUMNS FROM orders");
   const orderColumnNames = new Set(orderColumns.map(({ Field }) => Field));
   const orderStatusColumn = orderColumns.find(({ Field }) => Field === "status");

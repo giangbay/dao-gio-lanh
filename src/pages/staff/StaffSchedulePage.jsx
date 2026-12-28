@@ -5,6 +5,7 @@ import { fetchApi, useApiResource } from "../../api.js";
 import "../../styles/shifts.css";
 import Icon from "../../components/common/Icon.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
+import { SCHEDULE_WEEKS, THIS_WEEK } from "../../data/shifts.js";
 import { vietnamNow } from "../../utils/payroll.js";
 import { useShiftNotifications } from "../../context/ShiftNotificationContext.jsx";
 import ShiftChanges from "./ShiftChanges.jsx";
@@ -40,15 +41,15 @@ function formatDayMonth(date) {
 
 const showDate = (dateKey) => formatDayMonth(new Date(`${dateKey}T12:00:00`));
 
-/** Bảy ngày từ thứ Hai của tuần này (week = 0) hoặc tuần sau (week = 1). */
-function getScheduleDates(today, week) {
+/** Bảy ngày từ thứ Hai của tuần đứng thứ index trong SCHEDULE_WEEKS. */
+function getScheduleDates(today, index) {
   const monday = new Date(today);
-  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7) + week * 7);
+  monday.setDate(today.getDate() - ((today.getDay() + 6) % 7) + (index - THIS_WEEK) * 7);
   monday.setHours(12, 0, 0, 0);
 
-  return Array.from({ length: 7 }, (_, index) => {
+  return Array.from({ length: 7 }, (_, day) => {
     const date = new Date(monday);
-    date.setDate(monday.getDate() + index);
+    date.setDate(monday.getDate() + day);
     date.setHours(12, 0, 0, 0);
     return date;
   });
@@ -92,7 +93,7 @@ function StaffScheduleContent({ user }) {
   const [submittingSlot, setSubmittingSlot] = useState("");
   const [cancellingShiftId, setCancellingShiftId] = useState("");
   const [approvingShiftId, setApprovingShiftId] = useState("");
-  const [week, setWeek] = useState(0);
+  const [week, setWeek] = useState(THIS_WEEK);
 
   useEffect(() => {
     const socket = io();
@@ -245,11 +246,11 @@ function StaffScheduleContent({ user }) {
   );
   const today = vietnamNow();
   const todayKey = formatDateKey(today);
-  const weeks = [0, 1].map((index) => {
+  const weeks = SCHEDULE_WEEKS.map((label, index) => {
     const dates = getScheduleDates(today, index);
     const [from, to] = [formatDateKey(dates[0]), formatDateKey(dates[6])];
     const weekShifts = visibleShifts.filter(({ shiftDate }) => shiftDate >= from && shiftDate <= to);
-    return { dates, shifts: weekShifts, pending: weekShifts.filter(({ isApproved }) => !isApproved).length };
+    return { label, range: `${showDate(from)}–${showDate(to)}`, dates, shifts: weekShifts, pending: weekShifts.filter(({ isApproved }) => !isApproved).length };
   });
   const { dates: scheduleDates, shifts: registrationWindowShifts, pending: pendingApprovals } = weeks[week];
   const todayTime = `${String(today.getHours()).padStart(2, "0")}:${String(
@@ -290,7 +291,7 @@ function StaffScheduleContent({ user }) {
       isMine,
       isEnded,
       isLive: day.isToday && todayTime >= option.startTime && !isEnded,
-      // Quản trị viên xếp được cả ca đã qua trong tuần, để ghi công cho người quên đăng ký.
+      // Quản trị viên xếp được cả ca đã qua từ tuần trước, để ghi công cho người quên đăng ký. Nhân viên thì chỉ xem lại.
       canJoin: people.length < MAX_PEOPLE && (isAdmin || (!isMine && !isEnded)),
     };
   };
@@ -323,11 +324,11 @@ function StaffScheduleContent({ user }) {
             <p>{isAdmin ? "Bấm vào một ô để xếp người, duyệt hay huỷ ca." : "Bấm vào ô còn trống để đăng ký. Mỗi ca tối đa 2 người."}</p>
           </div>
           <div className="page-head-actions">
-            <div className="segmented" role="group" aria-label="Chọn tuần">
-              {["Tuần này", "Tuần sau"].map((label, index) => (
+            <div className="segmented week-tabs" role="group" aria-label="Chọn tuần">
+              {weeks.map(({ label, range, pending }, index) => (
                 <button key={label} type="button" aria-pressed={week === index} onClick={() => setWeek(index)}>
-                  {label}
-                  {isAdmin && index !== week && weeks[index].pending > 0 && <b aria-label={`${weeks[index].pending} ca chờ duyệt`}>{weeks[index].pending}</b>}
+                  {label}<small>{range}</small>
+                  {isAdmin && index !== week && pending > 0 && <b aria-label={`${pending} ca chờ duyệt`}>{pending}</b>}
                 </button>
               ))}
             </div>
@@ -345,7 +346,7 @@ function StaffScheduleContent({ user }) {
                 {isAdmin && pendingApprovals > 0 && <li className="is-pending"><b>{pendingApprovals}</b> chờ duyệt</li>}
               </ul>
             </header>
-            {week === 0 && !loading && <TodayLine slots={slots.filter(({ day }) => day.isToday)} onOpen={open} />}
+            {week === THIS_WEEK && !loading && <TodayLine slots={slots.filter(({ day }) => day.isToday)} onOpen={open} />}
 
             {loading && <p className="resource-message">Đang tải lịch…</p>}
             {error && (

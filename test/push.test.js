@@ -109,7 +109,7 @@ test("quản trị viên thêm được ca đã qua trong tuần để ghi công
   const body = { shiftDate: "2026-12-21", startTime: "17:00", endTime: "22:00", userId: staffId };
   assert.equal((await app.api("/api/staff-shifts", { method: "POST", cookie: staff, body })).status, 400);
   assert.equal((await app.api("/api/staff-shifts", { method: "POST", cookie: admin, body })).status, 201);
-  assert.equal((await app.api("/api/staff-shifts", { method: "POST", cookie: admin, body: { ...body, shiftDate: "2026-12-20" } })).status, 400);
+  assert.equal((await app.api("/api/staff-shifts", { method: "POST", cookie: admin, body: { ...body, shiftDate: "2026-12-13" } })).status, 400);
 });
 
 test("huỷ ca thì bên kia được báo và còn lưu trong danh sách thay đổi", async () => {

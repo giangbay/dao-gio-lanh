@@ -117,7 +117,7 @@ export default function StaffPayrollSection({ isAdmin = false }) {
       const person = people.get(shift.userId) ?? { id: shift.userId, name: shift.staffName, count: 0, minutes: 0, pay: 0 };
       person.count += 1;
       person.minutes += getMinutes(shift);
-      person.pay += getPay(getMinutes(shift));
+      person.pay += getPay(shift);
       people.set(shift.userId, person);
     }
     return [...people.values()].sort((a, b) => a.name.localeCompare(b.name, "vi"));
@@ -190,7 +190,7 @@ export default function StaffPayrollSection({ isAdmin = false }) {
         <dl>
           <div><dt>Ngày công</dt><dd>{confirmed.length}</dd></div>
           <div><dt>Số giờ</dt><dd>{formatDuration(minutes)}</dd></div>
-          {isAdmin && <div><dt>Lương tạm tính</dt><dd>{formatPrice(confirmed.reduce((sum, shift) => sum + getPay(getMinutes(shift)), 0))}</dd></div>}
+          {isAdmin && <div><dt>Lương tạm tính</dt><dd>{formatPrice(confirmed.reduce((sum, shift) => sum + getPay(shift), 0))}</dd></div>}
         </dl>
       </div>
       {isAdmin && <StaffTotals staff={staff} />}

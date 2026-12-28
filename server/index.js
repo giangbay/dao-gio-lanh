@@ -20,6 +20,7 @@ import {
 import { hasStory, itemIllustration, MAX_PHOTOS } from "../src/data/productGuides.js";
 import { SITE_URL } from "../src/data/cafe.js";
 import { displayImage } from "../src/data/stockPhotos.js";
+import { SCHEDULE_WEEKS, THIS_WEEK, WEEKS_AHEAD } from "../src/data/shifts.js";
 import { now, vietnamDate, vietnamDateTime, shiftVietnamDate } from "./lib/clock.js";
 import { importLegacy } from "./content/legacyImport.js";
 import { loadStore } from "./content/store.js";
@@ -86,18 +87,49 @@ const app = express();
 const httpServer = createServer(app);
 const io = new SocketServer(httpServer);
 
-/** Lịch ca gồm tuần này và tuần sau, mỗi tuần từ thứ Hai đến Chủ nhật. */
+/** Từ thứ Hai của tuần đầu tới Chủ nhật của tuần cuối trên Lịch ca (tuần trước tới 2 tuần nữa). */
 function getScheduleRange(today) {
   const monday = new Date(`${today}T00:00:00Z`);
-  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7) - THIS_WEEK * 7);
   const lastSunday = new Date(monday);
-  lastSunday.setUTCDate(lastSunday.getUTCDate() + 13);
+  lastSunday.setUTCDate(lastSunday.getUTCDate() + SCHEDULE_WEEKS.length * 7 - 1);
   return [monday, lastSunday].map((date) => date.toISOString().slice(0, 10));
 }
 
 function toUtcSqlDateTime(date) {
   return date.toISOString().slice(0, 23).replace("T", " ");
 }
+
+/** Giờ bắt đầu ca kế tiếp đã duyệt của cùng người trong cùng ngày, theo giờ Việt Nam. */
+const NEXT_SHIFT_START = `(SELECT MIN(later.start_time) FROM staff_shifts AS later
+        WHERE later.user_id = staff_shifts.user_id AND later.shift_date = staff_shifts.shift_date
+          AND later.start_time >= staff_shifts.end_time AND later.is_approved = 1)`;
+
+const SHIFT_START = "(TIMESTAMP(staff_shifts.shift_date, staff_shifts.start_time) - INTERVAL 7 HOUR)";
+/** Giờ ra của ca trước khi người đó làm lố sang giờ của ca này; không có thì NULL. */
+const PREVIOUS_OUT = `(SELECT MAX(earlier.check_out_at) FROM staff_shifts AS earlier
+        WHERE earlier.user_id = staff_shifts.user_id AND earlier.shift_date = staff_shifts.shift_date
+          AND earlier.end_time <= staff_shifts.start_time AND earlier.uses_old_overtime = 0
+          AND staff_shifts.is_approved = 1 AND staff_shifts.uses_old_overtime = 0 AND earlier.check_out_at > ${SHIFT_START})`;
+
+/** Giờ vào được tính: phần ca trước làm lố sang ca này cộng vào đây. Ra ca trước rồi vào ngay trong vòng một phút thì coi là làm liền. */
+const COUNTED_IN = `CASE
+          WHEN staff_shifts.check_in_at <= ${SHIFT_START} OR ${PREVIOUS_OUT} IS NULL THEN staff_shifts.check_in_at
+          WHEN ${PREVIOUS_OUT} > staff_shifts.check_in_at - INTERVAL 1 MINUTE THEN ${SHIFT_START}
+          ELSE staff_shifts.check_in_at - INTERVAL TIMESTAMPDIFF(SECOND, ${SHIFT_START}, ${PREVIOUS_OUT}) SECOND
+        END`;
+
+/**
+ * Số phút tính công: theo giờ vào, giờ ra; ca được xác nhận đủ ca thì lấy đúng thời lượng của ca. Bấm ra khi đã sang ca kế tiếp
+ * của chính mình thì chỉ tính tới đầu ca đó, phần còn lại cộng vào ca kế tiếp: một giờ làm không vào hai ca và cũng không mất
+ * (countedIn, countedOut trong src/utils/payroll.js).
+ */
+const WORKED_MINUTES = `CASE
+        WHEN staff_shifts.is_full_shift THEN TIME_TO_SEC(TIMEDIFF(staff_shifts.end_time, staff_shifts.start_time)) DIV 60
+        WHEN staff_shifts.check_in_at IS NOT NULL AND staff_shifts.check_out_at IS NOT NULL THEN GREATEST(0, TIMESTAMPDIFF(MINUTE, ${COUNTED_IN},
+          IF(staff_shifts.uses_old_overtime, staff_shifts.check_out_at,
+            LEAST(staff_shifts.check_out_at, COALESCE(TIMESTAMP(staff_shifts.shift_date, ${NEXT_SHIFT_START}) - INTERVAL 7 HOUR, staff_shifts.check_out_at)))))
+      END`;
 
 async function getStaffAttendance(shiftId) {
   return one(
@@ -111,8 +143,10 @@ async function getStaffAttendance(shiftId) {
       DATE_FORMAT(claimed_in_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS claimedInAt,
       DATE_FORMAT(claimed_out_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS claimedOutAt,
       claim_note AS claimNote,
-      IF(check_in_at IS NOT NULL AND check_out_at IS NOT NULL,
-        TIMESTAMPDIFF(MINUTE, check_in_at, check_out_at), NULL) AS workedMinutes,
+      ${WORKED_MINUTES} AS workedMinutes,
+      TIME_FORMAT(${NEXT_SHIFT_START}, '%H:%i') AS nextShiftStart,
+      DATE_FORMAT(${PREVIOUS_OUT}, '%Y-%m-%dT%H:%i:%s.%fZ') AS previousOut,
+      is_full_shift AS isFullShift, uses_old_overtime AS usesOldOvertime,
       is_approved AS isApproved,
       is_completed AS isCompleted
     FROM staff_shifts
@@ -1466,9 +1500,10 @@ app.get(
       DATE_FORMAT(staff_shifts.claimed_in_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS claimedInAt,
       DATE_FORMAT(staff_shifts.claimed_out_at, '%Y-%m-%dT%H:%i:%s.%fZ') AS claimedOutAt,
       staff_shifts.claim_note AS claimNote,
-        IF(staff_shifts.check_in_at IS NOT NULL AND staff_shifts.check_out_at IS NOT NULL,
-          TIMESTAMPDIFF(MINUTE, staff_shifts.check_in_at, staff_shifts.check_out_at), NULL)
-          AS workedMinutes,
+        ${WORKED_MINUTES} AS workedMinutes,
+        TIME_FORMAT(${NEXT_SHIFT_START}, '%H:%i') AS nextShiftStart,
+        DATE_FORMAT(${PREVIOUS_OUT}, '%Y-%m-%dT%H:%i:%s.%fZ') AS previousOut,
+        staff_shifts.is_full_shift AS isFullShift, staff_shifts.uses_old_overtime AS usesOldOvertime,
         ${
           month
             ? `users.role AS staffRole,
@@ -1594,7 +1629,9 @@ app.post(
     const [firstDay, lastDay] = getScheduleRange(today);
     if (shiftDate < (isAssigned ? firstDay : today) || shiftDate > lastDay) {
       response.status(400).json({
-        error: "Chỉ có thể đăng ký ca trong tuần này và tuần sau.",
+        error: isAssigned
+          ? `Chỉ xếp được ca từ tuần trước tới ${WEEKS_AHEAD} tuần nữa.`
+          : `Chỉ có thể đăng ký ca từ hôm nay tới ${WEEKS_AHEAD} tuần nữa.`,
       });
       return;
     }
@@ -2071,6 +2108,7 @@ app.patch(
       `
       UPDATE staff_shifts
       SET check_in_at = ?, check_out_at = ?,
+        is_full_shift = FALSE,
         is_completed = IF(? IS NULL OR ? IS NULL, FALSE, is_completed),
         overtime_minutes = IF(? IS NULL OR ? IS NULL, 0, overtime_minutes),
         completed_at = IF(? IS NULL OR ? IS NULL, NULL, completed_at)
@@ -2113,7 +2151,8 @@ app.patch(
     }
     const shift = await one(
       `
-      SELECT check_in_at AS checkInAt, check_out_at AS checkOutAt, claimed_in_at AS claimedInAt, claimed_out_at AS claimedOutAt
+      SELECT check_in_at AS checkInAt, check_out_at AS checkOutAt, claimed_in_at AS claimedInAt, claimed_out_at AS claimedOutAt,
+        DATE_FORMAT(shift_date, '%Y-%m-%d') AS shiftDate, TIME_FORMAT(end_time, '%H:%i') AS endTime, is_full_shift AS isFullShift
       FROM staff_shifts
       WHERE id = ?
     `,
@@ -2123,10 +2162,15 @@ app.patch(
       response.status(404).json({ error: "Không tìm thấy ca làm này." });
       return;
     }
+    // Ca không chấm công, quản trị viên xác nhận là đã đi làm: tính đủ ca. Xác nhận luôn cả lịch nếu lịch chưa duyệt.
+    const isFullShift = completed && (request.body?.source === "full-shift" || Boolean(shift.isFullShift));
     if (completed) {
       // Xác nhận theo giờ nhân viên khai: lấy giờ khai làm giờ công.
       const usesClaim = request.body?.source === "claim";
-      if (usesClaim) {
+      if (isFullShift) {
+        if (shift.checkInAt || shift.checkOutAt) throw userError(409, "Ca này đã có giờ chấm công. Bạn xem giờ rồi xác nhận theo giờ đó nhé.");
+        if (`${shift.shiftDate}T${shift.endTime}` > vietnamDateTime()) throw userError(409, "Ca chưa kết thúc nên chưa tính đủ ca được.");
+      } else if (usesClaim) {
         if (!shift.claimedInAt || !shift.claimedOutAt) throw userError(409, "Ca này chưa có giờ nhân viên khai.");
         await execute("UPDATE staff_shifts SET check_in_at = claimed_in_at, check_out_at = claimed_out_at WHERE id = ? AND is_completed = 0", [shiftId]);
       } else if (!shift.checkInAt || !shift.checkOutAt) {
@@ -2140,10 +2184,11 @@ app.patch(
       `
       UPDATE staff_shifts
       SET is_completed = ?,
-        completed_at = IF(?, CURRENT_TIMESTAMP, NULL)
+        completed_at = IF(?, CURRENT_TIMESTAMP, NULL),
+        is_full_shift = ?, is_approved = is_approved OR ?
       WHERE id = ?
     `,
-      [completed, completed, shiftId],
+      [completed, completed, isFullShift, isFullShift, shiftId],
     );
     if (result.affectedRows !== 1) {
       const existingShift = await one(

@@ -101,7 +101,7 @@ export function createDashboardRouter() {
       ),
       many(
         `SELECT staff_shifts.id, users.name, TIME_FORMAT(start_time, '%H:%i') AS startTime, TIME_FORMAT(end_time, '%H:%i') AS endTime,
-           is_approved AS approved, check_in_at AS checkIn, check_out_at AS checkOut
+           is_approved AS approved, check_in_at AS checkIn, check_out_at AS checkOut, is_full_shift AS isFullShift
          FROM staff_shifts JOIN users ON users.id = staff_shifts.user_id
          WHERE shift_date = ? ORDER BY start_time, staff_shifts.id`,
         [today],
@@ -136,7 +136,7 @@ export function createDashboardRouter() {
       shifts: {
         today: shifts.map((row) => ({
           id: Number(row.id), name: row.name, start: row.startTime, end: row.endTime,
-          approved: Boolean(row.approved), working: Boolean(row.checkIn) && !row.checkOut, done: Boolean(row.checkOut),
+          approved: Boolean(row.approved), working: Boolean(row.checkIn) && !row.checkOut, done: Boolean(row.checkOut || row.isFullShift),
         })),
         waiting: Number(waiting.total),
         unconfirmed: Number(unconfirmed.total),
