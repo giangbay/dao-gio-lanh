@@ -389,5 +389,11 @@
   "them-ngoi-mot-minh-o-quay-bar-cafe-448": [0.44, 0.42],
   "bia-hop-nhom-tang-2-cafe-448": [0.48, 0.26],
   "giua-hop-nhom-tang-2-cafe-448": [0.6, 0.57],
-  "them-hop-nhom-tang-2-cafe-448": [0.43, 0.62]
+  "them-hop-nhom-tang-2-cafe-448": [0.43, 0.62],
+  "bia-quan-cafe-ngoi-hoc-lam-viec-tay-son": [0.54, 0.6],
+  "giua-quan-cafe-ngoi-hoc-lam-viec-tay-son": [0.54, 0.52],
+  "them-quan-cafe-ngoi-hoc-lam-viec-tay-son": [0.45, 0.49],
+  "bia-khong-biet-uong-gi-o-quan-cafe": [0.49, 0.55],
+  "giua-khong-biet-uong-gi-o-quan-cafe": [0.38, 0.48],
+  "them-khong-biet-uong-gi-o-quan-cafe": [0.38, 0.51]
 }

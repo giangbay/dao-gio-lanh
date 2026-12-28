@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27T16:05:00+07:00",
+  "updated": "2026-12-28T07:50:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -85,8 +85,8 @@
       "name": "Nội dung SEO",
       "desc": "blog + bài Google Business Profile",
       "schedule": "Mỗi ngày 7:37",
-      "lastRun": "2026-12-27T07:41:00+07:00",
-      "lastResult": "Bài C448-002 đặt món trên web tự lên lúc 7:00, đã đăng 1 bài Google và 1 bài Facebook lúc 7:38. Chiều 27/12 viết lại 6 bài và 13 cặp bài mạng xã hội cho đa dạng. Kho nháp đủ tới 9/1."
+      "lastRun": "2026-12-28T07:50:00+07:00",
+      "lastResult": "Bài C448-010 trà gừng mật ong tự lên lúc 7:00, đã đăng 1 bài Google và 1 bài Facebook lúc 7:39. Hai nháp mới: C448-018 quán cafe ngồi học (10/1), C448-019 không biết uống gì (11/1). Kho nháp đủ tới 11/1."
     },
     {
       "icon": "🛠️",
@@ -172,6 +172,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-28T07:50:00+07:00",
+      "who": "Nội dung SEO",
+      "text": "Bài C448-010 trà gừng mật ong tự lên lúc 7:00, đã đăng 1 bài Google và 1 bài Facebook lúc 7:39. Hai nháp mới: C448-018 quán cafe ngồi học (10/1), C448-019 không biết uống gì (11/1). Kho nháp đủ tới 11/1.",
+      "commit": ""
+    },
     {
       "at": "2026-12-27T16:05:00+07:00",
       "who": "Nội dung SEO",
@@ -284,12 +290,6 @@
       "at": "2026-12-22T17:05:00+07:00",
       "who": "Đội web",
       "text": "Website mới (app/): dựng lại bản dựng cho khớp thông tin quán, test bản dựng hết báo lỗi; mục Ghé quán trên điện thoại dùng ảnh nền 800px thay 1200px (trang chủ nhẹ hơn 43 KB). Lighthouse điện thoại đo cục bộ: tốc độ 69, SEO 100",
-      "commit": ""
-    },
-    {
-      "at": "2026-12-22T10:51:00+07:00",
-      "who": "Đội web",
-      "text": "Ảnh Tầng 1, Quầy pha chế, Tầng 2 trên trang chủ có thêm bản WebP 480/800/1200px, trình duyệt tự chọn cỡ vừa; tổng dung lượng trang chủ (Lighthouse điện thoại) giảm từ 829 KB xuống 367 KB",
       "commit": ""
     }
   ]

@@ -19,9 +19,11 @@ Mỗi bài giữ một từ khoá chính riêng để các bài không tranh nha
 | /blog/bac-xiu-la-gi | bạc xỉu là gì | nguồn gốc bạc xỉu, bạc xỉu khác cà phê sữa, bạc tẩy xỉu, bạc xỉu hà nội |
 | /blog/cach-lam-cold-brew-tai-nha | cách làm cold brew | cách làm cold brew tại nhà, tỉ lệ cold brew, cold brew ủ bao lâu, cold brew để được bao lâu |
 | /blog/cach-lam-tra-dao-cam-sa | cách làm trà đào cam sả | cách pha trà đào cam sả tại nhà, công thức trà đào cam sả, trà đào cam sả bao nhiêu đường, bảo quản đào ngâm đã mở |
+| /blog/khong-biet-uong-gi-o-quan-cafe (C448-019, nháp cho 11/1) | không biết uống gì ở quán cafe | đi cafe nên uống gì, không uống được cà phê gọi gì |
 | /blog/hop-nhom-tang-2-cafe-448 (C448-007, nháp cho 9/1) | cafe họp nhóm đống đa | quán cafe họp nhóm tây sơn, cafe làm bài tập nhóm đống đa, cafe có bàn dài hà nội |
 | /blog/mua-dong-co-nen-uong-nuoc-ep (C448-009) | mùa đông có nên uống nước ép | trời lạnh uống nước ép được không, nước ép mùa đông |
 | /blog/ngoi-mot-minh-o-quay-bar-cafe-448 (C448-001) | cafe ngồi một mình tây sơn | quán cafe đi một mình đống đa, cafe quầy bar tây sơn, đi cafe một mình uống gì |
+| /blog/quan-cafe-ngoi-hoc-lam-viec-tay-son (C448-018, hẹn 10/1) | quán cafe ngồi học tây sơn | cafe làm việc đống đa, cafe có ổ cắm đống đa |
 
 ### Bài công dụng theo món (41 bài, 23/12/2026)
 
@@ -77,7 +79,6 @@ Mỗi món có ít nhất 2 bài, hiện ở cột "Đọc về món này" trên
 |---|---|---|---|
 | Nước ép trái cây ở Tây Sơn | nước ép tây sơn | nước ép đống đa, nước ép lựu, nước ép ổi, nước dừa | 12 món, 20k–40k |
 | Sinh tố đồng giá 40k | sinh tố đống đa | sinh tố bơ hà nội, sinh tố việt quất, chanh tuyết | |
-| Quán cafe ngồi học, làm việc ở Tây Sơn | quán cafe ngồi học tây sơn | cafe làm việc đống đa, cafe gần ngã tư sở | Đã đủ thông tin: có wifi, nhiều ổ cắm (Giang trả lời 25/12/2026) |
 | Đường tới quán từ Ngã Tư Sở, Thái Hà, Chùa Bộc | cafe gần ngã tư sở | cafe gần thái hà | Cần kiểm chứng vị trí số 448 bằng nguồn uy tín hoặc từ Giang |
 | Hẹn nhóm, sinh nhật nhỏ ở tầng 2 | quán cafe đống đa đi nhóm | cafe họp nhóm tây sơn | Không trùng ý với bài không gian: tập trung vào gọi món cho nhóm |
 | Đồ uống không cà phê, ít caffeine | đồ uống không caffeine hà nội | trà hoa cúc, nước ép | Phải khác góc bài trà |
@@ -114,6 +115,7 @@ Thông tin trang đứng đầu (21/12/2026): tìm "quán cafe Tây Sơn", "cafe
 
 | Ngày | Bài | Từ khoá chính |
 |---|---|---|
+| 2026-12-28 | cach-lam-tra-gung-mat-ong (C448-010, tự lên 7:00; GBP C448-010, cả Google và Facebook lúc 7:39). Hoàn tất nháp quan-cafe-ngoi-hoc-lam-viec-tay-son (C448-018) cho 10/1, viết nháp khong-biet-uong-gi-o-quan-cafe (C448-019) cho 11/1 | cách làm trà gừng mật ong |
 | 2026-12-27 | dat-mon-truoc-tren-web-cafe-448 (C448-002, tự lên 7:00; GBP C448-002, cả Google và Facebook lúc 7:38). Viết lại 6 bài nháp và 13 cặp bài mạng xã hội 28/12 – 9/1 cho đa dạng, theo yêu cầu của Giang; thêm cach-viet.md | đặt cafe online tây sơn |
 | 2026-12-26 | mua-dong-co-nen-uong-nuoc-ep (C448-009, tự lên 7:00; GBP C448-009, cả Google và Facebook lúc 7:38). Viết nháp hop-nhom-tang-2-cafe-448 (C448-007) cho 9/1 | mùa đông có nên uống nước ép |
 | 2026-12-25 | ngoi-mot-minh-o-quay-bar-cafe-448 (C448-001, lượt 7:37, lượt đầu theo Lịch nội dung, không cần duyệt; GBP C448-001). Kho nháp đủ tới 8/1: C448-002 đến 006, 009 đến 017 | cafe ngồi một mình tây sơn |

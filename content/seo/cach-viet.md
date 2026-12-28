@@ -46,6 +46,8 @@ Bài trả lời một câu người ta tìm trên Google thì câu trả lời 
 | Giải phẫu một ly, đi từ đáy lên miệng ly | món nhiều lớp | chưa có |
 | Đi bộ theo đường, mỗi đề mục một chặng | khu phố | chưa có |
 | Một câu hỏi, trả lời đúng một trang, không đề mục phụ thừa | câu tìm ngắn | chưa có |
+| Bản khai thật: có, không có, chưa biết | chỗ ngồi, dịch vụ | quan-cafe-ngoi-hoc-lam-viec-tay-son |
+| Con đường vị, đi từ đầu này sang đầu kia | cả menu | khong-biet-uong-gi-o-quan-cafe |
 | Kể quanh một câu chủ quán nói | chuyện quán | nguon-hang-cafe-448 |
 
 Khuôn vui (đồ uống tự kể, trận đấu) là chuyện đùa, người đọc nhìn là biết. Không dùng khuôn nào để bịa khách, nhân viên, lời khen hay sự việc ở quán.
