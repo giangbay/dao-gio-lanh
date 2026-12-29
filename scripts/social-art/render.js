@@ -48,6 +48,22 @@ export async function openStudio() {
         return bits.match(/.{4}/g).map((four) => parseInt(four, 2).toString(16)).join("");
       }, shot);
     },
+    /** Ảnh thật, cắt theo `box` (trái, trên, rộng, cao) rồi phủ kín khổ hình, không thêm gì lên ảnh. */
+    async photo(file, box, size = "doc") {
+      await this.draw(`<canvas style="display:block"></canvas>`, size);
+      await page.evaluate(async ([data, crop, w, h]) => {
+        const image = new Image();
+        image.src = `data:image/*;base64,${data}`;
+        await image.decode();
+        const [x, y, wide, tall] = crop ?? [0, 0, image.naturalWidth, image.naturalHeight];
+        const scale = Math.max(w / wide, h / tall);
+        const canvas = Object.assign(document.querySelector("canvas"), { width: w, height: h });
+        const context = canvas.getContext("2d");
+        context.imageSmoothingQuality = "high";
+        context.drawImage(image, x + (wide - w / scale) / 2, y + (tall - h / scale) / 2, w / scale, h / scale, 0, 0, w, h);
+      }, [file.toString("base64"), box, ...SIZES[size]]);
+      return page.screenshot({ type: "jpeg", quality: 92 });
+    },
     async shoot(hinh, size = "doc", options = {}) {
       await this.draw(pageOf(hinh, size), size);
       return page.screenshot({ type: "jpeg", quality: 90, ...options });

@@ -15,7 +15,7 @@ export const CSS = `
 body{width:var(--w);height:var(--h);overflow:hidden;background:#fff;color:${INK};font-family:"Be Vietnam Pro",sans-serif;-webkit-font-smoothing:antialiased}
 .to{position:relative;width:var(--w);height:var(--h);display:flex;flex-direction:column;overflow:hidden}
 svg{display:block;width:100%;height:100%;overflow:visible}
-h1,h2,.lon{font-family:"Bricolage Grotesque Variable";font-weight:800;letter-spacing:-.025em;line-height:1.02;text-wrap:balance}
+h1,h2,.lon{font-family:"Bricolage Grotesque Variable";font-weight:800;letter-spacing:-.025em;line-height:1.14;text-wrap:balance}
 em{font-style:normal;color:${C.do}}
 .bien{position:absolute;z-index:5;right:40px;bottom:36px;display:flex;align-items:center;gap:16px;font:700 27px/1.15 "Be Vietnam Pro"}
 .bien b{padding:7px 17px 9px;border-radius:13px;background:${C.men};color:#fff;font:800 42px/1 "Bricolage Grotesque Variable";box-shadow:inset 0 0 0 4px ${C.men},inset 0 0 0 7px #fff,0 0 0 5px ${INK}}
@@ -39,7 +39,7 @@ em{font-style:normal;color:${C.do}}
 .chon .cau{position:absolute;z-index:4;left:50%;top:50%;padding:20px 34px 24px;border:9px solid ${INK};border-radius:26px;background:#fff;transform:translate(-50%,-50%) rotate(-6.5deg);font-size:50px;white-space:nowrap}
 .ngang .chon .b{clip-path:polygon(56% 0,100% 0,100% 100%,44% 100%)}.ngang .chon h2{font-size:80px}.ngang .chon p{font-size:29px}.ngang .chon .cau{font-size:38px;top:15%;transform:translate(-50%,-50%) rotate(-3deg)}
 /* Một câu to */
-.cau1{padding:72px 64px 0}.cau1 h1{position:relative;z-index:2;line-height:1.12}.cau1 p{position:relative;z-index:2;margin-top:26px;font-size:40px;font-weight:600;line-height:1.35;max-width:23em}
+.cau1{padding:72px 64px 0}.cau1 h1{position:relative;z-index:2}.cau1 p{position:relative;z-index:2;margin-top:26px;font-size:40px;font-weight:600;line-height:1.35;max-width:23em}
 .cau1 .hinh{position:relative;flex:1;min-height:0;margin:0 -64px 112px}
 .ngang .cau1{padding:0 0 0 60px;display:grid;grid-template-columns:1.05fr 1fr;align-items:center}.ngang .cau1 .chu{padding-bottom:0}.ngang .cau1 .hinh{margin:0;height:var(--h)}.ngang .cau1 p{font-size:30px}
 /* Bảng đánh dấu */

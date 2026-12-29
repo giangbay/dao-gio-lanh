@@ -35,16 +35,18 @@ Giọng: cô Lật là người bạn hơi lười, thật thà, hay ngã nhưng
 
 Nhân vật vẽ sẵn: `coLat` (cô lật đật trên kệ quầy bar), `ly`, `coc`, `phin`, `caTim`, `loMuoi`, `thoiBac`, `baoThuc`, `toLich`, `mayTinh`. Mặt: `mat` là mo, nham, x, lim, tron, sao, luom, tim; `mieng` là cuoi, ha, o, meu, ngang, run, luoi. Cô Lật có `nghieng`, `khan`, `moHoi`, `nuocMat`.
 
-Khung: `haiKhung` (meme trước, sau), `doVui` (đuổi hình bắt chữ), `binhChon`, `motCau`, `bingo`. Phim: `thuHai`. Mẫu đủ các loại trong `content/gbp/mau-hinh/`.
+Khung: `haiKhung` (meme trước, sau), `doVui` (đuổi hình bắt chữ), `binhChon`, `motCau`, `bingo`. Mẫu đủ các loại trong `content/gbp/mau-hinh/`.
+
+Phim (chữ nào cũng đổi được trong `phim`): `thuHai` (lịch rơi trúng đầu; đổi thứ bằng `thu` và `so`, ví dụ `"thu": "Thứ Sáu", "so": "8"`), `dayMuon` (hứa dậy sớm, chuông reo ba lần; `chu`, `gio`, `chot`, `loi`), `canhPhin` (đếm tới giọt 448; `mo`, `chu`, `cuoi`, `loi`). Một phim dùng lại phải đổi chữ và cách nhau ít nhất hai tuần.
 
 ```
 node scripts/make-social-art.mjs content/gbp/mau-hinh/do-vui-bac-xiu.json --ra /tmp/anh         # dựng thử, mở xem bằng mắt
 node scripts/make-social-art.mjs content/gbp/mau-hinh/do-vui-bac-xiu.json --ra /tmp/anh --ghi   # đăng xong thì ghi vào sổ
 ```
 
-- **Không trùng:** công cụ so với `content/gbp/so-hinh.json` và báo TRÙNG khi lặp câu chữ trong 120 ngày hoặc hình nhìn giống hệt. Báo trùng thì đổi ý, không đổi màu cho qua. Facebook và Google không dùng chung hình.
+- **Không trùng:** công cụ so với `content/gbp/so-hinh.json` và báo TRÙNG khi lặp câu chữ trong 120 ngày, lặp ảnh thật trong 30 ngày, hoặc hình nhìn giống hệt. Báo trùng thì đổi ý, không đổi màu cho qua. Facebook và Google không dùng chung hình.
 - **Vẽ thêm:** trong `canh` cho `{ "ve": "<path …/>", "x": 0, "y": 0 }`. Nét viền `#14213d` dày 9 đến 11, đầu nét tròn, tô phẳng. Mỗi tuần thêm ít nhất hai đồ vật hoặc nhân vật mới; cần nhân vật, khung hay phim dùng lâu dài thì ghi vào báo cáo để phiên website thêm.
-- **Xen ảnh thật:** mỗi tuần ít nhất 4 bài dùng ảnh thật của quán, ưu tiên ảnh mới Giang gửi.
+- **Xen ảnh thật:** mỗi tuần 1 đến 2 bài dùng ảnh thật của quán, tăng lên 4 bài khi Giang gửi ảnh mới (kho hiện chỉ có 5 ảnh). Cắt ảnh cũng làm bằng công cụ này để được ghi sổ: `"hinh": [{ "anh": "public/photos/quay-pha-che.jpg", "kho": "doc", "cat": [trái, trên, rộng, cao] }]`, bỏ `cat` thì lấy giữa ảnh. Cùng một ảnh, dù cắt khác, cách nhau ít nhất 30 ngày. Mẫu: `anh-that-quay-bar.json`.
 - Không dùng ảnh AI, ảnh hay nhân vật của người khác, ảnh chụp từ phim, logo thương hiệu khác. Meme thì lấy tình huống, vẽ lại bằng nhân vật của quán.
 - Ảnh và phim tải thẳng lên Buffer, không đưa vào repo. Chỉ lưu tệp JSON.
 

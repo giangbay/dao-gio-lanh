@@ -5,6 +5,7 @@
 //
 // Tệp JSON: { "ngay": "2026-12-30", "buoi": "sang", "kenh": "facebook", "dang": "meme",
 //             "hinh": [{ "kho": "doc", "khung": "motCau", … }] }  hoặc  { …, "phim": { "ten": "thuHai" } }
+// Ảnh thật của quán: "hinh": [{ "anh": "public/photos/quay-pha-che.jpg", "kho": "doc", "cat": [585, 745, 492, 615] }]  (cat: trái, trên, rộng, cao; bỏ trống thì lấy giữa ảnh)
 // Khung hình ở scripts/social-art/templates.js, nhân vật ở src/social-art/characters.js, hoạt hoạ ở clips.js.
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -31,9 +32,10 @@ try {
   for (const picture of picturesOf(post)) {
     const target = resolve(out, `${name}${picture.index ? `-${picture.index + 1}` : ""}.${picture.clip ? "mp4" : "jpg"}`);
     if (picture.clip) await film(picture, target);
+    else if (picture.photo) writeFileSync(target, await studio.photo(readFileSync(resolve(ROOT, picture.photo.anh)), picture.photo.cat, picture.size));
     else writeFileSync(target, await studio.shoot(picture.hinh, picture.size));
     const print = await studio.fingerprint();
-    const entry = { ngay: post.ngay, buoi: post.buoi, kenh: post.kenh, dang: post.dang, y: picture.idea, van: print };
+    const entry = { ngay: post.ngay, buoi: post.buoi, kenh: post.kenh, dang: post.dang, y: picture.idea, ...(picture.photo ? { anh: basename(picture.photo.anh) } : {}), van: print };
     const repeat = findRepeat(entry, [...ledger, ...fresh]);
     if (repeat) { console.error(`TRÙNG: ${basename(target)} ${repeat}. Đổi câu, nhân vật hoặc khung rồi dựng lại.`); process.exitCode = 2; }
     fresh.push(entry);
