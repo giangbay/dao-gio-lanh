@@ -1,0 +1,28 @@
+{
+ "ngay": "2026-12-31",
+ "buoi": "trua",
+ "kenh": "facebook",
+ "dang": "cong-thuc",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "nen": "#cfe8d5",
+   "mau": "#14213d",
+   "bien": "",
+   "chu": "Cà phê muối: khoan *cắm ống hút*.",
+   "phu": "Nhấp ở miệng ly trước. Kem mặn tới trước, cà phê đắng theo sau.",
+   "co": 112,
+   "canh": [
+    {
+     "ai": "ly",
+     "x": 0,
+     "y": 10,
+     "s": 1.05,
+     "mat": "luom",
+     "mieng": "ngang",
+     "tay": "chong"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "ngay": "2026-12-31",
+ "buoi": "sang",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "vang",
+   "chu": "31/12 vẫn mở\n*7:00 – 22:00*",
+   "phu": "Từ 1/1 đến 3/1/2027 cũng mở 7:00 – 22:00.",
+   "canh": [
+    {
+     "ai": "toLich",
+     "x": 20,
+     "y": 0,
+     "s": 1.5,
+     "thu": "Thứ Năm",
+     "so": "31",
+     "rot": -5
+    }
+   ]
+  }
+ ]
+}

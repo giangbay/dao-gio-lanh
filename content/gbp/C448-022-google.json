@@ -1,0 +1,26 @@
+{
+ "ngay": "2026-12-30",
+ "buoi": "trua",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "#cfe8d5",
+   "chu": "Coldbrew *25k*\nMuối *35k*",
+   "phu": "Cà phê ủ lạnh vị nhẹ, hay cà phê muối béo mặn?",
+   "canh": [
+    {
+     "ai": "ly",
+     "x": 10,
+     "y": 20,
+     "s": 1.2,
+     "mat": "mo",
+     "mieng": "cuoi"
+    }
+   ]
+  }
+ ]
+}

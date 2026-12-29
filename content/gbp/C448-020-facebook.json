@@ -7,12 +7,12 @@
   {
    "khung": "motCau",
    "nen": "menNhat",
-   "chu": "Ăn trưa xong,\nai còn *ngồi thẳng*?",
-   "phu": "Cô Lật thì không.",
-   "co": 118,
+   "chu": "Ăn trưa xong,\nbạn *gục* chưa?",
+   "phu": "Cô Lật thì rồi.",
+   "co": 132,
    "canh": [
-    { "ai": "coLat", "x": -60, "y": 24, "s": 0.95, "mat": "lim", "mieng": "o", "nghieng": 84 },
-    { "ai": "coc", "x": 360, "y": 66, "s": 0.7, "mat": "luom", "mieng": "ngang", "mau": "#e0332e" }
+    { "ai": "coLat", "x": -75, "y": 24, "s": 0.95, "mat": "lim", "mieng": "o", "nghieng": 84 },
+    { "ai": "coc", "x": -400, "y": 88, "s": 0.55, "mat": "luom", "mieng": "ngang", "mau": "#e0332e" }
    ]
   }
  ]

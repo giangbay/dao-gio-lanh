@@ -1,0 +1,47 @@
+{
+ "ngay": "2026-12-30",
+ "buoi": "sang",
+ "kenh": "facebook",
+ "dang": "meme",
+ "hinh": [
+  {
+   "khung": "haiKhung",
+   "khungHinh": [
+    {
+     "nen": "menNhat",
+     "moc": "6:00",
+     "co": 78,
+     "chu": "Hôm nay mình sẽ thong thả.",
+     "canh": [
+      {
+       "ai": "coLat",
+       "mat": "nham"
+      }
+     ],
+     "nenVe": "<path d=\"M-250 196q120 -9 250 0t250 0\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"11\" stroke-linecap=\"round\"/>"
+    },
+    {
+     "nen": "vang",
+     "moc": "7:55",
+     "co": 124,
+     "chu": "Lật đật.",
+     "canh": [
+      {
+       "ve": "<path d=\"M-262 -330h70M-290 -262h84M-268 -194h64\" stroke=\"#14213d\" stroke-width=\"12\" stroke-linecap=\"round\" fill=\"none\"/>"
+      },
+      {
+       "ai": "coLat",
+       "x": -26,
+       "mat": "tron",
+       "mieng": "run",
+       "moHoi": true,
+       "nghieng": 22,
+       "khan": "#1d4fa3"
+      }
+     ],
+     "nenVe": "<path d=\"M-250 196q120 -9 250 0t250 0\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"11\" stroke-linecap=\"round\"/>"
+    }
+   ]
+  }
+ ]
+}

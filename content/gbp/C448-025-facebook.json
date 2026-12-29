@@ -1,0 +1,53 @@
+{
+ "ngay": "2026-12-31",
+ "buoi": "chieu",
+ "kenh": "facebook",
+ "dang": "binh-chon",
+ "hinh": [
+  {
+   "khung": "binhChon",
+   "cau": "Hà Nội rét, bạn chọn đội nào?",
+   "a": {
+    "ten": "Đội ĐÁ",
+    "ly": "Rét là việc của trời. Uống đá là việc của mình.",
+    "nen": "menNhat",
+    "canh": [
+     {
+      "ai": "ly",
+      "s": 1.02,
+      "y": -20,
+      "mieng": "ha",
+      "tay": "gio",
+      "lop": [
+       [
+        "#ff8a2b",
+        0.8
+       ],
+       [
+        "#ffd08a",
+        0.2
+       ]
+      ],
+      "ongHut": "#e0332e",
+      "da": true,
+      "trai": "cam"
+     }
+    ]
+   },
+   "b": {
+    "ten": "Đội NÓNG",
+    "ly": "Cầm ly cho ấm tay đã, uống tính sau.",
+    "nen": "vang",
+    "canh": [
+     {
+      "ai": "coc",
+      "s": 1.05,
+      "y": 30,
+      "mat": "nham",
+      "mau": "#e0332e"
+     }
+    ]
+   }
+  }
+ ]
+}

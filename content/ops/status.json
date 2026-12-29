@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28T07:50:00+07:00",
+  "updated": "2026-12-29T08:30:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -84,9 +84,9 @@
       "icon": "📝",
       "name": "Nội dung SEO",
       "desc": "blog + bài Google Business Profile",
-      "schedule": "Mỗi ngày 7:37",
-      "lastRun": "2026-12-28T07:50:00+07:00",
-      "lastResult": "Bài C448-010 trà gừng mật ong tự lên lúc 7:00, đã đăng 1 bài Google và 1 bài Facebook lúc 7:39. Hai nháp mới: C448-018 quán cafe ngồi học (10/1), C448-019 không biết uống gì (11/1). Kho nháp đủ tới 11/1."
+      "schedule": "Mỗi ngày 7:37 · 3 bài sáng, trưa, chiều",
+      "lastRun": "2026-12-29T08:30:00+07:00",
+      "lastResult": "Ngày đầu đủ 3 bài mỗi nơi. Web: C448-003 nước ép (7:00), C448-020 cách gọi cà phê (11:00), C448-021 vệ sinh phin (17:00). Google và Facebook: sáng đã đăng lúc 7:40, trưa hẹn 11:30, chiều hẹn 17:30. Viết thêm 4 bài ngắn C448-022 đến 025, đủ 3 bài mỗi ngày tới hết 31/12."
     },
     {
       "icon": "🛠️",
@@ -172,6 +172,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-29T08:30:00+07:00",
+      "who": "Nội dung SEO",
+      "text": "Ngày đầu đủ 3 bài mỗi nơi. Web: C448-003 nước ép (7:00), C448-020 cách gọi cà phê (11:00), C448-021 vệ sinh phin (17:00). Google và Facebook: sáng đã đăng lúc 7:40, trưa hẹn 11:30, chiều hẹn 17:30. Viết thêm 4 bài ngắn C448-022 đến 025, đủ 3 bài mỗi ngày tới hết 31/12.",
+      "commit": ""
+    },
     {
       "at": "2026-12-28T07:50:00+07:00",
       "who": "Nội dung SEO",
@@ -284,12 +290,6 @@
       "at": "2026-12-23T11:05:00+07:00",
       "who": "Đội web",
       "text": "Website mới (app/): mỗi kết nối MySQL tự đặt giờ UTC, nên giờ đơn, dashboard và ca làm không bị lệch 7 tiếng nếu MySQL trên máy chủ đặt múi giờ khác; thêm bài kiểm tra. Lighthouse điện thoại đo cục bộ: tốc độ 76 (menu 79), SEO 100",
-      "commit": ""
-    },
-    {
-      "at": "2026-12-22T17:05:00+07:00",
-      "who": "Đội web",
-      "text": "Website mới (app/): dựng lại bản dựng cho khớp thông tin quán, test bản dựng hết báo lỗi; mục Ghé quán trên điện thoại dùng ảnh nền 800px thay 1200px (trang chủ nhẹ hơn 43 KB). Lighthouse điện thoại đo cục bộ: tốc độ 69, SEO 100",
       "commit": ""
     }
   ]
