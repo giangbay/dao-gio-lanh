@@ -1,0 +1,32 @@
+{
+ "ngay": "2026-12-30",
+ "buoi": "chieu",
+ "kenh": "google",
+ "dang": "chuyen-quan",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "menNhat",
+   "chu": "Nhiều ổ cắm.\nCó wifi.\nMở tới *22:00*.",
+   "phu": "Bạn chỉ cần nhớ mang sạc.",
+   "canh": [
+    {
+     "ai": "coLat",
+     "x": 0,
+     "y": -30,
+     "s": 1.0,
+     "mat": "mo",
+     "mieng": "cuoi"
+    },
+    {
+     "ai": "mayTinh",
+     "x": 10,
+     "y": 170,
+     "s": 0.95
+    }
+   ]
+  }
+ ]
+}

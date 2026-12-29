@@ -1,0 +1,40 @@
+{
+ "ngay": "2026-12-31",
+ "buoi": "trua",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "#ffe0b8",
+   "chu": "Cà phê muối *35k*",
+   "phu": "Thường có ba lớp: sữa đặc ở đáy, cà phê ở giữa, kem muối trên cùng.",
+   "canh": [
+    {
+     "ai": "ly",
+     "x": 10,
+     "y": 20,
+     "s": 1.25,
+     "mat": "nham",
+     "mieng": "ha",
+     "lop": [
+      [
+       "#fff1d6",
+       0.18
+      ],
+      [
+       "#6b3f22",
+       0.52
+      ],
+      [
+       "#fffaf0",
+       0.3
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

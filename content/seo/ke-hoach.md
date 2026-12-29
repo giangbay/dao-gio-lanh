@@ -19,6 +19,12 @@ Mỗi bài giữ một từ khoá chính riêng để các bài không tranh nha
 | /blog/bac-xiu-la-gi | bạc xỉu là gì | nguồn gốc bạc xỉu, bạc xỉu khác cà phê sữa, bạc tẩy xỉu, bạc xỉu hà nội |
 | /blog/cach-lam-cold-brew-tai-nha | cách làm cold brew | cách làm cold brew tại nhà, tỉ lệ cold brew, cold brew ủ bao lâu, cold brew để được bao lâu |
 | /blog/cach-lam-tra-dao-cam-sa | cách làm trà đào cam sả | cách pha trà đào cam sả tại nhà, công thức trà đào cam sả, trà đào cam sả bao nhiêu đường, bảo quản đào ngâm đã mở |
+| /blog/cach-goi-ca-phe-o-ha-noi (C448-020) | cách gọi cà phê ở hà nội | nâu đá là gì, gọi cà phê ít ngọt |
+| /blog/cach-ve-sinh-phin-ca-phe (C448-021) | cách vệ sinh phin cà phê | phin cà phê bị tắc, phin nhôm hay phin inox |
+| /blog/bac-xiu-tu-gioi-thieu (C448-022, nháp cho 30/12) | bạc xỉu có vị gì | bạc xỉu có đắng không, bạc xỉu nóng hay đá |
+| /blog/di-cafe-lam-viec-mang-gi (C448-023, nháp cho 30/12) | đi cafe làm việc mang gì | đi cafe học bài cần mang gì, balo đi cafe |
+| /blog/ca-phe-muoi-co-may-lop (C448-024, nháp cho 31/12) | cà phê muối có mấy lớp | các lớp cà phê muối, vì sao kem muối nổi |
+| /blog/cach-lam-da-ca-phe (C448-025, nháp cho 31/12) | cách làm đá cà phê | đá cà phê viên, cà phê đá không bị nhạt |
 | /blog/khong-biet-uong-gi-o-quan-cafe (C448-019, nháp cho 11/1) | không biết uống gì ở quán cafe | đi cafe nên uống gì, không uống được cà phê gọi gì |
 | /blog/hop-nhom-tang-2-cafe-448 (C448-007, nháp cho 9/1) | cafe họp nhóm đống đa | quán cafe họp nhóm tây sơn, cafe làm bài tập nhóm đống đa, cafe có bàn dài hà nội |
 | /blog/mua-dong-co-nen-uong-nuoc-ep (C448-009) | mùa đông có nên uống nước ép | trời lạnh uống nước ép được không, nước ép mùa đông |
@@ -115,6 +121,7 @@ Thông tin trang đứng đầu (21/12/2026): tìm "quán cafe Tây Sơn", "cafe
 
 | Ngày | Bài | Từ khoá chính |
 |---|---|---|
+| 2026-12-29 | Ngày đầu 3 bài: nuoc-ep-mix-hay-nguyen-vi (C448-003, 7:00), cach-goi-ca-phe-o-ha-noi (C448-020, 11:00), cach-ve-sinh-phin-ca-phe (C448-021, 17:00). Google và Facebook sáng 7:40, hẹn 11:30 và 17:30. Nháp cho 30/12: C448-022, 023; cho 31/12: C448-024, 025, kèm bài mạng xã hội | cách gọi cà phê ở hà nội, cách vệ sinh phin cà phê |
 | 2026-12-28 | cach-lam-tra-gung-mat-ong (C448-010, tự lên 7:00; GBP C448-010, cả Google và Facebook lúc 7:39). Hoàn tất nháp quan-cafe-ngoi-hoc-lam-viec-tay-son (C448-018) cho 10/1, viết nháp khong-biet-uong-gi-o-quan-cafe (C448-019) cho 11/1 | cách làm trà gừng mật ong |
 | 2026-12-27 | dat-mon-truoc-tren-web-cafe-448 (C448-002, tự lên 7:00; GBP C448-002, cả Google và Facebook lúc 7:38). Viết lại 6 bài nháp và 13 cặp bài mạng xã hội 28/12 – 9/1 cho đa dạng, theo yêu cầu của Giang; thêm cach-viet.md | đặt cafe online tây sơn |
 | 2026-12-26 | mua-dong-co-nen-uong-nuoc-ep (C448-009, tự lên 7:00; GBP C448-009, cả Google và Facebook lúc 7:38). Viết nháp hop-nhom-tang-2-cafe-448 (C448-007) cho 9/1 | mùa đông có nên uống nước ép |

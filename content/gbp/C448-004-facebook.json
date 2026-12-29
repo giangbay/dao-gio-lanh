@@ -1,0 +1,48 @@
+{
+ "ngay": "2026-12-31",
+ "buoi": "sang",
+ "kenh": "facebook",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "nen": "#ffd8d4",
+   "chu": "Món *đắt nhất*\nmenu: 40k.",
+   "phu": "Món rẻ nhất: 20k. Cuối năm, ví ai cũng mỏng.",
+   "co": 128,
+   "canh": [
+    {
+     "ai": "coLat",
+     "x": -230,
+     "y": 10,
+     "s": 0.95,
+     "mat": "sao",
+     "mieng": "ha",
+     "nghieng": -8
+    },
+    {
+     "ai": "ly",
+     "x": 250,
+     "y": 10,
+     "s": 0.95,
+     "mat": "nham",
+     "mieng": "cuoi",
+     "tay": "gio",
+     "lop": [
+      [
+       "#ff8a2b",
+       0.8
+      ],
+      [
+       "#ffd08a",
+       0.2
+      ]
+     ],
+     "ongHut": "#e0332e",
+     "da": true,
+     "trai": "cam"
+    }
+   ]
+  }
+ ]
+}
