@@ -39,9 +39,9 @@ em{font-style:normal;color:${C.do}}
 .chon .cau{position:absolute;z-index:4;left:50%;top:50%;padding:20px 34px 24px;border:9px solid ${INK};border-radius:26px;background:#fff;transform:translate(-50%,-50%) rotate(-6.5deg);font-size:50px;white-space:nowrap}
 .ngang .chon .b{clip-path:polygon(56% 0,100% 0,100% 100%,44% 100%)}.ngang .chon h2{font-size:80px}.ngang .chon p{font-size:29px}.ngang .chon .cau{font-size:38px;top:15%;transform:translate(-50%,-50%) rotate(-3deg)}
 /* Một câu to */
-.cau1{padding:72px 64px 0}.cau1 h1{position:relative;z-index:2}.cau1 p{position:relative;z-index:2;margin-top:26px;font-size:40px;font-weight:600;line-height:1.35;max-width:23em}
+.cau1{padding:72px 64px 0}.cau1 h1{position:relative;z-index:2;line-height:1.12}.cau1 p{position:relative;z-index:2;margin-top:26px;font-size:40px;font-weight:600;line-height:1.35;max-width:23em}
 .cau1 .hinh{position:relative;flex:1;min-height:0;margin:0 -64px 112px}
-.ngang .cau1{padding:56px 0 0 60px;display:grid;grid-template-columns:1.05fr 1fr;align-content:center}.ngang .cau1 .chu{padding-bottom:96px}.ngang .cau1 .hinh{margin:0;height:var(--h)}.ngang .cau1 p{font-size:30px}
+.ngang .cau1{padding:0 0 0 60px;display:grid;grid-template-columns:1.05fr 1fr;align-items:center}.ngang .cau1 .chu{padding-bottom:0}.ngang .cau1 .hinh{margin:0;height:var(--h)}.ngang .cau1 p{font-size:30px}
 /* Bảng đánh dấu */
 .bang{padding:56px 52px 124px;gap:26px}.bang h1{font-size:88px}.bang>p{font-size:34px;font-weight:600}
 .bang ol{flex:1;display:grid;padding:0;list-style:none;gap:12px;grid-template-columns:repeat(3,1fr)}.bang li{position:relative;display:grid;place-items:center;padding:14px;border:8px solid ${INK};border-radius:26px;background:${C.giay};text-align:center;font:700 32px/1.22 "Be Vietnam Pro"}
