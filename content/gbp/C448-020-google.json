@@ -1,0 +1,19 @@
+{
+ "ngay": "2026-12-29",
+ "buoi": "trua",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "kho": "ngang",
+   "khung": "motCau",
+   "nen": "vang",
+   "chu": "Đen 22k\nNâu 25k\nBạc xỉu 30k",
+   "phu": "Đen: không sữa. Nâu: thêm sữa đặc. Bạc xỉu: sữa nhiều hơn cà phê.",
+   "canh": [
+    { "ai": "phin", "x": 10, "y": 0, "s": 1.2, "mat": "mo", "mieng": "cuoi" }
+   ],
+   "hop": "-330 -420 700 800"
+  }
+ ]
+}

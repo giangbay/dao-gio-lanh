@@ -1,0 +1,19 @@
+{
+ "ngay": "2026-12-29",
+ "buoi": "trua",
+ "kenh": "facebook",
+ "dang": "diem-danh",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "nen": "menNhat",
+   "chu": "Ăn trưa xong,\nai còn *ngồi thẳng*?",
+   "phu": "Cô Lật thì không.",
+   "co": 118,
+   "canh": [
+    { "ai": "coLat", "x": -60, "y": 24, "s": 0.95, "mat": "lim", "mieng": "o", "nghieng": 84 },
+    { "ai": "coc", "x": 360, "y": 66, "s": 0.7, "mat": "luom", "mieng": "ngang", "mau": "#e0332e" }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "ngay": "2026-12-29",
+ "buoi": "sang",
+ "kenh": "facebook",
+ "dang": "hoat-hoa",
+ "phim": {
+  "ten": "thuHai",
+  "chu": ["Chủ nhật.", "Hôm qua.", "Hôm nay."],
+  "so": "28"
+ }
+}

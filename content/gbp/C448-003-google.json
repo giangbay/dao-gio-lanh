@@ -1,0 +1,30 @@
+{
+ "ngay": "2026-12-29",
+ "buoi": "sang",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "kho": "ngang",
+   "khung": "motCau",
+   "nen": "#ffe0b8",
+   "chu": "Dưa hấu *30k*\nNước cam *35k*\nLy mix *40k*",
+   "phu": "Bưởi, táo, ổi, lê, dứa, chanh leo, lựu cũng 35k một ly.",
+   "canh": [
+    {
+     "ai": "ly",
+     "x": 10,
+     "y": 20,
+     "s": 1.25,
+     "mat": "mo",
+     "mieng": "ha",
+     "lop": [["#ff8a2b", 0.8], ["#ffd08a", 0.2]],
+     "ongHut": "#e0332e",
+     "da": true,
+     "trai": "cam"
+    }
+   ],
+   "hop": "-330 -420 700 800"
+  }
+ ]
+}
