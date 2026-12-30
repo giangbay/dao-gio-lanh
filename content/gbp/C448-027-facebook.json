@@ -1,0 +1,20 @@
+{
+ "ngay": "2027-01-01",
+ "buoi": "chieu",
+ "kenh": "facebook",
+ "dang": "hoat-hoa",
+ "phim": {
+  "ten": "dayMuon",
+  "chu": [
+   "Năm mới.",
+   "Dậy sớm."
+  ],
+  "gio": [
+   "6:00",
+   "7:00",
+   "8:00"
+  ],
+  "chot": "Dậy rồi.",
+  "loi": "Dậy muộn vẫn kịp ly đầu."
+ }
+}

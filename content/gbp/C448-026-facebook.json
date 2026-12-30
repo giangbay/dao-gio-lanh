@@ -1,0 +1,47 @@
+{
+ "ngay": "2027-01-01",
+ "buoi": "trua",
+ "kenh": "facebook",
+ "dang": "do-vui",
+ "hinh": [
+  {
+   "khung": "doVui",
+   "tua": "Đuổi hình, bắt chữ: ba hình",
+   "dan": "Đọc từ trái sang phải, ra một món cà phê ở 448.",
+   "nen": "#cfe8d5",
+   "dapAn": "cà phê muối",
+   "the": [
+    {
+     "canh": [
+      {
+       "ai": "caTim",
+       "s": 1
+      }
+     ],
+     "nen": "#ffd8d4"
+    },
+    {
+     "canh": [
+      {
+       "ai": "coLat",
+       "s": 0.8,
+       "mat": "tim",
+       "mieng": "luoi",
+       "nghieng": 12
+      }
+     ],
+     "nen": "vang"
+    },
+    {
+     "canh": [
+      {
+       "ai": "loMuoi",
+       "s": 1
+      }
+     ],
+     "nen": "menNhat"
+    }
+   ]
+  }
+ ]
+}

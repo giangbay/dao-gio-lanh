@@ -1,0 +1,72 @@
+{
+ "ngay": "2027-01-02",
+ "buoi": "chieu",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "nen": "vang",
+   "chu": "Bốn ly\nmang đi, *105k*.",
+   "phu": "2 cà phê nâu, 1 bạc xỉu, 1 trà chanh.",
+   "canh": [
+    {
+     "ai": "ly",
+     "x": -120,
+     "y": -70,
+     "s": 0.55,
+     "mat": "mo",
+     "mieng": "cuoi",
+     "tay": ""
+    },
+    {
+     "ai": "ly",
+     "x": 0,
+     "y": -70,
+     "s": 0.55,
+     "mat": "nham",
+     "mieng": "cuoi",
+     "tay": "",
+     "lop": [
+      [
+       "#d9b48a",
+       0.85
+      ],
+      [
+       "#fff6e2",
+       0.15
+      ]
+     ]
+    },
+    {
+     "ai": "ly",
+     "x": 120,
+     "y": -70,
+     "s": 0.55,
+     "mat": "sao",
+     "mieng": "cuoi",
+     "tay": "",
+     "lop": [
+      [
+       "#e9d98a",
+       0.9
+      ],
+      [
+       "#fffbe0",
+       0.1
+      ]
+     ],
+     "da": true
+    },
+    {
+     "ve": "<path d=\"M-150 -190C-130 -330 130 -330 150 -190\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"11\" stroke-linecap=\"round\"/><path d=\"M-190 -190H190L160 190H-160Z\" fill=\"#fff6e2\" stroke=\"#14213d\" stroke-width=\"11\" stroke-linejoin=\"round\"/>",
+     "x": 0,
+     "y": 150
+    }
+   ],
+   "hop": "-330 -420 700 820",
+   "co": 108
+  }
+ ]
+}

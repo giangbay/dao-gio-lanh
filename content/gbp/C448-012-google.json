@@ -1,0 +1,27 @@
+{
+ "ngay": "2027-01-01",
+ "buoi": "sang",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "nen": "#cfe8d5",
+   "chu": "Mở cả *1/1*.\n7:00 – 22:00",
+   "phu": "Năm 2027, quán vẫn ở 448 Tây Sơn.",
+   "canh": [
+    {
+     "ai": "phin",
+     "x": 10,
+     "y": 30,
+     "s": 1.2,
+     "mat": "nham",
+     "mieng": "cuoi"
+    }
+   ],
+   "hop": "-330 -420 700 800",
+   "co": 108
+  }
+ ]
+}

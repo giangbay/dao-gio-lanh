@@ -1,0 +1,141 @@
+{
+ "ngay": "2027-01-02",
+ "buoi": "sang",
+ "kenh": "facebook",
+ "dang": "bo-hinh",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "nen": "vang",
+   "chu": "Rủ hội bạn đi cafe: *4* giai đoạn",
+   "phu": "Quẹt xem hội mình đang kẹt ở đâu.",
+   "co": 112,
+   "canh": [
+    {
+     "ai": "coLat",
+     "x": -210,
+     "y": 20,
+     "s": 0.85,
+     "mat": "sao",
+     "mieng": "ha"
+    },
+    {
+     "ai": "coc",
+     "x": 230,
+     "y": 50,
+     "s": 0.9,
+     "mat": "mo",
+     "mau": "#1d4fa3"
+    }
+   ]
+  },
+  {
+   "khung": "motCau",
+   "nen": "#ffd8d4",
+   "chu": "1. Hào hứng",
+   "phu": "\"Đi đi đi, lâu lắm rồi!\"",
+   "co": 132,
+   "canh": [
+    {
+     "ai": "coLat",
+     "y": -10,
+     "s": 1.15,
+     "mat": "sao",
+     "mieng": "ha",
+     "nghieng": -10
+    }
+   ]
+  },
+  {
+   "khung": "motCau",
+   "nen": "menNhat",
+   "chu": "2. Chọn giờ",
+   "phu": "\"Sao cũng được.\" Thế là không giờ nào được.",
+   "co": 132,
+   "canh": [
+    {
+     "ai": "toLich",
+     "x": -200,
+     "y": 0,
+     "s": 0.95
+    },
+    {
+     "ai": "coLat",
+     "x": 220,
+     "y": 10,
+     "s": 0.9,
+     "mat": "luom",
+     "mieng": "ngang"
+    }
+   ]
+  },
+  {
+   "khung": "motCau",
+   "nen": "menDam",
+   "chu": "3. Im lặng",
+   "phu": "Đã xem: cả nhóm.",
+   "co": 132,
+   "canh": [
+    {
+     "ai": "coLat",
+     "x": -240,
+     "y": 70,
+     "s": 1,
+     "mat": "x",
+     "mieng": "luoi",
+     "nghieng": 84
+    }
+   ],
+   "mau": "#ffffff",
+   "bien": "sang"
+  },
+  {
+   "khung": "motCau",
+   "nen": "#cfe8d5",
+   "chu": "4. Còn đúng hai người",
+   "phu": "Vẫn vui. Hai ly từ 42k, quán mở tới 22:00.",
+   "co": 112,
+   "canh": [
+    {
+     "ai": "ly",
+     "x": -170,
+     "y": 0,
+     "s": 0.95,
+     "mat": "mo",
+     "mieng": "cuoi",
+     "lop": [
+      [
+       "#6b3f22",
+       0.94
+      ],
+      [
+       "#8a5a35",
+       0.06
+      ]
+     ]
+    },
+    {
+     "ai": "ly",
+     "x": 190,
+     "y": 0,
+     "s": 0.95,
+     "mat": "nham",
+     "mieng": "cuoi",
+     "lop": [
+      [
+       "#ff8a2b",
+       0.8
+      ],
+      [
+       "#ffd08a",
+       0.2
+      ]
+     ],
+     "ongHut": "#e0332e",
+     "da": true,
+     "trai": "cam"
+    }
+   ]
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-29T08:30:00+07:00",
+  "updated": "2026-12-30T08:05:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -85,8 +85,8 @@
       "name": "Nội dung SEO",
       "desc": "blog + bài Google Business Profile",
       "schedule": "Mỗi ngày 7:37 · 3 bài sáng, trưa, chiều",
-      "lastRun": "2026-12-29T08:30:00+07:00",
-      "lastResult": "Ngày đầu đủ 3 bài mỗi nơi. Web: C448-003 nước ép (7:00), C448-020 cách gọi cà phê (11:00), C448-021 vệ sinh phin (17:00). Google và Facebook: sáng đã đăng lúc 7:40, trưa hẹn 11:30, chiều hẹn 17:30. Viết thêm 4 bài ngắn C448-022 đến 025, đủ 3 bài mỗi ngày tới hết 31/12."
+      "lastRun": "2026-12-30T08:05:00+07:00",
+      "lastResult": "Đủ 3 bài mỗi nơi. Web: C448-011 ăn lẩu xong uống gì (7:00), C448-022 bạc xỉu tự kể (11:00), C448-023 đi cafe làm việc mang gì (17:00). Google và Facebook: sáng đã đăng lúc 7:39, trưa hẹn 11:30, chiều hẹn 17:30. Viết thêm 4 bài ngắn C448-026 đến 029, đủ 3 bài mỗi ngày tới hết 2/1."
     },
     {
       "icon": "🛠️",
@@ -172,6 +172,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-30T08:05:00+07:00",
+      "who": "Nội dung SEO",
+      "text": "Đủ 3 bài mỗi nơi. Web: C448-011 ăn lẩu xong uống gì (7:00), C448-022 bạc xỉu tự kể (11:00), C448-023 đi cafe làm việc mang gì (17:00). Google và Facebook: sáng đã đăng lúc 7:39, trưa hẹn 11:30, chiều hẹn 17:30. Viết thêm 4 bài ngắn C448-026 đến 029, đủ 3 bài mỗi ngày tới hết 2/1.",
+      "commit": ""
+    },
     {
       "at": "2026-12-29T08:30:00+07:00",
       "who": "Nội dung SEO",
@@ -284,12 +290,6 @@
       "at": "2026-12-23T14:30:00+07:00",
       "who": "Đội nội dung SEO",
       "text": "Đăng bài \"Cà phê muối là gì? Nguồn gốc và cách uống cho đúng vị\" (theo yêu cầu của Giang: bỏ duyệt, viết xong là đăng) và thêm liên kết từ bài so sánh cà phê. Bài cà phê cho Google và Facebook gửi lại để đăng. Từ 24/12 đội chạy 3 lượt mỗi ngày, mỗi lượt 1 bài blog và 1 bài mạng xã hội.",
-      "commit": ""
-    },
-    {
-      "at": "2026-12-23T11:05:00+07:00",
-      "who": "Đội web",
-      "text": "Website mới (app/): mỗi kết nối MySQL tự đặt giờ UTC, nên giờ đơn, dashboard và ca làm không bị lệch 7 tiếng nếu MySQL trên máy chủ đặt múi giờ khác; thêm bài kiểm tra. Lighthouse điện thoại đo cục bộ: tốc độ 76 (menu 79), SEO 100",
       "commit": ""
     }
   ]

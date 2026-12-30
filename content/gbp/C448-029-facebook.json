@@ -1,0 +1,41 @@
+{
+ "ngay": "2027-01-02",
+ "buoi": "chieu",
+ "kenh": "facebook",
+ "dang": "diem-danh",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "nen": "#ffe0b8",
+   "chu": "Điểm danh hội treo cà phê trên xe rồi gặp *ổ gà*.",
+   "phu": "Về tới nơi ly còn mấy phần?",
+   "co": 108,
+   "canh": [
+    {
+     "ve": "<path d=\"M-60 -270q-40 -50 -20 -90M20 -290q0 -50 40 -80M100 -250q50 -20 90 -10\" fill=\"none\" stroke=\"#6b3f22\" stroke-width=\"16\" stroke-linecap=\"round\"/>",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "ai": "ly",
+     "x": 0,
+     "y": 20,
+     "s": 1.05,
+     "rot": 14,
+     "mat": "tron",
+     "mieng": "run",
+     "lop": [
+      [
+       "#6b3f22",
+       0.94
+      ],
+      [
+       "#8a5a35",
+       0.06
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

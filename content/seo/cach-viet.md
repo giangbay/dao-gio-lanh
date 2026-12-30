@@ -94,14 +94,14 @@ Ngày chỉ là gợi ý. Đội thêm vào Lịch nội dung (trạng thái Ý 
 | 13/1 (đã viết, C448-021) | Cách rửa và cất phin để ly sau không có mùi ly trước | cách vệ sinh phin cà phê | Một câu hỏi, trả lời gọn |
 | 14/1 | Đi bộ quanh Gò Đống Đa rồi nghỉ chân | gò Đống Đa ở đâu | Đi bộ theo đường, chỉ dùng nguồn công khai, không ghi khoảng cách tới quán khi chưa kiểm chứng |
 | 15/1 (đã viết, C448-020) | Từ điển gọi đồ uống ở Hà Nội: nâu, đen, bạc xỉu, ít đá, ít ngọt | cách gọi cà phê ở Hà Nội | Từ điển nhỏ |
-| 16/1 | Bảy ngày bớt đường trong ly nước | cách giảm đường trong đồ uống | Kế hoạch bảy ngày để chép |
+| 16/1 (đã viết, C448-027) | Bảy ngày bớt đường trong ly nước | cách giảm đường trong đồ uống | Kế hoạch bảy ngày để chép |
 | 17/1 (đã viết, C448-023) | Balo mang ra quán cafe làm việc | đi cafe làm việc mang gì | Danh sách đánh dấu |
 | 18/1 | Trái cây nào đang vào mùa tháng Giêng ở miền Bắc | trái cây mùa đông miền Bắc | Dạo chợ, mỗi sạp một quả, có nguồn |
 | 19/1 (đã viết, C448-022) | Bạc xỉu tự giới thiệu | bạc xỉu có vị gì | Đồ uống tự kể |
 | 20/1 | Tám lời đồn về cà phê | hiểu lầm về cà phê | Đúng hay sai, có nguồn |
 | 21/1 | Tất niên nhóm nhỏ ở quán cafe, tính sẵn tiền | tất niên quán cafe Đống Đa | Thực đơn mẫu theo số người |
 | 22/1 (đã viết, C448-024) | Giải phẫu một ly cà phê muối, từ đáy lên miệng ly | cà phê muối có mấy lớp | Giải phẫu một ly |
-| 23/1 | Góc cây hoa đào tầng 2: chụp ảnh thế nào cho đẹp | quán cafe có hoa đào Hà Nội | Ba khung hình, chỉ tả thứ có trong ảnh thật của quán |
+| 23/1 (đã viết, C448-028) | Góc cây hoa đào tầng 2: chụp ảnh thế nào cho đẹp | quán cafe có hoa đào Hà Nội | Ba khung hình, chỉ tả thứ có trong ảnh thật của quán |
 | 24/1 | Quà Tết tự gói cho người mê cà phê | quà Tết cho người thích cà phê | Danh sách theo số tiền, không quảng cáo nhãn hàng |
 
 Lễ hội gò Đống Đa mùng 5 Tết và giờ mở cửa dịp Tết Nguyên đán: chỉ viết khi có nguồn chính thức và khi Giang đã trả lời lịch nghỉ Tết.

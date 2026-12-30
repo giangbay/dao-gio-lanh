@@ -1,0 +1,38 @@
+{
+ "ngay": "2027-01-01",
+ "buoi": "chieu",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "nen": "menNhat",
+   "chu": "Bớt ngọt?\nĐen *22k*.\nHoa cúc *25k*.",
+   "phu": "Nói \"ít ngọt\" ngay lúc gọi món.",
+   "canh": [
+    {
+     "ai": "ly",
+     "x": 10,
+     "y": 20,
+     "s": 1.2,
+     "mat": "luom",
+     "mieng": "cuoi",
+     "tay": "chong",
+     "lop": [
+      [
+       "#6b3f22",
+       0.94
+      ],
+      [
+       "#8a5a35",
+       0.06
+      ]
+     ]
+    }
+   ],
+   "hop": "-330 -420 700 800",
+   "co": 104
+  }
+ ]
+}

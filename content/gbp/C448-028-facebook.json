@@ -1,0 +1,18 @@
+{
+ "ngay": "2027-01-02",
+ "buoi": "trua",
+ "kenh": "facebook",
+ "dang": "chuyen-quan",
+ "hinh": [
+  {
+   "anh": "public/photos/tang-2-sofa-ban-cong.jpg",
+   "kho": "doc",
+   "cat": [
+    330,
+    380,
+    736,
+    920
+   ]
+  }
+ ]
+}

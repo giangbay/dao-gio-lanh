@@ -1,0 +1,67 @@
+{
+ "ngay": "2027-01-01",
+ "buoi": "trua",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "nen": "#ffd8d4",
+   "chu": "Ba ly, *100k*.",
+   "phu": "Cà phê muối 35k, bạc xỉu 30k, nước ép cam 35k.",
+   "canh": [
+    {
+     "ai": "ly",
+     "x": -240,
+     "y": 40,
+     "s": 0.7,
+     "mat": "mo",
+     "tay": ""
+    },
+    {
+     "ai": "ly",
+     "x": 10,
+     "y": 40,
+     "s": 0.7,
+     "mat": "nham",
+     "tay": "",
+     "lop": [
+      [
+       "#d9b48a",
+       0.85
+      ],
+      [
+       "#fff6e2",
+       0.15
+      ]
+     ]
+    },
+    {
+     "ai": "ly",
+     "x": 260,
+     "y": 40,
+     "s": 0.7,
+     "mat": "sao",
+     "mieng": "ha",
+     "tay": "",
+     "lop": [
+      [
+       "#ff8a2b",
+       0.8
+      ],
+      [
+       "#ffd08a",
+       0.2
+      ]
+     ],
+     "ongHut": "#e0332e",
+     "da": true,
+     "trai": "cam"
+    }
+   ],
+   "hop": "-400 -420 820 800",
+   "co": 118
+  }
+ ]
+}

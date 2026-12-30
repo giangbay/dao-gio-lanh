@@ -1,0 +1,54 @@
+{
+ "ngay": "2027-01-02",
+ "buoi": "sang",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "nen": "#ffd8d4",
+   "chu": "Hai người,\ntừ *42k*.",
+   "phu": "Một cà phê đen 22k, một nước chanh 20k.",
+   "canh": [
+    {
+     "ai": "ly",
+     "x": -150,
+     "y": 40,
+     "s": 0.85,
+     "mat": "nham",
+     "lop": [
+      [
+       "#6b3f22",
+       0.94
+      ],
+      [
+       "#8a5a35",
+       0.06
+      ]
+     ]
+    },
+    {
+     "ai": "ly",
+     "x": 170,
+     "y": 40,
+     "s": 0.85,
+     "mat": "tim",
+     "lop": [
+      [
+       "#f3f0b8",
+       0.9
+      ],
+      [
+       "#fffbe0",
+       0.1
+      ]
+     ],
+     "da": true
+    }
+   ],
+   "hop": "-330 -420 700 800",
+   "co": 118
+  }
+ ]
+}
