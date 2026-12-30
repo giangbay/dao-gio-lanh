@@ -11,6 +11,7 @@ import { formatPrice } from "../../utils/format.js";
 import { getMenuItemPath } from "../../menuSlug.js";
 import { glideTo } from "../../hooks/scroll.js";
 import Facade from "./Facade.jsx";
+import NewYearCountdown from "./NewYearCountdown.jsx";
 
 const isCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (time) => new Promise((resolve) => { setTimeout(resolve, time); });
@@ -95,6 +96,7 @@ export default function Street({ drinks, fromPrice }) {
         </picture>
         {isKnown && <span className={`open-now${isOpenNow ? " is-open" : ""}`}>{openLabel}</span>}
       </div>
+      <NewYearCountdown />
       <div className="container">
         <div className="street-copy">
           <h1>Cafe 448, {"hai\u00a0tầng"} {"cà\u00a0phê"} trên phố {"Tây\u00a0Sơn"}</h1>

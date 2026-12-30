@@ -157,6 +157,130 @@
   font-size: 16px;
 }
 
+/* Dải đếm ngược năm mới: luôn là trời đêm, buổi nào trong ngày cũng vậy. */
+.new-year {
+  --lit: 1;
+
+  position: relative;
+  height: 96px;
+  background: linear-gradient(#081431, #12244c);
+  color: #fff;
+}
+
+.new-year .string-lights {
+  position: absolute;
+  inset: 0 0 auto;
+}
+
+.new-year .string-lights svg {
+  stroke: #56627e;
+}
+
+.new-year-row {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inset: 26px 0 0;
+  gap: 20px;
+}
+
+.new-year p {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-weight: 700;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.new-year strong {
+  color: var(--bulb);
+  font: 800 36px/1 var(--plate-font);
+}
+
+.new-year-clock {
+  display: flex;
+  gap: 9px;
+}
+
+.new-year-clock .plate {
+  width: 68px;
+  padding: 8px 0 7px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 2px var(--plate), inset 0 0 0 4px #fff, 0 6px 14px -6px rgb(0 0 0 / 70%);
+  text-align: center;
+}
+
+.new-year-clock b {
+  display: block;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.new-year-clock small {
+  display: block;
+  margin-top: 3px;
+  font: 700 12px/1 var(--sans);
+}
+
+/* Màn hình đầu vẫn vừa một màn: căn nhà nhường chỗ cho dải năm mới. */
+@media (min-width: 1001px) {
+  .new-year ~ .container {
+    min-height: calc(clamp(620px, 100dvh - var(--app-chrome-height), 900px) - 96px);
+  }
+
+  .new-year ~ .container .street-copy {
+    padding: 22px 0 18px;
+  }
+
+  .new-year ~ .container .facade {
+    width: min(48vw, 600px, calc((100dvh - var(--app-chrome-height) - 188px) * 0.947));
+  }
+}
+
+@media (max-width: 480px) {
+  .new-year-row {
+    gap: 12px;
+  }
+
+  .new-year p {
+    font-size: 14px;
+    gap: 2px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .new-year strong {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .new-year ~ .container .street-copy {
+    margin-top: 0;
+    padding-top: 18px;
+  }
+}
+
+@media (max-width: 374px) {
+  .new-year-row {
+    gap: 8px;
+  }
+
+  .new-year p {
+    font-size: 13px;
+  }
+
+  .new-year-clock {
+    gap: 5px;
+  }
+
+  .new-year-clock .plate {
+    width: 56px;
+  }
+}
+
 /* Điện thoại có màn hình đầu riêng: ảnh phòng thật, nút chỉ đường, bốn điều tiện khi ghé. */
 @media (min-width: 641px) {
   .street .on-phone {

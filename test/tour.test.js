@@ -8,7 +8,7 @@ import { FLOORS, fromSide, intoFloor, SIDES, wholeHouse } from "../src/tour/floo
 import { DEEPEST, entryOf, floorAt, HIGHEST, poseAt, stopAt, STOPS } from "../src/tour/journey.js";
 import { createFollower, createGlide } from "../src/tour/motion.js";
 import { FH, frontAt, HW, OPEN_FLOORS, ZB } from "../src/tour/plan.js";
-import { isFestive, untilNewYear } from "../src/tour/season.js";
+import { isFestive, newYearClock, newYearStage, untilNewYear } from "../src/tour/season.js";
 import { appRoot } from "./helpers.js";
 
 /** Canvas giả: đủ để vẽ hoa văn trong Node và ghi lại mọi chữ được viết lên biển. */
@@ -94,6 +94,14 @@ test("đồ trang trí năm mới tự cất sau rằm; số ngày còn lại t�
   assert.equal(untilNewYear(Date.parse("2026-12-31T20:30:00+07:00")), "Còn 3 giờ nữa tới 2027");
   assert.equal(untilNewYear(Date.parse("2026-12-31T23:50:00+07:00")), "Còn 10 phút nữa tới 2027");
   assert.equal(untilNewYear(Date.parse("2027-01-01T00:00:00+07:00")), "Chúc mừng năm mới 2027");
+});
+
+test("dải năm mới ở trang chủ đếm theo giờ Hà Nội, đúng 0 giờ thì chúc mừng, hết ngày 3/1 thì tự cất", () => {
+  const at = (clock) => Date.parse(`${clock}+07:00`);
+  assert.deepEqual(newYearClock(at("2026-12-31T04:35:55")), { hours: 19, minutes: 24, seconds: 5 });
+  assert.deepEqual(newYearClock(at("2026-12-31T23:59:59")), { hours: 0, minutes: 0, seconds: 1 });
+  assert.deepEqual(newYearClock(at("2027-01-01T00:00:01")), { hours: 0, minutes: 0, seconds: 0 });
+  assert.deepEqual(["2026-12-31T23:59:59", "2027-01-01T00:00:00", "2027-01-03T23:59:59", "2027-01-04T00:00:00"].map((clock) => newYearStage(at(clock))), ["counting", "greeting", "greeting", "over"]);
 });
 
 test("mô hình có bốn tầng, cửa mở được, biển ghi Café 448 Tây Sơn", async () => {
