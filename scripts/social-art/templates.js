@@ -4,6 +4,8 @@ import { CAST, COLORS, DEFS, INK } from "../../src/social-art/characters.js";
 const C = COLORS;
 export const SIZES = { doc: [1080, 1350], ngang: [1200, 900], bia: [1200, 800], doan: [1080, 1920] };
 const color = (name, other) => C[name] ?? name ?? other;
+/** Nền tối thì chữ tự chuyển sang trắng (độ sáng dưới 45%). */
+const onDark = (name) => { const [, r, g, b] = /^#(..)(..)(..)$/.exec(color(name) ?? "") ?? []; return r ? (parseInt(r, 16) * 0.3 + parseInt(g, 16) * 0.59 + parseInt(b, 16) * 0.11) / 255 < 0.45 : false; };
 const safe = (text = "") => String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replace(/\*([^*]+)\*/g, "<em>$1</em>").replaceAll("\n", "<br>");
 
 /** Nhân vật trong một cảnh: [{ ai: "coLat", x, y, s, rot, …tính nết }]. `ve` cho phép đội tự vẽ thêm đồ vật bằng SVG. */
@@ -54,7 +56,7 @@ const wrap = (kind, background, inside, tone) => `<div class="to ${kind}" style=
 
 export const TEMPLATES = {
   /** Meme hai khung: trước và sau, mong đợi và thực tế. */
-  haiKhung: ({ khungHinh }, tall) => `<div class="to"><div class="hai">${khungHinh.map(({ nen, moc, chu, canh, hop, co = 84, nenVe = "" }) => `<section style="background:${color(nen)}"><div class="lon" style="font-size:${tall ? co : Math.round(co * 0.6)}px">${moc ? `<small>${safe(moc)}</small><br>` : ""}${safe(chu)}</div>${scene(canh, hop ?? "-290 -450 580 690", nenVe)}</section>`).join("")}</div>${plate("trai")}<i class="hat"></i></div>`,
+  haiKhung: ({ khungHinh }, tall) => `<div class="to"><div class="hai">${khungHinh.map(({ nen, mau, moc, chu, canh, hop, co = 84, nenVe = "" }) => `<section style="background:${color(nen)}"><div class="lon" style="color:${color(mau, onDark(nen) ? "#fff" : INK)};font-size:${tall ? co : Math.round(co * 0.6)}px">${moc ? `<small>${safe(moc)}</small><br>` : ""}${safe(chu)}</div>${scene(canh, hop ?? "-290 -450 580 690", nenVe)}</section>`).join("")}</div>${plate("trai")}<i class="hat"></i></div>`,
 
   /** Đuổi hình bắt chữ: vài hình ghép lại thành tên món, ô trống theo số chữ cái. */
   doVui: ({ tua, dan, nen = "vang", the, dapAn }) => wrap("do", color(nen), `<h1>${safe(tua)}</h1><p>${safe(dan)}</p>
@@ -72,7 +74,7 @@ export const TEMPLATES = {
   },
 
   /** Một câu to và một nhân vật: câu nói vui, điểm danh, câu hỏi. */
-  motCau: ({ chu, phu, nen = "do", mau, canh, hop, co = 128, nenVe = "", bien = "" }, tall) => wrap("cau1", color(nen), `<div class="chu"><h1 style="font-size:${tall ? co : Math.round(co * 0.66)}px;color:${color(mau, INK)}">${safe(chu)}</h1>${phu ? `<p style="color:${color(mau, INK)}">${safe(phu)}</p>` : ""}</div><div class="hinh">${scene(canh, hop ?? "-540 -430 1080 660", nenVe)}</div>`, bien),
+  motCau: ({ chu, phu, nen = "do", mau, canh, hop, co = 128, nenVe = "", bien = "" }, tall) => wrap("cau1", color(nen), `<div class="chu"><h1 style="font-size:${tall ? co : Math.round(co * 0.66)}px;color:${color(mau, onDark(nen) ? "#fff" : INK)}">${safe(chu)}</h1>${phu ? `<p style="color:${color(mau, onDark(nen) ? "#fff" : INK)}">${safe(phu)}</p>` : ""}</div><div class="hinh">${scene(canh, hop ?? "-540 -430 1080 660", nenVe)}</div>`, bien),
 
   /** Bảng chín ô để đánh dấu, ô giữa là quà của quán. */
   bingo: ({ tua, dan, nen = "menNhat", o }) => wrap("bang", color(nen), `<h1>${safe(tua)}</h1><p>${safe(dan)}</p><ol>${o.map((text, index) => `<li class="${index === 4 ? "giua" : ""}">${index === 4 ? scene([{ ai: "coLat", mat: "sao", mieng: "ha" }], "-230 -430 460 650") : ""}${safe(text)}</li>`).join("")}</ol>`),

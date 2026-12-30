@@ -30,6 +30,13 @@ test("chữ trong tệp được làm sạch, không chèn được mã vào hì
   assert.doesNotMatch(html, /<script>/);
 });
 
+test("nền tối thì chữ tự sang trắng, nền sáng thì chữ đậm; vẫn đặt riêng được bằng mau", () => {
+  const two = (more) => pageOf({ khung: "haiKhung", khungHinh: [{ nen: "men", chu: "A", canh: [], ...more }, { nen: "vang", chu: "B", canh: [] }] });
+  assert.match(two(), /color:#fff;font-size[^>]*>A/);
+  assert.match(two(), /color:#14213d;font-size[^>]*>B/);
+  assert.match(two({ mau: "vang" }), /color:#ffc[0-9a-f]{3};font-size[^>]*>A/);
+});
+
 test("hoạt hoạ nào cũng dựng được ở mọi thời điểm", () => {
   for (const { seconds, frame } of Object.values(CLIPS)) for (let t = 0; t <= seconds; t += 0.25) assert.doesNotMatch(frame(t), /undefined|NaN/);
 });

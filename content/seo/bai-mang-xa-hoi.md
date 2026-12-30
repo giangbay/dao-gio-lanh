@@ -37,6 +37,8 @@ Nhân vật vẽ sẵn: `coLat` (cô lật đật trên kệ quầy bar), `ly`, 
 
 Khung: `haiKhung` (meme trước, sau), `doVui` (đuổi hình bắt chữ), `binhChon`, `motCau`, `bingo`. Mẫu đủ các loại trong `content/gbp/mau-hinh/`.
 
+Màu chữ: nền tối thì chữ tự sang trắng; muốn khác thì đặt `mau` cho từng khung.
+
 Phim (chữ nào cũng đổi được trong `phim`): `thuHai` (lịch rơi trúng đầu; đổi thứ bằng `thu` và `so`, ví dụ `"thu": "Thứ Sáu", "so": "8"`), `dayMuon` (hứa dậy sớm, chuông reo ba lần; `chu`, `gio`, `chot`, `loi`), `canhPhin` (đếm tới giọt 448; `mo`, `chu`, `cuoi`, `loi`). Một phim dùng lại phải đổi chữ và cách nhau ít nhất hai tuần.
 
 ```
