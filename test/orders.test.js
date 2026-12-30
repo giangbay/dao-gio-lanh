@@ -55,6 +55,42 @@ test("gui lai cung khoa: bấm hai lần hoặc gửi lại sau khi rớt mạng
   assert.equal((await place(order({ clientKey: "khoa-sai" }))).status, 400);
 });
 
+test("gửi lại cùng khoá mà giỏ đã đổi: báo đơn nào đã nhận, không im lặng bỏ món", async () => {
+  const coffee = { menuItemId: find("Cà phê nâu").id, quantity: 1 };
+  const body = order({ items: [coffee], toppings: 1 });
+  const first = (await place(body)).data;
+  const second = await place({ ...body, items: [coffee, { menuItemId: find("Cà phê muối").id, quantity: 1 }] });
+  assert.equal(second.status, 409, JSON.stringify(second.data));
+  assert.match(second.data.error, new RegExp(`#${first.id} \\(30\\.000đ\\)`));
+  assert.deepEqual(second.data.sentOrder, {
+    id: first.id, status: "pending", total: 30000, fulfillment: "takeaway", table: "", toppings: 1, items: [coffee],
+  });
+  const saved = await app.query("SELECT total FROM orders WHERE client_key = ?", [body.clientKey]);
+  assert.deepEqual(saved.map(({ total }) => Number(total)), [30000]);
+});
+
+test("gửi lại cùng khoá mà đổi topping, ghi chú hoặc chỗ nhận món cũng được báo", async () => {
+  const body = order({ fulfillment: "dine_in", tableNumber: "4", note: "ít đá" });
+  const { id } = (await place(body)).data;
+  for (const change of [{ toppings: 2 }, { note: "không đá" }, { tableNumber: "5" }, { fulfillment: "takeaway", tableNumber: "" }]) {
+    const result = await place({ ...body, ...change });
+    assert.equal(result.status, 409, JSON.stringify(change));
+    assert.equal(result.data.sentOrder.id, id);
+  }
+  const same = await place({ ...body, note: "  ít đá " });
+  assert.equal(same.status, 200, "giỏ y như cũ thì vẫn trả về đơn đã nhận");
+  assert.equal(same.data.id, id);
+});
+
+test("hai giỏ khác nhau cùng khoá tới cùng lúc: một đơn được nhận, giỏ kia được báo", async () => {
+  const body = order();
+  const other = { ...body, items: [{ menuItemId: find("Bạc xỉu").id, quantity: 1 }] };
+  const results = await Promise.all([place(body), place(other)]);
+  assert.deepEqual(results.map(({ status }) => status).sort(), [201, 409]);
+  const [accepted, refused] = results[0].status === 201 ? results : [...results].reverse();
+  assert.equal(refused.data.sentOrder.id, accepted.data.id);
+});
+
 test("khách theo dõi đơn bằng khoá của mình, người khác không đoán được", async () => {
   const clientKey = randomUUID();
   const { data } = await app.api("/api/orders", { method: "POST", body: order({ clientKey }) });

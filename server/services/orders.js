@@ -21,6 +21,35 @@ export async function getOrderByClientKey(clientKey) {
   return order && { id: Number(order.id), status: order.status, total: Number(order.total), payment: order.payment };
 }
 
+/** [{ menuItemId: 4, quantity: 2 }] thành "4x2", không phụ thuộc thứ tự món trong giỏ. */
+const itemsKey = (items) => (Array.isArray(items) ? items.map((item) => `${item?.menuItemId}x${item?.quantity}`).sort().join(",") : "");
+
+/**
+ * Đơn đã nhận bằng khoá này, hoặc null. Khách bấm hai lần hoặc gửi lại sau khi rớt mạng thì nhận lại đúng đơn đó.
+ * Giỏ đã đổi so với đơn đã nhận thì báo lỗi kèm đơn đó, để khách không tưởng phần vừa đổi đã tới quán.
+ */
+export async function getResentOrder(clientKey, cart) {
+  const order = await one(
+    `SELECT id, ${CUSTOMER_STATUS} AS status, total, fulfillment, table_number AS tableNumber, note FROM orders WHERE client_key = ?`,
+    [clientKey],
+  );
+  if (!order) return null;
+  const rows = await many("SELECT menu_item_id AS menuItemId, item_name AS name, quantity FROM order_items WHERE order_id = ? ORDER BY id", [order.id]);
+  const isTopping = (row) => row.menuItemId === null && row.name === TOPPING_NAME;
+  const sent = {
+    id: Number(order.id), status: order.status, total: Number(order.total), fulfillment: order.fulfillment, table: order.tableNumber ?? "",
+    toppings: rows.filter(isTopping).reduce((sum, row) => sum + Number(row.quantity), 0),
+    items: rows.filter((row) => !isTopping(row)).map((row) => ({ menuItemId: Number(row.menuItemId), quantity: Number(row.quantity) })),
+  };
+  const isSame =
+    itemsKey(sent.items) === itemsKey(cart.items) && sent.toppings === cart.toppings && (order.note ?? "") === cart.note &&
+    sent.fulfillment === cart.fulfillment && sent.table === cart.tableNumber;
+  if (!isSame) {
+    throw userError(409, `Quán đã nhận đơn #${sent.id} (${sent.total.toLocaleString("vi-VN")}đ) từ lần gửi trước, chưa có phần bạn vừa đổi.`, { sentOrder: sent });
+  }
+  return { id: sent.id, status: sent.status, total: sent.total };
+}
+
 /** Kiểm tra danh sách món rồi tính giá theo menu. Giá và tổng tiền gửi kèm từ trình duyệt đều bị bỏ qua. */
 export async function priceItems(requested, { maxQuantity = 20, toppings = 0 } = {}) {
   if (!Array.isArray(requested) || requested.length < 1 || requested.length > 30) {

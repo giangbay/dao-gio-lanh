@@ -7,6 +7,7 @@ import {
 } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { fetchApi } from "../api.js";
+import { cartAfterSent, changeQuantity, hasDrinks } from "../utils/cart.js";
 import { createClientKey } from "../utils/clientKey.js";
 import { TOPPING_PRICE } from "../data/cafe.js";
 import { formatPrice } from "../utils/format.js";
@@ -100,9 +101,9 @@ export function OrderProvider({ children }) {
     if (typeof saved.customerPhone === "string") setCustomerPhone(saved.customerPhone);
     if (typeof saved.customerName === "string") setCustomerName(saved.customerName);
     if (typeof saved.note === "string") setNote(saved.note);
-    if (Number.isSafeInteger(saved.toppings)) setToppings(Math.max(0, Math.min(20, saved.toppings)));
     if (saved.table?.until > Date.now()) setTable((current) => current ?? saved.table);
     const savedItems = Array.isArray(saved.cartItems) ? saved.cartItems : [];
+    if (Number.isSafeInteger(saved.toppings) && hasDrinks(savedItems)) setToppings(Math.max(0, Math.min(20, saved.toppings)));
     if (savedItems.length === 0) {
       setIsRestored(true);
       return undefined;
@@ -212,26 +213,28 @@ export function OrderProvider({ children }) {
 
   function updateQuantity(itemId, quantity) {
     setOrderError("");
-    if (quantity < 1 && cartItems.length === 1) setIsOrderPanelOpen(false);
-    setCartItems((current) =>
-      quantity < 1
-        ? current.filter((item) => item.id !== itemId)
-        : current.map((item) =>
-            item.id === itemId
-              ? { ...item, quantity: Math.min(quantity, 20) }
-              : item,
-          ),
-    );
+    const changed = changeQuantity({ items: cartItems, toppings }, itemId, quantity);
+    if (changed.items.length === 0) setIsOrderPanelOpen(false);
+    setCartItems(changed.items);
+    setToppings(changed.toppings);
   }
 
   async function submitOrder(event) {
     event.preventDefault();
     // Màn hình gọi món và điện thoại ở trang Cách đặt món hiện đơn vừa gửi ngay tại chỗ, không cần mở ngăn giỏ hàng.
     const showsOwnCart = BARE_PAGES.test(pathname) || Boolean(event.currentTarget.closest("[data-own-cart]"));
+    const showSent = (result) => {
+      setOrderResult({ ...result, clientKey });
+      setOrderIncludesProducts(hasShopProducts);
+      setCartItems([]);
+      setToppings(0);
+      setNote("");
+      setClientKey(null);
+      if (!showsOwnCart) setIsOrderPanelOpen(true);
+    };
     setIsSubmittingOrder(true);
     setOrderError("");
     try {
-      const includesProducts = cartItems.some((item) => isShopCategory(item.category));
       const result = await fetchApi("/orders", {
         method: "POST",
         body: JSON.stringify({
@@ -249,14 +252,22 @@ export function OrderProvider({ children }) {
           })),
         }),
       });
-      setOrderResult({ ...result, clientKey, fulfillment: effectiveFulfillment, table: isAtTable ? table.name : tableNumber });
-      setOrderIncludesProducts(includesProducts);
-      setCartItems([]);
-      setToppings(0);
-      setNote("");
-      setClientKey(null);
-      if (!showsOwnCart) setIsOrderPanelOpen(true);
+      showSent({ ...result, fulfillment: effectiveFulfillment, table: isAtTable ? table.name : tableNumber });
     } catch (requestError) {
+      // Lần gửi trước đã tới quán, chỉ có câu trả lời bị mất, rồi khách đổi giỏ và gửi lại.
+      if (requestError.sentOrder) {
+        const { items: sentItems, toppings: sentToppings, ...sent } = requestError.sentOrder;
+        const left = cartAfterSent({ items: cartItems, toppings }, { items: sentItems, toppings: sentToppings });
+        if (left.items.length === 0) {
+          showSent({ ...sent, notice: "Quán đã nhận đơn này từ lần gửi trước. Phần bạn vừa đổi chưa tới quán, bạn báo nhân viên ở quầy nhé." });
+          return;
+        }
+        setCartItems(left.items);
+        setToppings(left.toppings);
+        setClientKey(createClientKey());
+        setOrderError(`${requestError.message} Giỏ giờ chỉ còn món gọi thêm, bạn bấm gửi lần nữa nhé.`);
+        return;
+      }
       setOrderError(requestError.message);
       if (requestError.status === 409) refreshSite();
       if (requestError.tableCode) setTable(null);

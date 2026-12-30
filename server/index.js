@@ -29,7 +29,7 @@ import { sendOrderMail } from "./services/mailer.js";
 import { createPages } from "./lib/pages.js";
 import { UPLOADS_DIR } from "./lib/paths.js";
 import { createContentRouter } from "./routes/content.js";
-import { changeStatus, CLIENT_KEY, CUSTOMER_STATUS, getOrderByClientKey, NEXT_STATUSES, ORDER_STATUS, PAID_AMOUNT, priceItems, recordPayment, saveOrder, undoPayment } from "./services/orders.js";
+import { changeStatus, CLIENT_KEY, CUSTOMER_STATUS, getOrderByClientKey, getResentOrder, NEXT_STATUSES, ORDER_STATUS, PAID_AMOUNT, priceItems, recordPayment, saveOrder, undoPayment } from "./services/orders.js";
 import { createCounterRouter } from "./routes/counter.js";
 import { createDashboardRouter, UNCONFIRMED_SHIFTS } from "./routes/dashboard.js";
 import { createObjectRouter } from "./routes/object.js";
@@ -811,9 +811,10 @@ app.post(
       return;
     }
     // Khách bấm hai lần hoặc gửi lại sau khi rớt mạng: trả về đúng đơn đã nhận.
-    const sentOrder = clientKey ? await getOrderByClientKey(clientKey) : null;
+    const cart = { items: request.body?.items, toppings: request.body?.toppings ?? 0, note, fulfillment, tableNumber: fulfillment === "dine_in" ? tableNumber : "" };
+    const sentOrder = clientKey ? await getResentOrder(clientKey, cart) : null;
     if (sentOrder) {
-      response.json({ id: sentOrder.id, status: sentOrder.status, total: sentOrder.total });
+      response.json(sentOrder);
       return;
     }
     const ordering = await getOrderingState();
@@ -877,8 +878,12 @@ app.post(
       items,
       total,
     });
-    response.status(isNew ? 201 : 200).json(order);
-    if (!isNew) return;
+    if (!isNew) {
+      // Hai lần gửi tới cùng lúc: lần kia đã được nhận trong lúc lần này còn đang kiểm tra.
+      response.json(await getResentOrder(clientKey, cart));
+      return;
+    }
+    response.status(201).json(order);
     const { id } = order;
     announceOrder(id, "created");
     pushToWorkers({

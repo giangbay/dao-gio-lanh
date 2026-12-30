@@ -38,6 +38,7 @@ function OrderSent({ cart, anotherLabel }) {
       <h3>{cart.resultHasProducts ? "Cảm ơn bạn đã đặt hàng!" : "Cảm ơn bạn đã đặt món!"}</h3>
       <p className="customer-order-status">{message}</p>
       <p>Tổng đơn: {formatPrice(result.total)}</p>
+      {result.notice && <p className="form-message form-message-error">{result.notice}</p>}
       {!FINISHED.includes(result.status) && (
         <p>
           {isDineIn
