@@ -1,0 +1,45 @@
+{
+ "ngay": "2027-01-03",
+ "buoi": "chieu",
+ "kenh": "facebook",
+ "dang": "do-vui",
+ "hinh": [
+  {
+   "khung": "doVui",
+   "tua": "Đuổi hình, bắt chữ: dễ mà nhăn",
+   "dan": "Hai hình ghép lại thành một món ở 448, ăn bằng thìa.",
+   "nen": "menNhat",
+   "dapAn": "sữa chua",
+   "the": [
+    {
+     "nen": "#cfe8d5",
+     "canh": [
+      {
+       "ve": "<path d=\"M-95 -60L-60 -150H60L95 -60V190H-95z\" fill=\"#ffffff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-95 -60H95M-60 -150V-190H60V-150\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-95 40q48 -34 95 0t95 0V190H-95z\" fill=\"#8fb8ef\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"0\" y=\"10\" text-anchor=\"middle\" font-size=\"52\" font-weight=\"800\" fill=\"#1d4fa3\">SỮA</text>"
+      }
+     ]
+    },
+    {
+     "nen": "#ffd8d4",
+     "canh": [
+      {
+       "ai": "coLat",
+       "s": 0.78,
+       "x": 20,
+       "y": 40,
+       "mat": "nham",
+       "mieng": "run",
+       "nghieng": -14,
+       "nuocMat": true
+      },
+      {
+       "ve": "<ellipse cx=\"0\" cy=\"0\" rx=\"62\" ry=\"46\" fill=\"#ffe45c\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M58 0q22 0 26 6\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+       "x": -150,
+       "y": -40
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

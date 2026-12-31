@@ -1,0 +1,23 @@
+{
+ "ngay": "2027-01-03",
+ "buoi": "trua",
+ "kenh": "google",
+ "dang": "chuyen-quan",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "#ffe0b8",
+   "chu": "Đi bộ xong,\n*nghỉ chân*.",
+   "phu": "Số 448 Tây Sơn, mở 7:00 – 22:00.",
+   "canh": [
+    {
+     "ve": "<path d=\"M0 -150V250\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"22\"/><rect x=\"-250\" y=\"-190\" width=\"500\" height=\"170\" rx=\"16\" fill=\"#1d4fa3\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-232\" y=\"-172\" width=\"464\" height=\"134\" rx=\"8\" fill=\"none\" stroke=\"#fff\" stroke-width=\"7\"/><text x=\"0\" y=\"-122\" text-anchor=\"middle\" font-size=\"40\" font-weight=\"700\" fill=\"#fff\">PHỐ</text><text x=\"0\" y=\"-56\" text-anchor=\"middle\" font-size=\"68\" font-weight=\"800\" fill=\"#fff\">TÂY SƠN</text>",
+     "x": 20,
+     "y": 10
+    }
+   ]
+  }
+ ]
+}

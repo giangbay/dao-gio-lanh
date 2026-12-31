@@ -1,0 +1,80 @@
+{
+ "ngay": "2027-01-03",
+ "buoi": "trua",
+ "kenh": "facebook",
+ "dang": "meme",
+ "hinh": [
+  {
+   "khung": "haiKhung",
+   "khungHinh": [
+    {
+     "nen": "#cfe8d5",
+     "moc": "14:00",
+     "co": 78,
+     "chu": "Mình ngồi một tí thôi nhé.",
+     "canh": [
+      {
+       "ai": "coLat",
+       "x": -70,
+       "mat": "mo",
+       "mieng": "cuoi"
+      },
+      {
+       "ai": "ly",
+       "x": 190,
+       "y": 70,
+       "s": 0.55,
+       "tay": "",
+       "lop": [
+        [
+         "#ff8a2b",
+         0.8
+        ],
+        [
+         "#ffd08a",
+         0.2
+        ]
+       ],
+       "da": true
+      }
+     ],
+     "nenVe": "<path d=\"M-250 196q120 -9 250 0t250 0\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+    },
+    {
+     "nen": "#ffd8d4",
+     "moc": "17:45",
+     "co": 78,
+     "chu": "Ủa, trời tối từ bao giờ?",
+     "canh": [
+      {
+       "ai": "coLat",
+       "x": -70,
+       "mat": "tron",
+       "mieng": "o",
+       "nghieng": 10
+      },
+      {
+       "ai": "ly",
+       "x": 190,
+       "y": 70,
+       "s": 0.55,
+       "tay": "",
+       "mat": "lim",
+       "lop": [
+        [
+         "#ffd08a",
+         0.12
+        ],
+        [
+         "#ffffff",
+         0.02
+        ]
+       ]
+      }
+     ],
+     "nenVe": "<path d=\"M-250 196q120 -9 250 0t250 0\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+    }
+   ]
+  }
+ ]
+}

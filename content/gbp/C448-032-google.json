@@ -1,0 +1,23 @@
+{
+ "ngay": "2027-01-04",
+ "buoi": "trua",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "#ffd8d4",
+   "chu": "Cam và bưởi\n*35k* một ly",
+   "phu": "Nước ép ở 448 Tây Sơn, mở tới 22:00.",
+   "canh": [
+    {
+     "ve": "<path d=\"M-60 -150q50 -70 120 -30q-50 60 -120 30z\" fill=\"#7fb069\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"-60\" cy=\"0\" r=\"150\" fill=\"#f4d94e\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-142.5 -52.5q22.5 -37.5 60.0 -48.0\" fill=\"none\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\"/><path d=\"M130 -10q50 -70 120 -30q-50 60 -120 30z\" fill=\"#7fb069\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"130\" cy=\"90\" r=\"92\" fill=\"#ff8a2b\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M79.4 57.800000000000004q13.799999999999999 -23.0 36.800000000000004 -29.44\" fill=\"none\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"-10\" cy=\"150\" r=\"80\" fill=\"#ff8a2b\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-54.0 122.0q12.0 -20.0 32.0 -25.6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"12\" stroke-linecap=\"round\"/>",
+     "x": 20,
+     "y": 10
+    }
+   ]
+  }
+ ]
+}

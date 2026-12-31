@@ -1,0 +1,27 @@
+{
+ "ngay": "2027-01-04",
+ "buoi": "sang",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "#cfe8d5",
+   "chu": "Cà phê sáng\ntừ *7:00*",
+   "phu": "Đen 22k, nâu 25k, bạc xỉu 30k. Nhớ ăn vài miếng trước.",
+   "canh": [
+    {
+     "ai": "baoThuc",
+     "x": 20,
+     "y": 20,
+     "s": 1.0,
+     "gio": "7:00",
+     "mat": "mo",
+     "mieng": "ha"
+    }
+   ]
+  }
+ ]
+}

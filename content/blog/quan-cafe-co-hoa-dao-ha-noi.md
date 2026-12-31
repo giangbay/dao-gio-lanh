@@ -47,4 +47,4 @@ Tắt đèn flash. Flash làm hoa trắng bệch và làm phiền bàn bên cạ
 
 Muốn xem các góc khác của quán, từ quầy bar tới ban công, đọc [bài về không gian Cafe 448](/blog/khong-gian-cafe-448-tay-son). Đi một mình mà không có ai chụp hộ thì [quầy bar tầng 1](/blog/ngoi-mot-minh-o-quay-bar-cafe-448) lại vui hơn.
 
-Có một điều bài này chưa kể được: cây đào ấy về quán từ bao giờ và vì sao lại đặt ở tầng 2. Đội viết bài sẽ hỏi chủ quán. Còn bạn muốn xem tận mắt thì quán mở 7:00 tới 22:00 mỗi ngày, hotline 0348 211 711.
+Muốn chụp lúc vắng thì hỏi trước giờ nào ít khách, hotline 0348 211 711. Quán mở 7:00 tới 22:00 mỗi ngày, ở 448 Tây Sơn, Đống Đa, Hà Nội. Nhớ sạc đầy điện thoại trước khi lên cầu thang.

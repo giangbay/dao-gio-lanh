@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T08:05:00+07:00",
+  "updated": "2026-12-31T07:48:00+07:00",
   "whiteboard": "https://claude.ai/artifact/MSwvCvXQMRbmhNXTW5KaxA",
   "planTitle": "Kế hoạch 3 tuần (21/12 – 10/1)",
   "plan": [
@@ -85,8 +85,8 @@
       "name": "Nội dung SEO",
       "desc": "blog + bài Google Business Profile",
       "schedule": "Mỗi ngày 7:37 · 3 bài sáng, trưa, chiều",
-      "lastRun": "2026-12-30T08:05:00+07:00",
-      "lastResult": "Đủ 3 bài mỗi nơi. Web: C448-011 ăn lẩu xong uống gì (7:00), C448-022 bạc xỉu tự kể (11:00), C448-023 đi cafe làm việc mang gì (17:00). Google và Facebook: sáng đã đăng lúc 7:39, trưa hẹn 11:30, chiều hẹn 17:30. Viết thêm 4 bài ngắn C448-026 đến 029, đủ 3 bài mỗi ngày tới hết 2/1."
+      "lastRun": "2026-12-31T07:48:00+07:00",
+      "lastResult": "Đủ 3 bài mỗi nơi. Web: C448-004 ngắm phố Tây Sơn tối 31/12 (7:00), C448-024 cà phê muối có mấy lớp (11:00), C448-025 cách làm đá cà phê (17:00). Google và Facebook: sáng đã đăng lúc 7:39, trưa hẹn 11:30, chiều hẹn 17:30. Viết thêm 4 bài ngắn C448-030 đến 033, đủ 3 bài mỗi ngày tới hết 4/1."
     },
     {
       "icon": "🛠️",
@@ -172,6 +172,12 @@
     }
   ],
   "reports": [
+    {
+      "at": "2026-12-31T07:48:00+07:00",
+      "who": "Nội dung SEO",
+      "text": "Đủ 3 bài mỗi nơi. Web: C448-004 ngắm phố Tây Sơn tối 31/12 (7:00), C448-024 cà phê muối có mấy lớp (11:00), C448-025 cách làm đá cà phê (17:00). Google và Facebook: sáng đã đăng lúc 7:39, trưa hẹn 11:30, chiều hẹn 17:30. Viết thêm 4 bài ngắn C448-030 đến 033, đủ 3 bài mỗi ngày tới hết 4/1.",
+      "commit": ""
+    },
     {
       "at": "2026-12-30T08:05:00+07:00",
       "who": "Nội dung SEO",
@@ -284,12 +290,6 @@
       "at": "2026-12-23T16:55:00+07:00",
       "who": "Đội web",
       "text": "Website mới (app/): 5 ảnh nhóm món có thêm bản 240px cho thanh nhóm món ở /menu (trước tải bản 480px cho ô 40px), ô nhóm trên trang chủ chọn ảnh vừa nửa hàng trên điện thoại. Trang chủ nhẹ hơn 172 KB, menu nhẹ hơn 148 KB (Lighthouse điện thoại). Đã thử đặt món, đơn tự hiện ở /admin/orders, đổi trạng thái được. Lighthouse điện thoại đo cục bộ: tốc độ 79 (menu 79), SEO 100",
-      "commit": ""
-    },
-    {
-      "at": "2026-12-23T14:30:00+07:00",
-      "who": "Đội nội dung SEO",
-      "text": "Đăng bài \"Cà phê muối là gì? Nguồn gốc và cách uống cho đúng vị\" (theo yêu cầu của Giang: bỏ duyệt, viết xong là đăng) và thêm liên kết từ bài so sánh cà phê. Bài cà phê cho Google và Facebook gửi lại để đăng. Từ 24/12 đội chạy 3 lượt mỗi ngày, mỗi lượt 1 bài blog và 1 bài mạng xã hội.",
       "commit": ""
     }
   ]

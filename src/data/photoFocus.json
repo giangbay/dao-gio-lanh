@@ -425,5 +425,17 @@
   "them-quan-cafe-co-hoa-dao-ha-noi": [0.58, 0.47],
   "bia-cach-mang-ca-phe-di-xe-may": [0.39, 0.41],
   "giua-cach-mang-ca-phe-di-xe-may": [0.45, 0.55],
-  "them-cach-mang-ca-phe-di-xe-may": [0.4, 0.48]
+  "them-cach-mang-ca-phe-di-xe-may": [0.4, 0.48],
+  "bia-go-dong-da-o-dau": [0.64, 0.44],
+  "giua-go-dong-da-o-dau": [0.53, 0.52],
+  "them-go-dong-da-o-dau": [0.44, 0.4],
+  "bia-cach-pha-ca-phe-phin": [0.56, 0.48],
+  "giua-cach-pha-ca-phe-phin": [0.52, 0.45],
+  "them-cach-pha-ca-phe-phin": [0.33, 0.79],
+  "bia-trai-cay-mua-dong-mien-bac": [0.48, 0.51],
+  "giua-trai-cay-mua-dong-mien-bac": [0.48, 0.39],
+  "them-trai-cay-mua-dong-mien-bac": [0.42, 0.39],
+  "bia-cach-bao-quan-ca-phe-bot": [0.31, 0.55],
+  "giua-cach-bao-quan-ca-phe-bot": [0.44, 0.4],
+  "them-cach-bao-quan-ca-phe-bot": [0.45, 0.52]
 }

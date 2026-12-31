@@ -1,0 +1,18 @@
+{
+ "ngay": "2027-01-04",
+ "buoi": "chieu",
+ "kenh": "google",
+ "dang": "chuyen-quan",
+ "hinh": [
+  {
+   "anh": "public/photos/mat-tien-448-tay-son.jpg",
+   "kho": "ngang",
+   "cat": [
+    215,
+    640,
+    800,
+    600
+   ]
+  }
+ ]
+}

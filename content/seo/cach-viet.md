@@ -92,11 +92,11 @@ Ngày chỉ là gợi ý. Đội thêm vào Lịch nội dung (trạng thái Ý 
 | 11/1 | Không biết uống gì: 32 món xếp từ chua tới đắng | không biết uống gì ở quán cafe | Bản đồ vị, đi từ đầu này sang đầu kia |
 | 12/1 | C448-008, ba ly sinh tố xế chiều (đã có trong lịch) | sinh tố Tây Sơn | Ba lời tự ứng cử, mỗi ly một đoạn |
 | 13/1 (đã viết, C448-021) | Cách rửa và cất phin để ly sau không có mùi ly trước | cách vệ sinh phin cà phê | Một câu hỏi, trả lời gọn |
-| 14/1 | Đi bộ quanh Gò Đống Đa rồi nghỉ chân | gò Đống Đa ở đâu | Đi bộ theo đường, chỉ dùng nguồn công khai, không ghi khoảng cách tới quán khi chưa kiểm chứng |
+| 14/1 (đã viết, C448-030) | Đi bộ quanh Gò Đống Đa rồi nghỉ chân | gò Đống Đa ở đâu | Đi bộ theo đường, chỉ dùng nguồn công khai, không ghi khoảng cách tới quán khi chưa kiểm chứng |
 | 15/1 (đã viết, C448-020) | Từ điển gọi đồ uống ở Hà Nội: nâu, đen, bạc xỉu, ít đá, ít ngọt | cách gọi cà phê ở Hà Nội | Từ điển nhỏ |
 | 16/1 (đã viết, C448-027) | Bảy ngày bớt đường trong ly nước | cách giảm đường trong đồ uống | Kế hoạch bảy ngày để chép |
 | 17/1 (đã viết, C448-023) | Balo mang ra quán cafe làm việc | đi cafe làm việc mang gì | Danh sách đánh dấu |
-| 18/1 | Trái cây nào đang vào mùa tháng Giêng ở miền Bắc | trái cây mùa đông miền Bắc | Dạo chợ, mỗi sạp một quả, có nguồn |
+| 18/1 (đã viết, C448-032) | Trái cây nào đang vào mùa tháng Giêng ở miền Bắc | trái cây mùa đông miền Bắc | Dạo chợ, mỗi sạp một quả, có nguồn |
 | 19/1 (đã viết, C448-022) | Bạc xỉu tự giới thiệu | bạc xỉu có vị gì | Đồ uống tự kể |
 | 20/1 | Tám lời đồn về cà phê | hiểu lầm về cà phê | Đúng hay sai, có nguồn |
 | 21/1 | Tất niên nhóm nhỏ ở quán cafe, tính sẵn tiền | tất niên quán cafe Đống Đa | Thực đơn mẫu theo số người |

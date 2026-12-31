@@ -1,0 +1,57 @@
+{
+ "ngay": "2027-01-03",
+ "buoi": "sang",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "menNhat",
+   "chu": "Trà Thái\n*35k* một ly",
+   "phu": "Quen trà sữa đậm thì gọi đỏ, ngại chát thì gọi xanh.",
+   "canh": [
+    {
+     "ai": "ly",
+     "x": -140,
+     "y": 30,
+     "s": 0.95,
+     "mat": "nham",
+     "tay": "gio",
+     "lop": [
+      [
+       "#7fb069",
+       0.7
+      ],
+      [
+       "#dcebc4",
+       0.3
+      ]
+     ],
+     "da": true
+    },
+    {
+     "ai": "ly",
+     "x": 165,
+     "y": 30,
+     "s": 0.95,
+     "mat": "sao",
+     "mieng": "ha",
+     "tay": "gio",
+     "lop": [
+      [
+       "#e8743b",
+       0.7
+      ],
+      [
+       "#ffd9b0",
+       0.3
+      ]
+     ],
+     "da": true
+    }
+   ]
+  }
+ ]
+}

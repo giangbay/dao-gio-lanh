@@ -1,0 +1,49 @@
+{
+ "ngay": "2027-01-04",
+ "buoi": "trua",
+ "kenh": "facebook",
+ "dang": "do-vui",
+ "hinh": [
+  {
+   "khung": "doVui",
+   "tua": "Đuổi hình, bắt chữ: hình cuối hơi lừa",
+   "dan": "Ba hình, một món uống nóng ở 448.",
+   "nen": "#ffe0b8",
+   "dapAn": "trà hoa cúc",
+   "the": [
+    {
+     "nen": "menNhat",
+     "canh": [
+      {
+       "ai": "coc",
+       "s": 0.95,
+       "y": 20,
+       "mat": "mo",
+       "mau": "#1d4fa3"
+      }
+     ]
+    },
+    {
+     "nen": "#cfe8d5",
+     "canh": [
+      {
+       "ve": "<ellipse cx=\"0\" cy=\"-92\" rx=\"34\" ry=\"62\" fill=\"#ffffff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(0)\"/><ellipse cx=\"0\" cy=\"-92\" rx=\"34\" ry=\"62\" fill=\"#ffffff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(36)\"/><ellipse cx=\"0\" cy=\"-92\" rx=\"34\" ry=\"62\" fill=\"#ffffff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(72)\"/><ellipse cx=\"0\" cy=\"-92\" rx=\"34\" ry=\"62\" fill=\"#ffffff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(108)\"/><ellipse cx=\"0\" cy=\"-92\" rx=\"34\" ry=\"62\" fill=\"#ffffff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(144)\"/><ellipse cx=\"0\" cy=\"-92\" rx=\"34\" ry=\"62\" fill=\"#ffffff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(180)\"/><ellipse cx=\"0\" cy=\"-92\" rx=\"34\" ry=\"62\" fill=\"#ffffff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(216)\"/><ellipse cx=\"0\" cy=\"-92\" rx=\"34\" ry=\"62\" fill=\"#ffffff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(252)\"/><ellipse cx=\"0\" cy=\"-92\" rx=\"34\" ry=\"62\" fill=\"#ffffff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(288)\"/><ellipse cx=\"0\" cy=\"-92\" rx=\"34\" ry=\"62\" fill=\"#ffffff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(324)\"/><circle r=\"52\" fill=\"#ffc94d\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+       "x": 0,
+       "y": 0
+      }
+     ]
+    },
+    {
+     "nen": "#ffd8d4",
+     "canh": [
+      {
+       "ve": "<circle r=\"135\" fill=\"#e0332e\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle r=\"98\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><g fill=\"#14213d\"><circle cx=\"-34\" cy=\"-34\" r=\"17\"/><circle cx=\"34\" cy=\"-34\" r=\"17\"/><circle cx=\"-34\" cy=\"34\" r=\"17\"/><circle cx=\"34\" cy=\"34\" r=\"17\"/></g>",
+       "x": 0,
+       "y": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

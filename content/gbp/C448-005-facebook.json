@@ -1,0 +1,66 @@
+{
+ "ngay": "2027-01-03",
+ "buoi": "sang",
+ "kenh": "facebook",
+ "dang": "binh-chon",
+ "hinh": [
+  {
+   "khung": "binhChon",
+   "cau": "Trà Thái, bạn phe nào?",
+   "a": {
+    "ten": "Phe XANH",
+    "ly": "Thơm nhẹ, mát, lần đầu uống là hợp.",
+    "nen": "#cfe8d5",
+    "canh": [
+     {
+      "ai": "ly",
+      "s": 1.02,
+      "y": -20,
+      "mat": "mo",
+      "mieng": "ha",
+      "tay": "gio",
+      "lop": [
+       [
+        "#7fb069",
+        0.7
+       ],
+       [
+        "#dcebc4",
+        0.3
+       ]
+      ],
+      "da": true,
+      "ongHut": "#1d4fa3"
+     }
+    ]
+   },
+   "b": {
+    "ten": "Phe ĐỎ",
+    "ly": "Đậm, thơm mùi trà đen, uống là nhớ.",
+    "nen": "#ffd8d4",
+    "canh": [
+     {
+      "ai": "ly",
+      "s": 1.02,
+      "y": -10,
+      "mat": "luom",
+      "mieng": "cuoi",
+      "tay": "chong",
+      "lop": [
+       [
+        "#e8743b",
+        0.7
+       ],
+       [
+        "#ffd9b0",
+        0.3
+       ]
+      ],
+      "da": true,
+      "ongHut": "#14213d"
+     }
+    ]
+   }
+  }
+ ]
+}

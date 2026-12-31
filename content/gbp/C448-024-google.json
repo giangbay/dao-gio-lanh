@@ -8,17 +8,26 @@
    "khung": "motCau",
    "kho": "ngang",
    "hop": "-330 -420 700 800",
-   "nen": "#ffe0b8",
+   "nen": "menNhat",
    "chu": "Cà phê muối *35k*",
    "phu": "Thường có ba lớp: sữa đặc ở đáy, cà phê ở giữa, kem muối trên cùng.",
    "canh": [
     {
+     "ai": "loMuoi",
+     "x": -160,
+     "y": 40,
+     "s": 0.95,
+     "mat": "sao",
+     "mieng": "cuoi",
+     "nghieng": 12
+    },
+    {
      "ai": "ly",
-     "x": 10,
-     "y": 20,
-     "s": 1.25,
-     "mat": "nham",
-     "mieng": "ha",
+     "x": 150,
+     "y": 30,
+     "s": 1.0,
+     "mat": "mo",
+     "mieng": "o",
      "lop": [
       [
        "#fff1d6",

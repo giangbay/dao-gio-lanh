@@ -1,0 +1,26 @@
+{
+ "ngay": "2027-01-03",
+ "buoi": "chieu",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "vang",
+   "chu": "Cà phê phin\ntừ *22k*",
+   "phu": "Đen 22k, nâu 25k. Lười pha thì ghé quán.",
+   "canh": [
+    {
+     "ai": "phin",
+     "x": 20,
+     "y": 20,
+     "s": 1.15,
+     "mat": "nham",
+     "mieng": "cuoi"
+    }
+   ]
+  }
+ ]
+}
