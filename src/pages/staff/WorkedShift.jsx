@@ -9,7 +9,7 @@ function getStatus(shift, today) {
   if (shift.isCompleted) return { label: "Đã xác nhận", tone: "good" };
   if (shift.claimedInAt) return { label: "Đã khai giờ, chờ xác nhận", tone: "wait" };
   if (shift.checkInAt && shift.checkOutAt) return { label: "Chờ xác nhận", tone: "wait" };
-  if (shift.checkInAt) return shift.shiftDate === today ? { label: "Đang làm", tone: "good" } : { label: "Quên bấm ra", tone: "bad" };
+  if (shift.checkInAt) return shift.shiftDate === today ? { label: "Đang làm", tone: "good" } : { label: "Quên check-out", tone: "bad" };
   return { label: shift.isApproved ? "Không chấm công" : "Lịch chưa duyệt", tone: "" };
 }
 
@@ -32,7 +32,7 @@ export function HoursForm({ shift, isAdmin, isSaving, onSave, onClose }) {
     >
       <label>Giờ vào<input type="time" value={clockIn} required onChange={(event) => setClockIn(event.target.value)} /></label>
       <label>Giờ ra<input type="time" value={clockOut} required onChange={(event) => setClockOut(event.target.value)} /></label>
-      {!isAdmin && <label className="hours-note">Lời nhắn (không bắt buộc)<input value={note} maxLength={200} placeholder="Ví dụ: quên bấm giờ ra" onChange={(event) => setNote(event.target.value)} /></label>}
+      {!isAdmin && <label className="hours-note">Lời nhắn (không bắt buộc)<input value={note} maxLength={200} placeholder="Ví dụ: quên check-out" onChange={(event) => setNote(event.target.value)} /></label>}
       <p role="status">{isValid ? <><strong>{formatDuration(minutes)}</strong>, {formatPrice(getPay(shift, minutes, outAt))}{!isAdmin && " khi được xác nhận"}</> : "Giờ ra phải sau giờ vào"}</p>
       <div>
         <button className="button button-small" type="submit" disabled={isSaving || !isValid}>

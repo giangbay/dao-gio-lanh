@@ -984,53 +984,6 @@
   gap: 4px;
 }
 
-.today-shift {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 20px;
-  padding: 18px 20px;
-  border-radius: 20px;
-  background: var(--night);
-  color: #fff;
-}
-
-.today-shift + .today-shift {
-  margin-top: 10px;
-}
-
-.today-shift strong {
-  font: 740 26px/1.2 var(--display);
-  letter-spacing: -0.02em;
-}
-
-.today-shift p {
-  margin: 2px 0 0;
-  color: #c8d5ec;
-  font-variant-numeric: tabular-nums;
-}
-
-.today-shift .button {
-  min-width: 132px;
-  min-height: 54px;
-  background: var(--bulb);
-  color: var(--night);
-}
-
-.today-shift .button:disabled {
-  background: rgb(255 255 255 / 14%);
-  color: #c8d5ec;
-}
-
-.payroll-none {
-  margin: 0;
-  padding: 16px 18px;
-  border-radius: 16px;
-  background: var(--mist);
-  color: var(--muted);
-}
-
 .payroll-month {
   display: flex;
   flex-wrap: wrap;
@@ -1153,10 +1106,6 @@
     padding: 14px 10px 10px;
   }
 
-  .today-shift .button {
-    width: 100%;
-  }
-
   .payroll-month label {
     width: 100%;
   }
@@ -1186,4 +1135,200 @@
 
 .hours-form .hours-note {
   flex: 1 1 240px;
+}
+
+/* ---------- Chấm công: hôm nay và hai ngày tới ---------- */
+.attendance {
+  container: attendance / inline-size;
+  display: grid;
+  gap: 18px;
+  padding: 22px 24px 24px;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+  scroll-margin-top: 16px;
+}
+
+.attendance h2 {
+  font-size: 24px;
+}
+
+.attendance > header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.attendance > .button {
+  justify-self: start;
+}
+
+.attendance-days {
+  display: grid;
+  gap: 18px 20px;
+}
+
+.attendance-day h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.attendance-day h3::first-letter {
+  text-transform: uppercase;
+}
+
+.attendance-day[data-today] h3 {
+  color: var(--ink);
+}
+
+.attendance-day ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.clock-card {
+  display: grid;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--mist);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.clock-card:has(> .clock-face) {
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+}
+
+.clock-face {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--tone);
+  color: var(--night);
+  font: 750 17px/1 var(--sans);
+  grid-row: span 2;
+  place-items: center;
+}
+
+.clock-who {
+  display: grid;
+  min-width: 0;
+}
+
+.clock-who span {
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.clock-who strong {
+  font: 740 21px/1.25 var(--display);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.clock-state {
+  padding: 5px 11px;
+  border-radius: 12px;
+  background: var(--paper);
+  color: var(--muted);
+  font: 650 14px/1.35 var(--sans);
+}
+
+.clock-card[data-tone="ready"] .clock-state,
+.clock-card[data-tone="wait"] .clock-state {
+  background: var(--amber-soft);
+  color: #5c3a00;
+}
+
+.clock-card[data-tone="miss"] .clock-state {
+  background: #ffe1e1;
+  color: var(--danger);
+}
+
+.clock-card[data-tone="done"] .clock-state,
+.clock-card[data-tone="live"] .clock-state {
+  background: #d9f2df;
+  color: #14532d;
+}
+
+.clock-card > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.clock-card > p,
+.clock-bar,
+.clock-card > .button {
+  grid-column: 1 / -1;
+}
+
+.clock-card > .clock-face ~ p:not(.form-message) {
+  grid-column: 2 / -1;
+}
+
+.clock-bar {
+  height: 6px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(27 38 58 / 12%);
+}
+
+.clock-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #2c9a53;
+}
+
+.clock-card > .button {
+  min-height: 52px;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ca đang làm của chính mình: nền tối để nút Check-out nổi hẳn lên. */
+.clock-card[data-tone="live"]:has(> .button),
+.clock-card:has(> .button:not(:disabled)) {
+  background: var(--night);
+  color: #fff;
+}
+
+.clock-card:has(> .button:not(:disabled)) :is(.clock-who span, p:not(.form-message)) {
+  color: #c8d5ec;
+}
+
+.clock-card:has(> .button:not(:disabled)) .clock-bar {
+  background: rgb(255 255 255 / 18%);
+}
+
+.clock-card:has(> .button:not(:disabled)) .clock-bar i {
+  background: var(--bulb);
+}
+
+.clock-card > .button:not(:disabled) {
+  background: var(--bulb);
+  color: var(--night);
+}
+
+@container attendance (min-width: 720px) {
+  .attendance-days {
+    align-items: start;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .attendance {
+    padding: 20px 16px;
+  }
 }

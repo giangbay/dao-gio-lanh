@@ -11,10 +11,10 @@ export function sourceDigest() {
   const files = [
     ...readdirSync(join(appRoot, "src"), { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())
-      .map((entry) => join(entry.parentPath, entry.name)),
-    ...["index.html", "styles.css", "vite.config.js", "package-lock.json", "content/cafe-data.json"].map((file) => join(appRoot, file)),
+      .map((entry) => relative(appRoot, join(entry.parentPath, entry.name)).replaceAll("\\", "/")), // Windows và Linux phải ra cùng một mã
+    ...["index.html", "styles.css", "vite.config.js", "package-lock.json", "content/cafe-data.json"],
   ].sort();
   const hash = createHash("sha256");
-  for (const file of files) hash.update(relative(appRoot, file)).update("\0").update(readFileSync(file)).update("\0");
+  for (const file of files) hash.update(file).update("\0").update(readFileSync(join(appRoot, file))).update("\0");
   return hash.digest("hex");
 }

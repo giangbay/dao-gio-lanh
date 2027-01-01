@@ -47,7 +47,7 @@ Khung: màn hình gọi món và hoá đơn có khung riêng; đăng nhập, h�
 | Thực đơn tại bàn (mở từ mã QR trên bàn) | `/tai-ban` | `src/pages/table/TableMenuPage.jsx` | Menu | `table-menu.css` |
 | Hoá đơn | `/hoa-don/mã-đơn` | `src/pages/station/ReceiptPage.jsx` | Menu | `receipt.css` |
 | Đăng nhập | `/login` | `src/pages/auth/LoginPage.jsx` | Trang chủ | `site.css` |
-| Hồ sơ của tôi | `/ho-so` | `src/pages/auth/ProfilePage.jsx` | Menu, Tổng quan, Quản lý đơn, Sản phẩm, Lịch ca và bảng công | `site.css`, `profile.css` |
+| Hồ sơ của tôi | `/ho-so` | `src/pages/auth/ProfilePage.jsx` | Menu, Tổng quan, Quản lý đơn, Sản phẩm, Chấm công, lịch ca và bảng công | `site.css`, `profile.css` |
 
 ## Nhân viên
 
@@ -57,7 +57,7 @@ Khung: `WorkShell`, thêm `work-skin.css` cho mọi trang.
 |---|---|---|---|---|
 | Đơn hàng | `/orders` | `src/pages/OrdersPage.jsx` | Tạo đơn tại quầy | `work.css`, `counter.css` |
 | Tạo đơn tại quầy | `/orders/new` | `src/pages/counter/CounterPage.jsx` | — | `work.css`, `counter.css`, `item-sheet.css`, `receipt.css` |
-| Lịch ca và bảng công | `/shifts` | `src/pages/staff/StaffSchedulePage.jsx` | — | `work.css`, `shifts.css` |
+| Chấm công, lịch ca và bảng công | `/shifts` | `src/pages/staff/StaffSchedulePage.jsx`, chấm công ở `Attendance.jsx` | — | `work.css`, `shifts.css` |
 | Cộng đồng | `/chat` | `src/pages/ChatPage.jsx` | — | `work.css` |
 
 ## Quản trị
@@ -66,7 +66,7 @@ Khung: `WorkShell`, thêm `work-skin.css` cho mọi trang.
 
 | Trang | Địa chỉ | Tệp | Dẫn tới | CSS riêng |
 |---|---|---|---|---|
-| Tổng quan | `/admin` | `src/pages/admin/AdminDashboardPage.jsx` | Tạo đơn tại quầy, Sản phẩm, Lịch ca và bảng công, Doanh thu, Quản lý đơn, Lượt truy cập | `work.css`, `shop-floor.css` |
+| Tổng quan | `/admin` | `src/pages/admin/AdminDashboardPage.jsx` | Tạo đơn tại quầy, Sản phẩm, Chấm công, lịch ca và bảng công, Doanh thu, Quản lý đơn, Lượt truy cập | `work.css`, `shop-floor.css` |
 | Quản lý đơn | `/admin/orders` | `src/pages/admin/OrderManagementSection.jsx` | Tạo đơn tại quầy | `work.css`, `counter.css` |
 | Sản phẩm | `/admin/menu` | `src/pages/admin/AdminMenuSection.jsx` | Một món | `work.css`, `dish.css` |
 | Doanh thu | `/admin/revenue` | `src/pages/admin/AdminRevenuePage.jsx` | — | `work.css` |

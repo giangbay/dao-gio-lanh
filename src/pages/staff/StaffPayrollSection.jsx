@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchApi } from "../../api.js";
 import Icon from "../../components/common/Icon.jsx";
-import { formatDate, formatPrice } from "../../utils/format.js";
+import { formatPrice } from "../../utils/format.js";
 import { connectLive } from "../../utils/liveSocket.js";
-import { formatDuration, getMinutes, getPay, toClock, toMoment } from "../../utils/payroll.js";
+import { formatDuration, getMinutes, getPay, toMoment } from "../../utils/payroll.js";
 import WorkedShift from "./WorkedShift.jsx";
 
 const PAGE_SIZE = 12;
@@ -33,48 +33,6 @@ function useWorkedShifts(month, isAdmin) {
     });
   }, [load]);
   return { ...state, loading: state.month !== month, reload: load };
-}
-
-function useNow() {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  return now;
-}
-
-function countdown(milliseconds) {
-  const seconds = Math.max(0, Math.ceil(milliseconds / 1000));
-  return [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60].map((part) => String(part).padStart(2, "0")).join(":");
-}
-
-/** Ca hôm nay của nhân viên, với nút bấm vào và bấm ra. */
-function TodayShift({ shift, isSaving, onClock }) {
-  const now = useNow();
-  const start = new Date(toMoment(shift.shiftDate, shift.startTime));
-  const end = new Date(toMoment(shift.shiftDate, shift.endTime));
-  const message =
-    !shift.isApproved ? "Đang chờ quản trị viên duyệt lịch." :
-    shift.checkOutAt ? `Bạn đã làm ${formatDuration(getMinutes(shift))}, từ ${toClock(shift.checkInAt)} đến ${toClock(shift.checkOutAt)}.` :
-    shift.checkInAt ? `Bạn vào làm lúc ${toClock(shift.checkInAt)}. Nhớ bấm ra trước 0:00.` :
-    now >= end ? "Ca đã kết thúc mà chưa chấm công. Bạn bấm “Nhập giờ làm” ở danh sách bên dưới." :
-    now < start ? `Bấm vào làm được sau ${countdown(start - now)}.` : "Đã tới giờ làm.";
-  const action = !shift.isApproved || shift.checkOutAt ? null : shift.checkInAt ? "check-out" : now < end ? "check-in" : null;
-
-  return (
-    <article className="today-shift">
-      <div>
-        <strong>{shift.startTime}–{shift.endTime}</strong>
-        <p role="status">{message}</p>
-      </div>
-      {action && (
-        <button className="button" type="button" disabled={isSaving || (action === "check-in" && now < start)} onClick={() => onClock(shift, action)}>
-          {isSaving ? "Đang lưu…" : action === "check-in" ? "Vào làm" : "Ra về"}
-        </button>
-      )}
-    </article>
-  );
 }
 
 function StaffTotals({ staff }) {
@@ -109,8 +67,6 @@ export default function StaffPayrollSection({ isAdmin = false }) {
   // Ca hôm nay hết giờ là nằm ngay trong danh sách, để người quên chấm công nhập giờ luôn trong ngày.
   const isOver = (shift) => shift.shiftDate < today || ((shift.isCompleted || new Date(toMoment(shift.shiftDate, shift.endTime)) <= new Date()));
   const past = shifts.filter((shift) => !waitingIds.has(String(shift.id)) && isOver(shift)).sort(newestFirst);
-  const todayShifts = isAdmin ? [] : shifts.filter(({ shiftDate }) => shiftDate === today);
-  const nextShift = isAdmin ? null : shifts.find(({ shiftDate }) => shiftDate > today);
   const staff = useMemo(() => {
     const people = new Map();
     for (const shift of shifts.filter(({ isCompleted }) => isCompleted)) {
@@ -156,13 +112,13 @@ export default function StaffPayrollSection({ isAdmin = false }) {
     <section
       className="payroll"
       id="bang-cong"
-      data-section-label={isAdmin ? "Bảng công và lương" : "Chấm công của tôi"}
+      data-section-label={isAdmin ? "Bảng công và lương" : "Bảng công của tôi"}
       aria-labelledby="staff-payroll-title"
     >
       <header className="payroll-head">
         <div>
-          <h2 id="staff-payroll-title">{isAdmin ? "Bảng công và lương" : "Chấm công của tôi"}</h2>
-          <p>{isAdmin ? "Xem giờ thật rồi xác nhận. Ca đã xác nhận mới được tính lương." : "Bấm vào khi bắt đầu, bấm ra khi về. Quên bấm thì tự nhập giờ làm. Quản trị viên xác nhận xong ca mới được tính lương."}</p>
+          <h2 id="staff-payroll-title">{isAdmin ? "Bảng công và lương" : "Bảng công của tôi"}</h2>
+          <p>{isAdmin ? "Xem giờ thật rồi xác nhận. Ca đã xác nhận mới được tính lương." : "Quên check-in hay check-out thì bấm Nhập giờ làm. Quản trị viên xác nhận xong ca mới được tính lương."}</p>
         </div>
       </header>
       {loadError && <p className="form-message form-message-error" role="alert">{loadError}</p>}
@@ -173,18 +129,6 @@ export default function StaffPayrollSection({ isAdmin = false }) {
           <ul>{unconfirmed.map(row)}</ul>
         </section>
       )}
-      {!isAdmin && (
-        <section className="payroll-today" aria-label="Ca hôm nay">
-          {todayShifts.some(({ id }) => id === error.id) && <p className="form-message form-message-error" role="alert">{error.message}</p>}
-          {todayShifts.map((shift) => (
-            <TodayShift key={shift.id} shift={shift} isSaving={savingId === shift.id} onClock={(target, action) => run(target, () => fetchApi(`/staff-shifts/${target.id}/${action}`, { method: "POST" }))} />
-          ))}
-          {!loading && todayShifts.length === 0 && (
-            <p className="payroll-none">Hôm nay bạn không có ca.{nextShift && ` Ca tới: ${formatDate(nextShift.shiftDate, { weekday: "long", day: "numeric", month: "numeric" })}, ${nextShift.startTime}.`}</p>
-          )}
-        </section>
-      )}
-
       <div className="payroll-month">
         <label>Tháng<input type="month" value={month} max={today.slice(0, 7)} onChange={(event) => { if (event.target.value) setMonth(event.target.value); setLimit(PAGE_SIZE); }} /></label>
         <dl>

@@ -8,6 +8,7 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import { SCHEDULE_WEEKS, THIS_WEEK } from "../../data/shifts.js";
 import { vietnamNow } from "../../utils/payroll.js";
 import { useShiftNotifications } from "../../context/ShiftNotificationContext.jsx";
+import Attendance from "./Attendance.jsx";
 import ShiftChanges from "./ShiftChanges.jsx";
 import ShiftSheet from "./ShiftSheet.jsx";
 import StaffPayrollSection from "./StaffPayrollSection.jsx";
@@ -97,7 +98,13 @@ function StaffScheduleContent({ user }) {
 
   useEffect(() => {
     const socket = io();
-    socket.on("connect", () => setRealtimeError(""));
+    let wasConnected = false;
+    socket.on("connect", () => {
+      setRealtimeError("");
+      // Điện thoại tắt màn hình là mất kết nối: mở lại thì tải lịch mới, kẻo ca vừa được duyệt vẫn hiện "Chờ duyệt".
+      if (wasConnected) fetchApi("/staff-shifts").then(setShifts).catch(() => {});
+      wasConnected = true;
+    });
     socket.on("connect_error", () => {
       setRealtimeError("Không thể kết nối cập nhật lịch trực tiếp.");
     });
@@ -335,6 +342,8 @@ function StaffScheduleContent({ user }) {
             <Link className="button button-outline" to="/shifts#bang-cong"><Icon name="payroll" />Bảng công</Link>
           </div>
         </header>
+
+        {!error && <Attendance shifts={shifts} user={user} loading={loading} onChange={(updated) => setShifts((existing) => existing.map((shift) => (String(shift.id) === String(updated.id) ? { ...shift, ...updated } : shift)))} />}
 
         <div className="shift-workspace">
           <section className="shift-board" id="lich-ca-trong-tuan" data-section-label="Lịch ca" aria-labelledby="shift-board-title">

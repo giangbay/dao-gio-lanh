@@ -13,9 +13,9 @@ export function stateOf(shift, slot) {
   if (shift.isCompleted) return { tone: "done", text: "Đã tính công" };
   if (shift.claimedInAt) return { tone: "wait", text: "Đã khai giờ, chờ xác nhận" };
   if (shift.checkOutAt) return { tone: "wait", text: `Làm ${toClock(shift.checkInAt)} đến ${toClock(shift.checkOutAt)}, chờ xác nhận` };
-  if (shift.checkInAt) return slot.day.isPast ? { tone: "miss", text: "Quên bấm ra" } : { tone: "live", text: `Đang làm từ ${toClock(shift.checkInAt)}` };
+  if (shift.checkInAt) return slot.day.isPast ? { tone: "miss", text: "Quên check-out" } : { tone: "live", text: `Đang làm từ ${toClock(shift.checkInAt)}` };
   if (slot.isEnded) return { tone: "miss", text: "Chưa có giờ làm" };
-  return slot.isLive ? { tone: "miss", text: "Chưa bấm vào làm" } : { tone: "ready", text: "Đã duyệt" };
+  return slot.isLive ? { tone: "miss", text: "Chưa check-in" } : { tone: "ready", text: "Đã duyệt" };
 }
 
 function Person({ shift, slot }) {

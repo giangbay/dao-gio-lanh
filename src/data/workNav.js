@@ -22,7 +22,9 @@ export const ADMIN_NAV = [
   {
     title: "Nhân sự",
     links: [
-      { to: "/shifts", label: "Lịch ca và bảng công", icon: "calendar" },
+      { to: "/shifts#cham-cong", label: "Chấm công", icon: "clock" },
+      { to: "/shifts", label: "Lịch ca", icon: "calendar", end: true },
+      { to: "/shifts#bang-cong", label: "Bảng công và lương", icon: "payroll" },
       { to: "/admin/staff", label: "Thêm nhân viên", icon: "staff" },
       { to: "/admin/accounts", label: "Tài khoản", icon: "user" },
     ],
@@ -45,6 +47,7 @@ export const STAFF_NAV = [
     links: [
       { to: "/orders", label: "Đơn hàng", icon: "orders", badge: "orders", end: true, also: [/^\/orders\/\d+\/edit$/] },
       { to: "/orders/new", label: "Tạo đơn", icon: "receipt" },
+      { to: "/shifts#cham-cong", label: "Chấm công", icon: "clock" },
       { to: "/shifts", label: "Đăng ký ca", icon: "calendar", end: true },
       { to: "/shifts#bang-cong", label: "Bảng công", icon: "payroll" },
       { to: "/chat", label: "Cộng đồng", icon: "chat" },
@@ -55,7 +58,7 @@ export const STAFF_NAV = [
 // Thanh dưới trên điện thoại: bốn trang hay dùng nhất, "Tạo đơn" nằm giữa.
 export const MAIN_TAB = "/orders/new";
 export const ADMIN_TABS = ["/admin", "/admin/orders", MAIN_TAB, "/admin/menu"];
-export const STAFF_TABS = ["/orders", "/shifts", MAIN_TAB, "/shifts#bang-cong"];
+export const STAFF_TABS = ["/orders", "/shifts", MAIN_TAB, "/shifts#cham-cong"];
 
 export const QUICK_ACTIONS = [
   { to: "/admin/menu?them=1", label: "Thêm món mới", icon: "plus" },
