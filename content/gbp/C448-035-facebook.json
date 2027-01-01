@@ -1,0 +1,150 @@
+{
+ "ngay": "2027-01-05",
+ "buoi": "chieu",
+ "kenh": "facebook",
+ "dang": "bo-hinh",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "nen": "vang",
+   "chu": "*Đúng hay sai?* 4 câu về cà phê",
+   "phu": "Đoán trước rồi hãy quẹt.",
+   "co": 112,
+   "canh": [
+    {
+     "ai": "phin",
+     "x": -170,
+     "y": 0,
+     "s": 0.8,
+     "mat": "lim",
+     "mieng": "meu"
+    },
+    {
+     "ai": "ly",
+     "x": 190,
+     "y": 10,
+     "s": 0.85,
+     "mat": "tron",
+     "mieng": "o",
+     "tay": "chong",
+     "lop": [
+      [
+       "#6b3f22",
+       0.94
+      ],
+      [
+       "#8a5a35",
+       0.06
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "khung": "motCau",
+   "nen": "menNhat",
+   "chu": "Decaf là hết sạch caffeine.\n*Sai.*",
+   "phu": "Một cốc 240 ml vẫn còn khoảng 2 đến 15 mg.",
+   "co": 96,
+   "canh": [
+    {
+     "ai": "coc",
+     "x": 0,
+     "y": 10,
+     "s": 0.95,
+     "mat": "luom",
+     "mieng": "cuoi",
+     "mau": "#e0332e"
+    }
+   ]
+  },
+  {
+   "khung": "motCau",
+   "nen": "#ffd8d4",
+   "chu": "Cà phê giúp tỉnh rượu.\n*Sai.*",
+   "phu": "Bớt buồn ngủ thôi, vẫn say. Gọi xe về nhé.",
+   "co": 96,
+   "canh": [
+    {
+     "ai": "coLat",
+     "x": 0,
+     "y": 0,
+     "s": 0.95,
+     "mat": "x",
+     "mieng": "luoi",
+     "nghieng": 26
+    }
+   ]
+  },
+  {
+   "khung": "motCau",
+   "nen": "#cfe8d5",
+   "chu": "Ly nào cũng ngần ấy caffeine.\n*Sai.*",
+   "phu": "Hai ly cùng cỡ có thể chênh nhau gấp đôi.",
+   "co": 96,
+   "canh": [
+    {
+     "ai": "ly",
+     "x": -165,
+     "y": 10,
+     "s": 0.8,
+     "mat": "nham",
+     "tay": "",
+     "lop": [
+      [
+       "#c08a5a",
+       0.94
+      ],
+      [
+       "#e2bd95",
+       0.06
+      ]
+     ]
+    },
+    {
+     "ai": "ly",
+     "x": 165,
+     "y": 10,
+     "s": 0.8,
+     "mat": "sao",
+     "mieng": "ha",
+     "tay": "",
+     "lop": [
+      [
+       "#6b3f22",
+       0.94
+      ],
+      [
+       "#8a5a35",
+       0.06
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "khung": "motCau",
+   "nen": "#ffe0b8",
+   "chu": "Cà phê muối có muối.\n*Đúng.*",
+   "phu": "Câu này cho điểm. Ở quán 35k một ly.",
+   "co": 96,
+   "canh": [
+    {
+     "ai": "loMuoi",
+     "x": -170,
+     "y": 20,
+     "s": 0.85
+    },
+    {
+     "ai": "ly",
+     "x": 170,
+     "y": 0,
+     "s": 0.85,
+     "mat": "mo",
+     "mieng": "ha",
+     "tay": "gio"
+    }
+   ]
+  }
+ ]
+}

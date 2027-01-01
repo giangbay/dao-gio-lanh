@@ -1,0 +1,49 @@
+{
+ "ngay": "2027-01-06",
+ "buoi": "sang",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "#ffd8d4",
+   "chu": "Một tờ *50k*,\nhai người\nhai ly",
+   "phu": "Mỗi người một ly 25k. Hai nước chanh thì 40k.",
+   "canh": [
+    {
+     "ai": "ly",
+     "x": -145,
+     "y": 30,
+     "s": 0.92,
+     "mat": "sao",
+     "mieng": "ha",
+     "tay": "gio",
+     "lop": [
+      [
+       "#f2a0a8",
+       0.8
+      ],
+      [
+       "#ffd9dc",
+       0.2
+      ]
+     ],
+     "da": true,
+     "ongHut": "#1d4fa3"
+    },
+    {
+     "ai": "coc",
+     "x": 170,
+     "y": 60,
+     "s": 0.8,
+     "mat": "mo",
+     "mieng": "cuoi",
+     "mau": "#1d4fa3",
+     "tay": ""
+    }
+   ]
+  }
+ ]
+}

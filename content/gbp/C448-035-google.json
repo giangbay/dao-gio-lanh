@@ -1,0 +1,32 @@
+{
+ "ngay": "2027-01-05",
+ "buoi": "chieu",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "#ffe0b8",
+   "chu": "Chiều rồi,\n*không*\ncà phê",
+   "phu": "Trà hoa cúc 25k, trà gừng 25k, dưa hấu 30k.",
+   "canh": [
+    {
+     "ai": "coc",
+     "x": 0,
+     "y": 50,
+     "s": 0.95,
+     "mat": "nham",
+     "mieng": "cuoi",
+     "mau": "#7fb069"
+    },
+    {
+     "ve": "<ellipse cx=\"0\" cy=\"-60\" rx=\"22\" ry=\"40\" fill=\"#fff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(0)\"/><ellipse cx=\"0\" cy=\"-60\" rx=\"22\" ry=\"40\" fill=\"#fff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(45)\"/><ellipse cx=\"0\" cy=\"-60\" rx=\"22\" ry=\"40\" fill=\"#fff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(90)\"/><ellipse cx=\"0\" cy=\"-60\" rx=\"22\" ry=\"40\" fill=\"#fff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(135)\"/><ellipse cx=\"0\" cy=\"-60\" rx=\"22\" ry=\"40\" fill=\"#fff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(180)\"/><ellipse cx=\"0\" cy=\"-60\" rx=\"22\" ry=\"40\" fill=\"#fff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(225)\"/><ellipse cx=\"0\" cy=\"-60\" rx=\"22\" ry=\"40\" fill=\"#fff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(270)\"/><ellipse cx=\"0\" cy=\"-60\" rx=\"22\" ry=\"40\" fill=\"#fff\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" transform=\"rotate(315)\"/><circle r=\"34\" fill=\"#ffc94d\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+     "x": 190,
+     "y": -190
+    }
+   ]
+  }
+ ]
+}

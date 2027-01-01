@@ -1,0 +1,23 @@
+{
+ "ngay": "2027-01-05",
+ "buoi": "trua",
+ "kenh": "google",
+ "dang": "chuyen-quan",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "menNhat",
+   "chu": "Tan học,\nvẫn *phố\nTây Sơn*",
+   "phu": "169 Công đoàn, 175 Thủy lợi, 448 là quán.",
+   "canh": [
+    {
+     "ve": "<path d=\"M0 -250V330\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"22\"/><g transform=\"translate(-20 -190) rotate(-4)\"><rect x=\"-130\" y=\"-74\" width=\"260\" height=\"148\" rx=\"18\" fill=\"#7fb069\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-114\" y=\"-58\" width=\"228\" height=\"116\" rx=\"10\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\"/><text y=\"34\" text-anchor=\"middle\" font-size=\"96\" font-weight=\"800\" fill=\"#fff\">169</text></g><g transform=\"translate(30 -10) rotate(3)\"><rect x=\"-130\" y=\"-74\" width=\"260\" height=\"148\" rx=\"18\" fill=\"#e8743b\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-114\" y=\"-58\" width=\"228\" height=\"116\" rx=\"10\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\"/><text y=\"34\" text-anchor=\"middle\" font-size=\"96\" font-weight=\"800\" fill=\"#fff\">175</text></g><g transform=\"translate(0 170) rotate(-2)\"><rect x=\"-130\" y=\"-74\" width=\"260\" height=\"148\" rx=\"18\" fill=\"#1d4fa3\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-114\" y=\"-58\" width=\"228\" height=\"116\" rx=\"10\" fill=\"none\" stroke=\"#fff\" stroke-width=\"6\"/><text y=\"34\" text-anchor=\"middle\" font-size=\"96\" font-weight=\"800\" fill=\"#fff\">448</text></g>",
+     "x": 20,
+     "y": 0
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "ngay": "2027-01-06",
+ "buoi": "sang",
+ "kenh": "facebook",
+ "dang": "meme",
+ "hinh": [
+  {
+   "khung": "haiKhung",
+   "khungHinh": [
+    {
+     "nen": "menNhat",
+     "moc": "Lúc vào quán",
+     "co": 82,
+     "chu": "Một ly thôi rồi về.",
+     "canh": [
+      {
+       "ai": "coLat",
+       "x": -70,
+       "mat": "luom",
+       "mieng": "ngang"
+      },
+      {
+       "ai": "ly",
+       "x": 185,
+       "y": 75,
+       "s": 0.52,
+       "tay": "",
+       "mat": "mo",
+       "lop": [
+        [
+         "#d9b48a",
+         0.85
+        ],
+        [
+         "#fff6e2",
+         0.15
+        ]
+       ]
+      }
+     ],
+     "nenVe": "<path d=\"M-250 196q120 -9 250 0t250 0\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+    },
+    {
+     "nen": "vang",
+     "moc": "Mười phút sau",
+     "co": 82,
+     "chu": "Cho thêm đĩa hướng dương ạ.",
+     "canh": [
+      {
+       "ai": "coLat",
+       "x": -80,
+       "mat": "sao",
+       "mieng": "ha",
+       "nghieng": -8
+      },
+      {
+       "ve": "<g transform=\"translate(-52 0) rotate(-30)\"><path d=\"M0 -34Q20 0 0 20Q-20 0 0 -34z\" fill=\"#3b3f4f\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"5\"/><path d=\"M0 -22V8\" stroke=\"#fffaf0\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><g transform=\"translate(-18 -16) rotate(10)\"><path d=\"M0 -34Q20 0 0 20Q-20 0 0 -34z\" fill=\"#3b3f4f\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"5\"/><path d=\"M0 -22V8\" stroke=\"#fffaf0\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><g transform=\"translate(20 -14) rotate(-14)\"><path d=\"M0 -34Q20 0 0 20Q-20 0 0 -34z\" fill=\"#3b3f4f\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"5\"/><path d=\"M0 -22V8\" stroke=\"#fffaf0\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><g transform=\"translate(54 0) rotate(28)\"><path d=\"M0 -34Q20 0 0 20Q-20 0 0 -34z\" fill=\"#3b3f4f\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"5\"/><path d=\"M0 -22V8\" stroke=\"#fffaf0\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><g transform=\"translate(0 -40) rotate(0)\"><path d=\"M0 -34Q20 0 0 20Q-20 0 0 -34z\" fill=\"#3b3f4f\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"5\"/><path d=\"M0 -22V8\" stroke=\"#fffaf0\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><g transform=\"translate(-34 -34) rotate(-20)\"><path d=\"M0 -34Q20 0 0 20Q-20 0 0 -34z\" fill=\"#3b3f4f\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"5\"/><path d=\"M0 -22V8\" stroke=\"#fffaf0\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><g transform=\"translate(36 -36) rotate(22)\"><path d=\"M0 -34Q20 0 0 20Q-20 0 0 -34z\" fill=\"#3b3f4f\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"5\"/><path d=\"M0 -22V8\" stroke=\"#fffaf0\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><path d=\"M-100 14H100Q92 112 0 116Q-92 112 -100 14z\" fill=\"#e0332e\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+       "x": 168,
+       "y": 84,
+       "s": 0.78
+      }
+     ],
+     "nenVe": "<path d=\"M-250 196q120 -9 250 0t250 0\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+    }
+   ]
+  }
+ ]
+}

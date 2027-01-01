@@ -1,0 +1,17 @@
+{
+ "ngay": "2027-01-06",
+ "buoi": "chieu",
+ "kenh": "facebook",
+ "dang": "hoat-hoa",
+ "phim": {
+  "ten": "canhPhin",
+  "mo": "Canh phin.",
+  "chu": [
+   "Giọt 1.",
+   "Giọt 2.",
+   "Giọt 3."
+  ],
+  "cuoi": "Giọt 448.",
+  "loi": "Ngon thì phải chờ."
+ }
+}

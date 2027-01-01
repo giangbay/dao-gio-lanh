@@ -1,0 +1,18 @@
+{
+ "ngay": "2027-01-05",
+ "buoi": "trua",
+ "kenh": "facebook",
+ "dang": "chuyen-quan",
+ "hinh": [
+  {
+   "anh": "public/photos/quan-tang-1.jpg",
+   "kho": "doc",
+   "cat": [
+    110,
+    380,
+    976,
+    1220
+   ]
+  }
+ ]
+}

@@ -437,5 +437,17 @@
   "them-trai-cay-mua-dong-mien-bac": [0.42, 0.39],
   "bia-cach-bao-quan-ca-phe-bot": [0.31, 0.55],
   "giua-cach-bao-quan-ca-phe-bot": [0.44, 0.4],
-  "them-cach-bao-quan-ca-phe-bot": [0.45, 0.52]
+  "them-cach-bao-quan-ca-phe-bot": [0.45, 0.52],
+  "bia-quan-cafe-gan-dai-hoc-thuy-loi": [0.54, 0.5],
+  "giua-quan-cafe-gan-dai-hoc-thuy-loi": [0.38, 0.45],
+  "them-quan-cafe-gan-dai-hoc-thuy-loi": [0.64, 0.64],
+  "bia-hieu-lam-ve-ca-phe": [0.33, 0.51],
+  "giua-hieu-lam-ve-ca-phe": [0.47, 0.45],
+  "them-hieu-lam-ve-ca-phe": [0.42, 0.42],
+  "bia-cach-lam-sinh-to-bo-khong-bi-dang": [0.58, 0.5],
+  "giua-cach-lam-sinh-to-bo-khong-bi-dang": [0.5, 0.48],
+  "them-cach-lam-sinh-to-bo-khong-bi-dang": [0.38, 0.45],
+  "bia-ba-ca-phe-lam-gi": [0.65, 0.48],
+  "giua-ba-ca-phe-lam-gi": [0.52, 0.53],
+  "them-ba-ca-phe-lam-gi": [0.53, 0.39]
 }

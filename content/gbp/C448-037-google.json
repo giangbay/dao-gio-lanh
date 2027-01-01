@@ -1,0 +1,23 @@
+{
+ "ngay": "2027-01-06",
+ "buoi": "chieu",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "menNhat",
+   "chu": "Uống xong,\n*giữ bã*.",
+   "phu": "Cà phê đen 22k, nâu 25k ở 448 Tây Sơn.",
+   "canh": [
+    {
+     "ve": "<path d=\"M0 20V-120\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0 -40q-130 10 -130 -110q120 -6 130 110zM0 -90q110 0 120 -120q-116 4 -120 120z\" fill=\"#7fb069\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-120 20H120L92 220H-92z\" fill=\"#e8743b\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-140\" y=\"-4\" width=\"280\" height=\"56\" rx=\"12\" fill=\"#e8743b\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-118 -4q118 -40 236 0\" fill=\"#6b3f22\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+     "x": 20,
+     "y": 30
+    }
+   ]
+  }
+ ]
+}

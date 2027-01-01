@@ -17,7 +17,7 @@ Quán viết thư này để bạn đỡ phải đoán. Nói chuyện tiền tr�
 
 Nếu đây là lần đầu hai bạn gặp nhau, quán khuyên thật lòng là ngồi quầy bar tầng 1. Buổi hẹn đầu mà ngồi cạnh nhau ở quầy bar thường dễ nói chuyện hơn ngồi đối diện. Không phải nhìn thẳng vào nhau suốt. Lúc bí chuyện thì có người pha chế để xem, có kệ búp bê lật đật để hỏi một câu bâng quơ.
 
-Nếu đã quen nhau rồi, lên tầng 2. Ở đó có sofa xanh, tường gạch và một cây hoa đào trang trí giữa phòng. Dựa lưng được, ngồi lâu được. Tầng này cũng có bàn dài cho nhóm, nên hôm nào có hội bạn kéo tới thì sẽ rôm rả.
+Nếu đã quen nhau rồi, lên tầng 2. Ở đó có sofa xanh, tường gạch và một cây hoa đào trang trí cạnh tường. Dựa lưng được, ngồi lâu được. Tầng này cũng có bàn dài cho nhóm, nên hôm nào có hội bạn kéo tới thì sẽ rôm rả.
 
 Còn nếu hai bạn thích đứng cạnh nhau nhìn xuống đường mà không cần nói gì, mở cửa kính lùa ra ban công. Đầu tháng 1 trời lạnh, nhắc nhau mang áo khoác. Câu đó cũng là một câu quan tâm rồi.
 

@@ -1,0 +1,29 @@
+{
+ "ngay": "2027-01-05",
+ "buoi": "sang",
+ "kenh": "facebook",
+ "dang": "diem-danh",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "nen": "#ffd8d4",
+   "chu": "Mai thi, tối nay *mới mở sách*.",
+   "phu": "Còn mấy chương, khai thật ở dưới.",
+   "canh": [
+    {
+     "ai": "coLat",
+     "x": 0,
+     "y": -40,
+     "s": 0.95,
+     "mat": "tron",
+     "mieng": "run",
+     "moHoi": true,
+     "nghieng": -6
+    },
+    {
+     "ve": "<g transform=\"translate(0 150)\"><path d=\"M0 0Q-90 -46 -190 -14V112Q-90 80 0 126Q90 80 190 112V-14Q90 -46 0 0z\" fill=\"#fffaf0\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0 0V126M-150 24q60 -14 112 6M-150 62q60 -14 112 6M150 24q-60 -14 -112 6M150 62q-60 -14 -112 6\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>"
+    }
+   ]
+  }
+ ]
+}
