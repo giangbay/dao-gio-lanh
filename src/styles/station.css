@@ -719,6 +719,11 @@
   white-space: nowrap;
 }
 
+.station-ticket > .waiting-orders {
+  width: auto;
+  margin: 0 22px 8px;
+}
+
 .station-ticket .ticket-empty {
   margin: auto;
 }

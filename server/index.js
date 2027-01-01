@@ -29,7 +29,7 @@ import { sendOrderMail } from "./services/mailer.js";
 import { createPages } from "./lib/pages.js";
 import { UPLOADS_DIR } from "./lib/paths.js";
 import { createContentRouter } from "./routes/content.js";
-import { changeStatus, CLIENT_KEY, CUSTOMER_STATUS, getOrderByClientKey, NEXT_STATUSES, ORDER_STATUS, PAID_AMOUNT, priceItems, recordPayment, saveOrder, undoPayment } from "./services/orders.js";
+import { changeStatus, CLIENT_KEY, CUSTOMER_STATUS, getOrderByClientKey, NEXT_STATUSES, ORDER_STATUS, PAID_AMOUNT, priceItems, recordPayment, resendOrder, saveOrder, undoPayment } from "./services/orders.js";
 import { createCounterRouter } from "./routes/counter.js";
 import { createDashboardRouter, UNCONFIRMED_SHIFTS } from "./routes/dashboard.js";
 import { createObjectRouter } from "./routes/object.js";
@@ -813,7 +813,10 @@ app.post(
     // Khách bấm hai lần hoặc gửi lại sau khi rớt mạng: trả về đúng đơn đã nhận.
     const sentOrder = clientKey ? await getOrderByClientKey(clientKey) : null;
     if (sentOrder) {
-      response.json({ id: sentOrder.id, status: sentOrder.status, total: sentOrder.total });
+      response.json(await resendOrder(sentOrder, {
+        items: request.body.items, toppings: request.body.toppings, fulfillment, note,
+        tableNumber: fulfillment === "dine_in" ? tableNumber : "",
+      }));
       return;
     }
     const ordering = await getOrderingState();

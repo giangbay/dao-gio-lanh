@@ -1129,6 +1129,38 @@
   min-width: 220px;
 }
 
+/* Đơn đã gửi còn đang chờ, nhắc trên đầu giỏ khi khách gọi thêm (WaitingOrders.jsx). */
+.waiting-orders {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.waiting-orders > * {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--plate-soft);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+.waiting-orders > button {
+  cursor: pointer;
+}
+
+.waiting-orders > .is-ready {
+  background: var(--leaf-soft);
+  color: var(--leaf);
+}
+
 .order-confirmation-mark {
   display: grid;
   width: 72px;

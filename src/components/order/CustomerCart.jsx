@@ -5,6 +5,7 @@ import { formatPrice } from "../../utils/format.js";
 import { tableLabel } from "../../utils/tableLabel.js";
 import Icon from "../common/Icon.jsx";
 import ReceiptButton from "./ReceiptButton.jsx";
+import WaitingOrders from "./WaitingOrders.jsx";
 import { focusStyle } from "../../utils/photoFocus.js";
 
 const STATUS_MESSAGES = {
@@ -26,7 +27,7 @@ function Quantity({ name, value, max = 20, onChange }) {
   );
 }
 
-function OrderSent({ cart, anotherLabel }) {
+function OrderSent({ cart, anotherLabel, onMore }) {
   const { result } = cart;
   const isDineIn = result.fulfillment === "dine_in";
   const message = result.status === "ready" && isDineIn
@@ -35,8 +36,9 @@ function OrderSent({ cart, anotherLabel }) {
   return (
     <div className="customer-order-thank-you" role="status">
       <span className={`order-confirmation-mark${result.status === "ready" ? " is-ready" : ""}`} aria-hidden="true"><Icon name="check" /></span>
-      <h3>{cart.resultHasProducts ? "Cảm ơn bạn đã đặt hàng!" : "Cảm ơn bạn đã đặt món!"}</h3>
+      <h3>{result.includesProducts ? "Cảm ơn bạn đã đặt hàng!" : "Cảm ơn bạn đã đặt món!"}</h3>
       <p className="customer-order-status">{message}</p>
+      {cart.error && <p className="form-message form-message-error" role="alert">{cart.error}</p>}
       <p>Tổng đơn: {formatPrice(result.total)}</p>
       {!FINISHED.includes(result.status) && (
         <p>
@@ -46,8 +48,9 @@ function OrderSent({ cart, anotherLabel }) {
         </p>
       )}
       {result.clientKey && result.status !== "cancelled" && <ReceiptButton clientKey={result.clientKey}>Xem hoá đơn</ReceiptButton>}
-      <button className="button" type="button" onClick={cart.finish}>
-        {anotherLabel ?? (cart.resultHasProducts ? "Tiếp tục mua sắm" : "Tiếp tục xem menu")}
+      <WaitingOrders orders={cart.waiting} />
+      <button className="button" type="button" onClick={() => { cart.finish(); onMore?.(); }}>
+        {anotherLabel ?? (result.includesProducts ? "Tiếp tục mua sắm" : "Tiếp tục xem menu")}
       </button>
     </div>
   );
@@ -77,14 +80,15 @@ function ContactFields({ cart, id }) {
 }
 
 /** Giỏ hàng của khách: dùng trong ngăn kéo trên website và ở cột phải của màn hình gọi món. */
-export default function CustomerCart({ anotherLabel }) {
+export default function CustomerCart({ anotherLabel, onMore }) {
   const { cart, table, leaveTable } = useOrder();
   const id = useId(); // giỏ có thể hiện ở hai chỗ cùng lúc: ngăn kéo và điện thoại ở trang Cách đặt món
-  if (cart.result) return <OrderSent cart={cart} anotherLabel={anotherLabel} />;
+  if (cart.result) return <OrderSent cart={cart} anotherLabel={anotherLabel} onMore={onMore} />;
 
   return (
     <form className="cart-form" onSubmit={cart.submit}>
       <div className="cart-scroll customer-order-form">
+        <WaitingOrders orders={cart.waiting} />
         <div className="customer-order-items">
           {cart.items.map((item) => (
             <div className="customer-order-item" key={item.id}>

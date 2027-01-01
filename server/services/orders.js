@@ -21,6 +21,35 @@ export async function getOrderByClientKey(clientKey) {
   return order && { id: Number(order.id), status: order.status, total: Number(order.total), payment: order.payment };
 }
 
+/** Nội dung một đơn theo dạng khách gửi lên, để so với lần gửi lại. */
+async function getOrderContents(id) {
+  const order = await one("SELECT fulfillment, table_number AS tableNumber, note FROM orders WHERE id = ?", [id]);
+  const lines = await many("SELECT menu_item_id AS menuItemId, item_name AS name, quantity FROM order_items WHERE order_id = ? ORDER BY id", [id]);
+  const isTopping = ({ menuItemId, name }) => menuItemId === null && name === TOPPING_NAME;
+  return {
+    fulfillment: order.fulfillment, tableNumber: order.tableNumber ?? "", note: order.note ?? "",
+    items: lines.filter((line) => !isTopping(line)).map(({ menuItemId, quantity }) => ({ menuItemId: menuItemId && Number(menuItemId), quantity: Number(quantity) })),
+    toppings: lines.filter(isTopping).reduce((sum, { quantity }) => sum + Number(quantity), 0),
+  };
+}
+
+/**
+ * Khách gửi lại cùng khoá. Y nguyên lần trước (bấm hai lần, rớt mạng) thì trả về đơn đã nhận; đã đổi món,
+ * topping, ghi chú hay chỗ nhận thì báo lỗi kèm đơn đã nhận, để phần mới không bị bỏ đi mà khách không biết.
+ */
+export async function resendOrder(sentOrder, { items, toppings, fulfillment, tableNumber, note }) {
+  const sent = await getOrderContents(sentOrder.id);
+  const wanted = new Map((Array.isArray(items) ? items : []).map((item) => [item?.menuItemId, item?.quantity]));
+  const isSame =
+    wanted.size === sent.items.length && sent.items.every(({ menuItemId, quantity }) => wanted.get(menuItemId) === quantity) &&
+    (toppings ?? 0) === sent.toppings && fulfillment === sent.fulfillment && tableNumber === sent.tableNumber && note === sent.note;
+  const { id, status, total } = sentOrder;
+  if (isSame) return { id, status, total };
+  throw userError(409, `Quán đã nhận đơn #${id} ở lần gửi trước, chưa có phần bạn vừa đổi. Bạn tải lại trang rồi gửi lại nhé.`, {
+    sentOrder: { id, status, total, fulfillment: sent.fulfillment, table: sent.tableNumber, items: sent.items, toppings: sent.toppings },
+  });
+}
+
 /** Kiểm tra danh sách món rồi tính giá theo menu. Giá và tổng tiền gửi kèm từ trình duyệt đều bị bỏ qua. */
 export async function priceItems(requested, { maxQuantity = 20, toppings = 0 } = {}) {
   if (!Array.isArray(requested) || requested.length < 1 || requested.length > 30) {

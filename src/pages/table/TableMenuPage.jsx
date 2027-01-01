@@ -119,7 +119,7 @@ export default function TableMenuPage() {
       )}
       {isCartOpen && hasSomething && (
         <Drawer className="cart" title={cart.result ? `Đơn #${cart.result.id}` : table ? `Đơn của ${tableTitle(table.name).toLowerCase()}` : "Đơn của bạn"} onClose={() => setIsCartOpen(false)}>
-          <CustomerCart />
+          <CustomerCart onMore={() => setIsCartOpen(false)} />
         </Drawer>
       )}
     </main>

@@ -55,6 +55,26 @@ test("gui lai cung khoa: bấm hai lần hoặc gửi lại sau khi rớt mạng
   assert.equal((await place(order({ clientKey: "khoa-sai" }))).status, 400);
 });
 
+test("gửi lại cùng khoá mà đã đổi món: báo đơn nào đã nhận, không lặng lẽ bỏ phần khách vừa thêm", async () => {
+  const [brown, salt] = [find("Cà phê nâu").id, find("Cà phê muối").id];
+  const body = order({ items: [{ menuItemId: brown, quantity: 1 }], toppings: 1, note: "ít đá" });
+  const first = (await place(body)).data;
+  const changed = { ...body, items: [...body.items, { menuItemId: salt, quantity: 1 }] };
+  const result = await place(changed);
+  assert.equal(result.status, 409, JSON.stringify(result.data));
+  assert.match(result.data.error, new RegExp(`#${first.id}`));
+  assert.deepEqual(result.data.sentOrder, {
+    id: first.id, status: "pending", total: 30000, fulfillment: "takeaway", table: "",
+    items: [{ menuItemId: brown, quantity: 1 }], toppings: 1,
+  });
+  for (const change of [{ toppings: 2 }, { note: "không đường" }, { fulfillment: "dine_in", tableNumber: "4" }, { items: [{ menuItemId: brown, quantity: 2 }] }]) {
+    assert.equal((await place({ ...body, ...change })).status, 409, JSON.stringify(change));
+  }
+  assert.equal((await place({ ...body, note: "  ít đá " })).data.id, first.id, "gửi lại y nguyên thì vẫn trả về đơn cũ");
+  const [{ count }] = await app.query("SELECT COUNT(*) AS count FROM orders WHERE client_key = ?", [body.clientKey]);
+  assert.equal(Number(count), 1);
+});
+
 test("khách theo dõi đơn bằng khoá của mình, người khác không đoán được", async () => {
   const clientKey = randomUUID();
   const { data } = await app.api("/api/orders", { method: "POST", body: order({ clientKey }) });

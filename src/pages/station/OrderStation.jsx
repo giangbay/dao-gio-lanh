@@ -1,12 +1,15 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import CustomerCart from "../../components/order/CustomerCart.jsx";
 import EmptyTicket from "../../components/order/EmptyTicket.jsx";
+import WaitingOrders from "../../components/order/WaitingOrders.jsx";
 import Icon from "../../components/common/Icon.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useOrder } from "../../context/OrderContext.jsx";
 import { useSite } from "../../context/SiteContext.jsx";
 import { useStaffOrders } from "../../context/StaffOrdersContext.jsx";
 import { useMenu } from "../../hooks/useMenu.js";
+import { SHORT_STATUS } from "../../utils/sentOrders.js";
 import { isWorker } from "../../data/workPages.js";
 import Ticket, { TicketDone } from "../counter/Ticket.jsx";
 import { useCounterOrder } from "../counter/useCounterOrder.js";
@@ -24,9 +27,15 @@ export default function OrderStation() {
 export function GuestStation({ isEmbedded = false }) {
   const { user } = useAuth();
   const { menu, loading, error } = useMenu();
-  const { addToOrder, cart, cartCount } = useOrder();
+  const { addToOrder, cart, cartCount, activeOrder } = useOrder();
   const { isKnown, isOpenNow } = useSite();
-  const { result } = cart;
+  // Bấm "Gọi thêm món" thì cất đơn vừa gửi đi để chọn món; đơn vẫn được theo dõi và mở lại được.
+  const [isPicking, setIsPicking] = useState(false);
+  const sentId = cart.result?.id;
+  useEffect(() => setIsPicking(false), [sentId]);
+  const result = isPicking ? null : cart.result;
+  const waiting = cart.result ? [...cart.waiting, cart.result] : cart.waiting;
+  const showSent = () => setIsPicking(false);
 
   return (
     <StationLayout
@@ -41,6 +50,7 @@ export function GuestStation({ isEmbedded = false }) {
       count={cartCount}
       total={cart.total}
       isDone={Boolean(result)}
+      waiting={activeOrder && { label: `Đơn #${activeOrder.id}: ${SHORT_STATUS[activeOrder.status] ?? "đã gửi"}`, onOpen: showSent }}
       status={(
         <>
           {isKnown && <span className={`open-now${isOpenNow ? " is-open" : ""}`}>{isOpenNow ? "Đang mở cửa" : "Đang nghỉ"}</span>}
@@ -52,7 +62,9 @@ export function GuestStation({ isEmbedded = false }) {
       title={result ? `Đơn #${result.id}` : "Đơn của bạn"}
       action={!result && cartCount > 0 && <button className="order-cancel" type="button" onClick={cart.clear}>Xoá hết</button>}
     >
-      {cartCount > 0 || result ? <CustomerCart anotherLabel="Gọi thêm món" /> : <EmptyTicket />}
+      {cartCount > 0 || result
+        ? <CustomerCart anotherLabel="Gọi thêm món" onMore={() => setIsPicking(true)} />
+        : <><WaitingOrders orders={waiting} onOpen={showSent} /><EmptyTicket /></>}
     </StationLayout>
   );
 }

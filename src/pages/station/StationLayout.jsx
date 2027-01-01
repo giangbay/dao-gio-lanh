@@ -69,8 +69,9 @@ function Dish({ item, order, quantity, onOpen, onAdd, onQuantity }) {
  * Màn hình gọi món: nhóm món bên trái, món ở giữa, đơn bên phải. Các nhóm nối liền nhau, cuộn tới đâu thì nhóm đó sáng bên trái.
  * Khung hẹp thì nhóm món thành hàng ngang, còn đơn là tờ giấy trượt từ dưới lên.
  * Khách và nhân viên dùng chung khung này, chỉ khác phần đơn (children).
+ * waiting: { label, onOpen } khi khách có đơn đang chờ; ở khung hẹp, thanh dưới cùng mở lại đơn đó lúc chưa chọn món nào.
  */
-export default function StationLayout({ menu, loading, error, quantityOf, onAdd, onQuantity, heading, status, title, count, total, isDone, action, children, isEmbedded = false }) {
+export default function StationLayout({ menu, loading, error, quantityOf, onAdd, onQuantity, heading, status, title, count, total, isDone, waiting, action, children, isEmbedded = false }) {
   const closePopup = useClosePopup();
   const scrollRef = useRef(null);
   const groupsRef = useRef(null);
@@ -200,9 +201,9 @@ export default function StationLayout({ menu, loading, error, quantityOf, onAdd,
           {children}
         </aside>
 
-        <button className="station-bar" type="button" disabled={!hasTicket} aria-expanded={isTicketOpen} onClick={() => setIsTicketOpen(true)}>
+        <button className="station-bar" type="button" disabled={!hasTicket && !waiting} aria-expanded={isTicketOpen} onClick={() => { if (!hasTicket) waiting.onOpen(); setIsTicketOpen(true); }}>
           <b className="station-count" ref={barCountRef} data-empty={count ? undefined : ""}>{count}</b>
-          <span>{isDone ? title : count ? "Xem đơn" : "Chưa có món nào"}</span>
+          <span>{isDone ? title : count ? "Xem đơn" : waiting ? waiting.label : "Chưa có món nào"}</span>
           {!isDone && count > 0 && <strong key={total}>{formatPrice(total)}</strong>}
           <Icon name="up" />
         </button>

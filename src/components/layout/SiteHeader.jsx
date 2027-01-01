@@ -127,7 +127,7 @@ export default function SiteHeader() {
           {hasCart && (
             <button className="cart-button" type="button" key={cartCount} onClick={() => setIsOrderPanelOpen(true)}>
               <Icon name="bag" />
-              <span className="cart-button-text">{activeOrder ? `Đơn #${activeOrder.id}` : "Giỏ hàng"}</span>
+              <span className="cart-button-text">{activeOrder && (cartCount === 0 || activeOrder.status === "ready") ? `Đơn #${activeOrder.id}` : "Giỏ hàng"}</span>
               {cartCount > 0 && <b aria-label={`${cartCount} món`}>{cartCount}</b>}
             </button>
           )}
