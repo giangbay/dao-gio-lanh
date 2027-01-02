@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { STATION_POPUP } from "../pages/station/stationWidth.js";
+import { isLayerOpen } from "../utils/backLayer.js";
 
 export const STATION_PATH = "/dat-mon";
 const HOME = { pathname: "/", search: "", hash: "", state: null, key: "nen-trang-chu" };
@@ -68,7 +69,8 @@ export function useStationPopup(location) {
     isMounted,
     // Trang phía sau chỉ là nền khi mở thẳng địa chỉ, nên không tính là một lượt xem.
     isUnderVisited: !isOpen || Boolean(cameFrom),
-    close: () => (cameFrom ? navigate(-1) : navigate("/", { replace: true })),
+    // Đang mở bảng món hay tờ đơn thì bảng đó chiếm thêm một bước trong lịch sử (useBackToClose).
+    close: () => (cameFrom ? navigate(isLayerOpen(window.history) ? -2 : -1) : navigate("/", { replace: true })),
     onClosed: useCallback(() => setIsMounted(false), []),
   };
 }

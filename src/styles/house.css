@@ -598,6 +598,7 @@
 
 .glass-panel em {
   position: absolute;
+  z-index: 1; /* trên tay nắm cửa, để không che giờ đóng cửa */
   top: 22%;
   left: 50%;
   display: grid;
@@ -1371,7 +1372,6 @@
 
   /* Biển "Đang mở cửa" rộng hơn cánh cửa trên điện thoại: cho xuống dòng để không bị cắt. */
   .glass-panel em {
-    z-index: 1;
     top: 12%;
     width: calc(100% - 4px);
     padding: 6px 4px 7px;

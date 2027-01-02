@@ -7,6 +7,7 @@ import { DollMark } from "../../components/menu/Vessel.jsx";
 import { DrinkPhoto, StockPhoto } from "../../components/common/StockPhoto.jsx";
 import { formatPrice } from "../../utils/format.js";
 import { glideTo, topOf } from "../../hooks/scroll.js";
+import { useBackToClose } from "../../hooks/useBackToClose.js";
 import { useScrollSpy } from "../../hooks/useScrollSpy.js";
 import { useSlidingMark } from "../../hooks/useSlidingMark.js";
 import { getMenuCategory, MENU_CATEGORIES } from "../../menuCategories.js";
@@ -83,6 +84,10 @@ export default function StationLayout({ menu, loading, error, quantityOf, onAdd,
   const [opened, setOpened] = useState(null); // món đang xem kỹ
   const hasTicket = count > 0 || isDone;
   if (isTicketOpen && !hasTicket) setIsTicketOpen(false);
+  useBackToClose(Boolean(opened) || isTicketOpen, () => {
+    if (opened) setOpened(null);
+    else setIsTicketOpen(false);
+  });
   useEffect(() => {
     if (isTicketOpen) foldRef.current.focus({ preventScroll: true });
   }, [isTicketOpen]);

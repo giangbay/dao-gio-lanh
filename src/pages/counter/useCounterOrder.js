@@ -1,6 +1,23 @@
 import { useState } from "react";
 import { fetchApi } from "../../api.js";
 import { useStaffOrders } from "../../context/StaffOrdersContext.jsx";
+import { asRevision } from "../../utils/ticket.js";
+
+/**
+ * Lần bấm trước đơn đã lưu nhưng quầy rớt mạng nên không biết, rồi nhân viên đổi món và bấm lại:
+ * ghi phần vừa đổi vào đúng đơn đó, để bếp và tiền thu khớp với tờ đơn đang thấy.
+ */
+async function updateSentOrder(sentError, ticket) {
+  const { id } = sentError.sentOrder;
+  const { orders } = await fetchApi("/orders");
+  const order = orders.find((entry) => entry.id === id);
+  if (!order) throw sentError; // đơn đóng đã lâu, không còn trong danh sách: báo nhân viên số đơn đó
+  const { fulfillment, tableNumber, customerName, customerPhone, note } = ticket;
+  return fetchApi(`/staff/orders/${id}`, {
+    method: "PUT",
+    body: JSON.stringify({ fulfillment, tableNumber, customerName, customerPhone, note, ...asRevision(order, ticket) }),
+  });
+}
 
 /** Gửi đơn từ tờ đơn ở quầy rồi giao, huỷ hoặc sang đơn tiếp theo. Dùng cho trang Tạo đơn và màn hình tablet. */
 export function useCounterOrder(ticket, { reloadMenu, onNext }) {
@@ -37,8 +54,11 @@ export function useCounterOrder(ticket, { reloadMenu, onNext }) {
         clientKey, fulfillment, tableNumber, customerName, customerPhone, note, toppings, payment,
         items: lines.map((line) => ({ menuItemId: line.id, quantity: line.quantity })),
       }),
+    }).catch((requestError) => {
+      if (!requestError.sentOrder) throw requestError;
+      return updateSentOrder(requestError, ticket);
     });
-    setDone({ ...created, paidAmount: 0, clientKey, expected: total });
+    setDone({ paidAmount: 0, ...created, payment, clientKey, expected: total });
     ticket.clear();
   });
 

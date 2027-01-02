@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { io } from "socket.io-client";
+import { asRevision } from "../src/utils/ticket.js";
 import { startApp } from "./helpers.js";
 
 // Đơn nhân viên hoặc quản trị viên tạo tại quầy (POST /api/staff/orders).
@@ -66,6 +67,29 @@ test("bấm hai lần hoặc gửi lại sau khi rớt mạng chỉ có một đ
   assert.equal(new Set([first.data.id, second.data.id, third.data.id]).size, 1);
   assert.equal(third.data.total, 70000);
   assert.equal((await create(ticket({ clientKey: undefined }))).status, 400);
+});
+
+test("rớt mạng, thêm món rồi bấm lại: báo đơn nào đã lưu, và ghi phần thêm vào đúng đơn đó", async () => {
+  const [salt, seeds] = [id("Cà phê muối"), id("Hướng dương")];
+  const body = ticket({ items: [{ menuItemId: salt, quantity: 1 }], toppings: 1 });
+  const first = (await create(body)).data;
+  const changed = { ...body, items: [...body.items, { menuItemId: seeds, quantity: 1 }], toppings: 2 };
+  const refused = await create(changed);
+  assert.equal(refused.status, 409, JSON.stringify(refused.data));
+  assert.match(refused.data.error, new RegExp(`#${first.id}`));
+  assert.equal(refused.data.sentOrder.id, first.id);
+
+  // Máy quầy làm tiếp như dưới đây (useCounterOrder): sửa đơn đã lưu cho khớp tờ đơn.
+  const lines = changed.items.map(({ menuItemId, quantity }) => ({ id: menuItemId, quantity }));
+  const revision = asRevision(await listed(first.id), { lines, toppings: 2 });
+  const saved = await app.api(`/api/staff/orders/${first.id}`, { method: "PUT", cookie: staff, body: { fulfillment: "takeaway", ...revision } });
+  assert.deepEqual([saved.status, saved.data.total], [200, 65000], JSON.stringify(saved.data));
+  assert.deepEqual(Object.fromEntries((await listed(first.id)).items.map(({ name, quantity }) => [name, quantity])), { "Cà phê muối": 1, "Hướng dương": 1, Topping: 2 });
+
+  const again = await create({ ...changed, payment: "transfer" });
+  assert.deepEqual([again.status, again.data.id, again.data.total], [200, first.id, 65000], "gửi lại y nguyên thì trả về đơn đó");
+  const [{ count }] = await app.query("SELECT COUNT(*) AS count FROM orders WHERE client_key = ?", [body.clientKey]);
+  assert.equal(Number(count), 1);
 });
 
 test("quầy vẫn bán khi web ngừng nhận đơn; khách trên web thì không đặt được", async () => {

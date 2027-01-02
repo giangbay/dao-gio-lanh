@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { TOPPING_NAME, TOPPING_PRICE } from "../../data/cafe.js";
 import { createClientKey } from "../../utils/clientKey.js";
+import { clampQuantity, withQuantity } from "../../utils/ticket.js";
 
 const STORAGE_KEY = "cafe448:don-tai-quay";
-const MAX_QUANTITY = 99;
 const NAMELESS = ["Khách lẻ", "Khách tại bàn"];
 const blank = () => ({
   clientKey: createClientKey(), lines: [], toppings: 0,
@@ -41,8 +41,6 @@ function readOrder(order) {
   };
 }
 
-const clamp = (quantity) => Math.max(0, Math.min(MAX_QUANTITY, quantity));
-
 /** Đơn đang gõ ở quầy (mở trang khác rồi quay lại vẫn còn), hoặc đơn đã tạo đang được sửa. */
 export function useTicket(menu, order) {
   const [draft, setDraft] = useState(() => (order ? readOrder(order) : readDraft()));
@@ -76,14 +74,11 @@ export function useTicket(menu, order) {
     add: (id) => setDraft((current) => ({
       ...current,
       lines: current.lines.some((line) => line.id === id)
-        ? current.lines.map((line) => (line.id === id ? { ...line, quantity: clamp(line.quantity + 1) } : line))
+        ? current.lines.map((line) => (line.id === id ? { ...line, quantity: clampQuantity(line.quantity + 1) } : line))
         : [...current.lines, { id, quantity: 1 }],
     })),
-    setQuantity: (id, quantity) => setDraft((current) => ({
-      ...current,
-      lines: current.lines.map((line) => (line.id === id ? { ...line, quantity: clamp(quantity) } : line)).filter((line) => line.quantity > 0),
-    })),
-    setToppings: (toppings) => change({ toppings: clamp(toppings) }),
+    setQuantity: (id, quantity) => setDraft((current) => withQuantity(current, id, quantity)),
+    setToppings: (toppings) => change({ toppings: clampQuantity(toppings) }),
     clear: () => setDraft(blank()),
     /** Danh sách món theo dạng máy chủ cần. */
     toItems: () => [

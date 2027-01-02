@@ -2,7 +2,7 @@
 import express from "express";
 import { requireAuth, requireStaffOrAdmin } from "../auth.js";
 import { asyncRoute, userError } from "../lib/http.js";
-import { CLIENT_KEY, getOrderByClientKey, priceItems, reviseOrder, saveOrder, text } from "../services/orders.js";
+import { CLIENT_KEY, getOrderByClientKey, priceItems, resendOrder, reviseOrder, saveOrder, text } from "../services/orders.js";
 
 const PAYMENTS = ["cash", "transfer"];
 const WALK_IN = "Khách lẻ";
@@ -36,9 +36,13 @@ export function createCounterRouter({ announceOrder }) {
 
   router.post("/api/staff/orders", requireAuth, requireStaffOrAdmin, asyncRoute(async (request, response) => {
     const { toppings, ...ticket } = readTicket(request.body);
+    // Bấm hai lần thì trả về đơn đã lưu; đã đổi món sau khi rớt mạng thì báo lỗi kèm đơn đó, máy quầy sẽ sửa đơn cho khớp.
+    const answerSent = async (sent) => response.json({
+      ...(await resendOrder(sent, { ...ticket, items: request.body.items, toppings })), payment: sent.payment,
+    });
     const sent = await getOrderByClientKey(ticket.clientKey);
     if (sent) {
-      response.json(sent);
+      await answerSent(sent);
       return;
     }
     // Nhân viên đang đứng ở quầy nên không xét giờ mở cửa hay việc web tạm ngừng nhận đơn.
@@ -46,8 +50,12 @@ export function createCounterRouter({ announceOrder }) {
     const { isNew, ...order } = await saveOrder({
       ...ticket, items, total, channel: "counter", status: "preparing", createdBy: request.user.id,
     });
-    response.status(isNew ? 201 : 200).json(order);
-    if (isNew) announceOrder(order.id, "counter");
+    if (!isNew) {
+      await answerSent(order);
+      return;
+    }
+    response.status(201).json(order);
+    announceOrder(order.id, "counter");
   }));
 
   router.put("/api/staff/orders/:id", requireAuth, requireStaffOrAdmin, asyncRoute(async (request, response) => {

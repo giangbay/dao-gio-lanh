@@ -53,6 +53,11 @@ test("mở menu ba gạch trên điện thoại thì thanh giỏ và nút cuộn
   assert.match(read("src/styles/site.css"), /body:has\(\.site-burger\[aria-expanded="true"\]\) :is\(\.order-dock, \.page-dock\) \{\s*display: none;/);
 });
 
+test("biển giờ mở cửa nằm trên tay nắm cửa ở mọi cỡ màn hình, không chỉ điện thoại", () => {
+  // Đứng đầu dòng là nằm ngoài @media.
+  assert.match(read("src/styles/house.css"), /\n\.glass-panel em \{[^}]*z-index: 1;/);
+});
+
 test("cột nhóm món ở màn hình gọi món: nhóm nào cũng có đích để cuộn tới", () => {
   const layout = read("src/pages/station/StationLayout.jsx");
   assert.match(layout, /id=\{`nhom-\$\{group\.value\}`\}/);

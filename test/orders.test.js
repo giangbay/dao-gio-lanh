@@ -101,6 +101,17 @@ test("dữ liệu sai bị từ chối", async () => {
   ]) assert.equal((await place(order(change))).status, 400, JSON.stringify(change));
 });
 
+test("số điện thoại phải gọi lại được: nhận số Việt Nam và số nước ngoài có dấu +, từ chối số thiếu hay số bừa", async () => {
+  for (const customerPhone of ["1234567", "0000000", "1111111111", "0123456789", "091234567", "09123456789", "12345678901234567890", "912345678", ".......", "+1", "+"]) {
+    const { status, data } = await place(order({ customerPhone }));
+    assert.equal(status, 400, customerPhone);
+    assert.match(data.error, /[Ss]ố điện thoại/, customerPhone);
+  }
+  for (const customerPhone of ["0912345678", "0348 211 711", "09.1234.5678", "+84 912 345 678", "84912345678", "+84 (0)912 345 678", "(024) 3852 1234", "+1 415 555 0132", "+82 10-1234-5678"]) {
+    assert.equal((await place(order({ customerPhone }))).status, 201, customerPhone);
+  }
+});
+
 test("khách không xem được đơn; nhân viên đổi trạng thái và huỷ đơn; đơn huỷ không tính doanh thu", async () => {
   assert.equal((await app.api("/api/orders")).status, 401);
   const cookie = await app.admin();

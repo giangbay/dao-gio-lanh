@@ -44,6 +44,7 @@ import { startPlanClock } from "./services/planClock.js";
 import { startShopSheetClock } from "./services/shopSheet.js";
 import { startOrderReminders } from "./services/reminders.js";
 import { findTable } from "./services/tables.js";
+import { isCallablePhone } from "../src/utils/phone.js";
 import { tableLabel } from "../src/utils/tableLabel.js";
 import { createSeoRouter, sitemapEntries } from "./routes/seo.js";
 import { currentCommit, RUNNING_COMMIT } from "./services/ops.js";
@@ -795,7 +796,6 @@ app.post(
       typeof request.body?.customerPhone === "string"
         ? request.body.customerPhone.trim()
         : "";
-    const phoneDigits = customerPhone.replace(/\D/g, "");
     const fulfillment = table ? "dine_in" : request.body?.fulfillment;
     const tableNumber =
       table?.name ??
@@ -840,10 +840,10 @@ app.post(
       return;
     }
     const mayOmitPhone = table && !customerPhone;
-    if (!mayOmitPhone && (!/^[+\d().\s-]{7,40}$/.test(customerPhone) || phoneDigits.length < 7)) {
+    if (!mayOmitPhone && !isCallablePhone(customerPhone)) {
       response
         .status(400)
-        .json({ error: "Vui lòng nhập số điện thoại hợp lệ." });
+        .json({ error: "Số điện thoại chưa đúng nên quán không gọi lại được. Bạn nhập đủ 10 số, ví dụ 0912 345 678. Số nước ngoài thì thêm dấu + và mã nước." });
       return;
     }
     if (!["dine_in", "takeaway"].includes(fulfillment)) {
