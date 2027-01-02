@@ -13,18 +13,27 @@
    "canh": [
     {
      "ai": "ly",
-     "x": -120,
-     "y": -70,
-     "s": 0.55,
+     "x": -138,
+     "y": -112,
+     "s": 0.5,
      "mat": "mo",
      "mieng": "cuoi",
      "tay": ""
     },
     {
      "ai": "ly",
-     "x": 0,
-     "y": -70,
-     "s": 0.55,
+     "x": -46,
+     "y": -112,
+     "s": 0.5,
+     "mat": "tim",
+     "mieng": "cuoi",
+     "tay": ""
+    },
+    {
+     "ai": "ly",
+     "x": 46,
+     "y": -112,
+     "s": 0.5,
      "mat": "nham",
      "mieng": "cuoi",
      "tay": "",
@@ -41,9 +50,9 @@
     },
     {
      "ai": "ly",
-     "x": 120,
-     "y": -70,
-     "s": 0.55,
+     "x": 138,
+     "y": -112,
+     "s": 0.5,
      "mat": "sao",
      "mieng": "cuoi",
      "tay": "",
@@ -60,9 +69,14 @@
      "da": true
     },
     {
-     "ve": "<path d=\"M-150 -190C-130 -330 130 -330 150 -190\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"11\" stroke-linecap=\"round\"/><path d=\"M-190 -190H190L160 190H-160Z\" fill=\"#fff6e2\" stroke=\"#14213d\" stroke-width=\"11\" stroke-linejoin=\"round\"/>",
+     "ve": "<path d=\"M-205 -190H205L172 190H-172Z\" fill=\"#fff6e2\" stroke=\"#14213d\" stroke-width=\"11\" stroke-linejoin=\"round\"/>",
      "x": 0,
      "y": 150
+    },
+    {
+     "ve": "<path d=\"M-60 -60C-50 60 50 60 60 -60\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"11\" stroke-linecap=\"round\"/>",
+     "x": 0,
+     "y": 80
     }
    ],
    "hop": "-330 -420 700 820",
