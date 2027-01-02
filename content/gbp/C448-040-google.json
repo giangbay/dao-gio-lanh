@@ -1,0 +1,24 @@
+{
+ "ngay": "2027-01-08",
+ "buoi": "trua",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "#ffe0b8",
+   "chu": "Ngại đắng?\nBắt đầu ở\n*bạc xỉu*",
+   "phu": "Bạc xỉu 30k, nâu 25k, đen 22k.",
+   "co": 92,
+   "canh": [
+    {
+     "ve": "<g transform=\"translate(-120 10) rotate(18)\"><ellipse rx=\"92\" ry=\"150\" fill=\"#8a5a35\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M8 -140Q-42 -60 4 0T-8 140\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g><g transform=\"translate(170 40) rotate(18)\"><ellipse rx=\"104\" ry=\"112\" fill=\"#5d3a1e\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0 -106V106\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>",
+     "x": 10,
+     "y": 10
+    }
+   ]
+  }
+ ]
+}

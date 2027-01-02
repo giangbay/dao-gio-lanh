@@ -1,0 +1,36 @@
+{
+ "ngay": "2027-01-07",
+ "buoi": "chieu",
+ "kenh": "facebook",
+ "dang": "binh-chon",
+ "hinh": [
+  {
+   "khung": "binhChon",
+   "cau": "Quà Tết: bạn phe nào?",
+   "a": {
+    "ten": "TỰ GÓI",
+    "ly": "Hơi méo, nhưng có tấm thiệp viết tay.",
+    "nen": "#ffe0b8",
+    "canh": [
+     {
+      "ve": "<rect x=\"-130\" y=\"-60\" width=\"260\" height=\"230\" rx=\"14\" fill=\"#e0332e\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-150\" y=\"-110\" width=\"300\" height=\"70\" rx=\"12\" fill=\"#e0332e\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-22 -110H22V170H-22z\" fill=\"#ffc94d\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0 -112C-40 -210 -140 -190 -110 -130C-96 -104 -40 -108 0 -112C40 -210 140 -190 110 -130C96 -104 40 -108 0 -112z\" fill=\"#ffc94d\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+      "x": 0,
+      "y": 20
+     }
+    ]
+   },
+   "b": {
+    "ten": "MUA SẴN",
+    "ly": "Đẹp, nhanh, và đúng giờ.",
+    "nen": "#cfe8d5",
+    "canh": [
+     {
+      "ve": "<path d=\"M-70 -70C-70 -170 70 -170 70 -70\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-130 -70H130L112 170H-112z\" fill=\"#1d4fa3\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-62\" y=\"0\" width=\"124\" height=\"84\" rx=\"10\" fill=\"#fffaf0\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-30 30h60M-30 54h40\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"8\"/>",
+      "x": 0,
+      "y": 20
+     }
+    ]
+   }
+  }
+ ]
+}

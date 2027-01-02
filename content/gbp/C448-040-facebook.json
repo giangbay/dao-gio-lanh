@@ -1,0 +1,37 @@
+{
+ "ngay": "2027-01-08",
+ "buoi": "trua",
+ "kenh": "facebook",
+ "dang": "do-vui",
+ "hinh": [
+  {
+   "khung": "doVui",
+   "tua": "Đuổi hình, bắt chữ: ô sau là một dấu",
+   "dan": "Hai hình, một món nhâm nhi ở 448. Dấu cũng có tên đấy.",
+   "nen": "#ffd8d4",
+   "dapAn": "hướng dương",
+   "the": [
+    {
+     "nen": "menNhat",
+     "canh": [
+      {
+       "ve": "<circle r=\"150\" fill=\"#fffaf0\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle r=\"118\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"6\"/><path d=\"M0 -104L30 0H-30z\" fill=\"#e0332e\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0 104L30 0H-30z\" fill=\"#1d4fa3\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle r=\"13\" fill=\"#14213d\"/><path d=\"M0 -150v-26\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cy=\"-194\" r=\"20\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+       "x": 0,
+       "y": 10
+      }
+     ]
+    },
+    {
+     "nen": "#cfe8d5",
+     "canh": [
+      {
+       "ve": "<path d=\"M-44 -140H44V-44H140V44H44V140H-44V44H-140V-44H-44z\" fill=\"#ffc94d\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+       "x": 0,
+       "y": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

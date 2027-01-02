@@ -1,0 +1,23 @@
+{
+ "ngay": "2027-01-07",
+ "buoi": "sang",
+ "kenh": "google",
+ "dang": "cong-thuc",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "#ffe0b8",
+   "chu": "Bạc xỉu:\n*4 – 1 – 1*",
+   "phu": "Sữa tươi, sữa đặc, cà phê phin đậm.",
+   "canh": [
+    {
+     "ve": "<rect x=\"-230\" y=\"-200\" width=\"110\" height=\"400\" rx=\"12\" fill=\"#fffaf0\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"-175\" y=\"-222\" text-anchor=\"middle\" font-size=\"84\" font-weight=\"800\" fill=\"#14213d\">4</text><rect x=\"-55\" y=\"90\" width=\"110\" height=\"110\" rx=\"12\" fill=\"#ffe08a\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"0\" y=\"68\" text-anchor=\"middle\" font-size=\"84\" font-weight=\"800\" fill=\"#14213d\">1</text><rect x=\"120\" y=\"90\" width=\"110\" height=\"110\" rx=\"12\" fill=\"#6b3f22\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><text x=\"175\" y=\"68\" text-anchor=\"middle\" font-size=\"84\" font-weight=\"800\" fill=\"#14213d\">1</text>",
+     "x": 20,
+     "y": 20
+    }
+   ]
+  }
+ ]
+}

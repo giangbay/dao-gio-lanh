@@ -1,0 +1,30 @@
+{
+ "ngay": "2027-01-07",
+ "buoi": "trua",
+ "kenh": "facebook",
+ "dang": "cong-thuc",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "nen": "#cfe8d5",
+   "chu": "Lật đật vỏ trứng, *3 bước*.",
+   "phu": "1. Ép đất nặn vào đáy. 2. Dán chóp giấy. 3. Vẽ mặt ngơ.",
+   "co": 116,
+   "canh": [
+    {
+     "ve": "<path d=\"M0 -230L96 30H-96z\" fill=\"#e0332e\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-236\" r=\"22\" fill=\"#ffc94d\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"-26\" cy=\"-50\" r=\"9\" fill=\"#14213d\"/><circle cx=\"26\" cy=\"-50\" r=\"9\" fill=\"#14213d\"/><path d=\"M-20 -18q20 20 40 0\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-150 20C-150 130 -80 200 0 200S150 130 150 20L112 46 75 14 38 46 0 14 -38 46 -75 14 -112 46z\" fill=\"#fffaf0\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-62 176Q0 120 62 176Q30 198 0 199Q-30 198 -62 176z\" fill=\"#1d4fa3\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+     "x": -150,
+     "y": 20
+    },
+    {
+     "ai": "coLat",
+     "x": 205,
+     "y": 40,
+     "s": 0.78,
+     "mat": "tron",
+     "mieng": "o"
+    }
+   ]
+  }
+ ]
+}

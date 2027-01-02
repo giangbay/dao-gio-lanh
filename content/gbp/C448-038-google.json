@@ -1,0 +1,41 @@
+{
+ "ngay": "2027-01-07",
+ "buoi": "trua",
+ "kenh": "google",
+ "dang": "chuyen-quan",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "vang",
+   "chu": "Hai con\n*lật đật*\nở quầy bar",
+   "phu": "Tầng 1, ghế cao, mở tới 22:00.",
+   "co": 96,
+   "canh": [
+    {
+     "ve": "<path d=\"M-300 205H300\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"20\"/><path d=\"M-230 205v60M230 205v60\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+     "x": 20,
+     "y": -52
+    },
+    {
+     "ai": "coLat",
+     "x": -125,
+     "y": 10,
+     "s": 0.72,
+     "mat": "mo",
+     "mieng": "cuoi"
+    },
+    {
+     "ai": "coLat",
+     "x": 165,
+     "y": 10,
+     "s": 0.72,
+     "mat": "nham",
+     "mieng": "ha",
+     "nghieng": 9
+    }
+   ]
+  }
+ ]
+}

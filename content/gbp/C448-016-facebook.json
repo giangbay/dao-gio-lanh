@@ -1,0 +1,45 @@
+{
+ "ngay": "2027-01-07",
+ "buoi": "sang",
+ "kenh": "facebook",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "nen": "menNhat",
+   "chu": "Bạc xỉu *30k*. Sữa nhiều, cà phê chỉ ghé chơi.",
+   "phu": "Dành cho người thích mùi hơn thích đắng.",
+   "co": 104,
+   "canh": [
+    {
+     "ai": "ly",
+     "x": -110,
+     "y": 20,
+     "s": 1.0,
+     "mat": "nham",
+     "mieng": "cuoi",
+     "tay": "gio",
+     "lop": [
+      [
+       "#d9b48a",
+       0.85
+      ],
+      [
+       "#fff6e2",
+       0.15
+      ]
+     ],
+     "da": true
+    },
+    {
+     "ai": "phin",
+     "x": 215,
+     "y": 60,
+     "s": 0.62,
+     "mat": "lim",
+     "mieng": "meu"
+    }
+   ]
+  }
+ ]
+}

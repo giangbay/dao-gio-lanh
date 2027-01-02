@@ -1,0 +1,66 @@
+{
+ "ngay": "2027-01-08",
+ "buoi": "chieu",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "#ffd8d4",
+   "chu": "Tất niên\n4 người\n*150k*",
+   "phu": "Bốn ly nước và hai phần hướng dương.",
+   "co": 100,
+   "canh": [
+    {
+     "ai": "coc",
+     "x": -150,
+     "y": -60,
+     "s": 0.55,
+     "mat": "nham",
+     "mau": "#1d4fa3",
+     "tay": ""
+    },
+    {
+     "ai": "coc",
+     "x": 110,
+     "y": -60,
+     "s": 0.55,
+     "mat": "mo",
+     "mau": "#7fb069",
+     "tay": ""
+    },
+    {
+     "ai": "ly",
+     "x": -120,
+     "y": 190,
+     "s": 0.52,
+     "mat": "sao",
+     "mieng": "ha",
+     "tay": ""
+    },
+    {
+     "ai": "ly",
+     "x": 110,
+     "y": 190,
+     "s": 0.52,
+     "mat": "tim",
+     "mieng": "cuoi",
+     "tay": "",
+     "lop": [
+      [
+       "#ff8a2b",
+       0.8
+      ],
+      [
+       "#ffd08a",
+       0.2
+      ]
+     ],
+     "da": true
+    }
+   ]
+  }
+ ]
+}

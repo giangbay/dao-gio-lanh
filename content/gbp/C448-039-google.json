@@ -1,0 +1,35 @@
+{
+ "ngay": "2027-01-07",
+ "buoi": "chieu",
+ "kenh": "google",
+ "dang": "mon-gia",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "kho": "ngang",
+   "hop": "-330 -420 700 800",
+   "nen": "#cfe8d5",
+   "chu": "Gói quà mỏi?\n*Nghỉ một ly*",
+   "phu": "Cà phê nâu 25k, trà gừng 25k.",
+   "co": 92,
+   "canh": [
+    {
+     "ve": "<rect x=\"-130\" y=\"-60\" width=\"260\" height=\"230\" rx=\"14\" fill=\"#e0332e\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"-150\" y=\"-110\" width=\"300\" height=\"70\" rx=\"12\" fill=\"#e0332e\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-22 -110H22V170H-22z\" fill=\"#ffc94d\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M0 -112C-40 -210 -140 -190 -110 -130C-96 -104 -40 -108 0 -112C40 -210 140 -190 110 -130C96 -104 40 -108 0 -112z\" fill=\"#ffc94d\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+     "x": -110,
+     "y": 90,
+     "s": 1
+    },
+    {
+     "ai": "coc",
+     "x": 205,
+     "y": 110,
+     "s": 0.6,
+     "mat": "nham",
+     "mieng": "cuoi",
+     "mau": "#1d4fa3",
+     "tay": ""
+    }
+   ]
+  }
+ ]
+}

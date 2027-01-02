@@ -99,10 +99,10 @@ Ngày chỉ là gợi ý. Đội thêm vào Lịch nội dung (trạng thái Ý 
 | 18/1 (đã viết, C448-032) | Trái cây nào đang vào mùa tháng Giêng ở miền Bắc | trái cây mùa đông miền Bắc | Dạo chợ, mỗi sạp một quả, có nguồn |
 | 19/1 (đã viết, C448-022) | Bạc xỉu tự giới thiệu | bạc xỉu có vị gì | Đồ uống tự kể |
 | 20/1 (đã viết, C448-035) | Tám lời đồn về cà phê | hiểu lầm về cà phê | Đúng hay sai, có nguồn |
-| 21/1 | Tất niên nhóm nhỏ ở quán cafe, tính sẵn tiền | tất niên quán cafe Đống Đa | Thực đơn mẫu theo số người |
+| 21/1 (đã viết, C448-041) | Tất niên nhóm nhỏ ở quán cafe, tính sẵn tiền | tất niên quán cafe Đống Đa | Thực đơn mẫu theo số người |
 | 22/1 (đã viết, C448-024) | Giải phẫu một ly cà phê muối, từ đáy lên miệng ly | cà phê muối có mấy lớp | Giải phẫu một ly |
 | 23/1 (đã viết, C448-028) | Góc cây hoa đào tầng 2: chụp ảnh thế nào cho đẹp | quán cafe có hoa đào Hà Nội | Ba khung hình, chỉ tả thứ có trong ảnh thật của quán |
-| 24/1 | Quà Tết tự gói cho người mê cà phê | quà Tết cho người thích cà phê | Danh sách theo số tiền, không quảng cáo nhãn hàng |
+| 24/1 (đã viết, C448-039) | Quà Tết tự gói cho người mê cà phê | quà Tết cho người thích cà phê | Danh sách theo số tiền, không quảng cáo nhãn hàng |
 
 Lễ hội gò Đống Đa mùng 5 Tết và giờ mở cửa dịp Tết Nguyên đán: chỉ viết khi có nguồn chính thức và khi Giang đã trả lời lịch nghỉ Tết.
 

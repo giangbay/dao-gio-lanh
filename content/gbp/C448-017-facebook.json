@@ -1,0 +1,57 @@
+{
+ "ngay": "2027-01-08",
+ "buoi": "sang",
+ "kenh": "facebook",
+ "dang": "meme",
+ "hinh": [
+  {
+   "khung": "haiKhung",
+   "khungHinh": [
+    {
+     "nen": "#cfe8d5",
+     "moc": "Trước khi vào chợ",
+     "co": 82,
+     "chu": "Mua đúng một quả thôi.",
+     "canh": [
+      {
+       "ai": "coLat",
+       "x": -90,
+       "mat": "luom",
+       "mieng": "ngang"
+      },
+      {
+       "ve": "<path d=\"M-110 30C-110 -90 110 -90 110 30\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"14\"/><circle cx=\"0\" cy=\"4\" r=\"44\" fill=\"#7fb069\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-140 30H140L104 170H-104z\" fill=\"#c98b4b\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-126 76H126M-114 122H114\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+       "x": 175,
+       "y": 70,
+       "s": 0.62
+      }
+     ],
+     "nenVe": "<path d=\"M-250 196q120 -9 250 0t250 0\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+    },
+    {
+     "nen": "#ffe0b8",
+     "moc": "Lúc ra khỏi chợ",
+     "co": 82,
+     "chu": "Tại quả nào cũng nhìn mình.",
+     "canh": [
+      {
+       "ai": "coLat",
+       "x": -110,
+       "mat": "tim",
+       "mieng": "ha",
+       "moHoi": true,
+       "nghieng": 8
+      },
+      {
+       "ve": "<path d=\"M-110 30C-110 -90 110 -90 110 30\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"14\"/><circle cx=\"-72\" cy=\"-120\" r=\"44\" fill=\"#ffc94d\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"20\" cy=\"-150\" r=\"44\" fill=\"#e0332e\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"84\" cy=\"-96\" r=\"44\" fill=\"#ff8a2b\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"-22\" cy=\"-80\" r=\"44\" fill=\"#7fb069\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"-84\" cy=\"-20\" r=\"44\" fill=\"#ff8a2b\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-16\" r=\"44\" fill=\"#ffc94d\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"82\" cy=\"-18\" r=\"44\" fill=\"#e0332e\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-140 30H140L104 170H-104z\" fill=\"#c98b4b\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M-126 76H126M-114 122H114\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+       "x": 165,
+       "y": 66,
+       "s": 0.84
+      }
+     ],
+     "nenVe": "<path d=\"M-250 196q120 -9 250 0t250 0\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+    }
+   ]
+  }
+ ]
+}

@@ -449,5 +449,17 @@
   "them-cach-lam-sinh-to-bo-khong-bi-dang": [0.38, 0.45],
   "bia-ba-ca-phe-lam-gi": [0.65, 0.48],
   "giua-ba-ca-phe-lam-gi": [0.52, 0.53],
-  "them-ba-ca-phe-lam-gi": [0.53, 0.39]
+  "them-ba-ca-phe-lam-gi": [0.53, 0.39],
+  "bia-vi-sao-con-lat-dat-khong-do": [0.32, 0.62],
+  "giua-vi-sao-con-lat-dat-khong-do": [0.51, 0.46],
+  "them-vi-sao-con-lat-dat-khong-do": [0.55, 0.44],
+  "bia-qua-tet-cho-nguoi-thich-ca-phe": [0.57, 0.68],
+  "giua-qua-tet-cho-nguoi-thich-ca-phe": [0.51, 0.54],
+  "them-qua-tet-cho-nguoi-thich-ca-phe": [0.45, 0.51],
+  "bia-arabica-va-robusta-khac-nhau": [0.48, 0.49],
+  "giua-arabica-va-robusta-khac-nhau": [0.32, 0.46],
+  "them-arabica-va-robusta-khac-nhau": [0.38, 0.43],
+  "bia-tat-nien-quan-cafe-dong-da": [0.45, 0.48],
+  "giua-tat-nien-quan-cafe-dong-da": [0.29, 0.45],
+  "them-tat-nien-quan-cafe-dong-da": [0.44, 0.36]
 }

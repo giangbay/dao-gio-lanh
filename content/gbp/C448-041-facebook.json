@@ -1,0 +1,28 @@
+{
+ "ngay": "2027-01-08",
+ "buoi": "chieu",
+ "kenh": "facebook",
+ "dang": "diem-danh",
+ "hinh": [
+  {
+   "khung": "motCau",
+   "nen": "vang",
+   "chu": "Điểm danh hội đang làm mà tab bên cạnh là *áo Tết*.",
+   "phu": "Giơ tay, sếp không thấy đâu.",
+   "co": 100,
+   "canh": [
+    {
+     "ai": "mayTinh",
+     "x": -150,
+     "y": 70,
+     "s": 0.85
+    },
+    {
+     "ve": "<path d=\"M-46 -150L-130 -110L-170 20L-112 40L-92 -30L-112 190H112L92 -30L112 40L170 20L130 -110L46 -150Q0 -116 -46 -150z\" fill=\"#e0332e\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M30 -134Q70 -60 84 190\" fill=\"none\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"48\" cy=\"-92\" r=\"9\" fill=\"#ffc94d\"/><circle cx=\"62\" cy=\"-48\" r=\"9\" fill=\"#ffc94d\"/><path d=\"M-50 60q20 -34 40 0q-20 30 -40 0z\" fill=\"#ffc94d\" stroke=\"#14213d\" stroke-width=\"10\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"6\"/>",
+     "x": 205,
+     "y": 40
+    }
+   ]
+  }
+ ]
+}
